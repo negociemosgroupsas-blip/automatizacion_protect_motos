@@ -1494,7 +1494,7 @@ function accionRecupGuardar(p) {
   var clave = String(p.clave || '').trim();
   if (!clave) return { ok: false, error: 'Falta la clave del cliente.' };
   var tipo = String(p.tipo || 'gestion');
-  if (tipo !== 'gestion' && tipo !== 'motivo') return { ok: false, error: 'Tipo no válido.' };
+  if (tipo !== 'gestion' && tipo !== 'motivo' && tipo !== 'telefono') return { ok: false, error: 'Tipo no válido.' };
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {

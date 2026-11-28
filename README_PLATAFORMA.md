@@ -118,5 +118,7 @@ Botón del grupo **Gestión** (`modulos/recuperacion.html`): clientes cancelados
 
 **Ventas de Recuperación y comisiones:** al marcar un cliente como «Recuperado» se elige el producto (RC + AP juntos = $20.000 de comisión · Solo RC = $10.000 · Solo AP = $10.000), el valor cobrado y el valor de la comisión (sugerido, se puede cambiar). Todas las recuperaciones son de Kelli: la comisión entra sola al informe de **Comisiones del mes** en que se guardó (nueva columna «Recuperación», Excel, informe de Kelli, informe anual y gráficas del Inicio). La tarifa está en `assets/recup_core.js`; la comisión de cada venta queda guardada en la hoja y no cambia si la tarifa cambia después.
 
+**Número errado:** el cliente no se descarta. Pasa a «Teléfono por corregir» (debajo de Mi lista de hoy) con los otros números que aparecen en la hoja, un campo para el número correcto y una descarga para corregirlo en Protect; al guardar un número nuevo vuelve a la lista (gestión tipo `telefono` en Recuperacion_Gestiones).
+
 ## Dashboard
 Botón **Dashboard** del menú (debajo de Inicio): tablero con un tipo de gráfica distinto según el dato (columnas apiladas, áreas, columnas + línea, palitos, escalera, aro, medidor, barras), con título y total en cada tarjeta (`assets/dashboard.js`). Los valores van en pesos completos (ej. $ 24.000.000). No toca el Inicio ni los demás módulos ni pide datos nuevos: dibuja con lo que el Inicio ya leyó. Paleta azul marino y dorado (colores de Protect Motos). Selector de año; sigue el «Fondo claro / Fondo oscuro» del Inicio.

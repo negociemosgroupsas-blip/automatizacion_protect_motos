@@ -67,7 +67,8 @@
     <h2>🎯 Mi lista de hoy</h2><p class="sub">Primero los que usted dejó para hoy (o atrasados) y después los de mayor prioridad que nunca ha contactado. Cada vez que registre una gestión, el cliente sale de la lista.</p>
     <div class="fil" style="margin-bottom:8px"><label>Cuántos por día <select id="hN"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label><span id="hProg" style="flex:1"></span></div>
     <div class="scroll"><table><thead><tr><th>#</th><th>Prioridad</th><th>Cliente</th><th>Celular</th><th>Se fue hace</th><th>Motivo</th><th>Calificación</th><th>Acciones</th></tr></thead><tbody id="hCuerpo"></tbody></table></div>
-  </div></section>
+  </div>
+  <div class="panel" id="hTel" style="display:none"></div></section>
 
   <section id="pL" style="display:none"><div class="panel">
     <h2>📋 Todos los clientes por recuperar</h2><p class="sub" id="lSub"></p>
@@ -122,7 +123,7 @@
   var CLASE={'Pidió cotización':'a','Mostró interés':'a','Lo está pensando':'n','Sin dinero por ahora':'n','Sin contestar':'','No le interesó':'r','Ya compró en otro lado':'r','Vendió la moto':'r','Compró otra moto':'n','Número errado':'r','Recuperado':'v',
     'Le interesa':'a','Llamar después':'n','No le interesa':'r'};   /* los tres últimos son de la primera versión: se siguen entendiendo */
   var CALOR={'Compró otra moto':2,'Pidió cotización':3,'Mostró interés':3,'Le interesa':3,'Lo está pensando':2,'Sin dinero por ahora':2,'Llamar después':2};
-  var CERRADOS={'No le interesó':1,'No le interesa':1,'Ya compró en otro lado':1,'Vendió la moto':1,'Número errado':1,'Recuperado':1};
+  var CERRADOS={'No le interesó':1,'No le interesa':1,'Ya compró en otro lado':1,'Vendió la moto':1,'Recuperado':1};
   var DIAS_PROX={'Compró otra moto':3,'Pidió cotización':2,'Mostró interés':3,'Lo está pensando':5,'Sin dinero por ahora':30,'Sin contestar':2,'Llamar después':7,'Le interesa':3};
   function calorTxt(r){var c=CALOR[r];return c===3?'Caliente':c===2?'Tibio':''}
   var datos=null,gest=[],clientes=[],tab='t',pagL=0;
@@ -159,12 +160,17 @@
       if(!base.length)return;
       base.sort(function(a,b){return String(b.fechaFirmaISO||'').localeCompare(String(a.fechaFirmaISO||''))});
       var u=base[0],h=(gh[k]||[]).slice().sort(function(a,b){return a.fecha<b.fecha?-1:1});
-      var ult=null,mot=u.motivoCancelacion||'',tel='',mail='';
-      h.forEach(function(x){if(x.tipo==='gestion')ult=x;if(x.tipo==='motivo'&&x.motivo)mot=x.motivo});
-      cs.forEach(function(c){if(c.celular&&String(c.celular).replace(/\D/g,'').length>=7)tel=tel||c.celular;if(c.correo)mail=mail||c.correo});
+      var ult=null,mot=u.motivoCancelacion||'',tel='',mail='',telOv='',telOvF='',malF='',malTel='';
+      cs.slice().sort(function(a,b){return String(b.fechaFirmaISO||'').localeCompare(String(a.fechaFirmaISO||''))}).forEach(function(c){if(c.celular&&String(c.celular).replace(/\D/g,'').length>=7)tel=tel||c.celular;if(c.correo)mail=mail||c.correo});
+      h.forEach(function(x){if(x.tipo==='gestion'){ult=x;if(x.resultado==='Número errado'){malF=x.fecha;malTel=x.celular||tel}}
+        if(x.tipo==='motivo'&&x.motivo)mot=x.motivo;if(x.tipo==='telefono'&&x.celular){telOv=x.celular;telOvF=x.fecha}});
+      if(telOv)tel=telOv;
+      var telMal=!!malF&&(!telOvF||telOvF<malF);
+      var digs=function(t){return String(t||'').replace(/\D/g,'').replace(/^57(?=\d{10})/,'')},alts=[],vistos={};vistos[digs(malTel||tel)]=1;
+      cs.forEach(function(c){var d=digs(c.celular);if(d.length>=7&&!vistos[d]){vistos[d]=1;alts.push(c.celular)}});
       var ref=u.fechaCancelacionISO||u.finISO||u.fechaFirmaISO||'',dias=ref?Math.max(0,diasEntre(ref,HOY)):9999;
       var o={clave:k,cliente:u.cliente,cedula:u.cedula,celular:tel,correo:mail,placa:u.placa,asesor:u.asesor,n:cs.length,u:u,estadoHoja:u.estado,ref:ref,dias:dias,motivo:mot,motivoHoja:u.motivoCancelacion||'',
-        h:h,ult:ult,res:ult?ult.resultado:'',prox:ult?(ult.proximo||(CERRADOS[ult.resultado]?'':sumaDias(ult.fecha.slice(0,10),7))):'',recup:h.some(function(x){return x.tipo==='gestion'&&x.resultado==='Recuperado'})};
+        h:h,ult:ult,res:ult?ult.resultado:'',telMal:telMal,malTel:malTel,alts:alts,prox:(ult&&!telMal)?(ult.proximo||(CERRADOS[ult.resultado]?'':sumaDias(ult.fecha.slice(0,10),7))):'',recup:h.some(function(x){return x.tipo==='gestion'&&x.resultado==='Recuperado'})};
       o.cerrado=!!CERRADOS[o.res];
       o.pri=prioridad(o);out.push(o)});
     return out;
@@ -251,7 +257,7 @@
     var totM=motI.reduce(function(a,x){return a+x.v},0);
     var pm=promo(),dp=diasPromo(),bann='<div class="panel" style="background:#fffbea;border-color:#f0d98a;padding:12px 16px;margin-bottom:14px"><b>🎁 '+esc(pm.nombre)+'</b> · '+esc(oferta())+(dp==null?'':dp<0?' · <b style="color:#dc2626">La promoción venció el '+fechaLarga(pm.hasta)+'</b>':dp<=7?' · <b style="color:#d97706">Vence en '+dp+' día(s)</b>':'')+'</div>';
     $('pT').innerHTML=bann+'<div class="kp">'+
-      '<div class="k"><h4>Clientes por recuperar</h4><b>'+vivos.length+'</b><span>cancelados que ya tuvieron garantía con nosotros</span></div>'+
+      '<div class="k"><h4>Clientes por recuperar</h4><b>'+vivos.length+'</b><span>cancelados que ya tuvieron garantía con nosotros'+(clientes.filter(function(o){return o.telMal&&!o.cerrado}).length?' · <b>'+clientes.filter(function(o){return o.telMal&&!o.cerrado}).length+' con teléfono por corregir</b>':'')+'</span></div>'+
       '<div class="k t"><h4>Contactados este mes</h4><b>'+Object.keys(contMes).length+'</b><span>'+gMes.length+' gestiones registradas</span></div>'+
       '<div class="k o"><h4>Clientes calientes</h4><b>'+interes+'</b><span>pidieron cotización o mostraron interés</span></div>'+
       '<div class="k v"><h4>Recuperados este mes</h4><b>'+recMes.length+'</b><span>'+(vMes?pesos(vMes)+' en garantías nuevas':'registre el valor al marcarlos')+'</span></div></div>'+
@@ -269,12 +275,35 @@
   function faltaTxt(u){var f=[];if(u.rc!=='SI')f.push('RC');if(u.ap!=='SI')f.push('AP');return f.length?'<br><b style="color:#b45309">No tenía: '+f.join(' ni ')+'</b>':''}
   function ultTxt(o){if(!o.ult)return '<span class="sm">Nunca</span>';var c=calorTxt(o.ult.resultado);return '<span class="et '+(CLASE[o.ult.resultado]||'')+'">'+esc(o.ult.resultado)+'</span>'+(c?' <span class="sm"><b>'+c+'</b></span>':'')+'<br><span class="sm">'+fechaLarga(o.ult.fecha.slice(0,10))+'</span>'}
   function accionesHtml(o){return '<button class="btn v s" data-a="wa" data-k="'+esc(o.clave)+'" title="Abrir WhatsApp con el mensaje listo">💬 WhatsApp</button> <button class="btn s" data-a="ges" data-k="'+esc(o.clave)+'">📝 Gestionar</button>'}
+  /* ---------- teléfonos por corregir ---------- */
+  function pintarTelMal(){
+    var L=clientes.filter(function(o){return o.telMal&&!o.cerrado}),B=$('hTel');
+    if(!L.length){B.style.display='none';B.innerHTML='';return}
+    B.style.display='';
+    B.innerHTML='<h2>📵 Teléfono por corregir ('+L.length+')</h2><p class="sub">Estos clientes tienen un número que no sirve. Pruebe otro número que ya aparece en la hoja, escriba el número correcto si lo consigue (por ejemplo preguntándole al asesor que lo atendía o por el correo) o descargue la lista para corregirla en la hoja Protect. Mientras no tengan número nuevo, no entran en la lista de hoy.</p>'+
+      '<div class="scroll"><table><thead><tr><th>Cliente</th><th>Número que falló</th><th>Otros números en la hoja</th><th>Correo</th><th>Asesor que lo atendía</th><th>Número correcto</th></tr></thead><tbody>'+L.map(function(o){
+        return '<tr><td class="nom"><b>'+esc(bonito(o.cliente))+'</b><small>CC '+esc(o.cedula)+' · '+esc(o.placa)+'</small></td><td>'+esc(o.malTel||'—')+'</td><td>'+(o.alts.length?o.alts.map(function(a){return '<span class="sm" style="white-space:nowrap">'+esc(a)+' <button class="btn g s" data-a="usar" data-k="'+esc(o.clave)+'" data-t="'+esc(a)+'">Usar este</button></span>'}).join('<br>'):'<span class="sm">No hay otros</span>')+'</td><td>'+esc(o.correo||'—')+'</td><td>'+esc(bonito(nc(o.asesor)))+'</td>'+
+          '<td style="white-space:nowrap"><input type="text" class="nt" data-k="'+esc(o.clave)+'" placeholder="Celular nuevo" style="width:130px"> <button class="btn s" data-a="nuevoTel" data-k="'+esc(o.clave)+'">Guardar</button></td></tr>'}).join('')+'</tbody></table></div>'+
+      '<div style="margin-top:10px"><button class="btn g s" data-a="csvTel">⬇ Descargar la lista (para corregirla en la hoja Protect)</button></div>';
+  }
+  function guardarTel(k,num,cb){
+    var o=clientes.filter(function(x){return x.clave===k})[0],d=String(num||'').replace(/\D/g,'');if(!o)return;
+    if(d.length<10){window.alert('Escriba un celular de 10 dígitos.');return}
+    llamar({action:'recup_guardar',tipo:'telefono',clave:o.clave,cliente:o.cliente,cedula:o.cedula,celular:num,placa:o.placa,nota:'Corrección de teléfono (antes: '+(o.malTel||o.celular||'—')+')',por:lsg('pm_cobros_registrado_por')},function(r){
+      if(!r||!r.ok){window.alert('No se pudo guardar: '+((r&&r.error)||'sin respuesta'));return}cb?cb():cargar(true)})
+  }
+  function csvTel(){
+    var L=clientes.filter(function(o){return o.telMal&&!o.cerrado}),f=[['Cliente','Cédula','Placa','Asesor','Número que falló','Correo','Número correcto (escríbalo aquí)']];
+    L.forEach(function(o){f.push([o.cliente,o.cedula,o.placa,nc(o.asesor),o.malTel||'',o.correo||'',''])});
+    var t='\ufeff'+f.map(function(r){return r.map(function(v){v=String(v==null?'':v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')}).join('\r\n'),a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='telefonos_por_corregir.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
   function listaHoy(){
     var N=+$('hN').value,hechosHoy={};gest.forEach(function(x){if(x.tipo==='gestion'&&x.fecha.slice(0,10)===HOY)hechosHoy[x.clave]=1});
-    var v=clientes.filter(function(o){return !o.cerrado});
+    var v=clientes.filter(function(o){return !o.cerrado&&!o.telMal});
     var venc=v.filter(function(o){return o.prox&&o.prox<=HOY}).sort(function(a,b){return a.prox<b.prox?-1:1});
     var nuevos=v.filter(function(o){return !o.ult&&o.celular}).sort(function(a,b){return b.pri-a.pri});
     var sel=[];venc.forEach(function(o){if(sel.length<N)sel.push(o)});nuevos.forEach(function(o){if(sel.length<N&&sel.indexOf(o)<0)sel.push(o)});
+    pintarTelMal();
     var hechos=Object.keys(hechosHoy).length;
     var extra=clientes.filter(function(o){return hechosHoy[o.clave]&&sel.indexOf(o)<0});
     $('hProg').innerHTML='<b>Hoy: '+hechos+' gestionados</b> · '+sel.length+' pendientes en la lista<div class="prog"><i style="width:'+Math.min(100,Math.round(hechos/(hechos+sel.length||1)*100))+'%"></i></div>';
@@ -290,7 +319,7 @@
     if(!$('lMot').options.length){
       $('lMot').innerHTML=ms.map(function(m){return '<option value="'+(m==='Todos'?'':esc(m))+'">'+esc(m)+'</option>'}).join('');
       $('lAnt').innerHTML='<option value="">Todas</option>'+ANTIGS.map(function(a){return '<option>'+a+'</option>'}).join('');
-      $('lEst').innerHTML='<option value="">Todos</option><option value="__nunca">Sin contactar</option>'+RESULTADOS.map(function(r){return '<option>'+r+'</option>'}).join('');
+      $('lEst').innerHTML='<option value="">Todos</option><option value="__nunca">Sin contactar</option><option value="__tel">Teléfono por corregir</option>'+RESULTADOS.map(function(r){return '<option>'+r+'</option>'}).join('');
     }
     var ases={};clientes.forEach(function(o){ases[nc(o.asesor)||'—']=1});var pv=$('lAse').value;
     $('lAse').innerHTML='<option value="">Todos</option>'+Object.keys(ases).sort().map(function(a){return '<option>'+esc(a)+'</option>'}).join('');$('lAse').value=pv;
@@ -302,7 +331,7 @@
       if(m&&(m==='Sin clasificar'?o.motivo:o.motivo!==m))return false;
       if(a&&antig(o.dias)!==a)return false;
       if(s&&(nc(o.asesor)||'—')!==s)return false;
-      if(e&&(e==='__nunca'?o.ult:o.res!==e))return false;
+      if(e&&(e==='__tel'?!o.telMal:e==='__nunca'?o.ult:o.res!==e))return false;
       if(t&&!o.celular)return false;return true}).sort(function(x,y){return y.pri-x.pri});
     var PP=50,pg=Math.max(0,Math.min(pagL,Math.ceil(L.length/PP)-1));pagL=pg;
     $('lSub').textContent=L.length+' de '+clientes.length+' clientes · ordenados por prioridad (los de arriba son los que más conviene llamar primero).';
@@ -325,11 +354,11 @@
       '<b>Historial</b><div class="hist">'+hist+'</div>'+
       '<div class="fg"><label>Calificación del cliente <select id="gRes">'+RESULTADOS.map(function(r){return '<option>'+r+'</option>'}).join('')+'</select></label><label>Próximo contacto <input type="date" id="gPro"></label>'+
       '<label>Motivo de cancelación <select id="gMot"><option value="">Sin clasificar</option>'+MOTIVOS.map(function(x){return '<option'+(o.motivo===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label><label>Producto que le interesa o compró <select id="gProd"><option value="">—</option>'+PRODUCTOS.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></label><label id="gValL" style="display:none">Valor cobrado al cliente ($) <input type="number" id="gVal" min="0" step="1000"></label><label id="gComL" style="display:none">Valor de la comisión de Kelli ($) <input type="number" id="gCom" min="0" step="1000"></label>'+
-      '<label class="w">Nota (opcional)<textarea id="gNota" placeholder="Ej.: dijo que lo llama el viernes; quiere pagar de contado…"></textarea></label></div>'+
+      '<label class="w" id="gTelL" style="display:none">Celular correcto (si lo consiguió) <input type="text" id="gTel" placeholder="Ej.: 3105551234" style="max-width:240px"></label><label class="w">Nota (opcional)<textarea id="gNota" placeholder="Ej.: dijo que lo llama el viernes; quiere pagar de contado…"></textarea></label></div>'+
       '<div class="fil"><button class="btn d" id="gGuardar" type="button">Guardar gestión</button><button class="btn g" id="gCerrar" type="button">Cerrar</button><span class="estado" id="gEst"></span></div>';
     $('vel').classList.add('on');
-    var sel=$('gRes');function pre(){var r=sel.value,d=DIAS_PROX[r]||0;$('gPro').value=d?sumaDias(HOY,d):'';$('gValL').style.display=r==='Recuperado'?'':'none';$('gComL').style.display=r==='Recuperado'?'':'none';comiTxt()}
-    function comiTxt(){var pr=$('gProd').value,t=window.PM_RECUP.tarifas[pr];$('gCom').value=t||'';$('gEst').className='estado';$('gEst').textContent=sel.value==='Recuperado'&&t?'Comisión sugerida: RC + AP juntos $20.000 · solo RC o solo AP $10.000. Puede cambiar el valor. Se suma al informe de Comisiones de Kelli del mes.':''}
+    var sel=$('gRes');function pre(){var r=sel.value,d=DIAS_PROX[r]||0;$('gPro').value=d?sumaDias(HOY,d):'';$('gValL').style.display=r==='Recuperado'?'':'none';$('gTelL').style.display=(r==='Número errado'||o.telMal)?'':'none';$('gComL').style.display=r==='Recuperado'?'':'none';comiTxt()}
+    function comiTxt(){var pr=$('gProd').value,t=window.PM_RECUP.tarifas[pr];$('gCom').value=t||'';$('gEst').className='estado';$('gEst').textContent=sel.value==='Número errado'?'El cliente pasa a «Teléfono por corregir» (en Mi lista de hoy). Si ya tiene el número correcto, escríbalo arriba y vuelve a la lista.':sel.value==='Recuperado'&&t?'Comisión sugerida: RC + AP juntos $20.000 · solo RC o solo AP $10.000. Puede cambiar el valor. Se suma al informe de Comisiones de Kelli del mes.':''}
     $('gProd').addEventListener('change',comiTxt)
     sel.addEventListener('change',pre);pre();
   }
@@ -343,12 +372,14 @@
       if(o.recup&&!window.confirm('Este cliente ya aparece como recuperado. ¿Es una venta nueva? (si no, no la guarde otra vez: la comisión se pagaría dos veces)'))return;
     }
     var base={clave:o.clave,cliente:o.cliente,cedula:o.cedula,celular:o.celular,placa:o.placa,por:lsg('pm_cobros_registrado_por')};
+    var telNuevo=($('gTel').value||'').replace(/\D/g,'');
     $('gGuardar').disabled=true;$('gEst').textContent='Guardando…';
     var env=function(extra,cb){var p={action:'recup_guardar'};for(var k in base)p[k]=base[k];for(var j in extra)p[j]=extra[j];llamar(p,cb)};
     var fin=function(rr){if(!rr||!rr.ok){$('gGuardar').disabled=false;$('gEst').textContent='No se pudo guardar: '+((rr&&rr.error)||'sin respuesta');$('gEst').className='estado er';
       if(rr&&/no disponible/i.test(rr.error||''))window.alert('El conector del CRM es una versión vieja: hay que pegar el código nuevo y publicar «Nueva versión».');return}
       $('vel').classList.remove('on');cargar(true)};
-    var go=function(){env({tipo:'gestion',resultado:r,motivo:mot,proximo:$('gPro').value,valor:r==='Recuperado'?($('gVal').value||''):'',producto:$('gProd').value,vendedor:r==='Recuperado'?'KELLI':'',comision:r==='Recuperado'?($('gCom').value||''):'',nota:$('gNota').value},fin)};
+    var fin2=function(rr){if(!rr||!rr.ok){fin(rr);return}if(telNuevo.length>=10){env({tipo:'telefono',celular:$('gTel').value,nota:'Corrección de teléfono (antes: '+(o.celular||'—')+')'},fin)}else fin(rr)};
+    var go=function(){env({tipo:'gestion',resultado:r,motivo:mot,proximo:$('gPro').value,valor:r==='Recuperado'?($('gVal').value||''):'',producto:$('gProd').value,vendedor:r==='Recuperado'?'KELLI':'',comision:r==='Recuperado'?($('gCom').value||''):'',nota:$('gNota').value},fin2)};
     if(mot&&mot!==o.motivo)env({tipo:'motivo',motivo:mot},function(rr){if(!rr||!rr.ok){fin(rr);return}go()});else go();
   }
   function clasificar(k,mot){
@@ -401,6 +432,9 @@
     if(a==='wa'){var o=clientes.filter(function(x){return x.clave===k})[0];if(o)abrirWA(o)}
     else if(a==='ges')abrirGestion(k);
     else if(a==='ant'){pagL--;pintarLista()}else if(a==='sig'){pagL++;pintarLista()}
+    else if(a==='usar')guardarTel(k,b.dataset.t);
+    else if(a==='nuevoTel'){var i=b.parentNode.querySelector('.nt');guardarTel(k,i&&i.value)}
+    else if(a==='csvTel')csvTel();
     else if(a==='cot'){try{window.parent.location.hash='#cotizador'}catch(x){window.alert('Abra el botón Cotizador del menú.')}}});
   document.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.a==='mot'&&t.value)clasificar(t.dataset.k,t.value)});
   document.addEventListener('click',function(e){if(e.target.id==='gGuardar')guardarGestion();if(e.target.id==='gCerrar'||e.target.id==='vel')$('vel').classList.remove('on')});
