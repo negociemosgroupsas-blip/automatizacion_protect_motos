@@ -82,7 +82,7 @@
   </div></section>
 
   <section id="pM" style="display:none"><div class="panel">
-    <h2>💬 Mensajes de WhatsApp</h2><p class="sub">Un mensaje listo para cada motivo. Puede cambiarlos aquí y quedan guardados en este navegador. Use <b>{nombre}</b>, <b>{placa}</b>, <b>{asesor}</b>, <b>{promo}</b> y <b>{oferta}</b>: el sistema los reemplaza con los datos de cada cliente y de la promoción.</p>
+    <h2>💬 Mensajes de WhatsApp</h2><p class="sub">Un mensaje listo para cada motivo. Puede cambiarlos aquí y quedan guardados en este navegador. Use <b>{nombre}</b>, <b>{placa}</b>, <b>{asesor}</b>, <b>{promo}</b>, <b>{precio}</b>, <b>{antes}</b> y <b>{vigencia}</b> (y <b>{oferta}</b> si quiere la frase completa). Las palabras entre *asteriscos* salen en negrilla en WhatsApp: el sistema los reemplaza con los datos de cada cliente y de la promoción.</p>
     <div class="mg" style="background:#fffbea;border-color:#f0d98a"><h4>🎁 Promoción vigente</h4>
       <p class="sub" style="margin:0 0 8px">Lo que escriba aquí se pone solo en todos los mensajes, en el lugar de <b>{promo}</b> y <b>{oferta}</b>.</p>
       <div class="fil"><label>Nombre de la promoción <input type="text" id="pr_nombre" style="width:210px"></label><label>Precio normal (antes) $ <input type="number" id="pr_normal" min="0" step="1000" style="width:140px"></label>
@@ -185,13 +185,14 @@
   var OFERTA0='puede llevar RC y AP juntos';
   var PRODUCTOS=['RC + AP juntos','Solo RC','Solo AP','Otro (cotización aparte)'];
   var MSG0={
-    'Venció sin renovar':'Hola {nombre}, le saluda {asesor} de Protect Motos. Vimos que la garantía extendida de su moto {placa} venció y tenemos «{promo}» para clientes que ya han estado con nosotros: {oferta}. ¿Le cuento los detalles?',
-    'Dejó de pagar':'Hola {nombre}, le saluda {asesor} de Protect Motos. Sabemos que la garantía extendida de su moto {placa} se suspendió por los pagos. Hoy tenemos «{promo}», pensada para usted: {oferta}. ¿Quiere que le cuente?',
-    'Solicitud del cliente':'Hola {nombre}, le saluda {asesor} de Protect Motos. Queremos saber cómo le ha ido con su moto {placa}. Además, tenemos «{promo}» para clientes que ya fueron nuestros: {oferta}. ¿Hablamos un momento?',
-    'General':'Hola {nombre}, le saluda {asesor} de Protect Motos. Usted ya fue cliente nuestro y tenemos «{promo}» para su moto {placa}: {oferta}. ¿Le cuento?'
+    'Venció sin renovar':'Hola {nombre}, le saluda {asesor} de Protect Motos.\n\nLa garantía de su moto {placa} venció y hoy está SIN protección. Tenemos una oportunidad que no quiero que se pierda:\n\n*{promo}*, solo para clientes que ya estuvieron con nosotros:\n- Responsabilidad Civil (RC)\n- Asistencias (AP)\nTODO el año cubierto por solo *{precio}*{antes}.\n\n{vigencia}\n\nUn solo accidente sin cobertura puede costar mucho más que todo un año de protección. Por {precio} queda tranquilo los 12 meses.\n\nResponda SI y se la activo hoy mismo.',
+    'Dejó de pagar':'Hola {nombre}, le saluda {asesor} de Protect Motos.\n\nSabemos que la cobertura de su moto {placa} se suspendió, y hoy le tenemos una nueva oportunidad pensada para usted:\n\n*{promo}*\n- Responsabilidad Civil (RC)\n- Asistencias (AP)\nTODO el año cubierto por solo *{precio}*{antes}.\n\n{vigencia}\n\nVuelva a rodar protegido por menos de lo que imagina. Una oportunidad así no se ve todos los días.\n\nResponda SI y le cuento cómo activarla hoy.',
+    'Solicitud del cliente':'Hola {nombre}, le saluda {asesor} de Protect Motos.\n\nQueremos saber cómo le ha ido con su moto {placa}. Y le cuento algo que le va a interesar: por ser cliente nuestro tiene acceso a *{promo}*:\n- Responsabilidad Civil (RC)\n- Asistencias (AP)\nTODO el año por solo *{precio}*{antes}.\n\n{vigencia}\n\nEs una oportunidad para clientes que ya confiaron en nosotros, y no conviene dejarla pasar.\n\nResponda SI y se la explico en un minuto.',
+    'General':'Hola {nombre}, le saluda {asesor} de Protect Motos.\n\nUsted ya fue cliente nuestro y por eso tiene acceso a *{promo}* para su moto {placa}:\n- Responsabilidad Civil (RC)\n- Asistencias (AP)\nTODO el año cubierto por solo *{precio}*{antes}.\n\n{vigencia}\n\nUna oportunidad así no se puede dejar perder. Un accidente sin cobertura cuesta mucho más.\n\nResponda SI y se la activo hoy mismo.'
   };
 
-  function msgs(){var m={};try{m=JSON.parse(lsg('pm_recup_msgs')||'{}')}catch(e){}return m}
+
+  function msgs(){var m={};try{m=JSON.parse(lsg('pm_recup_msgs2')||'{}')}catch(e){}return m}
   function plantilla(mot){var m=msgs();return m[mot]||MSG0[mot]||m.General||MSG0.General}
   var PROMO0={nombre:'Vuelve a protegerte',normal:'',precio:'290000',hasta:'',costo:199857,comision:20000,margen:15};
   function promo(){var p={};try{p=JSON.parse(lsg('pm_recup_promo2')||'{}')}catch(e){}for(var k in PROMO0)if(p[k]==null||p[k]==='')p[k]=PROMO0[k];return p}
@@ -201,9 +202,13 @@
     var t='por solo '+pesos(pr)+' queda cubierto todo el año con RC y AP'+(num(p.normal)>pr?' (antes '+pesos(num(p.normal))+')':'')
     if(p.hasta)t+='. Vigente hasta el '+fechaLarga(p.hasta);return t}
   function diasPromo(){var p=promo();return p.hasta?diasEntre(HOY,p.hasta):null}
+  function precioTxt(){var p=promo(),n=num(p.precio);return n?pesos(n):'un precio especial'}
+  function antesTxt(){var p=promo(),n=num(p.precio),a=num(p.normal);return a>n&&n?' (antes '+pesos(a)+')':''}
+  function vigTxt(){var p=promo();return p.hasta?'Vigente hasta el '+fechaLarga(p.hasta)+'.':''}
   function textoMsg(o){
     var t=plantilla(o.motivo||'General'),por='Kelli';
-    return t.replace(/\{nombre\}/g,bonito(String(o.cliente||'').split(/\s+/)[0]||'cliente')).replace(/\{placa\}/g,o.placa||'').replace(/\{asesor\}/g,por).replace(/\{oferta\}/g,oferta()).replace(/\{promo\}/g,promo().nombre);
+    return t.replace(/\{nombre\}/g,bonito(String(o.cliente||'').split(/\s+/)[0]||'cliente')).replace(/\{placa\}/g,o.placa||'').replace(/\{asesor\}/g,por).replace(/\{oferta\}/g,oferta()).replace(/\{promo\}/g,promo().nombre).replace(/\{precio\}/g,precioTxt()).replace(/\{antes\}/g,antesTxt()).replace(/\{vigencia\}/g,vigTxt());
+    return t.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
   }
   function numeroWA(c){var d=String(c||'').replace(/\D/g,'');if(d.indexOf('57')===0&&d.length>10)return d;return '57'+d}
   function abrirWA(o){if(!o.celular){window.alert('Este cliente no tiene celular en la hoja.');return}
@@ -346,7 +351,7 @@
   function redondea(n){return Math.ceil(n/1000)*1000}
   function pintaPromo(){
     var p=promo(),pr=num(p.precio),c=num(p.costo),co=num(p.comision),m=num(p.margen)/100;
-    var vis=textoPromoVista();$('prVista').innerHTML='<b>Así queda dentro del mensaje:</b><br>'+esc(vis);
+    var vis=textoPromoVista();$('prVista').innerHTML='<b>Así le llega al cliente (ejemplo):</b><br>'+esc(vis);
     var piso=c+co,conMargen=m<1?redondea(piso/(1-m)):0,h='';
     h+='Costo total para nosotros: <b>'+pesos(piso)+'</b> (RC + AP '+pesos(c)+' + comisión '+pesos(co)+') · cobrando menos de eso se pierde dinero.<br>';
     h+='Precio mínimo para ganar el '+Math.round(m*100)+' %: <b>'+pesos(conMargen)+'</b>';
@@ -355,7 +360,7 @@
       if(num(p.normal)>pr)h+='<br>Descuento que ve el cliente: <b>'+Math.round((1-pr/num(p.normal))*100)+' %</b> frente a '+pesos(num(p.normal));
       h+='<br>Si el cliente paga financiado, el precio debería ser un poco mayor (cobre una cuota inicial o sume el costo de financiar).'}
     $('prCalc').innerHTML=h}
-  function textoPromoVista(){var p=promo();return 'Hola Carlos, le saluda '+(lsg('pm_cobros_registrado_por')||'su asesor')+' de Protect Motos. Tenemos «'+p.nombre+'» para clientes que ya han estado con nosotros: '+oferta()+'. ¿Le cuento los detalles?'}
+  function textoPromoVista(){return textoMsg({cliente:'Carlos Pérez',placa:'ABC10D',motivo:'Venció sin renovar'})}
   function pintarMensajes(){
     var m=msgs(),ks=MOTIVOS.slice(0,3).concat(['General']);
     var pp=promo();['nombre','normal','precio','hasta','costo','comision','margen'].forEach(function(k){$('pr_'+k).value=pp[k]});pintaPromo();
@@ -392,9 +397,9 @@
   $('hN').addEventListener('change',function(){lss('pm_recup_n',this.value);listaHoy()});if(lsg('pm_recup_n'))$('hN').value=lsg('pm_recup_n');
   $('fFin').checked=lsg('pm_recup_fin')==='1';$('fFin').addEventListener('change',function(){lss('pm_recup_fin',this.checked?'1':'0');if(datos)pintar()});
   $('bRec').addEventListener('click',function(){cargar()});
-  $('mLista').addEventListener('input',function(e){var t=e.target;if(!t.dataset.m)return;var m=msgs();m[t.dataset.m]=t.value;lss('pm_recup_msgs',JSON.stringify(m))});
+  $('mLista').addEventListener('input',function(e){var t=e.target;if(!t.dataset.m)return;var m=msgs();m[t.dataset.m]=t.value;lss('pm_recup_msgs2',JSON.stringify(m))});
   ['nombre','normal','precio','hasta','costo','comision','margen'].forEach(function(k){$('pr_'+k).addEventListener('input',function(){guardaPromo();pintaPromo()})});
-  $('mRest').addEventListener('click',function(){lss('pm_recup_msgs','{}');pintarMensajes()});
+  $('mRest').addEventListener('click',function(){lss('pm_recup_msgs2','{}');pintarMensajes()});
   cargar();
 })();
 </script>
