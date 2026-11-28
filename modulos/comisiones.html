@@ -336,18 +336,18 @@ function normAses(a){return String(a==null?'':a).normalize('NFD').replace(/[\u03
     $('banner').innerHTML=b;
     ['bPdf','bRes','bDet','bGuarda'].forEach(function(i){$(i).disabled=!calc.filas.length||calc.pend.length>0});
     // informe
-    var T={CRC:0,C:0,FRC:0,F:0,tot:0};
-    var cuerpo=calc.lista.map(function(o,i){T.CRC+=o.CRC;T.C+=o.C;T.FRC+=o.FRC;T.F+=o.F;T.tot+=o.tot;
+    var T={CRC:0,C:0,FRC:0,F:0,tot:0,n:0};
+    var cuerpo=calc.lista.map(function(o,i){T.CRC+=o.CRC;T.C+=o.C;T.FRC+=o.FRC;T.F+=o.F;T.tot+=o.tot;T.n=(T.n||0)+o.CRC+o.C+o.FRC+o.F+o.espN;
       var ob=cfg['obs:'+mk+':'+o.n]||'';
-      return '<tr data-as="'+esc(o.n)+'"><td style="text-align:center">'+(i+1)+'</td><td><b>'+esc(o.n)+'</b></td><td class="c1" style="text-align:center">'+o.CRC+'</td><td class="c2" style="text-align:center">'+o.C+'</td><td class="c3" style="text-align:center">'+o.FRC+'</td><td class="c4" style="text-align:center">'+o.F+'</td><td class="num"><b>'+pesos(o.tot)+'</b></td><td class="obs"><textarea class="ot" placeholder="Observaciones">'+esc(ob)+'</textarea><div class="obsp">'+esc(ob)+'</div>'+(o.auto.length?'<div class="auto">'+o.auto.map(esc).join('<br>')+'</div>':'')+'</td></tr>'}).join('');
-    var pend=calc.pend.length?'<tr><td></td><td colspan="7" style="color:#dc2626"><b>'+calc.pend.length+' caso(s) especial(es) sin decidir: no incluidos en el total.</b></td></tr>':'';
+      return '<tr data-as="'+esc(o.n)+'"><td style="text-align:center">'+(i+1)+'</td><td><b>'+esc(o.n)+'</b></td><td class="c1" style="text-align:center">'+o.CRC+'</td><td class="c2" style="text-align:center">'+o.C+'</td><td class="c3" style="text-align:center">'+o.FRC+'</td><td class="c4" style="text-align:center">'+o.F+'</td><td style="text-align:center;font-weight:800">'+(o.CRC+o.C+o.FRC+o.F+o.espN)+'</td><td class="num"><b>'+pesos(o.tot)+'</b></td><td class="obs"><textarea class="ot" placeholder="Observaciones">'+esc(ob)+'</textarea><div class="obsp">'+esc(ob)+'</div>'+(o.auto.length?'<div class="auto">'+o.auto.map(esc).join('<br>')+'</div>':'')+'</td></tr>'}).join('');
+    var pend=calc.pend.length?'<tr><td></td><td colspan="8" style="color:#dc2626"><b>'+calc.pend.length+' caso(s) especial(es) sin decidir: no incluidos en el total.</b></td></tr>':'';
     $('informe').innerHTML='<div class="tt">INFORME DE BONIFICACIONES – '+MESES[mes-1]+' '+anio+'</div>'+
       '<div class="st">PROTECT MOTOS &nbsp;–&nbsp; Pago de Comisiones a Asesores</div>'+
       '<div class="ln"><span><b>Mes:</b> '+MESES[mes-1]+' / '+anio+'</span><span>Elaborado por: <u>&nbsp;&nbsp;'+esc($('elab').value)+'&nbsp;&nbsp;</u></span></div>'+
       '<div class="tar">Tarifas: PM+RC Contado $40.000 | PM Contado $25.000 | PM+RC Financiado $15.000 | PM Financiado $10.000</div>'+
-      '<table><thead><tr><th rowspan="2" style="width:34px">#</th><th rowspan="2">NOMBRE DEL ASESOR</th><th colspan="4">CANTIDAD DE PÓLIZAS VENDIDAS</th><th rowspan="2">TOTAL COMISIÓN ($COP)</th><th rowspan="2">OBSERVACIONES</th></tr>'+
+      '<table><thead><tr><th rowspan="2" style="width:34px">#</th><th rowspan="2">NOMBRE DEL ASESOR</th><th colspan="4">CANTIDAD DE PÓLIZAS VENDIDAS</th><th rowspan="2">TOTAL<br>CONTRATOS</th><th rowspan="2">TOTAL COMISIÓN ($COP)</th><th rowspan="2">OBSERVACIONES</th></tr>'+
       '<tr><th class="h1">PM + RC<br>Contado<br>$40.000</th><th class="h2">PM<br>Contado<br>$25.000</th><th class="h3">PM + RC<br>Financiado<br>$15.000</th><th class="h4">PM<br>Financiado<br>$10.000</th></tr></thead><tbody>'+cuerpo+pend+
-      '<tr class="tot"><td colspan="2">TOTAL A PAGAR</td><td>'+T.CRC+'</td><td>'+T.C+'</td><td>'+T.FRC+'</td><td>'+T.F+'</td><td>'+pesos(T.tot)+'</td><td></td></tr></tbody></table>'+
+      '<tr class="tot"><td colspan="2">TOTAL A PAGAR</td><td>'+T.CRC+'</td><td>'+T.C+'</td><td>'+T.FRC+'</td><td>'+T.F+'</td><td>'+T.n+'</td><td>'+pesos(T.tot)+'</td><td></td></tr></tbody></table>'+
       '<div class="firmas"><div>Elaboró<br><b>'+esc($('elab').value)+'</b></div><div>Aprobó (Gerencia)</div><div>Recibido – Contabilidad</div></div>';
     calc.T=T;
     // detalle
@@ -364,9 +364,9 @@ function normAses(a){return String(a==null?'':a).normalize('NFD').replace(/[\u03
   function csv(filas){return '﻿'+filas.map(function(r){return r.map(function(v){v=v==null?'':String(v);return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')}).join('\r\n')}
   function bajar(nombre,texto){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'text/csv;charset=utf-8'}));a.download=nombre;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
   var mk=function(){return anio+'-'+('0'+mes).slice(-2)};
-  function resG(){var f=[['INFORME DE BONIFICACIONES – '+MESES[mes-1]+' '+anio],['Elaborado por',$('elab').value],['Tarifas','PM+RC Contado $40.000 | PM Contado $25.000 | PM+RC Financiado $15.000 | PM Financiado $10.000'],[],['#','Asesor','PM + RC Contado','PM Contado','PM + RC Financiado','PM Financiado','Casos especiales pagados','Total comisión (COP)','Observaciones']];
-    calc.lista.forEach(function(o,i){f.push([i+1,o.n,o.CRC,o.C,o.FRC,o.F,o.esp,o.tot,((cfg['obs:'+mk()+':'+o.n]||'')+' '+o.auto.join(' | ')).trim()])});
-    f.push(['','TOTAL A PAGAR',calc.T.CRC,calc.T.C,calc.T.FRC,calc.T.F,'',calc.T.tot,'']);return f}
+  function resG(){var f=[['INFORME DE BONIFICACIONES – '+MESES[mes-1]+' '+anio],['Elaborado por',$('elab').value],['Tarifas','PM+RC Contado $40.000 | PM Contado $25.000 | PM+RC Financiado $15.000 | PM Financiado $10.000'],[],['#','Asesor','PM + RC Contado','PM Contado','PM + RC Financiado','PM Financiado','Casos especiales pagados','Total contratos','Total comisión (COP)','Observaciones']];
+    calc.lista.forEach(function(o,i){f.push([i+1,o.n,o.CRC,o.C,o.FRC,o.F,o.esp,o.CRC+o.C+o.FRC+o.F+o.espN,o.tot,((cfg['obs:'+mk()+':'+o.n]||'')+' '+o.auto.join(' | ')).trim()])});
+    f.push(['','TOTAL A PAGAR',calc.T.CRC,calc.T.C,calc.T.FRC,calc.T.F,'',calc.T.n,calc.T.tot,'']);return f}
   function detG(){var f=[['Asesor','Cliente','Cédula','N° contrato','Placa','Forma de pago','RC','AP','Tipo','Comisión en la hoja (col. S)','Comisión a pagar','Nota']];
     calc.filas.slice().sort(function(a,b){return a.as<b.as?-1:a.as>b.as?1:0}).forEach(function(r){var x=r.x;f.push([r.as,x.cliente,x.cedula,x.contrato,x.placa,x.forma,x.rc,x.ap,tipoTxt(r),x.comision||'',r.pagar,r.dif?'La hoja dice distinto; se paga la tarifa':r.nota])});return f}
   $('bRes').addEventListener('click',function(){bajar('comisiones_'+mk()+'_resumen.csv',csv(resG()))});
