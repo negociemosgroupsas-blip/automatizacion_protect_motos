@@ -16,3 +16,6 @@ No le interesó · Ya compró en otro lado · Ya no tiene la moto · Número err
 ## Prioridad (automática)
 Suma puntos por: hace cuánto se fue (más reciente = más), motivo (venció sin renovar > dejó de pagar > solicitud del cliente), si tuvo varias garantías, si tuvo RC y AP y si tiene celular.
 La columna «Motivo de cancelación» puede estar vacía: se clasifica desde el mismo módulo (queda en Recuperacion_Gestiones).
+
+## Comisión de las ventas de recuperación
+RC + AP juntos $20.000 · solo RC $10.000 · solo AP $10.000. Al marcar «Recuperado» hay que elegir el producto y el asesor que vendió; la venta entra al informe de Comisiones del mes en que se guardó. La pestaña Recuperacion_Gestiones tiene las columnas «Asesor que vendió» y «Comisión asesor» (el conector las agrega solo si faltan).

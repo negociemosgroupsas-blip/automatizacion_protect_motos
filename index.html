@@ -1478,6 +1478,7 @@
       else if(dec&&dec.d!=='regla')pay=dec.d==='pagar'?(+dec.valor||0):0;
       else if(!cat){cmPend++;return}
       out.push({y:r.a,m:r.m,as:as,pay:pay})});
+    (window.PM_RECV||[]).forEach(function(v){out.push({y:v.y,m:v.m,as:v.as,pay:v.pay})});
     (window.PM_OMS&&window.PM_OMS.contratos||[]).forEach(function(x){
       if(!cmEsKelli(x.asesor)||!String(x.cliente||'').trim()||/cancel|anulad/i.test(x.estado||'')||!CM_OMS[x.forma])return;
       var d=x.fechaFirmaISO;if(!d||!/^\d{4}-\d{2}/.test(d))return;out.push({y:+d.slice(0,4),m:+d.slice(5,7),as:'KELLI',pay:CM_OMS[x.forma]})});
@@ -1599,7 +1600,13 @@
     rnLlamar(c[0],c[1],'banco_leer',function(r){BK.carg=false;if(r&&r.ok&&r.filas){var m=bkMovs(r.filas);if(m)BK.filas=m}pintarBanco()});
   }
   window.pintarBanco=pintarBanco;window.cargarBanco=cargarBanco;
-  document.addEventListener('pm-cobros',function(){try{cargarBanco()}catch(e){}});setTimeout(function(){try{cargarBanco()}catch(e){}},2500);
+  /* ventas de «Recuperación de clientes»: también cuentan para las comisiones (RC + AP $20.000 · solo RC o AP $10.000) */
+  var RCV={t:0,carg:false};
+  function cargarRecup(){
+    var c=rnUrl();if(!c||RCV.carg||!window.PM_RECUP||Date.now()-RCV.t<50000)return;RCV.carg=true;RCV.t=Date.now();
+    rnLlamar(c[0],c[1],'recup_leer',function(r){RCV.carg=false;if(r&&r.ok){window.PM_RECV=window.PM_RECUP.ventas(r.gestiones);try{pintarCM()}catch(e){}}})
+  }
+  document.addEventListener('pm-cobros',function(){try{cargarBanco();cargarRecup()}catch(e){}});setTimeout(function(){try{cargarBanco();cargarRecup()}catch(e){}},2500);
   /* ===== Retención de clientes: permanencia y cancelaciones (se mide desde el inicio de la automatización) ===== */
   var RT={f:'',a:''},RT_DESDE='2026-11-18';
   function rtIso(h){return h.getFullYear()+'-'+('0'+(h.getMonth()+1)).slice(-2)+'-'+('0'+h.getDate()).slice(-2)}
@@ -2606,6 +2613,7 @@
   (function(){var base=null;window.addEventListener('message',function(ev){var d=ev.data;if(!d||typeof d!=='object'||!('pmTitulo' in d))return;if(typeof d.pmTitulo==='string'&&d.pmTitulo){if(base===null)base=document.title;document.title=d.pmTitulo}else if(base!==null){document.title=base;base=null}})})();
 </script>
 <script src="assets/asesores.js"></script>
+<script src="assets/recup_core.js"></script>
 <script src="assets/dashboard.js"></script>
 <script src="assets/corporativo.js"></script>
 </body>

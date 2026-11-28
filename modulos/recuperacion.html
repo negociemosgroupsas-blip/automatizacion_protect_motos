@@ -183,7 +183,7 @@
 
   /* ---------- mensajes ---------- */
   var OFERTA0='puede llevar RC y AP juntos';
-  var PRODUCTOS=['RC + AP juntos','Otro (cotización aparte)'];
+  var PRODUCTOS=['RC + AP juntos','Solo RC','Solo AP','Otro (cotización aparte)'];
   var MSG0={
     'Venció sin renovar':'Hola {nombre}, le saluda {asesor} de Protect Motos. Vimos que la garantía extendida de su moto {placa} venció y tenemos «{promo}» para clientes que ya han estado con nosotros: {oferta}. ¿Le cuento los detalles?',
     'Dejó de pagar':'Hola {nombre}, le saluda {asesor} de Protect Motos. Sabemos que la garantía extendida de su moto {placa} se suspendió por los pagos. Hoy tenemos «{promo}», pensada para usted: {oferta}. ¿Quiere que le cuente?',
@@ -303,28 +303,37 @@
   var actual=null;
   function abrirGestion(k){
     var o=clientes.filter(function(x){return x.clave===k})[0];if(!o)return;actual=o;var u=o.u;
-    var hist=o.h.slice().reverse().map(function(x){return '<div><b>'+fechaLarga(x.fecha.slice(0,10))+'</b> · '+(x.tipo==='motivo'?'Motivo: '+esc(x.motivo):'<span class="et '+(CLASE[x.resultado]||'')+'">'+esc(x.resultado)+'</span>'+(x.producto?' · '+esc(x.producto):'')+(x.valor?' · '+pesos(x.valor):'')+(x.proximo?' · próximo '+fechaLarga(x.proximo):''))+(x.nota?'<br>'+esc(x.nota):'')+(x.por?' <span class="sm">— '+esc(x.por)+'</span>':'')+'</div>'}).join('')||'<span class="sm">Todavía no hay gestiones con este cliente.</span>';
+    var hist=o.h.slice().reverse().map(function(x){return '<div><b>'+fechaLarga(x.fecha.slice(0,10))+'</b> · '+(x.tipo==='motivo'?'Motivo: '+esc(x.motivo):'<span class="et '+(CLASE[x.resultado]||'')+'">'+esc(x.resultado)+'</span>'+(x.producto?' · '+esc(x.producto):'')+(x.vendedor?' · vendió '+esc(bonito(nc(x.vendedor))):'')+(x.valor?' · '+pesos(x.valor):'')+(x.proximo?' · próximo '+fechaLarga(x.proximo):''))+(x.nota?'<br>'+esc(x.nota):'')+(x.por?' <span class="sm">— '+esc(x.por)+'</span>':'')+'</div>'}).join('')||'<span class="sm">Todavía no hay gestiones con este cliente.</span>';
     $('mod').innerHTML='<h3>'+esc(bonito(o.cliente))+'</h3><div class="sm">CC '+esc(o.cedula)+' · '+esc(o.celular||'sin celular')+(o.correo?' · '+esc(o.correo):'')+'</div>'+
       '<div class="dat"><span><b>Placa:</b> '+esc(o.placa||'—')+'</span><span><b>Asesor:</b> '+esc(bonito(nc(o.asesor)))+'</span><span><b>Última garantía:</b> '+esc(u.forma||'—')+(u.rc==='SI'?' + RC':'')+(u.ap==='SI'?' + AP':'')+'</span><span><b>Firmó:</b> '+fechaLarga(u.fechaFirmaISO)+'</span><span><b>Tenía:</b> '+(u.rc==='SI'?'RC ':'sin RC ')+(u.ap==='SI'?'y AP':'y sin AP')+'</span><span><b>Estado en la hoja:</b> '+esc(o.estadoHoja)+'</span><span><b>Se fue hace:</b> '+haceTxt(o.dias)+'</span><span><b>Garantías que ha tenido:</b> '+o.n+'</span><span><b>Prioridad:</b> '+etiquetaPri(o.pri)[1]+' ('+o.pri+')</span></div>'+
       '<b>Mensaje listo para WhatsApp</b><div class="msg">'+esc(textoMsg(o))+'</div><div style="margin-bottom:12px"><button class="btn v" data-a="wa" data-k="'+esc(o.clave)+'">💬 Abrir WhatsApp</button> <button class="btn g" data-a="cot">🧮 Abrir el Cotizador</button></div>'+
       '<b>Historial</b><div class="hist">'+hist+'</div>'+
       '<div class="fg"><label>Calificación del cliente <select id="gRes">'+RESULTADOS.map(function(r){return '<option>'+r+'</option>'}).join('')+'</select></label><label>Próximo contacto <input type="date" id="gPro"></label>'+
-      '<label>Motivo de cancelación <select id="gMot"><option value="">Sin clasificar</option>'+MOTIVOS.map(function(x){return '<option'+(o.motivo===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label><label>Producto que le interesa o compró <select id="gProd"><option value="">—</option>'+PRODUCTOS.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></label><label id="gValL" style="display:none">Valor de la garantía nueva ($) <input type="number" id="gVal" min="0" step="1000"></label>'+
+      '<label>Motivo de cancelación <select id="gMot"><option value="">Sin clasificar</option>'+MOTIVOS.map(function(x){return '<option'+(o.motivo===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label><label>Producto que le interesa o compró <select id="gProd"><option value="">—</option>'+PRODUCTOS.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></label><label id="gAseL" style="display:none">Asesor que hizo la venta <select id="gAse"><option value="">Elija…</option>'+asesoresLista().map(function(a){return '<option value="'+esc(a)+'">'+esc(bonito(nc(a)))+'</option>'}).join('')+'</select></label><label id="gValL" style="display:none">Valor cobrado al cliente ($) <input type="number" id="gVal" min="0" step="1000"></label>'+
       '<label class="w">Nota (opcional)<textarea id="gNota" placeholder="Ej.: dijo que lo llama el viernes; quiere pagar de contado…"></textarea></label></div>'+
       '<div class="fil"><button class="btn d" id="gGuardar" type="button">Guardar gestión</button><button class="btn g" id="gCerrar" type="button">Cerrar</button><span class="estado" id="gEst"></span></div>';
     $('vel').classList.add('on');
-    var sel=$('gRes');function pre(){var r=sel.value,d=DIAS_PROX[r]||0;$('gPro').value=d?sumaDias(HOY,d):'';$('gValL').style.display=r==='Recuperado'?'':'none'}
+    var sel=$('gRes');function pre(){var r=sel.value,d=DIAS_PROX[r]||0;$('gPro').value=d?sumaDias(HOY,d):'';$('gValL').style.display=r==='Recuperado'?'':'none';$('gAseL').style.display=r==='Recuperado'?'':'none';comiTxt()}
+    function comiTxt(){var pr=$('gProd').value,t=window.PM_RECUP.tarifas[pr];$('gEst').className='estado';$('gEst').textContent=sel.value==='Recuperado'&&t?'Comisión del asesor por esta venta: '+pesos(t)+' (se suma al informe de Comisiones del mes).':''}
+    $('gProd').addEventListener('change',comiTxt)
     sel.addEventListener('change',pre);pre();
   }
+  function asesoresLista(){var m={};(datos&&datos.contratos||[]).forEach(function(c){var a=window.normAses?window.normAses(c.asesor):String(c.asesor||'').trim().toUpperCase();if(a)m[window.pmAsesorBase?window.pmAsesorBase(a):a]=1});return Object.keys(m).sort()}
   function guardarGestion(){
     var o=actual;if(!o)return;var r=$('gRes').value,mot=$('gMot').value;
+    if(r==='Recuperado'){
+      var pr0=$('gProd').value,ve0=$('gAse').value;
+      if(!window.PM_RECUP.tarifas[pr0]){window.alert('Para marcarlo como recuperado elija el producto que compró: RC + AP juntos, Solo RC o Solo AP.');return}
+      if(!ve0){window.alert('Elija el asesor que hizo la venta: de ahí sale su comisión.');return}
+      if(o.recup&&!window.confirm('Este cliente ya aparece como recuperado. ¿Es una venta nueva? (si no, no la guarde otra vez: la comisión se pagaría dos veces)'))return;
+    }
     var base={clave:o.clave,cliente:o.cliente,cedula:o.cedula,celular:o.celular,placa:o.placa,por:lsg('pm_cobros_registrado_por')};
     $('gGuardar').disabled=true;$('gEst').textContent='Guardando…';
     var env=function(extra,cb){var p={action:'recup_guardar'};for(var k in base)p[k]=base[k];for(var j in extra)p[j]=extra[j];llamar(p,cb)};
     var fin=function(rr){if(!rr||!rr.ok){$('gGuardar').disabled=false;$('gEst').textContent='No se pudo guardar: '+((rr&&rr.error)||'sin respuesta');$('gEst').className='estado er';
       if(rr&&/no disponible/i.test(rr.error||''))window.alert('El conector del CRM es una versión vieja: hay que pegar el código nuevo y publicar «Nueva versión».');return}
       $('vel').classList.remove('on');cargar(true)};
-    var go=function(){env({tipo:'gestion',resultado:r,motivo:mot,proximo:$('gPro').value,valor:r==='Recuperado'?($('gVal').value||''):'',producto:$('gProd').value,nota:$('gNota').value},fin)};
+    var go=function(){env({tipo:'gestion',resultado:r,motivo:mot,proximo:$('gPro').value,valor:r==='Recuperado'?($('gVal').value||''):'',producto:$('gProd').value,vendedor:r==='Recuperado'?$('gAse').value:'',comision:r==='Recuperado'?(window.PM_RECUP.tarifas[$('gProd').value]||''):'',nota:$('gNota').value},fin)};
     if(mot&&mot!==o.motivo)env({tipo:'motivo',motivo:mot},function(rr){if(!rr||!rr.ok){fin(rr);return}go()});else go();
   }
   function clasificar(k,mot){
@@ -391,6 +400,7 @@
 </script>
 <script src="../assets/wa_limpio.js"></script>
 <script src="../assets/asesores.js"></script>
+<script src="../assets/recup_core.js"></script>
 <script src="../assets/tema_modulo.js"></script>
 <script src="../assets/corporativo.js"></script>
 </body>

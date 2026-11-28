@@ -37,6 +37,7 @@
   .inf .tar{text-align:center;font-size:.85rem;color:#555;padding:4px 10px 10px}
   .inf table th{background:#1f4e79;color:#fff;text-align:center;font-size:.85rem;border:1px solid #fff}
   .inf table td{border:1px solid #333;padding:6px 8px}
+  .inf .c5{background:#e6f0f4} .inf th.h5{background:#1f6f78}
   .inf .c1{background:#dfe1f3}.inf .c2{background:#e1ecd9}.inf .c3{background:#fff0c9}.inf .c4{background:#fde1d5}
   .inf th.h1{background:#2e4a87}.inf th.h2{background:#1e6b3a}.inf th.h3{background:#7a6212}.inf th.h4{background:#7a4210}
   .inf .tot td{background:#bdd7ee;color:#1f4e79;font-weight:800;text-align:center}
@@ -199,6 +200,7 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
   var TARIFAS={CRC:40000,C:25000,FRC:15000,F:10000};
   var NOM={CRC:'PM + RC contado',C:'PM contado',FRC:'PM + RC financiado',F:'PM financiado'};
   var MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var RECV=[];   // ventas de «Recuperación de clientes» (cada una paga $20.000 RC+AP o $10.000 solo RC / solo AP)
   var datos=null, cfg={}, anio=new Date().getFullYear(), mes=new Date().getMonth()+1, calc=null;
   function $(i){return document.getElementById(i)}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -262,9 +264,11 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
       if(f.cat){o[f.cat]++;o.tot+=f.pagar}
       else if(f.dec&&f.dec.d==='pagar'){o.esp+=f.pagar;o.espN++;o.tot+=f.pagar;o.auto.push('Caso especial pagado: '+f.x.cliente+' '+pesos(f.pagar))}
       else if(f.dec){o.auto.push('Caso especial sin comisión: '+f.x.cliente)}});
+    var filasR=[];RECV.forEach(function(v){if(v.y!==anio||v.m!==mes)return;filasR.push(v);
+      if(v.as==='KELLI')return;var o=as[v.as]=as[v.as]||{n:v.as,CRC:0,C:0,FRC:0,F:0,esp:0,espN:0,tot:0,auto:[]};o.REC=(o.REC||0)+1;o.tot+=v.pay;o.auto.push('Recuperación: '+v.cli+' · '+v.prod+' · '+pesos(v.pay))});
     var lista=Object.keys(as).sort().map(function(k){return as[k]});
     var pend=filas.filter(function(f){return !f.cat&&!f.dec});
-    return {canc:canc,cancK:cancK,filas:filas,filasK:filasK,lista:lista,pend:pend,pendK:filasK.filter(function(f){return !f.cat&&!f.dec}),dif:filas.filter(function(f){return f.dif})};
+    return {canc:canc,cancK:cancK,filas:filas,filasK:filasK,filasR:filasR,lista:lista,pend:pend,pendK:filasK.filter(function(f){return !f.cat&&!f.dec}),dif:filas.filter(function(f){return f.dif})};
   }
 
   // ---------- conexión ----------
@@ -301,6 +305,7 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
         if(bien&&tieneCom)est($('est').textContent+' · Conector: '+v+' (URL …'+u0.replace(/\/exec.*$/,'').slice(-8)+')','ok');
         else est('Conectado · '+(r.contratos||[]).length+' contratos leídos — el conector que responde es «'+v+'» y se necesita «crm-3». URL guardada en Conexiones: termina en …'+u0.replace(/\/exec.*$/,'').slice(-8)+'/exec. Abra esa MISMA URL en el navegador con ?action=ping&token=PM-CRM-2026 al final: si dice crm-3 y aquí sigue igual, está abriendo una carpeta vieja del sistema (use la del zip más nuevo); si dice crm-1, esa URL es de una implementación sin actualizar.','er')});
       cargarExtra('oms');
+      llamar({action:'recup_leer'},function(g){RECV=(g&&g.ok&&window.PM_RECUP)?window.PM_RECUP.ventas(g.gestiones):[];if(datos&&calc)pintar()});
       llenarFiltros();pintar()});
   }
   var EXTRA={oms:{ok:false,lista:[],txt:'sin leer'}};
@@ -349,17 +354,17 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
     ['bPdf','bRes','bDet','bGuarda'].forEach(function(i){$(i).disabled=!calc.filas.length||calc.pend.length>0});
     // informe
     var T={CRC:0,C:0,FRC:0,F:0,tot:0,n:0};
-    var cuerpo=calc.lista.map(function(o,i){T.CRC+=o.CRC;T.C+=o.C;T.FRC+=o.FRC;T.F+=o.F;T.tot+=o.tot;T.n=(T.n||0)+o.CRC+o.C+o.FRC+o.F+o.espN;
+    var cuerpo=calc.lista.map(function(o,i){T.CRC+=o.CRC;T.C+=o.C;T.FRC+=o.FRC;T.F+=o.F;T.tot+=o.tot;T.REC=(T.REC||0)+(o.REC||0);T.n=(T.n||0)+o.CRC+o.C+o.FRC+o.F+o.espN+(o.REC||0);
       var ob=cfg['obs:'+mk+':'+o.n]||'';
-      return '<tr data-as="'+esc(o.n)+'"><td style="text-align:center">'+(i+1)+'</td><td><b>'+esc(nc(o.n))+'</b></td><td class="c1" style="text-align:center">'+o.CRC+'</td><td class="c2" style="text-align:center">'+o.C+'</td><td class="c3" style="text-align:center">'+o.FRC+'</td><td class="c4" style="text-align:center">'+o.F+'</td><td style="text-align:center;font-weight:800">'+(o.CRC+o.C+o.FRC+o.F+o.espN)+'</td><td class="num"><b>'+pesos(o.tot)+'</b></td><td class="obs"><textarea class="ot" placeholder="Observaciones">'+esc(ob)+'</textarea><div class="obsp">'+esc(ob)+'</div>'+(o.auto.length?'<div class="auto">'+o.auto.map(esc).join('<br>')+'</div>':'')+'</td></tr>'}).join('');
-    var pend=calc.pend.length?'<tr><td></td><td colspan="8" style="color:#dc2626"><b>'+calc.pend.length+' caso(s) especial(es) sin decidir: no incluidos en el total.</b></td></tr>':'';
+      return '<tr data-as="'+esc(o.n)+'"><td style="text-align:center">'+(i+1)+'</td><td><b>'+esc(nc(o.n))+'</b></td><td class="c1" style="text-align:center">'+o.CRC+'</td><td class="c2" style="text-align:center">'+o.C+'</td><td class="c3" style="text-align:center">'+o.FRC+'</td><td class="c4" style="text-align:center">'+o.F+'</td><td class="c5" style="text-align:center">'+(o.REC||0)+'</td><td style="text-align:center;font-weight:800">'+(o.CRC+o.C+o.FRC+o.F+o.espN+(o.REC||0))+'</td><td class="num"><b>'+pesos(o.tot)+'</b></td><td class="obs"><textarea class="ot" placeholder="Observaciones">'+esc(ob)+'</textarea><div class="obsp">'+esc(ob)+'</div>'+(o.auto.length?'<div class="auto">'+o.auto.map(esc).join('<br>')+'</div>':'')+'</td></tr>'}).join('');
+    var pend=calc.pend.length?'<tr><td></td><td colspan="9" style="color:#dc2626"><b>'+calc.pend.length+' caso(s) especial(es) sin decidir: no incluidos en el total.</b></td></tr>':'';
     $('informe').innerHTML='<div class="tt">INFORME DE BONIFICACIONES – '+MESES[mes-1]+' '+anio+'</div>'+
       '<div class="st">PROTECT MOTOS &nbsp;–&nbsp; Pago de Comisiones a Asesores</div>'+
       '<div class="ln"><span><b>Mes:</b> '+MESES[mes-1]+' / '+anio+'</span><span>Elaborado por: <u>&nbsp;&nbsp;'+esc($('elab').value)+'&nbsp;&nbsp;</u></span></div>'+
       '<div class="tar">Tarifas: PM+RC Contado $40.000 | PM Contado $25.000 | PM+RC Financiado $15.000 | PM Financiado $10.000</div>'+
-      '<table><thead><tr><th rowspan="2" style="width:34px">#</th><th rowspan="2">NOMBRE DEL ASESOR</th><th colspan="4">CANTIDAD DE PÓLIZAS VENDIDAS</th><th rowspan="2">TOTAL<br>CONTRATOS</th><th rowspan="2">TOTAL COMISIÓN ($COP)</th><th rowspan="2">OBSERVACIONES</th></tr>'+
-      '<tr><th class="h1">PM + RC<br>Contado<br>$40.000</th><th class="h2">PM<br>Contado<br>$25.000</th><th class="h3">PM + RC<br>Financiado<br>$15.000</th><th class="h4">PM<br>Financiado<br>$10.000</th></tr></thead><tbody>'+cuerpo+pend+
-      '<tr class="tot"><td colspan="2">TOTAL A PAGAR</td><td>'+T.CRC+'</td><td>'+T.C+'</td><td>'+T.FRC+'</td><td>'+T.F+'</td><td>'+T.n+'</td><td>'+pesos(T.tot)+'</td><td></td></tr></tbody></table>'+
+      '<table><thead><tr><th rowspan="2" style="width:34px">#</th><th rowspan="2">NOMBRE DEL ASESOR</th><th colspan="5">CANTIDAD DE PÓLIZAS VENDIDAS</th><th rowspan="2">TOTAL<br>CONTRATOS</th><th rowspan="2">TOTAL COMISIÓN ($COP)</th><th rowspan="2">OBSERVACIONES</th></tr>'+
+      '<tr><th class="h1">PM + RC<br>Contado<br>$40.000</th><th class="h2">PM<br>Contado<br>$25.000</th><th class="h3">PM + RC<br>Financiado<br>$15.000</th><th class="h4">PM<br>Financiado<br>$10.000</th><th class="h5">Recuperación<br>RC + AP $20.000<br>RC o AP $10.000</th></tr></thead><tbody>'+cuerpo+pend+
+      '<tr class="tot"><td colspan="2">TOTAL A PAGAR</td><td>'+T.CRC+'</td><td>'+T.C+'</td><td>'+T.FRC+'</td><td>'+T.F+'</td><td>'+(T.REC||0)+'</td><td>'+T.n+'</td><td>'+pesos(T.tot)+'</td><td></td></tr></tbody></table>'+
       '<div class="firmas"><div>Elaboró<br><b>'+esc($('elab').value)+'</b></div><div>Aprobó (Gerencia)</div><div>Recibido – Contabilidad</div></div>';
     calc.T=T;
     // detalle
@@ -376,11 +381,12 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
   function csv(filas){return '﻿'+filas.map(function(r){return r.map(function(v){v=v==null?'':String(v);return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')}).join('\r\n')}
   function bajar(nombre,texto){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'text/csv;charset=utf-8'}));a.download=nombre;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
   var mk=function(){return anio+'-'+('0'+mes).slice(-2)};
-  function resG(){var f=[['INFORME DE BONIFICACIONES – '+MESES[mes-1]+' '+anio],['Elaborado por',$('elab').value],['Tarifas','PM+RC Contado $40.000 | PM Contado $25.000 | PM+RC Financiado $15.000 | PM Financiado $10.000'],[],['#','Asesor','PM + RC Contado','PM Contado','PM + RC Financiado','PM Financiado','Casos especiales pagados','Total contratos','Total comisión (COP)','Observaciones']];
-    calc.lista.forEach(function(o,i){f.push([i+1,nc(o.n),o.CRC,o.C,o.FRC,o.F,o.esp,o.CRC+o.C+o.FRC+o.F+o.espN,o.tot,((cfg['obs:'+mk()+':'+o.n]||'')+' '+o.auto.join(' | ')).trim()])});
-    f.push(['','TOTAL A PAGAR',calc.T.CRC,calc.T.C,calc.T.FRC,calc.T.F,'',calc.T.n,calc.T.tot,'']);return f}
+  function resG(){var f=[['INFORME DE BONIFICACIONES – '+MESES[mes-1]+' '+anio],['Elaborado por',$('elab').value],['Tarifas','PM+RC Contado $40.000 | PM Contado $25.000 | PM+RC Financiado $15.000 | PM Financiado $10.000'],[],['#','Asesor','PM + RC Contado','PM Contado','PM + RC Financiado','PM Financiado','Recuperación (ventas)','Casos especiales pagados','Total contratos','Total comisión (COP)','Observaciones']];
+    calc.lista.forEach(function(o,i){f.push([i+1,nc(o.n),o.CRC,o.C,o.FRC,o.F,o.REC||0,o.esp,o.CRC+o.C+o.FRC+o.F+o.espN+(o.REC||0),o.tot,((cfg['obs:'+mk()+':'+o.n]||'')+' '+o.auto.join(' | ')).trim()])});
+    f.push(['','TOTAL A PAGAR',calc.T.CRC,calc.T.C,calc.T.FRC,calc.T.F,calc.T.REC||0,'',calc.T.n,calc.T.tot,'']);return f}
   function detG(){var f=[['Asesor','Cliente','Cédula','N° contrato','Placa','Forma de pago','RC','AP','Tipo','Comisión en la hoja (col. S)','Comisión a pagar','Nota']];
-    calc.filas.slice().sort(function(a,b){return a.as<b.as?-1:a.as>b.as?1:0}).forEach(function(r){var x=r.x;f.push([nc(r.as),x.cliente,x.cedula,x.contrato,x.placa,x.forma,x.rc,x.ap,tipoTxt(r),x.comision||'',r.pagar,r.dif?'La hoja dice distinto; se paga la tarifa':r.nota])});return f}
+    calc.filas.slice().sort(function(a,b){return a.as<b.as?-1:a.as>b.as?1:0}).forEach(function(r){var x=r.x;f.push([nc(r.as),x.cliente,x.cedula,x.contrato,x.placa,x.forma,x.rc,x.ap,tipoTxt(r),x.comision||'',r.pagar,r.dif?'La hoja dice distinto; se paga la tarifa':r.nota])});
+    (calc.filasR||[]).filter(function(v){return v.as!=='KELLI'}).forEach(function(v){f.push([nc(v.as),v.cli,'','','','','','','','Recuperación: '+v.prod,'',v.pay,'Venta de Recuperación de clientes del '+v.fecha])});return f}
   $('bRes').addEventListener('click',function(){bajar('comisiones_'+mk()+'_resumen.csv',csv(resG()))});
   $('bDet').addEventListener('click',function(){bajar('comisiones_'+mk()+'_detalle.csv',csv(detG()))});
   $('bPdf').addEventListener('click',function(){
@@ -433,7 +439,8 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
       if(/cancel|anulad/i.test(x.estado||'')){K.canc++;return}
       if(x.forma!=='CONTADO'&&x.forma!=='FINANCIADO'){K.warn.push('OMS: '+x.cliente+' sin forma de pago reconocida (no se cuenta).');K.det.push({o:'Clientes OMS',cli:x.cliente,veh:x.placa,tipo:x.forma||'—',est:x.estado,v:null,nota:'Sin forma de pago: no se cuenta'});return}
       var v=T_OMS[x.forma];K.oms[x.forma==='CONTADO'?'C':'F']++;K.oms.tot+=v;K.det.push({o:'Clientes OMS',cli:x.cliente,veh:x.placa,tipo:x.forma==='CONTADO'?'Contado':'Financiado',est:x.estado,v:v,nota:''})});
-    K.total=K.prot.tot+K.oms.tot;return K}
+    K.rec={n:0,tot:0};(calc.filasR||[]).forEach(function(v){if(v.as!=='KELLI')return;K.rec.n++;K.rec.tot+=v.pay;K.det.push({o:'Recuperación',cli:v.cli,veh:'',tipo:v.prod,est:'Recuperado',v:v.pay,nota:'Venta de Recuperación de clientes'})});
+    K.total=K.prot.tot+K.oms.tot+K.rec.tot;return K}
   function pintarKelli(){
     if(!calc)return;var K=calc.K=ventasKelli(),mkk=mk(),cant=function(n){return '<td style="text-align:center">'+n+'</td>'},fila=function(c,n,u,t){return '<tr><td>'+c+'</td>'+cant(n)+'<td class="num">'+pesos(u)+'</td><td class="num"><b>'+pesos(t)+'</b></td></tr>'};
     var avisos=[];
@@ -450,13 +457,14 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
       '<tr class="sec"><td colspan="4">PROTECT</td></tr>'+fila('PM + RC contado',K.prot.CRC,40000,K.prot.CRC*40000)+fila('PM contado',K.prot.C,25000,K.prot.C*25000)+fila('PM + RC financiado',K.prot.FRC,15000,K.prot.FRC*15000)+fila('PM financiado',K.prot.F,10000,K.prot.F*10000)+
       (K.prot.esp?'<tr><td>Casos especiales pagados</td>'+cant('—')+'<td></td><td class="num"><b>'+pesos(K.prot.esp)+'</b></td></tr>':'')+
       '<tr class="sec"><td colspan="4">CLIENTES OMS</td></tr>'+fila('Pólizas OMS de contado',K.oms.C,40000,K.oms.C*40000)+fila('Pólizas OMS financiadas',K.oms.F,15000,K.oms.F*15000)+
+      (K.rec.n?'<tr class="sec"><td colspan="4">RECUPERACIÓN DE CLIENTES</td></tr><tr><td>Ventas de recuperación (RC + AP $20.000 · solo RC o solo AP $10.000)</td>'+cant(K.rec.n)+'<td></td><td class="num"><b>'+pesos(K.rec.tot)+'</b></td></tr>':'')+
       '<tr class="tot"><td colspan="3">TOTAL A PAGAR</td><td class="num">'+pesos(K.total)+'</td></tr></tbody></table>'+
       '<div class="firmas"><div>Elaboró<br><b>'+esc($('elab').value)+'</b></div><div>Aprobó (Gerencia)</div><div>Recibido – Contabilidad</div></div>';
     $('detK').innerHTML=K.det.map(function(d){return '<tr><td>'+d.o+'</td><td>'+esc(d.cli)+'</td><td>'+esc(d.veh)+'</td><td>'+esc(d.tipo)+'</td><td>'+esc(d.est)+'</td><td class="num">'+(d.v===null?'<span style="color:#dc2626">sin definir</span>':'<b>'+pesos(d.v)+'</b>')+'</td><td>'+esc(d.nota)+'</td></tr>'}).join('')||'<tr><td colspan="7" style="color:#6b7280">Kelli no tiene ventas en este período.</td></tr>';
   }
   function resK(){var K=calc.K;return [['INFORME DE BONIFICACIONES – KELLI – '+MESES[mes-1]+' '+anio],['Elaborado por',$('elab').value],[],['Origen','Concepto','Cantidad','Valor unitario','Subtotal (COP)'],
     ['Protect','PM + RC contado',K.prot.CRC,40000,K.prot.CRC*40000],['Protect','PM contado',K.prot.C,25000,K.prot.C*25000],['Protect','PM + RC financiado',K.prot.FRC,15000,K.prot.FRC*15000],['Protect','PM financiado',K.prot.F,10000,K.prot.F*10000],['Protect','Casos especiales pagados','','',K.prot.esp],
-    ['Clientes OMS','Contado',K.oms.C,40000,K.oms.C*40000],['Clientes OMS','Financiado',K.oms.F,15000,K.oms.F*15000],['','TOTAL A PAGAR','','',K.total]]}
+    ['Clientes OMS','Contado',K.oms.C,40000,K.oms.C*40000],['Clientes OMS','Financiado',K.oms.F,15000,K.oms.F*15000],['Recuperación','Ventas de recuperación',K.rec.n,'',K.rec.tot],['','TOTAL A PAGAR','','',K.total]]}
   function detK(){var f=[['Origen','Cliente','Placa / Vehículo','Tipo','Estado','Comisión','Nota']];calc.K.det.forEach(function(d){f.push([d.o,d.cli,d.veh,d.tipo,d.est,d.v===null?'':d.v,d.nota])});return f}
   $('kRes').addEventListener('click',function(){bajar('comisiones_kelli_'+mk()+'_resumen.csv',csv(resK()))});
   $('kDet').addEventListener('click',function(){bajar('comisiones_kelli_'+mk()+'_detalle.csv',csv(detK()))});
@@ -522,6 +530,7 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
       if(!esKelli(x.asesor)||!String(x.cliente||'').trim()||/cancel|anulad/i.test(x.estado||''))return;
       var r=mesAnio({mes:'',anio:'',fechaFirmaISO:x.fechaFirmaISO});if(!r.m||!r.a||(ay&&r.a!==ay))return;
       if(x.forma!=='CONTADO'&&x.forma!=='FINANCIADO')return;var col=ay?r.m:r.a,c=KO[col]=KO[col]||{C:0,F:0,tot:0};c[x.forma==='CONTADO'?'C':'F']++;c.tot+=T_OMS[x.forma];cols[col]=1});
+    RECV.forEach(function(v){if(ay&&v.y!==ay)return;var col=ay?v.m:v.y;if(v.as==='KELLI')acc(KP,col,null,v.pay,true);else acc(G[v.as]=G[v.as]||{},col,null,v.pay,true)});
     var cl=ay?[1,2,3,4,5,6,7,8,9,10,11,12]:Object.keys(cols).map(Number).sort();
     return {ay:ay,G:G,KP:KP,KO:KO,cols:cl,pend:pend,sin:sin,canc:canc}
   }
@@ -587,10 +596,11 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
     (EXTRA.oms.lista||[]).forEach(function(x){
       if(!esKelli(x.asesor)||!String(x.cliente||'').trim()||/cancel|anulad/i.test(x.estado||'')||!T_OMS[x.forma])return;
       var d=x.fechaFirmaISO;if(!d||!/^\d{4}-\d{2}/.test(d))return;out.push({y:+d.slice(0,4),m:+d.slice(5,7),as:'KELLI',pay:T_OMS[x.forma],v:(+x.valorProtect||0),t:x.forma==='CONTADO'?'OMSC':'OMSF'})});
+    RECV.forEach(function(v){out.push({y:v.y,m:v.m,as:v.as,pay:v.pay,v:0,t:'REC'})});
     return {recs:out,pend:pend}}
 
   function pintarResExtra(Fs){
-    var NOMT={CRC:'PM + RC contado',C:'PM contado',FRC:'PM + RC financiado',F:'PM financiado',OMSC:'OMS contado (Kelli)',OMSF:'OMS financiado (Kelli)',ESP:'Casos especiales'},T=Fs.reduce(function(a,r){return a+r.pay},0);
+    var NOMT={CRC:'PM + RC contado',C:'PM contado',FRC:'PM + RC financiado',F:'PM financiado',OMSC:'OMS contado (Kelli)',OMSF:'OMS financiado (Kelli)',ESP:'Casos especiales',REC:'Recuperación (RC / AP)'},T=Fs.reduce(function(a,r){return a+r.pay},0);
     var tp={};Fs.forEach(function(r){var o=tp[r.t]=tp[r.t]||{n:0,v:0};o.n++;o.v+=r.pay});
     var lt=Object.keys(tp).map(function(k){return [k,tp[k]]}).sort(function(a,b){return b[1].v-a[1].v}),mx=lt.length?lt[0][1].v:1;
     $('rTipoS').textContent=T?'Cuánto se paga por cada tipo de póliza (pesos colombianos, COP).':'Sin datos en el período.';
@@ -664,6 +674,7 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
 })();
 </script>
 <script src="../assets/asesores.js"></script>
+<script src="../assets/recup_core.js"></script>
 <script src="../assets/tema_modulo.js"></script>
 <script src="../assets/corporativo.js"></script>
 </body>
