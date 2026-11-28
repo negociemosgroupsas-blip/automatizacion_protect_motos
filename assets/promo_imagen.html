@@ -45,8 +45,8 @@
   .cinta{position:absolute;top:1058px;left:0;right:0;display:flex;justify-content:center}
   .cinta div{background:linear-gradient(90deg,var(--ac3),var(--ac),var(--ac3));color:var(--txac);font-family:'Montserrat',sans-serif;font-weight:800;font-size:31px;letter-spacing:1.5px;text-transform:uppercase;padding:19px 46px;border-radius:999px;box-shadow:0 14px 36px rgba(0,0,0,.45);display:flex;align-items:center;gap:16px}
   .vig{position:absolute;top:1144px;left:0;right:0;text-align:center;font-weight:700;font-size:27px;letter-spacing:3px;text-transform:uppercase;color:var(--ac);display:none}
-  .conf{position:absolute;top:1150px;left:0;right:0;text-align:center;font-size:27px;color:var(--suave);display:none}
-  .conf b{color:#fff}
+  .conf{position:absolute;top:1152px;left:0;right:0;text-align:center;font-size:31px;color:#fff;display:none}
+  .conf b{color:var(--ac)}
   /* llamado */
   .cta{position:absolute;top:1214px;left:100px;right:100px;height:104px;border-radius:999px;background:#fff;color:var(--txac);display:flex;align-items:center;justify-content:center;gap:20px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
   .cta svg{flex:none;width:58px;height:58px}
@@ -101,7 +101,7 @@
   var hasta=q.get('hasta')||'',vig=document.getElementById('vig'),conf=document.getElementById('conf');
   var lineas=[];
   if(/^\d{4}-\d{2}-\d{2}$/.test(hasta)){var p=hasta.split('-');vig.textContent='Solo hasta el '+Number(p[2])+' de '+MES[Number(p[1])-1];vig.style.display='block';lineas.push('vig')}
-  var c=[];if(q.get('confianza'))c.push(q.get('confianza'));if(num(q.get('clientes'),0))c.push('Más de <b>'+fmt(num(q.get('clientes'),0))+'</b> motos protegidas');
+  var c=[];var cf=q.has('confianza')?q.get('confianza'):'Respaldado por Seguros Mundial';if(cf)c.push(cf.replace('Seguros Mundial','<b>Seguros Mundial</b>'));if(num(q.get('clientes'),0))c.push('Más de <b>'+fmt(num(q.get('clientes'),0))+'</b> motos protegidas');
   if(c.length){conf.innerHTML=c.join('  ·  ');conf.style.display='block';if(lineas.length){conf.style.top='1184px'}}
   var cta=document.getElementById('cta');if(lineas.length&&c.length){cta.style.top='1240px';cta.style.height='94px'}else if(lineas.length||c.length){cta.style.top='1226px'}
   var wa=q.get('wa');if(wa){var d=String(wa).replace(/\D/g,'');var el=document.getElementById('wa');el.textContent='WhatsApp '+d.replace(/(\d{3})(\d{3})(\d{4})$/,'$1 $2 $3');el.style.display='block'}
