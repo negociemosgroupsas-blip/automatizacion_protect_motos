@@ -48,16 +48,16 @@
   .antes{position:absolute;top:-26px;right:42px;background:#fff;color:var(--txac);border-radius:999px;padding:10px 26px;font-weight:700;font-size:27px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
   .antes s{color:#b91c1c;font-weight:800}
   /* beneficios */
-  .ben{position:absolute;top:1018px;left:90px;right:90px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .ben{position:absolute;top:1126px;left:90px;right:90px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
   .it{display:flex;align-items:center;gap:20px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.18);border-radius:28px;padding:22px 24px}
   .it svg{flex:none;width:76px;height:76px}
   .it b{display:block;font-family:'Montserrat',sans-serif;font-weight:800;font-size:29px;line-height:1.1;color:#fff}
   .it span{display:block;font-size:22px;line-height:1.25;color:var(--suave2);margin-top:6px}
   /* cinta de vigencia y llamado */
-  .cinta{position:absolute;top:1170px;left:0;right:0;display:flex;justify-content:center}
-  .cinta div{background:linear-gradient(90deg,var(--ac3),var(--ac),var(--ac3));color:var(--txac);font-family:'Montserrat',sans-serif;font-weight:800;font-size:30px;letter-spacing:1.5px;text-transform:uppercase;padding:18px 46px;border-radius:999px;box-shadow:0 14px 36px rgba(0,0,0,.45)}
-  .vig{position:absolute;top:1252px;left:0;right:0;text-align:center;font-weight:700;font-size:25px;letter-spacing:3px;text-transform:uppercase;color:var(--ac)}
-  .cta{position:absolute;top:1268px;left:0;right:0;text-align:center;font-size:26px;color:var(--suave);letter-spacing:.5px}
+  .cinta{position:absolute;top:1006px;left:0;right:0;display:flex;justify-content:center}
+  .cinta div{background:linear-gradient(90deg,var(--ac3),var(--ac),var(--ac3));color:var(--txac);font-family:'Montserrat',sans-serif;font-weight:800;font-size:33px;letter-spacing:1.5px;text-transform:uppercase;padding:20px 50px;display:flex;align-items:center;gap:18px;border-radius:999px;box-shadow:0 14px 36px rgba(0,0,0,.45)}
+  .vig{position:absolute;top:1262px;left:0;right:0;text-align:center;font-weight:700;font-size:25px;letter-spacing:3px;text-transform:uppercase;color:var(--ac)}
+  .cta{position:absolute;top:1296px;left:0;right:0;text-align:center;font-size:26px;color:var(--suave);letter-spacing:.5px}
   .cta b{color:var(--ac)}
 </style>
 </head>
@@ -89,7 +89,7 @@
     </div>
   </div>
 
-  <div class="cinta"><div id="cinta">Promoción válida por tiempo limitado</div></div>
+  <div class="cinta"><div><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span id="cinta">Promoción válida por tiempo limitado</span></div></div>
   <div class="vig" id="vig"></div>
   <div class="cta">Responde este mensaje con un <b>SÍ</b> y te la activamos hoy</div>
 
@@ -106,7 +106,7 @@
   document.getElementById('cifra').innerHTML='<small>$</small>'+fmt(precio);
   if(antes>precio){document.getElementById('antes').style.display='';document.getElementById('antesV').textContent='$'+fmt(antes)}
   var pal=nombre.split(' ');if(pal.length>1){document.getElementById('t1').textContent=pal.slice(0,-1).join(' ');document.getElementById('t2').textContent=pal[pal.length-1]}else{document.getElementById('t1').textContent='';document.getElementById('t2').textContent=nombre}
-  if(/^\d{4}-\d{2}-\d{2}$/.test(hasta)){var p=hasta.split('-');document.getElementById('vig').textContent='Hasta el '+Number(p[2])+' de '+MES[Number(p[1])-1];document.querySelector('.cta').style.top='1296px'}
+  if(/^\d{4}-\d{2}-\d{2}$/.test(hasta)){var p=hasta.split('-');document.getElementById('vig').textContent='Hasta el '+Number(p[2])+' de '+MES[Number(p[1])-1];document.querySelector('.cta').style.top='1306px';document.querySelector('.vig').style.top='1262px'}
 })();
 </script>
 </body>
