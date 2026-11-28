@@ -36,7 +36,7 @@ conectores/
 ```
 
 ## Menú (organizado por tarea)
-**Inicio** · **Operación**: Contratos, Cotizador, Cobros, Cobros y precobros, Valor cobrado a Dugo Motos (antes Conciliación), Cruce semanal ERP, Verificación bancaria · **Seguros**: Clientes OMS, SOAT ·
+**Inicio** · **Operación**: Contratos, Cotizador, Cobro a clientes (antes Cobros), Precobro del proveedor (antes Cobros y precobros), Valor cobrado a Dugo Motos (antes Conciliación), Cruce semanal ERP, Verificación bancaria · **Seguros**: Clientes OMS, SOAT ·
 **Gestión**: Comisiones · **Sistema**: Conexiones.
 
 ## Inicio = panel gerencial
