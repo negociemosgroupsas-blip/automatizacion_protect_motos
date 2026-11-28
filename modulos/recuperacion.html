@@ -210,7 +210,7 @@
   function diasPromo(){var p=promo();return p.hasta?diasEntre(HOY,p.hasta):null}
   function precioTxt(){var p=promo(),n=num(p.precio);return n?pesos(n):'un precio especial'}
   function antesTxt(){var p=promo(),n=num(p.precio),a=num(p.normal);return a>n&&n?' (antes '+pesos(a)+')':''}
-  function vigTxt(){var p=promo();return p.hasta?'Vigente hasta el '+fechaLarga(p.hasta)+'.':''}
+  function vigTxt(){var p=promo();return 'Promoción válida por tiempo limitado'+(p.hasta?': vigente hasta el '+fechaLarga(p.hasta):'')+'.'}
   function textoMsg(o){
     var t=plantilla(o.motivo||'General'),por='Kelli';
     return t.replace(/\{nombre\}/g,bonito(String(o.cliente||'').split(/\s+/)[0]||'cliente')).replace(/\{placa\}/g,o.placa||'').replace(/\{asesor\}/g,por).replace(/\{oferta\}/g,oferta()).replace(/\{promo\}/g,promo().nombre).replace(/\{precio\}/g,precioTxt()).replace(/\{antes\}/g,antesTxt()).replace(/\{vigencia\}/g,vigTxt());
