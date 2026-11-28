@@ -1771,7 +1771,7 @@
   document.addEventListener('pm-cobros',function(){try{cargarMundialAl()}catch(e){}});setTimeout(function(){try{cargarMundialAl()}catch(e){}},3000);setInterval(function(){try{if(!document.hidden)cargarMundialAl()}catch(e){}},60000);
   window.pintarGerencia=pintarGerencia;
   document.addEventListener('pm-cobros',function(){try{pintarGerencia()}catch(e){}});
-  function normAses(a){return String(a==null?'':a).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toUpperCase()}
+  function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toUpperCase();return (window.PM_ALIAS&&window.PM_ALIAS[x])||x}
   window.normAses=normAses;
   function mesAnio(x){
     var m=numMes(x.mes),a=numAnio(x.anio),r=false,tx=String(x.mes||''),q;
@@ -2603,6 +2603,7 @@
   /* El módulo Contratos nombra sus PDF con el título de la página: lo recibimos y lo ponemos mientras se imprime */
   (function(){var base=null;window.addEventListener('message',function(ev){var d=ev.data;if(!d||typeof d!=='object'||!('pmTitulo' in d))return;if(typeof d.pmTitulo==='string'&&d.pmTitulo){if(base===null)base=document.title;document.title=d.pmTitulo}else if(base!==null){document.title=base;base=null}})})();
 </script>
+<script src="assets/asesores.js"></script>
 <script src="assets/dashboard.js"></script>
 <script src="assets/corporativo.js"></script>
 </body>

@@ -25,7 +25,10 @@
     'JULIAN':'Julián Santiago Varón Pacheco'
   };
   function k(a){return String(a==null?'':a).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim().toUpperCase()}
-  window.PM_ASESORES=N;
+  /* Dos formas de escribir al MISMO asesor: se cuentan juntas (la de la izquierda pasa a la de la derecha) */
+  var ALIAS={'LUIS':'LUIS MIGUEL','NATALIA':'NATALIA ALVAREZ'};
+  window.PM_ASESORES=N;window.PM_ALIAS=ALIAS;
+  window.pmAsesorBase=function(a){var x=k(a);return ALIAS[x]||x};
   /* nombre completo en MAYÚSCULAS (como sale en los informes); si no está en la lista deja el que trae la hoja */
   window.pmNombreAsesor=function(a){var n=N[k(a)];return n?n.toUpperCase():String(a==null?'':a)};
 })();

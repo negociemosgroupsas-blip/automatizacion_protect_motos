@@ -194,7 +194,7 @@
 </main>
 
 <script>
-function normAses(a){return String(a==null?'':a).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toUpperCase()}
+function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toUpperCase();return (window.PM_ALIAS&&window.PM_ALIAS[x])||x}
 (function(){
   var TARIFAS={CRC:40000,C:25000,FRC:15000,F:10000};
   var NOM={CRC:'PM + RC contado',C:'PM contado',FRC:'PM + RC financiado',F:'PM financiado'};
