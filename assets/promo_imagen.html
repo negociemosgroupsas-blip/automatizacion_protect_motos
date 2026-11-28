@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Imagen de la promoción · Protect Motos</title>
+<!-- Imagen de 1080 x 1350 para enviar por WhatsApp. Se cambia el precio y la fecha en la dirección:
+     promo_imagen.html?precio=290000&antes=349000&hasta=2026-12-15&nombre=Vuelve%20a%20protegerte  -->
+<style>
+  @font-face{font-family:'Lato';font-weight:400;src:url(fonts/lato-400-latin.woff2) format('woff2')}
+  @font-face{font-family:'Lato';font-weight:700;src:url(fonts/lato-700-latin.woff2) format('woff2')}
+  @font-face{font-family:'Montserrat';font-weight:700;src:url(fonts/montserrat-700-latin.woff2) format('woff2')}
+  @font-face{font-family:'Montserrat';font-weight:800;src:url(fonts/montserrat-800-latin.woff2) format('woff2')}
+</style>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#0a1430}
+  body{width:1080px;height:1350px;overflow:hidden;font-family:'Lato',system-ui,sans-serif;color:#fff}
+  .lienzo{position:relative;width:1080px;height:1350px;overflow:hidden;background:
+    radial-gradient(900px 620px at 50% 46%,rgba(253,195,62,.20),rgba(253,195,62,0) 62%),
+    radial-gradient(700px 500px at 100% 0%,rgba(58,91,169,.45),rgba(58,91,169,0) 70%),
+    linear-gradient(165deg,#0b1b45 0%,#061136 55%,#030a24 100%)}
+  /* franjas diagonales doradas */
+  .franja{position:absolute;left:-200px;width:1600px;height:3px;background:linear-gradient(90deg,rgba(253,195,62,0),rgba(253,195,62,.8),rgba(253,195,62,0));transform:rotate(-18deg)}
+  .f1{top:150px;opacity:.35} .f2{top:170px;opacity:.18} .f3{top:1230px;opacity:.0} .f4{top:1250px;opacity:.0}
+  .escudo{position:absolute;right:-120px;top:360px;width:640px;opacity:.06}
+  .marca{position:absolute;top:54px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:20px}
+  .logo{width:132px;height:132px;background:#fff;border-radius:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 40px rgba(0,0,0,.45),0 0 0 4px rgba(253,195,62,.9)}
+  .logo img{width:104px;height:auto}
+  .ojo{font-weight:700;font-size:25px;letter-spacing:6px;text-transform:uppercase;color:#fdc33e}
+  .titulo{position:absolute;top:286px;left:0;right:0;text-align:center;font-family:'Montserrat',sans-serif;font-weight:800;line-height:.98}
+  .titulo .a{display:block;font-size:76px;letter-spacing:6px;color:#fff}
+  .titulo .b{display:block;font-size:132px;letter-spacing:1px;margin-top:6px;background:linear-gradient(180deg,#ffe28a,#fdc33e 55%,#d6a417);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 24px rgba(253,195,62,.35))}
+  .sub{position:absolute;top:548px;left:90px;right:90px;text-align:center;font-size:35px;line-height:1.3;color:#dbe4ff}
+  .sub b{color:#fff}
+  /* tarjeta del precio */
+  .precio{position:absolute;top:690px;left:120px;right:120px;height:290px;border-radius:44px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:2px solid rgba(253,195,62,.75);box-shadow:0 30px 70px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .solo{font-weight:700;font-size:34px;letter-spacing:10px;color:#dbe4ff;text-transform:uppercase}
+  .cifra{font-family:'Montserrat',sans-serif;font-weight:800;font-size:164px;line-height:1;margin:4px 0 0;color:#fdc33e;text-shadow:0 10px 34px rgba(253,195,62,.45);letter-spacing:-2px}
+  .cifra small{font-size:84px;vertical-align:top;margin-right:6px;position:relative;top:18px}
+  .todo{font-weight:700;font-size:35px;color:#fff;margin-top:2px}
+  .antes{position:absolute;top:-26px;right:42px;background:#fff;color:#13223f;border-radius:999px;padding:10px 26px;font-weight:700;font-size:27px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+  .antes s{color:#b91c1c;font-weight:800}
+  /* beneficios */
+  .ben{position:absolute;top:1018px;left:90px;right:90px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .it{display:flex;align-items:center;gap:20px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.18);border-radius:28px;padding:22px 24px}
+  .it svg{flex:none;width:76px;height:76px}
+  .it b{display:block;font-family:'Montserrat',sans-serif;font-weight:800;font-size:29px;line-height:1.1;color:#fff}
+  .it span{display:block;font-size:22px;line-height:1.25;color:#c9d6ff;margin-top:6px}
+  /* cinta de vigencia y llamado */
+  .cinta{position:absolute;top:1170px;left:0;right:0;display:flex;justify-content:center}
+  .cinta div{background:linear-gradient(90deg,#d6a417,#fdc33e,#d6a417);color:#13223f;font-family:'Montserrat',sans-serif;font-weight:800;font-size:30px;letter-spacing:1.5px;text-transform:uppercase;padding:18px 46px;border-radius:999px;box-shadow:0 14px 36px rgba(0,0,0,.45)}
+  .vig{position:absolute;top:1252px;left:0;right:0;text-align:center;font-weight:700;font-size:25px;letter-spacing:3px;text-transform:uppercase;color:#fdc33e}
+  .cta{position:absolute;top:1268px;left:0;right:0;text-align:center;font-size:26px;color:#dbe4ff;letter-spacing:.5px}
+  .cta b{color:#fdc33e}
+</style>
+</head>
+<body>
+<div class="lienzo">
+  <div class="franja f1"></div><div class="franja f2"></div><div class="franja f3"></div><div class="franja f4"></div>
+  <svg class="escudo" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width=".5"><path d="M12 2l8 3v6c0 5.2-3.4 8.7-8 10-4.6-1.3-8-4.8-8-10V5z"/><path d="M8.5 12l2.4 2.4 4.6-4.8"/></svg>
+
+  <div class="marca"><div class="logo"><img src="logo.png" alt="Protect Motos"></div><div class="ojo" id="ojo">Oportunidad para clientes Protect Motos</div></div>
+
+  <div class="titulo"><span class="a" id="t1">VUELVE A</span><span class="b" id="t2">PROTEGERTE</span></div>
+  <div class="sub">Tu moto <b>cubierta todo el año</b> con<br><b>Responsabilidad Civil y Asistencias</b></div>
+
+  <div class="precio">
+    <div class="antes" id="antes" style="display:none">Antes <s id="antesV"></s></div>
+    <div class="solo">Solo</div>
+    <div class="cifra" id="cifra"><small>$</small>290.000</div>
+    <div class="todo">por TODO el año</div>
+  </div>
+
+  <div class="ben">
+    <div class="it">
+      <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" fill="#fdc33e"/><path d="M32 12l15 5.5v10.5c0 10-6.2 16.4-15 19-8.8-2.6-15-9-15-19V17.5z" stroke="#13223f" stroke-width="3.4" stroke-linejoin="round"/><path d="M25 31l5 5 10-10.5" stroke="#13223f" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><b>RC</b><span>Responsabilidad Civil</span></div>
+    </div>
+    <div class="it">
+      <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" fill="#fdc33e"/><path d="M18 36v-4a14 14 0 0 1 28 0v4" stroke="#13223f" stroke-width="3.4" stroke-linecap="round"/><rect x="14" y="34" width="8" height="12" rx="3" fill="#13223f"/><rect x="42" y="34" width="8" height="12" rx="3" fill="#13223f"/><path d="M46 46c0 4-4 6-9 6" stroke="#13223f" stroke-width="3.4" stroke-linecap="round"/></svg>
+      <div><b>AP</b><span>Asistencias para su moto</span></div>
+    </div>
+  </div>
+
+  <div class="cinta"><div id="cinta">Promoción válida por tiempo limitado</div></div>
+  <div class="vig" id="vig"></div>
+  <div class="cta">Responde este mensaje con un <b>SÍ</b> y te la activamos hoy</div>
+
+
+</div>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search),
+      num=function(v,d){var n=String(v==null?'':v).replace(/\D/g,'');return n?Number(n):d},
+      fmt=function(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')},
+      MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var precio=num(q.get('precio'),290000),antes=num(q.get('antes'),0),hasta=q.get('hasta')||'',nombre=(q.get('nombre')||'Vuelve a protegerte').trim().toUpperCase();
+  document.getElementById('cifra').innerHTML='<small>$</small>'+fmt(precio);
+  if(antes>precio){document.getElementById('antes').style.display='';document.getElementById('antesV').textContent='$'+fmt(antes)}
+  var pal=nombre.split(' ');if(pal.length>1){document.getElementById('t1').textContent=pal.slice(0,-1).join(' ');document.getElementById('t2').textContent=pal[pal.length-1]}else{document.getElementById('t1').textContent='';document.getElementById('t2').textContent=nombre}
+  if(/^\d{4}-\d{2}-\d{2}$/.test(hasta)){var p=hasta.split('-');document.getElementById('vig').textContent='Hasta el '+Number(p[2])+' de '+MES[Number(p[1])-1];document.querySelector('.cta').style.top='1296px'}
+})();
+</script>
+</body>
+</html>

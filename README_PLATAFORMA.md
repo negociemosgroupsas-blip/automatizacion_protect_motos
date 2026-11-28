@@ -120,5 +120,7 @@ Botón del grupo **Gestión** (`modulos/recuperacion.html`): clientes cancelados
 
 **Número errado:** el cliente no se descarta. Pasa a «Teléfono por corregir» (debajo de Mi lista de hoy) con los otros números que aparecen en la hoja, un campo para el número correcto y una descarga para corregirlo en Protect; al guardar un número nuevo vuelve a la lista (gestión tipo `telefono` en Recuperacion_Gestiones).
 
+**Imagen de la promoción:** `assets/promo_imagen.html` genera la imagen de 1080 x 1350 para WhatsApp («Promoción válida por tiempo limitado»). Para otro precio o fecha se abre con `promo_imagen.html?precio=290000&antes=349000&hasta=2026-12-15`.
+
 ## Dashboard
 Botón **Dashboard** del menú (debajo de Inicio): tablero con un tipo de gráfica distinto según el dato (columnas apiladas, áreas, columnas + línea, palitos, escalera, aro, medidor, barras), con título y total en cada tarjeta (`assets/dashboard.js`). Los valores van en pesos completos (ej. $ 24.000.000). No toca el Inicio ni los demás módulos ni pide datos nuevos: dibuja con lo que el Inicio ya leyó. Paleta azul marino y dorado (colores de Protect Motos). Selector de año; sigue el «Fondo claro / Fondo oscuro» del Inicio.
