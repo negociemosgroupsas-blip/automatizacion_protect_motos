@@ -89,7 +89,7 @@
         <label>Precio de la promoción $ <input type="number" id="pr_precio" min="0" step="1000" style="width:150px"></label><label>Vigente hasta <input type="date" id="pr_hasta"></label></div>
       <div class="msg" id="prVista" style="margin-top:12px"></div>
       <h4 style="margin:12px 0 4px">🧮 ¿Cuánto cobrar? Calculadora de precio</h4>
-      <div class="fil"><label>Lo que nos cuestan RC + AP $ <input type="number" id="pr_costo" min="0" style="width:140px"></label><label>Comisión del asesor $ <input type="number" id="pr_comision" min="0" style="width:130px"></label><label>Ganancia mínima que quiere (%) <input type="number" id="pr_margen" min="0" max="80" style="width:120px"></label></div>
+      <div class="fil"><label>Lo que nos cuestan RC + AP $ <input type="number" id="pr_costo" min="0" style="width:140px"></label><label>Comisión del asesor $ (AP 10.000 + RC 10.000) <input type="number" id="pr_comision" min="0" style="width:130px"></label><label>Ganancia mínima que quiere (%) <input type="number" id="pr_margen" min="0" max="80" style="width:120px"></label></div>
       <div id="prCalc" style="margin-top:10px;font-size:.88rem;line-height:1.7"></div></div>
     <div id="mLista"></div>
     <button class="btn g" id="mRest" type="button">Volver a los mensajes originales</button>
@@ -193,9 +193,9 @@
 
   function msgs(){var m={};try{m=JSON.parse(lsg('pm_recup_msgs')||'{}')}catch(e){}return m}
   function plantilla(mot){var m=msgs();return m[mot]||MSG0[mot]||m.General||MSG0.General}
-  var PROMO0={nombre:'Vuelve a protegerte',normal:'',precio:'290000',hasta:'',costo:199857,comision:40000,margen:15};
-  function promo(){var p={};try{p=JSON.parse(lsg('pm_recup_promo')||'{}')}catch(e){}for(var k in PROMO0)if(p[k]==null||p[k]==='')p[k]=PROMO0[k];return p}
-  function guardaPromo(){var o={};['nombre','normal','precio','hasta','costo','comision','margen'].forEach(function(k){var e=$('pr_'+k);if(e)o[k]=e.value});lss('pm_recup_promo',JSON.stringify(o))}
+  var PROMO0={nombre:'Vuelve a protegerte',normal:'',precio:'290000',hasta:'',costo:199857,comision:20000,margen:15};
+  function promo(){var p={};try{p=JSON.parse(lsg('pm_recup_promo2')||'{}')}catch(e){}for(var k in PROMO0)if(p[k]==null||p[k]==='')p[k]=PROMO0[k];return p}
+  function guardaPromo(){var o={};['nombre','normal','precio','hasta','costo','comision','margen'].forEach(function(k){var e=$('pr_'+k);if(e)o[k]=e.value});lss('pm_recup_promo2',JSON.stringify(o))}
   function num(v){return Number(String(v||'').replace(/[^0-9.]/g,''))||0}
   function oferta(){var p=promo(),pr=num(p.precio);if(!pr)return OFERTA0;
     var t='por solo '+pesos(pr)+' queda cubierto todo el año con RC y AP'+(num(p.normal)>pr?' (antes '+pesos(num(p.normal))+')':'')
