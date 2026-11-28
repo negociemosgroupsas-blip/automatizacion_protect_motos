@@ -204,6 +204,7 @@ function normAses(a){return String(a==null?'':a).normalize('NFD').replace(/[\u03
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function pesos(n){return '$'+Math.round(n||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
   function est(t,c){var e=$('est');e.textContent=t;e.className='estado '+(c||'')}
+  function nc(a){return window.pmNombreAsesor?window.pmNombreAsesor(a):a}
   function lsg(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 
   // ---------- lectura de fechas (igual que el Inicio) ----------
@@ -328,7 +329,7 @@ function normAses(a){return String(a==null?'':a).normalize('NFD').replace(/[\u03
     $('pCasos').style.display=(esp.length&&(tabT==='g'||tabT==='k'))?'block':'none';
     $('casos').innerHTML=esp.map(function(f,i){var d=f.dec,x=f.x;
       var rg=f.raro&&(!d||d.d==='regla');
-      return '<div class="caso'+(d?' dec':'')+'" data-i="'+i+'"><h4>'+(rg?'ℹ️':d?'✅':'⚠️')+' '+esc(x.cliente)+' <small>· Asesor: '+esc(f.as)+' · Placa '+esc(x.placa)+' · '+esc(x.forma||'sin forma')+' · RC: '+esc(x.rc||'—')+' · AP: '+esc(x.ap||'—')+' · Columna S: '+pesos(x.comision)+'</small></h4>'+
+      return '<div class="caso'+(d?' dec':'')+'" data-i="'+i+'"><h4>'+(rg?'ℹ️':d?'✅':'⚠️')+' '+esc(x.cliente)+' <small>· Asesor: '+esc(nc(f.as))+' · Placa '+esc(x.placa)+' · '+esc(x.forma||'sin forma')+' · RC: '+esc(x.rc||'—')+' · AP: '+esc(x.ap||'—')+' · Columna S: '+pesos(x.comision)+'</small></h4>'+
         '<small>Por qué es especial: '+esc(f.motivo)+'.'+(f.raro?' Se paga según su regla ('+pesos(f.regla)+') salvo que usted decida otra cosa.':'')+'</small><div class="ctl">'+
         '<label>Decisión <select class="cd">'+(f.raro?'<option value="regla"'+(rg?' selected':'')+'>Pagar según la regla ('+pesos(f.regla)+')</option>':'<option value="">— Sin decidir —</option>')+'<option value="no"'+(d&&d.d==='no'?' selected':'')+'>No se paga comisión</option><option value="pagar"'+(d&&d.d==='pagar'?' selected':'')+'>Sí se paga comisión</option></select></label>'+
         '<label class="cvw" style="'+(d&&d.d==='pagar'?'':'display:none')+'">Valor a pagar ($) <input type="number" class="cv" min="0" step="1000" value="'+(d&&d.d==='pagar'?(d.valor||0):(x.comision||''))+'" style="width:130px"></label>'+
@@ -350,7 +351,7 @@ function normAses(a){return String(a==null?'':a).normalize('NFD').replace(/[\u03
     var T={CRC:0,C:0,FRC:0,F:0,tot:0,n:0};
     var cuerpo=calc.lista.map(function(o,i){T.CRC+=o.CRC;T.C+=o.C;T.FRC+=o.FRC;T.F+=o.F;T.tot+=o.tot;T.n=(T.n||0)+o.CRC+o.C+o.FRC+o.F+o.espN;
       var ob=cfg['obs:'+mk+':'+o.n]||'';
-      return '<tr data-as="'+esc(o.n)+'"><td style="text-align:center">'+(i+1)+'</td><td><b>'+esc(o.n)+'</b></td><td class="c1" style="text-align:center">'+o.CRC+'</td><td class="c2" style="text-align:center">'+o.C+'</td><td class="c3" style="text-align:center">'+o.FRC+'</td><td class="c4" style="text-align:center">'+o.F+'</td><td style="text-align:center;font-weight:800">'+(o.CRC+o.C+o.FRC+o.F+o.espN)+'</td><td class="num"><b>'+pesos(o.tot)+'</b></td><td class="obs"><textarea class="ot" placeholder="Observaciones">'+esc(ob)+'</textarea><div class="obsp">'+esc(ob)+'</div>'+(o.auto.length?'<div class="auto">'+o.auto.map(esc).join('<br>')+'</div>':'')+'</td></tr>'}).join('');
+      return '<tr data-as="'+esc(o.n)+'"><td style="text-align:center">'+(i+1)+'</td><td><b>'+esc(nc(o.n))+'</b></td><td class="c1" style="text-align:center">'+o.CRC+'</td><td class="c2" style="text-align:center">'+o.C+'</td><td class="c3" style="text-align:center">'+o.FRC+'</td><td class="c4" style="text-align:center">'+o.F+'</td><td style="text-align:center;font-weight:800">'+(o.CRC+o.C+o.FRC+o.F+o.espN)+'</td><td class="num"><b>'+pesos(o.tot)+'</b></td><td class="obs"><textarea class="ot" placeholder="Observaciones">'+esc(ob)+'</textarea><div class="obsp">'+esc(ob)+'</div>'+(o.auto.length?'<div class="auto">'+o.auto.map(esc).join('<br>')+'</div>':'')+'</td></tr>'}).join('');
     var pend=calc.pend.length?'<tr><td></td><td colspan="8" style="color:#dc2626"><b>'+calc.pend.length+' caso(s) especial(es) sin decidir: no incluidos en el total.</b></td></tr>':'';
     $('informe').innerHTML='<div class="tt">INFORME DE BONIFICACIONES – '+MESES[mes-1]+' '+anio+'</div>'+
       '<div class="st">PROTECT MOTOS &nbsp;–&nbsp; Pago de Comisiones a Asesores</div>'+
@@ -362,13 +363,13 @@ function normAses(a){return String(a==null?'':a).normalize('NFD').replace(/[\u03
       '<div class="firmas"><div>Elaboró<br><b>'+esc($('elab').value)+'</b></div><div>Aprobó (Gerencia)</div><div>Recibido – Contabilidad</div></div>';
     calc.T=T;
     // detalle
-    var sel=$('fAs'),prev=sel.value;sel.innerHTML='<option value="">Todos</option>'+calc.lista.map(function(o){return '<option>'+esc(o.n)+'</option>'}).join('');sel.value=prev;if(sel.value!==prev)sel.value='';
+    var sel=$('fAs'),prev=sel.value;sel.innerHTML='<option value="">Todos</option>'+calc.lista.map(function(o){return '<option value="'+esc(o.n)+'">'+esc(nc(o.n))+'</option>'}).join('');sel.value=prev;if(sel.value!==prev)sel.value='';
     pintarDetalle();pintarKelli();pintarRes();
   }
   function tipoTxt(f){return f.cat?NOM[f.cat]:'Caso especial'}
   function pintarDetalle(){
     var a=$('fAs').value;var L=calc.filas.filter(function(f){return !a||f.as===a}).sort(function(p,q){return p.as<q.as?-1:p.as>q.as?1:0});
-    $('det').innerHTML=L.map(function(f,i){var x=f.x;return '<tr><td>'+(i+1)+'</td><td>'+esc(f.as)+'</td><td>'+esc(x.cliente)+'</td><td>'+esc(x.placa)+'</td><td>'+esc(x.forma)+'</td><td>'+esc(x.rc)+'</td><td>'+esc(x.ap)+'</td><td>'+tipoTxt(f)+'</td><td class="num">'+(f.cat||f.dec?'<b>'+pesos(f.pagar)+'</b>':'<span style="color:#dc2626">sin decidir</span>')+'</td><td>'+esc(f.dif?'En la hoja dice '+pesos(x.comision)+'; se paga la tarifa.':f.nota||f.motivo)+'</td></tr>'}).join('')||'<tr><td colspan="10" style="color:#6b7280">Sin contratos en este período.</td></tr>';
+    $('det').innerHTML=L.map(function(f,i){var x=f.x;return '<tr><td>'+(i+1)+'</td><td>'+esc(nc(f.as))+'</td><td>'+esc(x.cliente)+'</td><td>'+esc(x.placa)+'</td><td>'+esc(x.forma)+'</td><td>'+esc(x.rc)+'</td><td>'+esc(x.ap)+'</td><td>'+tipoTxt(f)+'</td><td class="num">'+(f.cat||f.dec?'<b>'+pesos(f.pagar)+'</b>':'<span style="color:#dc2626">sin decidir</span>')+'</td><td>'+esc(f.dif?'En la hoja dice '+pesos(x.comision)+'; se paga la tarifa.':f.nota||f.motivo)+'</td></tr>'}).join('')||'<tr><td colspan="10" style="color:#6b7280">Sin contratos en este período.</td></tr>';
   }
 
   // ---------- descargas ----------
@@ -376,10 +377,10 @@ function normAses(a){return String(a==null?'':a).normalize('NFD').replace(/[\u03
   function bajar(nombre,texto){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'text/csv;charset=utf-8'}));a.download=nombre;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
   var mk=function(){return anio+'-'+('0'+mes).slice(-2)};
   function resG(){var f=[['INFORME DE BONIFICACIONES – '+MESES[mes-1]+' '+anio],['Elaborado por',$('elab').value],['Tarifas','PM+RC Contado $40.000 | PM Contado $25.000 | PM+RC Financiado $15.000 | PM Financiado $10.000'],[],['#','Asesor','PM + RC Contado','PM Contado','PM + RC Financiado','PM Financiado','Casos especiales pagados','Total contratos','Total comisión (COP)','Observaciones']];
-    calc.lista.forEach(function(o,i){f.push([i+1,o.n,o.CRC,o.C,o.FRC,o.F,o.esp,o.CRC+o.C+o.FRC+o.F+o.espN,o.tot,((cfg['obs:'+mk()+':'+o.n]||'')+' '+o.auto.join(' | ')).trim()])});
+    calc.lista.forEach(function(o,i){f.push([i+1,nc(o.n),o.CRC,o.C,o.FRC,o.F,o.esp,o.CRC+o.C+o.FRC+o.F+o.espN,o.tot,((cfg['obs:'+mk()+':'+o.n]||'')+' '+o.auto.join(' | ')).trim()])});
     f.push(['','TOTAL A PAGAR',calc.T.CRC,calc.T.C,calc.T.FRC,calc.T.F,'',calc.T.n,calc.T.tot,'']);return f}
   function detG(){var f=[['Asesor','Cliente','Cédula','N° contrato','Placa','Forma de pago','RC','AP','Tipo','Comisión en la hoja (col. S)','Comisión a pagar','Nota']];
-    calc.filas.slice().sort(function(a,b){return a.as<b.as?-1:a.as>b.as?1:0}).forEach(function(r){var x=r.x;f.push([r.as,x.cliente,x.cedula,x.contrato,x.placa,x.forma,x.rc,x.ap,tipoTxt(r),x.comision||'',r.pagar,r.dif?'La hoja dice distinto; se paga la tarifa':r.nota])});return f}
+    calc.filas.slice().sort(function(a,b){return a.as<b.as?-1:a.as>b.as?1:0}).forEach(function(r){var x=r.x;f.push([nc(r.as),x.cliente,x.cedula,x.contrato,x.placa,x.forma,x.rc,x.ap,tipoTxt(r),x.comision||'',r.pagar,r.dif?'La hoja dice distinto; se paga la tarifa':r.nota])});return f}
   $('bRes').addEventListener('click',function(){bajar('comisiones_'+mk()+'_resumen.csv',csv(resG()))});
   $('bDet').addEventListener('click',function(){bajar('comisiones_'+mk()+'_detalle.csv',csv(detG()))});
   $('bPdf').addEventListener('click',function(){
@@ -531,11 +532,11 @@ function normAses(a){return String(a==null?'':a).normalize('NFD').replace(/[\u03
   function pintarAnual(){
     if(!datos)return;if(!$('aAnio').options.length)llenarAnual();
     var A=ANU=calcAnual(),nom=Object.keys(A.G).sort(),sel=$('aAs'),va=sel.value;
-    sel.innerHTML='<option value="">Todos</option>'+nom.map(function(n){return '<option>'+esc(n)+'</option>'}).join('')+'<option value="__K">Kelli</option>';sel.value=va;if(sel.value!==va)sel.value='';
+    sel.innerHTML='<option value="">Todos</option>'+nom.map(function(n){return '<option value="'+esc(n)+'">'+esc(nc(n))+'</option>'}).join('')+'<option value="__K">Kelli</option>';sel.value=va;if(sel.value!==va)sel.value='';
     var f=sel.value,hd=function(c){return A.ay?MES3[c-1]:c},money=function(v){return v?pesos(v):'<span style="color:#aaa">–</span>'};
     var cab='<tr><th style="text-align:left">'+(A.ay?'ASESOR':'ASESOR')+'</th>'+A.cols.map(function(c){return '<th>'+hd(c)+'</th>'}).join('')+'<th>TOTAL</th></tr>';
     var filas=(f==='__K'?[]:nom.filter(function(n){return !f||n===f})),tc={},tt=0;
-    var cuerpo=filas.map(function(n){var t=0;return '<tr><td><b>'+esc(n)+'</b></td>'+A.cols.map(function(c){var v=(A.G[n][c]||{}).tot||0;t+=v;tc[c]=(tc[c]||0)+v;return '<td class="num">'+money(v)+'</td>'}).join('')+'<td class="num"><b>'+pesos(t)+'</b></td></tr>'}).join('');
+    var cuerpo=filas.map(function(n){var t=0;return '<tr><td><b>'+esc(nc(n))+'</b></td>'+A.cols.map(function(c){var v=(A.G[n][c]||{}).tot||0;t+=v;tc[c]=(tc[c]||0)+v;return '<td class="num">'+money(v)+'</td>'}).join('')+'<td class="num"><b>'+pesos(t)+'</b></td></tr>'}).join('');
     filas.forEach(function(n){A.cols.forEach(function(c){tt+=(A.G[n][c]||{}).tot||0})});
     var html='<div class="tt">COMISIONES POR ASESOR – '+(A.ay?A.ay:'TODOS LOS AÑOS')+'</div><div class="scroll"><table><thead>'+cab+'</thead><tbody>'+(f==='__K'?'':cuerpo+'<tr class="tot"><td>TOTAL ASESORES</td>'+A.cols.map(function(c){return '<td class="num">'+money(tc[c])+'</td>'}).join('')+'<td class="num">'+pesos(tt)+'</td></tr>')+'</tbody></table></div>';
     var kt=0;if(!f||f==='__K'){var kc={};
@@ -558,7 +559,7 @@ function normAses(a){return String(a==null?'':a).normalize('NFD').replace(/[\u03
       if(!f)out.push([],['TOTAL GENERAL (asesores + Kelli)'].concat(A.cols.map(function(){return ''}),[tt+a+b]))}
     return out}
   function detAnual(){var A=ANU,f=$('aAs').value,mm=function(c){return A.ay?MESES[c-1]:''},aa=function(c){return A.ay?A.ay:c},out=[['Informe','Asesor','Año','Mes','PM + RC contado','PM contado','PM + RC financiado','PM financiado','Casos especiales pagados','OMS contado','OMS financiado','Total comisión (COP)']];
-    if(f!=='__K')Object.keys(A.G).sort().filter(function(n){return !f||n===f}).forEach(function(n){A.cols.forEach(function(c){var v=A.G[n][c];if(v)out.push(['General',n,aa(c),mm(c),v.CRC,v.C,v.FRC,v.F,v.esp,'','',v.tot])})});
+    if(f!=='__K')Object.keys(A.G).sort().filter(function(n){return !f||n===f}).forEach(function(n){A.cols.forEach(function(c){var v=A.G[n][c];if(v)out.push(['General',nc(n),aa(c),mm(c),v.CRC,v.C,v.FRC,v.F,v.esp,'','',v.tot])})});
     if(!f||f==='__K')A.cols.forEach(function(c){var p=A.KP[c],o=A.KO[c];if(p||o)out.push(['Kelli','KELLI',aa(c),mm(c),p?p.CRC:0,p?p.C:0,p?p.FRC:0,p?p.F:0,p?p.esp:0,o?o.C:0,o?o.F:0,(p?p.tot:0)+(o?o.tot:0)])});
     return out}
   var nomAnual=function(){return (ANU.ay||'todos_los_anios')+($('aAs').value?'_'+($('aAs').value==='__K'?'kelli':$('aAs').value.toLowerCase().replace(/\W+/g,'_')):'')};
@@ -662,6 +663,7 @@ function normAses(a){return String(a==null?'':a).normalize('NFD').replace(/[\u03
   cargar();
 })();
 </script>
+<script src="../assets/asesores.js"></script>
 <script src="../assets/tema_modulo.js"></script>
 <script src="../assets/corporativo.js"></script>
 </body>
