@@ -83,6 +83,8 @@
 
   <section id="pM" style="display:none"><div class="panel">
     <h2>💬 Mensajes de WhatsApp</h2><p class="sub">Un mensaje listo para cada motivo. Puede cambiarlos aquí y quedan guardados en este navegador. Use <b>{nombre}</b>, <b>{placa}</b> y <b>{asesor}</b>: el sistema los reemplaza con los datos de cada cliente.</p>
+    <div class="mg" style="background:#fffbea;border-color:#f0d98a"><h4>🎁 Promoción vigente</h4><p class="sub" style="margin:0 0 8px">Esto es lo que se ofrece. Se escribe en el lugar de <b>{oferta}</b> de todos los mensajes. Cámbielo cuando cambie la promoción (precio, fecha, condiciones).</p>
+      <textarea id="mOferta" style="min-height:56px"></textarea></div>
     <div id="mLista"></div>
     <button class="btn g" id="mRest" type="button">Volver a los mensajes originales</button>
   </div></section>
@@ -174,17 +176,21 @@
   function haceTxt(d){if(d>=9999)return 'sin fecha';if(d<31)return d+' días';if(d<365)return Math.round(d/30)+' meses';var a=Math.floor(d/365),m=Math.round((d-a*365)/30);return a+(a===1?' año':' años')+(m?' '+m+' m':'')}
 
   /* ---------- mensajes ---------- */
+  var OFERTA0='RC y AP juntos, o el Protect Motos Full con RC y AP incluidos';
+  var PRODUCTOS=['RC + AP juntos','Protect Motos Full (con RC y AP)','Otro'];
   var MSG0={
-    'Venció sin renovar':'Hola {nombre}, le saluda {asesor} de Protect Motos. Vimos que la garantía extendida de su moto {placa} venció y queremos ayudarle a reactivarla hoy mismo con una condición especial para clientes que ya han estado con nosotros. ¿Le cuento las opciones?',
-    'Dejó de pagar':'Hola {nombre}, le saluda {asesor} de Protect Motos. Sabemos que la garantía extendida de su moto {placa} se suspendió por los pagos. Hoy tenemos opciones de pago más cómodas para que vuelva a estar protegido. ¿Quiere que le cuente?',
-    'Solicitud del cliente':'Hola {nombre}, le saluda {asesor} de Protect Motos. Queremos saber cómo le ha ido con su moto {placa} y si hay algo que podamos mejorar. Además, tenemos nuevos beneficios en la garantía extendida que le podrían interesar. ¿Hablamos un momento?',
-    'General':'Hola {nombre}, le saluda {asesor} de Protect Motos. Usted ya fue cliente nuestro y queremos volver a ofrecerle la garantía extendida para su moto {placa}, con beneficios nuevos. ¿Le cuento?'
+    'Venció sin renovar':'Hola {nombre}, le saluda {asesor} de Protect Motos. Vimos que la garantía extendida de su moto {placa} venció y tenemos una promoción para clientes que ya han estado con nosotros: puede llevar {oferta}. ¿Le cuento los detalles?',
+    'Dejó de pagar':'Hola {nombre}, le saluda {asesor} de Protect Motos. Sabemos que la garantía extendida de su moto {placa} se suspendió por los pagos. Hoy tenemos una promoción pensada para usted: {oferta}, con opciones de pago más cómodas. ¿Quiere que le cuente?',
+    'Solicitud del cliente':'Hola {nombre}, le saluda {asesor} de Protect Motos. Queremos saber cómo le ha ido con su moto {placa}. Además, tenemos una promoción para clientes que ya fueron nuestros: {oferta}. ¿Hablamos un momento?',
+    'General':'Hola {nombre}, le saluda {asesor} de Protect Motos. Usted ya fue cliente nuestro y tenemos una promoción para su moto {placa}: {oferta}. ¿Le cuento?'
   };
+
   function msgs(){var m={};try{m=JSON.parse(lsg('pm_recup_msgs')||'{}')}catch(e){}return m}
   function plantilla(mot){var m=msgs();return m[mot]||MSG0[mot]||m.General||MSG0.General}
+  function oferta(){return (lsg('pm_recup_oferta')||OFERTA0).replace(/[.\s]+$/,'')}
   function textoMsg(o){
     var t=plantilla(o.motivo||'General'),por=lsg('pm_cobros_registrado_por')||'su asesor';
-    return t.replace(/\{nombre\}/g,bonito(String(o.cliente||'').split(/\s+/)[0]||'cliente')).replace(/\{placa\}/g,o.placa||'').replace(/\{asesor\}/g,por);
+    return t.replace(/\{nombre\}/g,bonito(String(o.cliente||'').split(/\s+/)[0]||'cliente')).replace(/\{placa\}/g,o.placa||'').replace(/\{asesor\}/g,por).replace(/\{oferta\}/g,oferta());
   }
   function numeroWA(c){var d=String(c||'').replace(/\D/g,'');if(d.indexOf('57')===0&&d.length>10)return d;return '57'+d}
   function abrirWA(o){if(!o.celular){window.alert('Este cliente no tiene celular en la hoja.');return}
@@ -226,10 +232,12 @@
       '<div class="panel"><h2>Hace cuánto se fueron</h2><p class="sub">Entre más reciente, más fácil de recuperar.</p>'+barras(ant,'#3a5ba9')+'</div>'+
       '<div class="panel"><h2>De la lista a la venta</h2><p class="sub">Cuántos van avanzando en cada paso.</p>'+barras(emb)+'</div>'+
       '<div class="panel"><h2>Gestiones de los últimos 14 días</h2><p class="sub">Llamadas y mensajes que usted registró.</p>'+columnas(vals,dias,'#d4a017')+'</div></div>'+
+      '<div class="panel" style="margin-top:14px"><h2>Qué producto piden</h2><p class="sub">Entre los clientes que pidieron cotización o ya recuperó.</p>'+barras(PRODUCTOS.map(function(pn){var ult={};gest.forEach(function(x){if(x.tipo==='gestion'&&x.producto)ult[x.clave]=x});return {n:pn,v:Object.keys(ult).filter(function(k){return ult[k].producto===pn}).length}}))+'</div>'+
       (motI.some(function(x){return x.n==='Sin clasificar'})?'<div class="panel" style="margin-top:14px"><b>'+mot['Sin clasificar']+' clientes todavía no tienen motivo de cancelación.</b> <span class="sm">Clasifíquelos en «Todos los clientes» (columna Motivo): así el sistema sabe cuál mensaje enviarles y a quién llamar primero.</span></div>':'');
   }
 
   /* ---------- pestaña: lista de hoy ---------- */
+  function faltaTxt(u){var f=[];if(u.rc!=='SI')f.push('RC');if(u.ap!=='SI')f.push('AP');return f.length?'<br><b style="color:#b45309">No tenía: '+f.join(' ni ')+'</b>':''}
   function ultTxt(o){if(!o.ult)return '<span class="sm">Nunca</span>';var c=calorTxt(o.ult.resultado);return '<span class="et '+(CLASE[o.ult.resultado]||'')+'">'+esc(o.ult.resultado)+'</span>'+(c?' <span class="sm"><b>'+c+'</b></span>':'')+'<br><span class="sm">'+fechaLarga(o.ult.fecha.slice(0,10))+'</span>'}
   function accionesHtml(o){return '<button class="btn v s" data-a="wa" data-k="'+esc(o.clave)+'" title="Abrir WhatsApp con el mensaje listo">💬 WhatsApp</button> <button class="btn s" data-a="ges" data-k="'+esc(o.clave)+'">📝 Gestionar</button>'}
   function listaHoy(){
@@ -272,7 +280,7 @@
     $('lCuerpo').innerHTML=L.slice(pg*PP,pg*PP+PP).map(function(o){var p=etiquetaPri(o.pri),u=o.u;
       var mot=o.motivo?esc(o.motivo):'<select data-a="mot" data-k="'+esc(o.clave)+'"><option value="">Clasificar…</option>'+MOTIVOS.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select>';
       return '<tr><td><span class="pri '+p[0]+'">'+p[1]+'</span></td><td class="nom"><b>'+esc(bonito(o.cliente))+'</b><small>CC '+esc(o.cedula)+' · '+esc(o.placa)+'</small></td><td>'+esc(o.celular||'—')+'</td><td>'+esc(bonito(nc(o.asesor)))+'</td>'+
-        '<td class="sm">'+(o.n>1?o.n+' garantías · ':'')+esc(u.forma||'')+(u.rc==='SI'?' · RC':'')+(u.ap==='SI'?' · AP':'')+'<br>Firmó '+fechaLarga(u.fechaFirmaISO)+'</td><td>'+haceTxt(o.dias)+'</td><td>'+mot+'</td>'+
+        '<td class="sm">'+(o.n>1?o.n+' garantías · ':'')+esc(u.forma||'')+(u.rc==='SI'?' · RC':'')+(u.ap==='SI'?' · AP':'')+'<br>Firmó '+fechaLarga(u.fechaFirmaISO)+faltaTxt(u)+'</td><td>'+haceTxt(o.dias)+'</td><td>'+mot+'</td>'+
         '<td>'+ultTxt(o)+'</td><td>'+(o.prox?fechaLarga(o.prox):'—')+'</td><td>'+accionesHtml(o)+'</td></tr>'}).join('')||'<tr><td colspan="10" class="vac">No hay clientes con esos filtros.</td></tr>';
     $('lPag').innerHTML=L.length>PP?'<button class="btn g s" data-a="ant">‹ Anterior</button> Página '+(pg+1)+' de '+Math.ceil(L.length/PP)+' <button class="btn g s" data-a="sig">Siguiente ›</button>':'';
   }
@@ -281,13 +289,13 @@
   var actual=null;
   function abrirGestion(k){
     var o=clientes.filter(function(x){return x.clave===k})[0];if(!o)return;actual=o;var u=o.u;
-    var hist=o.h.slice().reverse().map(function(x){return '<div><b>'+fechaLarga(x.fecha.slice(0,10))+'</b> · '+(x.tipo==='motivo'?'Motivo: '+esc(x.motivo):'<span class="et '+(CLASE[x.resultado]||'')+'">'+esc(x.resultado)+'</span>'+(x.valor?' · '+pesos(x.valor):'')+(x.proximo?' · próximo '+fechaLarga(x.proximo):''))+(x.nota?'<br>'+esc(x.nota):'')+(x.por?' <span class="sm">— '+esc(x.por)+'</span>':'')+'</div>'}).join('')||'<span class="sm">Todavía no hay gestiones con este cliente.</span>';
+    var hist=o.h.slice().reverse().map(function(x){return '<div><b>'+fechaLarga(x.fecha.slice(0,10))+'</b> · '+(x.tipo==='motivo'?'Motivo: '+esc(x.motivo):'<span class="et '+(CLASE[x.resultado]||'')+'">'+esc(x.resultado)+'</span>'+(x.producto?' · '+esc(x.producto):'')+(x.valor?' · '+pesos(x.valor):'')+(x.proximo?' · próximo '+fechaLarga(x.proximo):''))+(x.nota?'<br>'+esc(x.nota):'')+(x.por?' <span class="sm">— '+esc(x.por)+'</span>':'')+'</div>'}).join('')||'<span class="sm">Todavía no hay gestiones con este cliente.</span>';
     $('mod').innerHTML='<h3>'+esc(bonito(o.cliente))+'</h3><div class="sm">CC '+esc(o.cedula)+' · '+esc(o.celular||'sin celular')+(o.correo?' · '+esc(o.correo):'')+'</div>'+
-      '<div class="dat"><span><b>Placa:</b> '+esc(o.placa||'—')+'</span><span><b>Asesor:</b> '+esc(bonito(nc(o.asesor)))+'</span><span><b>Última garantía:</b> '+esc(u.forma||'—')+(u.rc==='SI'?' + RC':'')+(u.ap==='SI'?' + AP':'')+'</span><span><b>Firmó:</b> '+fechaLarga(u.fechaFirmaISO)+'</span><span><b>Estado en la hoja:</b> '+esc(o.estadoHoja)+'</span><span><b>Se fue hace:</b> '+haceTxt(o.dias)+'</span><span><b>Garantías que ha tenido:</b> '+o.n+'</span><span><b>Prioridad:</b> '+etiquetaPri(o.pri)[1]+' ('+o.pri+')</span></div>'+
+      '<div class="dat"><span><b>Placa:</b> '+esc(o.placa||'—')+'</span><span><b>Asesor:</b> '+esc(bonito(nc(o.asesor)))+'</span><span><b>Última garantía:</b> '+esc(u.forma||'—')+(u.rc==='SI'?' + RC':'')+(u.ap==='SI'?' + AP':'')+'</span><span><b>Firmó:</b> '+fechaLarga(u.fechaFirmaISO)+'</span><span><b>Tenía:</b> '+(u.rc==='SI'?'RC ':'sin RC ')+(u.ap==='SI'?'y AP':'y sin AP')+'</span><span><b>Estado en la hoja:</b> '+esc(o.estadoHoja)+'</span><span><b>Se fue hace:</b> '+haceTxt(o.dias)+'</span><span><b>Garantías que ha tenido:</b> '+o.n+'</span><span><b>Prioridad:</b> '+etiquetaPri(o.pri)[1]+' ('+o.pri+')</span></div>'+
       '<b>Mensaje listo para WhatsApp</b><div class="msg">'+esc(textoMsg(o))+'</div><div style="margin-bottom:12px"><button class="btn v" data-a="wa" data-k="'+esc(o.clave)+'">💬 Abrir WhatsApp</button> <button class="btn g" data-a="cot">🧮 Abrir el Cotizador</button></div>'+
       '<b>Historial</b><div class="hist">'+hist+'</div>'+
       '<div class="fg"><label>Calificación del cliente <select id="gRes">'+RESULTADOS.map(function(r){return '<option>'+r+'</option>'}).join('')+'</select></label><label>Próximo contacto <input type="date" id="gPro"></label>'+
-      '<label>Motivo de cancelación <select id="gMot"><option value="">Sin clasificar</option>'+MOTIVOS.map(function(x){return '<option'+(o.motivo===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label><label id="gValL" style="display:none">Valor de la garantía nueva ($) <input type="number" id="gVal" min="0" step="1000"></label>'+
+      '<label>Motivo de cancelación <select id="gMot"><option value="">Sin clasificar</option>'+MOTIVOS.map(function(x){return '<option'+(o.motivo===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label><label>Producto que le interesa o compró <select id="gProd"><option value="">—</option>'+PRODUCTOS.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></label><label id="gValL" style="display:none">Valor de la garantía nueva ($) <input type="number" id="gVal" min="0" step="1000"></label>'+
       '<label class="w">Nota (opcional)<textarea id="gNota" placeholder="Ej.: dijo que lo llama el viernes; quiere pagar de contado…"></textarea></label></div>'+
       '<div class="fil"><button class="btn d" id="gGuardar" type="button">Guardar gestión</button><button class="btn g" id="gCerrar" type="button">Cerrar</button><span class="estado" id="gEst"></span></div>';
     $('vel').classList.add('on');
@@ -302,7 +310,7 @@
     var fin=function(rr){if(!rr||!rr.ok){$('gGuardar').disabled=false;$('gEst').textContent='No se pudo guardar: '+((rr&&rr.error)||'sin respuesta');$('gEst').className='estado er';
       if(rr&&/no disponible/i.test(rr.error||''))window.alert('El conector del CRM es una versión vieja: hay que pegar el código nuevo y publicar «Nueva versión».');return}
       $('vel').classList.remove('on');cargar(true)};
-    var go=function(){env({tipo:'gestion',resultado:r,motivo:mot,proximo:$('gPro').value,valor:r==='Recuperado'?($('gVal').value||''):'',nota:$('gNota').value},fin)};
+    var go=function(){env({tipo:'gestion',resultado:r,motivo:mot,proximo:$('gPro').value,valor:r==='Recuperado'?($('gVal').value||''):'',producto:$('gProd').value,nota:$('gNota').value},fin)};
     if(mot&&mot!==o.motivo)env({tipo:'motivo',motivo:mot},function(rr){if(!rr||!rr.ok){fin(rr);return}go()});else go();
   }
   function clasificar(k,mot){
@@ -314,6 +322,7 @@
   /* ---------- pestaña: mensajes ---------- */
   function pintarMensajes(){
     var m=msgs(),ks=MOTIVOS.slice(0,3).concat(['General']);
+    $('mOferta').value=lsg('pm_recup_oferta')||OFERTA0;
     $('mLista').innerHTML=ks.map(function(k){return '<div class="mg"><h4>'+(k==='General'?'General (clientes sin motivo)':'Cuando el motivo es: '+k)+'</h4><textarea data-m="'+esc(k)+'">'+esc(m[k]||MSG0[k])+'</textarea></div>'}).join('');
   }
 
@@ -348,7 +357,8 @@
   $('fFin').checked=lsg('pm_recup_fin')==='1';$('fFin').addEventListener('change',function(){lss('pm_recup_fin',this.checked?'1':'0');if(datos)pintar()});
   $('bRec').addEventListener('click',function(){cargar()});
   $('mLista').addEventListener('input',function(e){var t=e.target;if(!t.dataset.m)return;var m=msgs();m[t.dataset.m]=t.value;lss('pm_recup_msgs',JSON.stringify(m))});
-  $('mRest').addEventListener('click',function(){lss('pm_recup_msgs','{}');pintarMensajes()});
+  $('mOferta').addEventListener('input',function(){lss('pm_recup_oferta',this.value)});
+  $('mRest').addEventListener('click',function(){lss('pm_recup_msgs','{}');lss('pm_recup_oferta','');pintarMensajes()});
   cargar();
 })();
 </script>

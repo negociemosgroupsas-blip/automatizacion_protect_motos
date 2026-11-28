@@ -1475,7 +1475,7 @@ function accionReclamacionEstado(p) {
 // Solo escribe la pestaña nueva «Recuperacion_Gestiones» (una fila por cada gestión o clasificación; nada se borra ni se edita).
 // No modifica Protect ni ninguna otra hoja.
 var HOJA_RECUP = 'Recuperacion_Gestiones';
-var RECUP_ENC = ['Fecha y hora', 'Clave del cliente', 'Cliente', 'Cédula', 'Celular', 'Tipo', 'Resultado', 'Motivo de cancelación', 'Próximo contacto', 'Valor póliza nueva', 'Nota', 'Registrado por', 'Placa'];
+var RECUP_ENC = ['Fecha y hora', 'Clave del cliente', 'Cliente', 'Cédula', 'Celular', 'Tipo', 'Resultado', 'Motivo de cancelación', 'Próximo contacto', 'Valor póliza nueva', 'Nota', 'Registrado por', 'Placa', 'Producto'];
 
 function accionRecupLeer() {
   var h = SpreadsheetApp.openById(SHEET_ID).getSheetByName(HOJA_RECUP), out = [];
@@ -1485,7 +1485,7 @@ function accionRecupLeer() {
     if (!String(d[i][1] || '').trim()) continue;
     out.push({ fecha: String(d[i][0]), clave: String(d[i][1]), cliente: String(d[i][2]), cedula: String(d[i][3]), celular: String(d[i][4]),
       tipo: String(d[i][5]), resultado: String(d[i][6]), motivo: String(d[i][7]), proximo: String(d[i][8]), valor: Number(String(d[i][9]).replace(/[^0-9.-]/g, '')) || 0,
-      nota: String(d[i][10]), por: String(d[i][11]), placa: String(d[i][12]) });
+      nota: String(d[i][10]), por: String(d[i][11]), placa: String(d[i][12]), producto: String(d[i][13] || '') });
   }
   return { ok: true, gestiones: out };
 }
@@ -1505,10 +1505,13 @@ function accionRecupGuardar(p) {
       h.setFrozenRows(1);
       h.getRange(1, 1, 2000, RECUP_ENC.length).setNumberFormat('@');   // todo como texto: fechas y cédulas no se transforman
     }
+    if (!String(h.getRange(1, RECUP_ENC.length).getValue() || '').trim()) {   // hoja creada con la versión anterior: agrega el encabezado nuevo
+      h.getRange(1, RECUP_ENC.length).setValue(RECUP_ENC[RECUP_ENC.length - 1]).setFontWeight('bold').setBackground('#13223f').setFontColor('#ffffff');
+    }
     var ahora = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss');
     var fila = h.getLastRow() + 1;
     h.getRange(fila, 1, 1, RECUP_ENC.length).setNumberFormat('@').setValues([[ahora, clave, String(p.cliente || ''), String(p.cedula || ''), String(p.celular || ''),
-      tipo, String(p.resultado || ''), String(p.motivo || ''), String(p.proximo || ''), String(p.valor || ''), String(p.nota || '').slice(0, 900), String(p.por || ''), String(p.placa || '')]]);
+      tipo, String(p.resultado || ''), String(p.motivo || ''), String(p.proximo || ''), String(p.valor || ''), String(p.nota || '').slice(0, 900), String(p.por || ''), String(p.placa || ''), String(p.producto || '')]]);
     return { ok: true, fila: fila };
   } finally {
     lock.releaseLock();
