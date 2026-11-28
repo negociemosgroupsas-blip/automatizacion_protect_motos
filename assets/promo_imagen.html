@@ -40,10 +40,11 @@
   .sub b{color:#fff}
   /* tarjeta del precio */
   .precio{position:absolute;top:690px;left:120px;right:120px;height:290px;border-radius:44px;background:linear-gradient(180deg,#0e2253,#081538);border:2.5px solid var(--ac);box-shadow:0 24px 60px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .solo{font-weight:700;font-size:34px;letter-spacing:10px;color:var(--suave);text-transform:uppercase}
+  .solo{font-weight:700;font-size:32px;letter-spacing:7px;color:var(--suave);text-transform:uppercase}
   .cifra{font-family:'Montserrat',sans-serif;font-weight:800;font-size:164px;line-height:1;margin:4px 0 0;color:var(--ac);text-shadow:0 10px 34px rgba(var(--acrgb),.45);letter-spacing:-2px}
   .cifra small{font-size:84px;vertical-align:top;margin-right:6px;position:relative;top:18px}
-  .todo{font-weight:700;font-size:35px;color:#fff;margin-top:2px}
+  .todo{font-weight:400;font-size:35px;color:#fff;margin-top:2px}
+  .todo b{font-weight:700;color:var(--ac)}
   .antes{position:absolute;top:-26px;right:42px;background:#fff;color:var(--txac);border-radius:999px;padding:10px 26px;font-weight:700;font-size:27px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
   .antes s{color:#b91c1c;font-weight:800}
   /* beneficios */
@@ -72,9 +73,9 @@
 
   <div class="precio">
     <div class="antes" id="antes" style="display:none">Antes <s id="antesV"></s></div>
-    <div class="solo">Solo</div>
+    <div class="solo">Un único pago de</div>
     <div class="cifra" id="cifra"><small>$</small>290.000</div>
-    <div class="todo">por TODO el año</div>
+    <div class="todo">y queda cubierto por <b>TODO el año</b></div>
   </div>
 
   <div class="ben">
