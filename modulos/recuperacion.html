@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protect Motos · Recuperación de clientes</title>
+<link rel="icon" type="image/png" href="../assets/logo_menu.png">
+<style>
+  :root{--azul:#13223f;--azul2:#1f4e79;--dorado:#d6a417;--fondo:#f4f5f7;--tarjeta:#fff;--texto:#1f2430;--suave:#6b7280;--borde:#e3e6eb;--verde:#1f9d55;--naranja:#d97706;--rojo:#dc2626;--c1:#3a5ba9;--c2:#2a9d8f;--c3:#d4a017;--c4:#7c6bb0;--c5:#94a3b8}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--texto)}
+  header{background:linear-gradient(135deg,#13223f,#1c3050);color:#fff;padding:18px 24px}
+  header h1{margin:0;font-size:1.25rem} header p{margin:4px 0 0;font-size:.85rem;opacity:.8}
+  main{max-width:1280px;margin:0 auto;padding:18px}
+  .panel{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+  .panel h2{margin:0 0 4px;font-size:1.02rem;color:var(--azul)} .sub{font-size:.85rem;color:var(--suave);margin:0 0 12px}
+  .fil{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+  label{font-size:.82rem;color:var(--suave);display:flex;flex-direction:column;gap:4px}
+  select,input[type=text],input[type=number],input[type=date],textarea{border:1px solid var(--borde);border-radius:8px;padding:7px 10px;font-size:.88rem;background:#fff;font-family:inherit;color:var(--texto)}
+  textarea{width:100%;min-height:74px;resize:vertical}
+  .btn{border:0;border-radius:9px;padding:9px 15px;font-size:.86rem;font-weight:600;cursor:pointer;background:var(--azul);color:#fff;font-family:inherit}
+  .btn.d{background:var(--dorado);color:#13223f} .btn.g{background:#e9edf3;color:var(--azul)} .btn.v{background:#1f9d55;color:#fff} .btn.s{padding:6px 10px;font-size:.8rem} .btn:disabled{opacity:.45;cursor:not-allowed}
+  .estado{font-size:.85rem;color:var(--suave)} .estado.ok{color:var(--verde)} .estado.er{color:var(--rojo)}
+  .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap} .tab{border:1px solid var(--borde);background:#fff;border-radius:10px;padding:9px 16px;font-size:.88rem;font-weight:600;cursor:pointer;color:var(--azul);font-family:inherit} .tab.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+  .vac{color:var(--suave);font-size:.88rem;padding:18px;text-align:center}
+  /* tablero */
+  .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+  .k{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px 16px;border-top:4px solid var(--c1)} .k b{display:block;font-size:1.7rem;color:var(--azul);margin:4px 0 2px;line-height:1.1} .k span{font-size:.8rem;color:var(--suave)} .k h4{margin:0;font-size:.85rem;color:var(--azul)}
+  .k.o{border-top-color:var(--dorado)} .k.t{border-top-color:var(--c2)} .k.v{border-top-color:var(--c4)}
+  .gr{display:grid;grid-template-columns:repeat(2,1fr);gap:14px} .gr .panel{margin:0}
+  .rk div.f{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;font-size:.85rem;margin:7px 0} .rk .br{height:12px;background:#eef1f6;border-radius:6px;overflow:hidden} .rk .br i{display:block;height:100%;border-radius:6px} .rk b{text-align:right}
+  .leg{display:flex;flex-direction:column;gap:7px;font-size:.85rem} .leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px} .leg b{margin-left:6px}
+  .aro{display:flex;gap:22px;align-items:center;flex-wrap:wrap} svg text{font-family:inherit}
+  /* lista */
+  table{width:100%;border-collapse:collapse;font-size:.85rem} th,td{padding:8px 10px;border-bottom:1px solid var(--borde);text-align:left;vertical-align:middle} th{font-size:.76rem;text-transform:uppercase;letter-spacing:.3px;color:var(--suave);background:#fafbfc;white-space:nowrap}
+  .scroll{overflow-x:auto} tr.hecho td{background:#f3faf6}
+  .pri{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.76rem;font-weight:700} .pri.a{background:#fdeaea;color:#b91c1c} .pri.m{background:#fff3e0;color:#b45309} .pri.b{background:#eef1f6;color:#475569}
+  .et{display:inline-block;border-radius:6px;padding:2px 8px;font-size:.76rem;font-weight:600;background:#eef1f6;color:#475569} .et.v{background:#e7f8ee;color:#166534} .et.n{background:#fff3e0;color:#b45309} .et.r{background:#fdeaea;color:#b91c1c} .et.a{background:#eaf1fd;color:#1d4ed8}
+  .nom{min-width:190px} .nom b{display:block} .nom small,.sm{color:var(--suave);font-size:.78rem}
+  .prog{height:10px;background:#eef1f6;border-radius:6px;overflow:hidden;margin:6px 0 2px;max-width:420px} .prog i{display:block;height:100%;background:var(--verde);border-radius:6px}
+  .pag{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:.85rem;color:var(--suave)}
+  /* modal */
+  .vel{position:fixed;inset:0;background:rgba(10,18,36,.55);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 12px;z-index:50} .vel.on{display:flex}
+  .mod{background:#fff;border-radius:16px;max-width:760px;width:100%;padding:20px 22px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  .mod h3{margin:0 0 2px;color:var(--azul);font-size:1.15rem} .mod .dat{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 18px;font-size:.85rem;margin:10px 0 14px;padding:10px 12px;background:#f6f8fb;border-radius:10px}
+  .hist{max-height:210px;overflow:auto;border:1px solid var(--borde);border-radius:10px;padding:8px 12px;margin:8px 0 14px;font-size:.84rem} .hist div{padding:6px 0;border-bottom:1px solid #eef1f6} .hist div:last-child{border:0}
+  .fg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:10px} .fg .w{grid-column:1/-1}
+  .msg{background:#f6f8fb;border:1px solid var(--borde);border-radius:10px;padding:10px 12px;font-size:.88rem;white-space:pre-wrap;margin:6px 0 12px}
+  .mg{border:1px solid var(--borde);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+  .mg h4{margin:0 0 6px;color:var(--azul);font-size:.95rem}
+  @media(max-width:900px){.kp{grid-template-columns:repeat(2,1fr)} .gr{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="../assets/tipografia.css">
+<link rel="stylesheet" href="../assets/corporativo.css">
+</head>
+<body>
+<header><div><h1>🤝 Recuperación de clientes</h1><p>Clientes que tuvieron garantía extendida con nosotros y hoy están cancelados o vencidos: a quién llamar primero, qué decirle y qué pasó cada vez.</p></div></header>
+<main>
+  <div class="panel" style="padding:12px 18px"><div class="fil" style="align-items:center"><button class="btn g" id="bRec" type="button">🔄 Volver a leer la hoja</button>
+    <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="fFin"> Incluir también los <b>vencidos sin renovar</b> (FINALIZADO)</label>
+    <span class="estado" id="est" style="flex:1">Cargando…</span></div></div>
+  <div class="tabs"><button type="button" class="tab on" data-t="t">📊 Tablero</button><button type="button" class="tab" data-t="h">🎯 Mi lista de hoy</button><button type="button" class="tab" data-t="l">📋 Todos los clientes</button><button type="button" class="tab" data-t="m">💬 Mensajes</button></div>
+
+  <section id="pT"></section>
+
+  <section id="pH" style="display:none"><div class="panel">
+    <h2>🎯 Mi lista de hoy</h2><p class="sub">Primero los que usted dejó para hoy (o atrasados) y después los de mayor prioridad que nunca ha contactado. Cada vez que registre una gestión, el cliente sale de la lista.</p>
+    <div class="fil" style="margin-bottom:8px"><label>Cuántos por día <select id="hN"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label><span id="hProg" style="flex:1"></span></div>
+    <div class="scroll"><table><thead><tr><th>#</th><th>Prioridad</th><th>Cliente</th><th>Celular</th><th>Se fue hace</th><th>Motivo</th><th>Calificación</th><th>Acciones</th></tr></thead><tbody id="hCuerpo"></tbody></table></div>
+  </div></section>
+
+  <section id="pL" style="display:none"><div class="panel">
+    <h2>📋 Todos los clientes por recuperar</h2><p class="sub" id="lSub"></p>
+    <div class="fil" style="margin-bottom:10px">
+      <label>Buscar <input type="text" id="lBus" placeholder="Nombre, cédula, placa o celular" style="width:230px"></label>
+      <label>Motivo <select id="lMot"></select></label><label>Se fue hace <select id="lAnt"></select></label>
+      <label>Asesor <select id="lAse"></select></label><label>Calificación <select id="lEst"></select></label>
+      <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="lTel"> Solo con celular</label>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Prioridad</th><th>Cliente</th><th>Celular</th><th>Asesor</th><th>Última garantía</th><th>Se fue hace</th><th>Motivo</th><th>Calificación</th><th>Próximo contacto</th><th>Acciones</th></tr></thead><tbody id="lCuerpo"></tbody></table></div>
+    <div class="pag" id="lPag"></div>
+  </div></section>
+
+  <section id="pM" style="display:none"><div class="panel">
+    <h2>💬 Mensajes de WhatsApp</h2><p class="sub">Un mensaje listo para cada motivo. Puede cambiarlos aquí y quedan guardados en este navegador. Use <b>{nombre}</b>, <b>{placa}</b> y <b>{asesor}</b>: el sistema los reemplaza con los datos de cada cliente.</p>
+    <div id="mLista"></div>
+    <button class="btn g" id="mRest" type="button">Volver a los mensajes originales</button>
+  </div></section>
+</main>
+
+<div class="vel" id="vel"><div class="mod" id="mod"></div></div>
+
+<script>
+(function(){
+  'use strict';
+  var hoyD=new Date(),pad=function(n){return ('0'+n).slice(-2)};
+  function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  var HOY=iso(hoyD);
+  function $(i){return document.getElementById(i)}
+  function lsg(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+  function lss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function pesos(n){return '$ '+Math.round(n||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+  function nc(a){return window.pmNombreAsesor?window.pmNombreAsesor(window.pmAsesorBase?window.pmAsesorBase(a):a):a}
+  function norm(t){return String(t==null?'':t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
+  function diasEntre(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000)}
+  function sumaDias(f,n){var d=new Date(f+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
+  function bonito(n){return String(n||'').toLowerCase().replace(/(^|\s)(\S)/g,function(m,a,b){return a+b.toUpperCase()})}
+  function fechaLarga(f){if(!f)return '—';var p=f.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+
+  var MOTIVOS=['Venció sin renovar','Dejó de pagar','Solicitud del cliente','Otro'];
+  /* Calificación del cliente (lo que pasó en la gestión). Calor: 3 = caliente, 2 = tibio, 1 = frío / sin respuesta */
+  var RESULTADOS=['Pidió cotización','Mostró interés','Lo está pensando','Sin dinero por ahora','Sin contestar','No le interesó','Ya compró en otro lado','Ya no tiene la moto','Número errado','Recuperado'];
+  var CLASE={'Pidió cotización':'a','Mostró interés':'a','Lo está pensando':'n','Sin dinero por ahora':'n','Sin contestar':'','No le interesó':'r','Ya compró en otro lado':'r','Ya no tiene la moto':'r','Número errado':'r','Recuperado':'v',
+    'Le interesa':'a','Llamar después':'n','No le interesa':'r'};   /* los tres últimos son de la primera versión: se siguen entendiendo */
+  var CALOR={'Pidió cotización':3,'Mostró interés':3,'Le interesa':3,'Lo está pensando':2,'Sin dinero por ahora':2,'Llamar después':2};
+  var CERRADOS={'No le interesó':1,'No le interesa':1,'Ya compró en otro lado':1,'Ya no tiene la moto':1,'Número errado':1,'Recuperado':1};
+  var DIAS_PROX={'Pidió cotización':2,'Mostró interés':3,'Lo está pensando':5,'Sin dinero por ahora':30,'Sin contestar':2,'Llamar después':7,'Le interesa':3};
+  function calorTxt(r){var c=CALOR[r];return c===3?'Caliente':c===2?'Tibio':''}
+  var datos=null,gest=[],clientes=[],tab='t',pagL=0;
+
+  /* ---------- conexión (igual que Comisiones) ---------- */
+  function llamar(params,cb){
+    var url=lsg('pm_crm_url'),tok=lsg('pm_crm_token')||'PM-CRM-2026';
+    if(!url){cb({ok:false,sinUrl:true,error:'Falta la URL del conector del CRM. Pégala en «Conexiones».'});return}
+    var n='pmRec'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script'),t;
+    function fin(){clearTimeout(t);delete window[n];s.remove()}
+    window[n]=function(r){fin();cb(r)};
+    t=setTimeout(function(){if(window[n]){fin();cb({ok:false,error:'El conector tardó demasiado en responder.'})}},45000);
+    s.onerror=function(){if(window[n]){fin();cb({ok:false,error:'No se pudo conectar. Revisa la URL en «Conexiones».'})}};
+    s.onload=function(){if(window[n]){fin();cb({ok:false,error:'El conector no devolvió datos (revisa «Quién tiene acceso: Cualquier usuario» y la nueva versión).'})}};
+    var q='?';for(var k in params){q+=encodeURIComponent(k)+'='+encodeURIComponent(params[k])+'&'}
+    s.src=url+(url.indexOf('?')<0?q:'&'+q.slice(1))+'token='+encodeURIComponent(tok)+'&callback='+n+'&_='+Date.now();
+    document.head.appendChild(s);
+  }
+  function est(t,c){var e=$('est');e.textContent=t;e.className='estado'+(c?' '+c:'')}
+
+  /* ---------- armado de clientes ---------- */
+  function claveDe(c){var d=String(c.cedula||'').replace(/\D/g,'');return d?('c'+d):('n'+norm(c.cliente).replace(/\s+/g,' ').trim())}
+  function armar(){
+    var incFin=$('fFin').checked,G={};
+    (datos.contratos||[]).forEach(function(c){
+      if(!String(c.cliente||'').trim()||/^\s*anulad/i.test(c.cliente)||c.estado==='ANULADO')return;
+      var k=claveDe(c),g=G[k]=G[k]||{clave:k,cs:[]};g.cs.push(c)});
+    var gh={};gest.forEach(function(x){(gh[x.clave]=gh[x.clave]||[]).push(x)});
+    var out=[];
+    Object.keys(G).forEach(function(k){
+      var g=G[k],cs=g.cs;
+      if(cs.some(function(c){return c.estado==='ACTIVO'}))return;                       // ya es cliente: no se recupera
+      var base=cs.filter(function(c){return c.estado==='CANCELADO'||(incFin&&c.estado==='FINALIZADO')});
+      if(!base.length)return;
+      base.sort(function(a,b){return String(b.fechaFirmaISO||'').localeCompare(String(a.fechaFirmaISO||''))});
+      var u=base[0],h=(gh[k]||[]).slice().sort(function(a,b){return a.fecha<b.fecha?-1:1});
+      var ult=null,mot=u.motivoCancelacion||'',tel='',mail='';
+      h.forEach(function(x){if(x.tipo==='gestion')ult=x;if(x.tipo==='motivo'&&x.motivo)mot=x.motivo});
+      cs.forEach(function(c){if(c.celular&&String(c.celular).replace(/\D/g,'').length>=7)tel=tel||c.celular;if(c.correo)mail=mail||c.correo});
+      var ref=u.fechaCancelacionISO||u.finISO||u.fechaFirmaISO||'',dias=ref?Math.max(0,diasEntre(ref,HOY)):9999;
+      var o={clave:k,cliente:u.cliente,cedula:u.cedula,celular:tel,correo:mail,placa:u.placa,asesor:u.asesor,n:cs.length,u:u,estadoHoja:u.estado,ref:ref,dias:dias,motivo:mot,motivoHoja:u.motivoCancelacion||'',
+        h:h,ult:ult,res:ult?ult.resultado:'',prox:ult?ult.proximo:'',recup:h.some(function(x){return x.tipo==='gestion'&&x.resultado==='Recuperado'})};
+      o.cerrado=!!CERRADOS[o.res];
+      o.pri=prioridad(o);out.push(o)});
+    return out;
+  }
+  function prioridad(o){
+    var p=0,d=o.dias;
+    p+=d<=90?40:d<=180?30:d<=365?20:d<=730?10:3;
+    p+=o.motivo==='Venció sin renovar'?30:o.motivo==='Dejó de pagar'?15:o.motivo==='Solicitud del cliente'?5:10;
+    if(o.n>1)p+=10;if(o.u.rc==='SI'&&o.u.ap==='SI')p+=10;if(o.celular)p+=5;
+    return p;
+  }
+  function etiquetaPri(p){return p>=70?['a','Alta']:p>=45?['m','Media']:['b','Baja']}
+  function antig(d){return d<=90?'Hasta 3 meses':d<=180?'3 a 6 meses':d<=365?'6 a 12 meses':d<=730?'1 a 2 años':'Más de 2 años'}
+  var ANTIGS=['Hasta 3 meses','3 a 6 meses','6 a 12 meses','1 a 2 años','Más de 2 años'];
+  function haceTxt(d){if(d>=9999)return 'sin fecha';if(d<31)return d+' días';if(d<365)return Math.round(d/30)+' meses';var a=Math.floor(d/365),m=Math.round((d-a*365)/30);return a+(a===1?' año':' años')+(m?' '+m+' m':'')}
+
+  /* ---------- mensajes ---------- */
+  var MSG0={
+    'Venció sin renovar':'Hola {nombre}, le saluda {asesor} de Protect Motos. Vimos que la garantía extendida de su moto {placa} venció y queremos ayudarle a reactivarla hoy mismo con una condición especial para clientes que ya han estado con nosotros. ¿Le cuento las opciones?',
+    'Dejó de pagar':'Hola {nombre}, le saluda {asesor} de Protect Motos. Sabemos que la garantía extendida de su moto {placa} se suspendió por los pagos. Hoy tenemos opciones de pago más cómodas para que vuelva a estar protegido. ¿Quiere que le cuente?',
+    'Solicitud del cliente':'Hola {nombre}, le saluda {asesor} de Protect Motos. Queremos saber cómo le ha ido con su moto {placa} y si hay algo que podamos mejorar. Además, tenemos nuevos beneficios en la garantía extendida que le podrían interesar. ¿Hablamos un momento?',
+    'General':'Hola {nombre}, le saluda {asesor} de Protect Motos. Usted ya fue cliente nuestro y queremos volver a ofrecerle la garantía extendida para su moto {placa}, con beneficios nuevos. ¿Le cuento?'
+  };
+  function msgs(){var m={};try{m=JSON.parse(lsg('pm_recup_msgs')||'{}')}catch(e){}return m}
+  function plantilla(mot){var m=msgs();return m[mot]||MSG0[mot]||m.General||MSG0.General}
+  function textoMsg(o){
+    var t=plantilla(o.motivo||'General'),por=lsg('pm_cobros_registrado_por')||'su asesor';
+    return t.replace(/\{nombre\}/g,bonito(String(o.cliente||'').split(/\s+/)[0]||'cliente')).replace(/\{placa\}/g,o.placa||'').replace(/\{asesor\}/g,por);
+  }
+  function numeroWA(c){var d=String(c||'').replace(/\D/g,'');if(d.indexOf('57')===0&&d.length>10)return d;return '57'+d}
+  function abrirWA(o){if(!o.celular){window.alert('Este cliente no tiene celular en la hoja.');return}
+    var t=textoMsg(o);if(window.pmSinEmojis)t=window.pmSinEmojis(t);window.open('https://wa.me/'+numeroWA(o.celular)+'?text='+encodeURIComponent(t),'_blank')}
+
+  /* ---------- gráficas simples ---------- */
+  var PAL=['#3a5ba9','#2a9d8f','#d4a017','#7c6bb0','#94a3b8'];
+  function aro(items,tot){var R=62,C=2*Math.PI*R,off=0,o='<svg viewBox="0 0 160 160" width="160" height="160"><circle cx="80" cy="80" r="'+R+'" fill="none" stroke="#eef1f6" stroke-width="22"/>';
+    items.forEach(function(x,i){var l=tot?x.v/tot*C:0;if(l>0){o+='<circle cx="80" cy="80" r="'+R+'" fill="none" stroke="'+PAL[i%5]+'" stroke-width="22" stroke-dasharray="'+l+' '+(C-l)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 80 80)"/>';off+=l}});
+    return o+'<text x="80" y="78" text-anchor="middle" font-size="26" font-weight="800" fill="#13223f">'+tot+'</text><text x="80" y="98" text-anchor="middle" font-size="11" fill="#6b7280">clientes</text></svg>'}
+  function barras(items,color){var mx=Math.max.apply(null,items.map(function(x){return x.v}).concat([1]));
+    return '<div class="rk">'+items.map(function(x,i){return '<div class="f"><span>'+esc(x.n)+'</span><span class="br"><i style="width:'+Math.round(x.v/mx*100)+'%;background:'+(color||PAL[i%5])+'"></i></span><b>'+x.v+'</b></div>'}).join('')+'</div>'}
+  function columnas(vals,etqs,color){var W=520,H=170,mx=Math.max.apply(null,vals.concat([1]))*1.2,n=vals.length,bw=Math.min(22,W/n*.6),o='<svg viewBox="0 0 '+W+' '+H+'" width="100%">';
+    for(var q=0;q<=3;q++){var yy=10+(H-40)*q/3;o+='<line x1="6" x2="'+(W-6)+'" y1="'+yy+'" y2="'+yy+'" stroke="#eef1f6"/>'}
+    vals.forEach(function(v,i){var x=6+(W-12)*(i+.5)/n,h=(H-40)*v/mx,y=H-30-h;o+='<rect x="'+(x-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="4" fill="'+color+'"/>'+(v?'<text x="'+x+'" y="'+(y-4)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#13223f">'+v+'</text>':'')+(i%2===0||n<10?'<text x="'+x+'" y="'+(H-12)+'" text-anchor="middle" font-size="9.5" fill="#6b7280">'+etqs[i]+'</text>':'')});
+    return o+'</svg>'}
+
+  /* ---------- pestaña: tablero ---------- */
+  function pintarTablero(){
+    var vivos=clientes.filter(function(o){return !o.cerrado}),mes=HOY.slice(0,7);
+    var gMes=gest.filter(function(x){return x.tipo==='gestion'&&x.fecha.slice(0,7)===mes});
+    var contMes={};gMes.forEach(function(x){contMes[x.clave]=1});
+    var interes=vivos.filter(function(o){return CALOR[o.res]===3}).length;
+    var rec=gest.filter(function(x){return x.tipo==='gestion'&&x.resultado==='Recuperado'});
+    var recMes=rec.filter(function(x){return x.fecha.slice(0,7)===mes}),vMes=recMes.reduce(function(a,x){return a+(x.valor||0)},0);
+    var mot={};vivos.forEach(function(o){var m=o.motivo||'Sin clasificar';mot[m]=(mot[m]||0)+1});
+    var motI=Object.keys(mot).sort(function(a,b){return mot[b]-mot[a]}).map(function(k){return {n:k,v:mot[k]}});
+    var ant=ANTIGS.map(function(a){return {n:a,v:vivos.filter(function(o){return antig(o.dias)===a}).length}});
+    var cont=0,inte=0;clientes.forEach(function(o){if(o.ult)cont++;if(CALOR[o.res]===3||CALOR[o.res]===2||o.res==='Recuperado')inte++});
+    var emb=[{n:'Por recuperar',v:clientes.length},{n:'Contactados',v:cont},{n:'Mostraron interés',v:inte},{n:'Recuperados',v:clientes.filter(function(o){return o.recup}).length}];
+    var dias=[],vals=[];for(var i=13;i>=0;i--){var f=sumaDias(HOY,-i);dias.push(f.slice(8)+'/'+f.slice(5,7));vals.push(gest.filter(function(x){return x.tipo==='gestion'&&x.fecha.slice(0,10)===f}).length)}
+    var totM=motI.reduce(function(a,x){return a+x.v},0);
+    $('pT').innerHTML='<div class="kp">'+
+      '<div class="k"><h4>Clientes por recuperar</h4><b>'+vivos.length+'</b><span>cancelados que ya tuvieron garantía con nosotros</span></div>'+
+      '<div class="k t"><h4>Contactados este mes</h4><b>'+Object.keys(contMes).length+'</b><span>'+gMes.length+' gestiones registradas</span></div>'+
+      '<div class="k o"><h4>Clientes calientes</h4><b>'+interes+'</b><span>pidieron cotización o mostraron interés</span></div>'+
+      '<div class="k v"><h4>Recuperados este mes</h4><b>'+recMes.length+'</b><span>'+(vMes?pesos(vMes)+' en garantías nuevas':'registre el valor al marcarlos')+'</span></div></div>'+
+      '<div class="gr"><div class="panel"><h2>Por qué se fueron</h2><p class="sub">Clientes por recuperar, según el motivo de cancelación.</p>'+(totM?'<div class="aro">'+aro(motI,totM)+'<div class="leg">'+motI.map(function(x,i){return '<span><i style="background:'+PAL[i%5]+'"></i>'+esc(x.n)+'<b>'+x.v+'</b></span>'}).join('')+'</div></div>':'<div class="vac">Sin datos</div>')+'</div>'+
+      '<div class="panel"><h2>Hace cuánto se fueron</h2><p class="sub">Entre más reciente, más fácil de recuperar.</p>'+barras(ant,'#3a5ba9')+'</div>'+
+      '<div class="panel"><h2>De la lista a la venta</h2><p class="sub">Cuántos van avanzando en cada paso.</p>'+barras(emb)+'</div>'+
+      '<div class="panel"><h2>Gestiones de los últimos 14 días</h2><p class="sub">Llamadas y mensajes que usted registró.</p>'+columnas(vals,dias,'#d4a017')+'</div></div>'+
+      (motI.some(function(x){return x.n==='Sin clasificar'})?'<div class="panel" style="margin-top:14px"><b>'+mot['Sin clasificar']+' clientes todavía no tienen motivo de cancelación.</b> <span class="sm">Clasifíquelos en «Todos los clientes» (columna Motivo): así el sistema sabe cuál mensaje enviarles y a quién llamar primero.</span></div>':'');
+  }
+
+  /* ---------- pestaña: lista de hoy ---------- */
+  function ultTxt(o){if(!o.ult)return '<span class="sm">Nunca</span>';var c=calorTxt(o.ult.resultado);return '<span class="et '+(CLASE[o.ult.resultado]||'')+'">'+esc(o.ult.resultado)+'</span>'+(c?' <span class="sm"><b>'+c+'</b></span>':'')+'<br><span class="sm">'+fechaLarga(o.ult.fecha.slice(0,10))+'</span>'}
+  function accionesHtml(o){return '<button class="btn v s" data-a="wa" data-k="'+esc(o.clave)+'" title="Abrir WhatsApp con el mensaje listo">💬 WhatsApp</button> <button class="btn s" data-a="ges" data-k="'+esc(o.clave)+'">📝 Gestionar</button>'}
+  function listaHoy(){
+    var N=+$('hN').value,hechosHoy={};gest.forEach(function(x){if(x.tipo==='gestion'&&x.fecha.slice(0,10)===HOY)hechosHoy[x.clave]=1});
+    var v=clientes.filter(function(o){return !o.cerrado});
+    var venc=v.filter(function(o){return o.prox&&o.prox<=HOY}).sort(function(a,b){return a.prox<b.prox?-1:1});
+    var nuevos=v.filter(function(o){return !o.ult&&o.celular}).sort(function(a,b){return b.pri-a.pri});
+    var sel=[];venc.forEach(function(o){if(sel.length<N)sel.push(o)});nuevos.forEach(function(o){if(sel.length<N&&sel.indexOf(o)<0)sel.push(o)});
+    var hechos=Object.keys(hechosHoy).length;
+    var extra=clientes.filter(function(o){return hechosHoy[o.clave]&&sel.indexOf(o)<0});
+    $('hProg').innerHTML='<b>Hoy: '+hechos+' gestionados</b> · '+sel.length+' pendientes en la lista<div class="prog"><i style="width:'+Math.min(100,Math.round(hechos/(hechos+sel.length||1)*100))+'%"></i></div>';
+    $('hCuerpo').innerHTML=sel.length?sel.map(function(o,i){var p=etiquetaPri(o.pri);
+      return '<tr><td>'+(i+1)+'</td><td><span class="pri '+p[0]+'">'+p[1]+'</span></td><td class="nom"><b>'+esc(bonito(o.cliente))+'</b><small>CC '+esc(o.cedula)+' · '+esc(o.placa)+'</small></td><td>'+esc(o.celular||'—')+'</td><td>'+haceTxt(o.dias)+'</td><td>'+(o.motivo?esc(o.motivo):'<span class="sm">Sin clasificar</span>')+(o.prox&&o.prox<=HOY?'<br><span class="et r">Para '+fechaLarga(o.prox)+'</span>':'')+'</td><td>'+ultTxt(o)+'</td><td>'+accionesHtml(o)+'</td></tr>'}).join('')+
+      extra.map(function(o){return '<tr class="hecho"><td>✔</td><td></td><td class="nom"><b>'+esc(bonito(o.cliente))+'</b><small>gestionado hoy</small></td><td>'+esc(o.celular||'—')+'</td><td></td><td></td><td>'+ultTxt(o)+'</td><td>'+accionesHtml(o)+'</td></tr>'}).join(''):
+      '<tr><td colspan="8" class="vac">'+(clientes.length?'No hay clientes pendientes para hoy. ¡Buen trabajo!':'No hay clientes cancelados en la hoja.')+'</td></tr>';
+  }
+
+  /* ---------- pestaña: todos ---------- */
+  function filtros(){
+    var ms=['Todos'].concat(MOTIVOS,['Sin clasificar']);
+    if(!$('lMot').options.length){
+      $('lMot').innerHTML=ms.map(function(m){return '<option value="'+(m==='Todos'?'':esc(m))+'">'+esc(m)+'</option>'}).join('');
+      $('lAnt').innerHTML='<option value="">Todas</option>'+ANTIGS.map(function(a){return '<option>'+a+'</option>'}).join('');
+      $('lEst').innerHTML='<option value="">Todos</option><option value="__nunca">Sin contactar</option>'+RESULTADOS.map(function(r){return '<option>'+r+'</option>'}).join('');
+    }
+    var ases={};clientes.forEach(function(o){ases[nc(o.asesor)||'—']=1});var pv=$('lAse').value;
+    $('lAse').innerHTML='<option value="">Todos</option>'+Object.keys(ases).sort().map(function(a){return '<option>'+esc(a)+'</option>'}).join('');$('lAse').value=pv;
+  }
+  function pintarLista(){
+    var b=norm($('lBus').value),m=$('lMot').value,a=$('lAnt').value,s=$('lAse').value,e=$('lEst').value,t=$('lTel').checked;
+    var L=clientes.filter(function(o){
+      if(b&&norm(o.cliente+' '+o.cedula+' '+o.placa+' '+o.celular).indexOf(b)<0)return false;
+      if(m&&(m==='Sin clasificar'?o.motivo:o.motivo!==m))return false;
+      if(a&&antig(o.dias)!==a)return false;
+      if(s&&(nc(o.asesor)||'—')!==s)return false;
+      if(e&&(e==='__nunca'?o.ult:o.res!==e))return false;
+      if(t&&!o.celular)return false;return true}).sort(function(x,y){return y.pri-x.pri});
+    var PP=50,pg=Math.max(0,Math.min(pagL,Math.ceil(L.length/PP)-1));pagL=pg;
+    $('lSub').textContent=L.length+' de '+clientes.length+' clientes · ordenados por prioridad (los de arriba son los que más conviene llamar primero).';
+    $('lCuerpo').innerHTML=L.slice(pg*PP,pg*PP+PP).map(function(o){var p=etiquetaPri(o.pri),u=o.u;
+      var mot=o.motivo?esc(o.motivo):'<select data-a="mot" data-k="'+esc(o.clave)+'"><option value="">Clasificar…</option>'+MOTIVOS.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select>';
+      return '<tr><td><span class="pri '+p[0]+'">'+p[1]+'</span></td><td class="nom"><b>'+esc(bonito(o.cliente))+'</b><small>CC '+esc(o.cedula)+' · '+esc(o.placa)+'</small></td><td>'+esc(o.celular||'—')+'</td><td>'+esc(bonito(nc(o.asesor)))+'</td>'+
+        '<td class="sm">'+(o.n>1?o.n+' garantías · ':'')+esc(u.forma||'')+(u.rc==='SI'?' · RC':'')+(u.ap==='SI'?' · AP':'')+'<br>Firmó '+fechaLarga(u.fechaFirmaISO)+'</td><td>'+haceTxt(o.dias)+'</td><td>'+mot+'</td>'+
+        '<td>'+ultTxt(o)+'</td><td>'+(o.prox?fechaLarga(o.prox):'—')+'</td><td>'+accionesHtml(o)+'</td></tr>'}).join('')||'<tr><td colspan="10" class="vac">No hay clientes con esos filtros.</td></tr>';
+    $('lPag').innerHTML=L.length>PP?'<button class="btn g s" data-a="ant">‹ Anterior</button> Página '+(pg+1)+' de '+Math.ceil(L.length/PP)+' <button class="btn g s" data-a="sig">Siguiente ›</button>':'';
+  }
+
+  /* ---------- gestionar (ventana) ---------- */
+  var actual=null;
+  function abrirGestion(k){
+    var o=clientes.filter(function(x){return x.clave===k})[0];if(!o)return;actual=o;var u=o.u;
+    var hist=o.h.slice().reverse().map(function(x){return '<div><b>'+fechaLarga(x.fecha.slice(0,10))+'</b> · '+(x.tipo==='motivo'?'Motivo: '+esc(x.motivo):'<span class="et '+(CLASE[x.resultado]||'')+'">'+esc(x.resultado)+'</span>'+(x.valor?' · '+pesos(x.valor):'')+(x.proximo?' · próximo '+fechaLarga(x.proximo):''))+(x.nota?'<br>'+esc(x.nota):'')+(x.por?' <span class="sm">— '+esc(x.por)+'</span>':'')+'</div>'}).join('')||'<span class="sm">Todavía no hay gestiones con este cliente.</span>';
+    $('mod').innerHTML='<h3>'+esc(bonito(o.cliente))+'</h3><div class="sm">CC '+esc(o.cedula)+' · '+esc(o.celular||'sin celular')+(o.correo?' · '+esc(o.correo):'')+'</div>'+
+      '<div class="dat"><span><b>Placa:</b> '+esc(o.placa||'—')+'</span><span><b>Asesor:</b> '+esc(bonito(nc(o.asesor)))+'</span><span><b>Última garantía:</b> '+esc(u.forma||'—')+(u.rc==='SI'?' + RC':'')+(u.ap==='SI'?' + AP':'')+'</span><span><b>Firmó:</b> '+fechaLarga(u.fechaFirmaISO)+'</span><span><b>Estado en la hoja:</b> '+esc(o.estadoHoja)+'</span><span><b>Se fue hace:</b> '+haceTxt(o.dias)+'</span><span><b>Garantías que ha tenido:</b> '+o.n+'</span><span><b>Prioridad:</b> '+etiquetaPri(o.pri)[1]+' ('+o.pri+')</span></div>'+
+      '<b>Mensaje listo para WhatsApp</b><div class="msg">'+esc(textoMsg(o))+'</div><div style="margin-bottom:12px"><button class="btn v" data-a="wa" data-k="'+esc(o.clave)+'">💬 Abrir WhatsApp</button> <button class="btn g" data-a="cot">🧮 Abrir el Cotizador</button></div>'+
+      '<b>Historial</b><div class="hist">'+hist+'</div>'+
+      '<div class="fg"><label>Calificación del cliente <select id="gRes">'+RESULTADOS.map(function(r){return '<option>'+r+'</option>'}).join('')+'</select></label><label>Próximo contacto <input type="date" id="gPro"></label>'+
+      '<label>Motivo de cancelación <select id="gMot"><option value="">Sin clasificar</option>'+MOTIVOS.map(function(x){return '<option'+(o.motivo===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label><label id="gValL" style="display:none">Valor de la garantía nueva ($) <input type="number" id="gVal" min="0" step="1000"></label>'+
+      '<label class="w">Nota (opcional)<textarea id="gNota" placeholder="Ej.: dijo que lo llama el viernes; quiere pagar de contado…"></textarea></label></div>'+
+      '<div class="fil"><button class="btn d" id="gGuardar" type="button">Guardar gestión</button><button class="btn g" id="gCerrar" type="button">Cerrar</button><span class="estado" id="gEst"></span></div>';
+    $('vel').classList.add('on');
+    var sel=$('gRes');function pre(){var r=sel.value,d=DIAS_PROX[r]||0;$('gPro').value=d?sumaDias(HOY,d):'';$('gValL').style.display=r==='Recuperado'?'':'none'}
+    sel.addEventListener('change',pre);pre();
+  }
+  function guardarGestion(){
+    var o=actual;if(!o)return;var r=$('gRes').value,mot=$('gMot').value;
+    var base={clave:o.clave,cliente:o.cliente,cedula:o.cedula,celular:o.celular,placa:o.placa,por:lsg('pm_cobros_registrado_por')};
+    $('gGuardar').disabled=true;$('gEst').textContent='Guardando…';
+    var env=function(extra,cb){var p={action:'recup_guardar'};for(var k in base)p[k]=base[k];for(var j in extra)p[j]=extra[j];llamar(p,cb)};
+    var fin=function(rr){if(!rr||!rr.ok){$('gGuardar').disabled=false;$('gEst').textContent='No se pudo guardar: '+((rr&&rr.error)||'sin respuesta');$('gEst').className='estado er';
+      if(rr&&/no disponible/i.test(rr.error||''))window.alert('El conector del CRM es una versión vieja: hay que pegar el código nuevo y publicar «Nueva versión».');return}
+      $('vel').classList.remove('on');cargar(true)};
+    var go=function(){env({tipo:'gestion',resultado:r,motivo:mot,proximo:$('gPro').value,valor:r==='Recuperado'?($('gVal').value||''):'',nota:$('gNota').value},fin)};
+    if(mot&&mot!==o.motivo)env({tipo:'motivo',motivo:mot},function(rr){if(!rr||!rr.ok){fin(rr);return}go()});else go();
+  }
+  function clasificar(k,mot){
+    var o=clientes.filter(function(x){return x.clave===k})[0];if(!o||!mot)return;
+    llamar({action:'recup_guardar',tipo:'motivo',clave:o.clave,cliente:o.cliente,cedula:o.cedula,celular:o.celular,placa:o.placa,motivo:mot,por:lsg('pm_cobros_registrado_por')},function(r){
+      if(!r||!r.ok){window.alert('No se pudo guardar: '+((r&&r.error)||'sin respuesta'));return}cargar(true)});
+  }
+
+  /* ---------- pestaña: mensajes ---------- */
+  function pintarMensajes(){
+    var m=msgs(),ks=MOTIVOS.slice(0,3).concat(['General']);
+    $('mLista').innerHTML=ks.map(function(k){return '<div class="mg"><h4>'+(k==='General'?'General (clientes sin motivo)':'Cuando el motivo es: '+k)+'</h4><textarea data-m="'+esc(k)+'">'+esc(m[k]||MSG0[k])+'</textarea></div>'}).join('');
+  }
+
+  /* ---------- carga y eventos ---------- */
+  function pintar(){
+    clientes=armar();filtros();
+    if(tab==='t')pintarTablero();else if(tab==='h')listaHoy();else if(tab==='l')pintarLista();else pintarMensajes();
+  }
+  function cargar(silencioso){
+    if(!silencioso)est('Leyendo la hoja Protect… puede tardar hasta 30 segundos');
+    llamar({action:'datos'},function(r){
+      if(!r||!r.ok){est((r&&r.error)||'No se pudo leer.','er');return}
+      datos=r;
+      llamar({action:'recup_leer'},function(g){
+        var vieja=!g||!g.ok;gest=vieja?[]:(g.gestiones||[]);
+        var cant=(datos.contratos||[]).filter(function(c){return c.estado==='CANCELADO'}).length;
+        est('Conectado · '+(datos.contratos||[]).length+' contratos leídos · '+cant+' cancelados'+(vieja?' — falta el código nuevo del conector (ver instrucciones) para guardar las gestiones':''),vieja?'er':'ok');
+        pintar()})});
+  }
+  document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('.tab');if(!b)return;tab=b.dataset.t;
+    [].forEach.call(document.querySelectorAll('.tab'),function(x){x.classList.toggle('on',x===b)});
+    ['t','h','l','m'].forEach(function(t){$('p'+t.toUpperCase()).style.display=t===tab?'':'none'});if(datos)pintar()});
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,k=b.dataset.k;
+    if(a==='wa'){var o=clientes.filter(function(x){return x.clave===k})[0];if(o)abrirWA(o)}
+    else if(a==='ges')abrirGestion(k);
+    else if(a==='ant'){pagL--;pintarLista()}else if(a==='sig'){pagL++;pintarLista()}
+    else if(a==='cot'){try{window.parent.location.hash='#cotizador'}catch(x){window.alert('Abra el botón Cotizador del menú.')}}});
+  document.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.a==='mot'&&t.value)clasificar(t.dataset.k,t.value)});
+  document.addEventListener('click',function(e){if(e.target.id==='gGuardar')guardarGestion();if(e.target.id==='gCerrar'||e.target.id==='vel')$('vel').classList.remove('on')});
+  ['lBus','lMot','lAnt','lAse','lEst','lTel'].forEach(function(i){$(i).addEventListener(i==='lBus'?'input':'change',function(){pagL=0;pintarLista()})});
+  $('hN').addEventListener('change',function(){lss('pm_recup_n',this.value);listaHoy()});if(lsg('pm_recup_n'))$('hN').value=lsg('pm_recup_n');
+  $('fFin').checked=lsg('pm_recup_fin')==='1';$('fFin').addEventListener('change',function(){lss('pm_recup_fin',this.checked?'1':'0');if(datos)pintar()});
+  $('bRec').addEventListener('click',function(){cargar()});
+  $('mLista').addEventListener('input',function(e){var t=e.target;if(!t.dataset.m)return;var m=msgs();m[t.dataset.m]=t.value;lss('pm_recup_msgs',JSON.stringify(m))});
+  $('mRest').addEventListener('click',function(){lss('pm_recup_msgs','{}');pintarMensajes()});
+  cargar();
+})();
+</script>
+<script src="../assets/wa_limpio.js"></script>
+<script src="../assets/asesores.js"></script>
+<script src="../assets/tema_modulo.js"></script>
+<script src="../assets/corporativo.js"></script>
+</body>
+</html>
