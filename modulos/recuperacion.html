@@ -182,8 +182,8 @@
   function haceTxt(d){if(d>=9999)return 'sin fecha';if(d<31)return d+' días';if(d<365)return Math.round(d/30)+' meses';var a=Math.floor(d/365),m=Math.round((d-a*365)/30);return a+(a===1?' año':' años')+(m?' '+m+' m':'')}
 
   /* ---------- mensajes ---------- */
-  var OFERTA0='RC y AP juntos, o el Protect Motos Full con RC y AP incluidos';
-  var PRODUCTOS=['RC + AP juntos','Protect Motos Full (con RC y AP)','Otro'];
+  var OFERTA0='puede llevar RC y AP juntos';
+  var PRODUCTOS=['RC + AP juntos','Otro (cotización aparte)'];
   var MSG0={
     'Venció sin renovar':'Hola {nombre}, le saluda {asesor} de Protect Motos. Vimos que la garantía extendida de su moto {placa} venció y tenemos «{promo}» para clientes que ya han estado con nosotros: {oferta}. ¿Le cuento los detalles?',
     'Dejó de pagar':'Hola {nombre}, le saluda {asesor} de Protect Motos. Sabemos que la garantía extendida de su moto {placa} se suspendió por los pagos. Hoy tenemos «{promo}», pensada para usted: {oferta}. ¿Quiere que le cuente?',
@@ -198,7 +198,7 @@
   function guardaPromo(){var o={};['nombre','normal','precio','hasta','costo','comision','margen'].forEach(function(k){var e=$('pr_'+k);if(e)o[k]=e.value});lss('pm_recup_promo',JSON.stringify(o))}
   function num(v){return Number(String(v||'').replace(/[^0-9.]/g,''))||0}
   function oferta(){var p=promo(),pr=num(p.precio);if(!pr)return OFERTA0;
-    var t='por solo '+pesos(pr)+' queda cubierto todo el año con RC y AP'+(num(p.normal)>pr?' (antes '+pesos(num(p.normal))+')':'')+'; también puede llevar el Protect Motos Full con RC y AP incluidos';
+    var t='por solo '+pesos(pr)+' queda cubierto todo el año con RC y AP'+(num(p.normal)>pr?' (antes '+pesos(num(p.normal))+')':'')
     if(p.hasta)t+='. Vigente hasta el '+fechaLarga(p.hasta);return t}
   function diasPromo(){var p=promo();return p.hasta?diasEntre(HOY,p.hasta):null}
   function textoMsg(o){
