@@ -62,8 +62,19 @@
   .infa table th{background:#1f4e79;color:#fff;font-size:.85rem;text-align:center;border:1px solid #fff;padding:6px 4px} .infa table td{border:1px solid #333;padding:5px 6px;font-size:.85rem} .infa .tt{background:#eaf1fb;color:var(--azul2);text-align:center;font-size:1.3rem;font-weight:800;padding:12px;border:2px solid var(--azul2);border-bottom:0} .infa .sec td{background:#dfe9f6;font-weight:800;color:#1f4e79} .infa .tot td{background:#bdd7ee;color:#1f4e79;font-weight:800} .infa .num{text-align:right}
   #informeH{display:none} #informeH.ver{display:block}
   .ayuda{font-size:.85rem;color:var(--suave);line-height:1.5}
+  body.medir .inf .tt{font-size:1.15rem;padding:6px 10px} body.medir .inf .st{padding:2px 10px;font-size:.8rem}
+  body.medir .inf .ln,body.medir .inf .tar{padding:1px 12px;font-size:.72rem} body.medir .inf .tar{padding-bottom:5px}
+  body.medir .inf table th{font-size:.7rem;padding:2px 3px} body.medir .inf table td{padding:2px 6px;font-size:.8rem}
+  body.medir .inf .obs textarea{display:none} body.medir .inf .obsp{display:block;font-size:.68rem;margin:0} body.medir .inf .auto{font-size:.68rem;margin:0} body.medir .inf .firmas{padding:22px 20px 2px;font-size:.75rem} body.medir .inf{padding-bottom:6px}
+  body.medir .nop{display:none!important}
   @media print{
-    @page{size:landscape;margin:12mm}
+    @page{size:A4 landscape;margin:10mm}
+    .inf,.infk,.infa{page-break-inside:avoid;break-inside:avoid;width:auto}
+    .inf .tt,.infk .tt,.infa .tt{font-size:1.15rem;padding:6px 10px} .inf .st{padding:2px 10px;font-size:.8rem}
+    .inf .ln,.inf .tar{padding:1px 12px;font-size:.72rem} .inf .tar{padding-bottom:5px}
+    .inf table th{font-size:.7rem;padding:2px 3px} .inf table td{padding:2px 6px;font-size:.8rem}
+    .inf .obsp,.inf .auto{font-size:.68rem;margin:0} .inf .firmas{padding:22px 20px 2px;font-size:.75rem} .inf{padding-bottom:6px}
+    tr{page-break-inside:avoid}
     body{background:#fff} header,main>.panel:not(#pInforme):not(#pKelli):not(#pHist):not(#pAnual),.nop,.estado,#pKelli>h2,#pKelli>.sub,#pHist>h2,#pHist>.sub,#pAnual>h2,#pAnual>.sub{display:none!important}
     main{padding:0;max-width:none} #pInforme,#pKelli,#pHist,#pAnual{border:0;padding:0;margin:0} #informeH{display:block!important} #pInforme>h2,#pInforme>.sub{display:none}
     .inf .obs textarea{display:none} .inf .obsp{display:block}
@@ -376,6 +387,19 @@ function normAses(a){return String(a==null?'':a).normalize('NFD').replace(/[\u03
     var enM=window.parent!==window;if(enM){try{window.parent.postMessage({pmTitulo:t},'*')}catch(e){}}
     var fin=function(){document.title=antes;if(enM){try{window.parent.postMessage({pmTitulo:null},'*')}catch(e){}}window.removeEventListener('afterprint',fin)};
     window.addEventListener('afterprint',fin);window.print()});
+
+
+  // ---------- que el informe quepa en UNA hoja horizontal ----------
+  function ajustarHoja(){
+    ['informe','informeK','informeA'].forEach(function(id){var el=$(id);if(!el)return;el.style.zoom='';el.style.width='';
+      if(!el.offsetParent||!el.firstChild)return;
+      document.body.classList.add('medir');el.style.width='1030px';
+      var h=el.offsetHeight,z=h>690?Math.max(.45,690/h):1;
+      document.body.classList.remove('medir');el.style.width='';
+      if(z<1)el.style.zoom=z.toFixed(3)});
+  }
+  function quitarAjuste(){['informe','informeK','informeA'].forEach(function(id){var el=$(id);if(el){el.style.zoom='';el.style.width=''}})}
+  window.addEventListener('beforeprint',ajustarHoja);window.addEventListener('afterprint',quitarAjuste);
 
   // ---------- eventos ----------
   $('fAnio').addEventListener('change',function(){anio=+this.value;pintar()});
