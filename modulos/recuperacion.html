@@ -118,12 +118,12 @@
 
   var MOTIVOS=['Venció sin renovar','Dejó de pagar','Solicitud del cliente','Otro'];
   /* Calificación del cliente (lo que pasó en la gestión). Calor: 3 = caliente, 2 = tibio, 1 = frío / sin respuesta */
-  var RESULTADOS=['Pidió cotización','Mostró interés','Lo está pensando','Sin dinero por ahora','Sin contestar','No le interesó','Ya compró en otro lado','Ya no tiene la moto','Número errado','Recuperado'];
-  var CLASE={'Pidió cotización':'a','Mostró interés':'a','Lo está pensando':'n','Sin dinero por ahora':'n','Sin contestar':'','No le interesó':'r','Ya compró en otro lado':'r','Ya no tiene la moto':'r','Número errado':'r','Recuperado':'v',
+  var RESULTADOS=['Pidió cotización','Mostró interés','Lo está pensando','Sin dinero por ahora','Sin contestar','No le interesó','Ya compró en otro lado','Vendió la moto','Compró otra moto','Número errado','Recuperado'];
+  var CLASE={'Pidió cotización':'a','Mostró interés':'a','Lo está pensando':'n','Sin dinero por ahora':'n','Sin contestar':'','No le interesó':'r','Ya compró en otro lado':'r','Vendió la moto':'r','Compró otra moto':'n','Número errado':'r','Recuperado':'v',
     'Le interesa':'a','Llamar después':'n','No le interesa':'r'};   /* los tres últimos son de la primera versión: se siguen entendiendo */
-  var CALOR={'Pidió cotización':3,'Mostró interés':3,'Le interesa':3,'Lo está pensando':2,'Sin dinero por ahora':2,'Llamar después':2};
-  var CERRADOS={'No le interesó':1,'No le interesa':1,'Ya compró en otro lado':1,'Ya no tiene la moto':1,'Número errado':1,'Recuperado':1};
-  var DIAS_PROX={'Pidió cotización':2,'Mostró interés':3,'Lo está pensando':5,'Sin dinero por ahora':30,'Sin contestar':2,'Llamar después':7,'Le interesa':3};
+  var CALOR={'Compró otra moto':2,'Pidió cotización':3,'Mostró interés':3,'Le interesa':3,'Lo está pensando':2,'Sin dinero por ahora':2,'Llamar después':2};
+  var CERRADOS={'No le interesó':1,'No le interesa':1,'Ya compró en otro lado':1,'Vendió la moto':1,'Número errado':1,'Recuperado':1};
+  var DIAS_PROX={'Compró otra moto':3,'Pidió cotización':2,'Mostró interés':3,'Lo está pensando':5,'Sin dinero por ahora':30,'Sin contestar':2,'Llamar después':7,'Le interesa':3};
   function calorTxt(r){var c=CALOR[r];return c===3?'Caliente':c===2?'Tibio':''}
   var datos=null,gest=[],clientes=[],tab='t',pagL=0;
 
@@ -240,6 +240,14 @@
     var cont=0,inte=0;clientes.forEach(function(o){if(o.ult)cont++;if(CALOR[o.res]===3||CALOR[o.res]===2||o.res==='Recuperado')inte++});
     var emb=[{n:'Por recuperar',v:clientes.length},{n:'Contactados',v:cont},{n:'Mostraron interés',v:inte},{n:'Recuperados',v:clientes.filter(function(o){return o.recup}).length}];
     var dias=[],vals=[];for(var i=13;i>=0;i--){var f=sumaDias(HOY,-i);dias.push(f.slice(8)+'/'+f.slice(5,7));vals.push(gest.filter(function(x){return x.tipo==='gestion'&&x.fecha.slice(0,10)===f}).length)}
+    var rp={};clientes.forEach(function(o){if(o.ult)rp[o.res]=(rp[o.res]||0)+1});
+    var resp=Object.keys(rp).sort(function(a,b){return rp[b]-rp[a]}).map(function(k){return {n:k,v:rp[k]}});
+    var vb=ANTIGS.map(function(a){var cs=clientes.filter(function(o){return o.ult&&antig(o.dias)===a}),vn=cs.filter(function(o){return o.res==='Vendió la moto'}).length;return {a:a,n:cs.length,v:vn,pc:cs.length?Math.round(vn/cs.length*100):0}});
+    var vendBars=vb.some(function(x){return x.n})?'<div class="rk">'+vb.map(function(x){return '<div class="f"><span>'+x.a+'</span><span class="br"><i style="width:'+x.pc+'%;background:#d4a017"></i></span><b title="'+x.v+' de '+x.n+'">'+(x.n?x.pc+' %':'—')+'</b></div>'}).join('')+'</div>':'<div class="vac">Todavía no hay gestiones</div>';
+    var tc=clientes.filter(function(o){return o.ult}).length,tv=clientes.filter(function(o){return o.res==='Vendió la moto'}).length,vendTxt='';
+    if(tc>=10){var rec=vb.filter(function(x,i){return i<3&&x.n>=3}),vie=vb.filter(function(x,i){return i>=3&&x.n>=3}),f=function(L){var n=0,v=0;L.forEach(function(x){n+=x.n;v+=x.v});return n?Math.round(v/n*100):null},pr=f(rec),pv=f(vie);
+      vendTxt='En total, <b>'+tv+' de '+tc+'</b> ('+Math.round(tv/tc*100)+' %) ya no tenían la moto.'+(pr!=null&&pv!=null&&pv>pr?' Entre los que se fueron hace más de 1 año, el '+pv+' % ya la vendió, frente al '+pr+' % de los más recientes: <b>conviene llamar primero a los más recientes</b>.':'')}
+    else vendTxt='Cuando tenga al menos 10 clientes contactados, aquí le digo qué tan antigua puede ser la lista antes de que la mayoría ya haya vendido la moto.';
     var totM=motI.reduce(function(a,x){return a+x.v},0);
     var pm=promo(),dp=diasPromo(),bann='<div class="panel" style="background:#fffbea;border-color:#f0d98a;padding:12px 16px;margin-bottom:14px"><b>🎁 '+esc(pm.nombre)+'</b> · '+esc(oferta())+(dp==null?'':dp<0?' · <b style="color:#dc2626">La promoción venció el '+fechaLarga(pm.hasta)+'</b>':dp<=7?' · <b style="color:#d97706">Vence en '+dp+' día(s)</b>':'')+'</div>';
     $('pT').innerHTML=bann+'<div class="kp">'+
@@ -250,6 +258,8 @@
       '<div class="gr"><div class="panel"><h2>Por qué se fueron</h2><p class="sub">Clientes por recuperar, según el motivo de cancelación.</p>'+(totM?'<div class="aro">'+aro(motI,totM)+'<div class="leg">'+motI.map(function(x,i){return '<span><i style="background:'+PAL[i%5]+'"></i>'+esc(x.n)+'<b>'+x.v+'</b></span>'}).join('')+'</div></div>':'<div class="vac">Sin datos</div>')+'</div>'+
       '<div class="panel"><h2>Hace cuánto se fueron</h2><p class="sub">Entre más reciente, más fácil de recuperar.</p>'+barras(ant,'#3a5ba9')+'</div>'+
       '<div class="panel"><h2>De la lista a la venta</h2><p class="sub">Cuántos van avanzando en cada paso.</p>'+barras(emb)+'</div>'+
+      '<div class="panel"><h2>Qué respondieron al contactarlos</h2><p class="sub">Última calificación de cada cliente que ya contactó ('+cont+').</p>'+(cont?barras(resp):'<div class="vac">Todavía no hay gestiones</div>')+'</div>'+
+      '<div class="panel"><h2>¿Ya vendieron la moto?</h2><p class="sub">De los clientes contactados, cuántos dijeron que vendieron la moto, según hace cuánto se fueron.</p>'+vendBars+'<p class="sm" style="margin-top:10px">'+vendTxt+'</p></div>'+
       '<div class="panel"><h2>Gestiones de los últimos 14 días</h2><p class="sub">Llamadas y mensajes que usted registró.</p>'+columnas(vals,dias,'#d4a017')+'</div></div>'+
       '<div class="panel" style="margin-top:14px"><h2>Qué producto piden</h2><p class="sub">Entre los clientes que pidieron cotización o ya recuperó.</p>'+barras(PRODUCTOS.map(function(pn){var ult={};gest.forEach(function(x){if(x.tipo==='gestion'&&x.producto)ult[x.clave]=x});return {n:pn,v:Object.keys(ult).filter(function(k){return ult[k].producto===pn}).length}}))+'</div>'+
       (motI.some(function(x){return x.n==='Sin clasificar'})?'<div class="panel" style="margin-top:14px"><b>'+mot['Sin clasificar']+' clientes todavía no tienen motivo de cancelación.</b> <span class="sm">Clasifíquelos en «Todos los clientes» (columna Motivo): así el sistema sabe cuál mensaje enviarles y a quién llamar primero.</span></div>':'');
@@ -379,6 +389,7 @@
       datos=r;
       llamar({action:'recup_leer'},function(g){
         var vieja=!g||!g.ok;gest=vieja?[]:(g.gestiones||[]);
+        var CAN={'Le interesa':'Mostró interés','Llamar después':'Lo está pensando','No le interesa':'No le interesó','Ya no tiene la moto':'Vendió la moto'};gest.forEach(function(x){if(CAN[x.resultado])x.resultado=CAN[x.resultado]});
         var cant=(datos.contratos||[]).filter(function(c){return c.estado==='CANCELADO'}).length;
         est('Conectado · '+(datos.contratos||[]).length+' contratos leídos · '+cant+' cancelados'+(vieja?' — falta el código nuevo del conector (ver instrucciones) para guardar las gestiones':''),vieja?'er':'ok');
         pintar()})});
