@@ -12,7 +12,7 @@
   @font-face{font-family:'Montserrat';font-weight:800;src:url(fonts/montserrat-800-latin.woff2) format('woff2')}
 </style>
 <style>
-  :root{--ac:#ffc61a;--ac2:#fff0a0;--ac3:#ffa800;--acrgb:255,198,26;--bg1:#1a45c2;--bg2:#0d2a85;--bg3:#061654;--glow:rgba(110,170,255,.65);--txac:#0b1b52;--suave:#f1f5ff;--suave2:#e0e9ff}
+  :root{--ac:#fdc33e;--ac2:#ffe28a;--ac3:#d6a417;--acrgb:253,195,62;--bg1:#0b1b45;--bg2:#061136;--bg3:#030a24;--glow:rgba(58,91,169,.45);--txac:#13223f;--suave:#dbe4ff;--suave2:#c9d6ff}
   body.t-sura{--ac:#22d3ee;--ac2:#a5f3fc;--ac3:#06a8c4;--acrgb:34,211,238;--bg1:#0b57e0;--bg2:#0536a8;--bg3:#02226e;--glow:rgba(120,190,255,.55);--txac:#02226e;--suave:#e0ecff;--suave2:#d3e4ff}
   body.t-verde{--ac:#e4f04c;--ac2:#f6fb9a;--ac3:#b9cb1a;--acrgb:228,240,76;--bg1:#0f7a44;--bg2:#085a31;--bg3:#04361d;--glow:rgba(90,200,130,.5);--txac:#04361d;--suave:#e3f6ea;--suave2:#cdeeda}
   body.t-naranja{--ac:#ff8a24;--ac2:#ffc48a;--ac3:#e05a00;--acrgb:255,138,36;--txac:#13223f}
@@ -22,8 +22,7 @@
   html,body{background:var(--bg2)}
   body{width:1080px;height:1350px;overflow:hidden;font-family:'Lato',system-ui,sans-serif;color:#fff}
   .lienzo{position:relative;width:1080px;height:1350px;overflow:hidden;background:
-    radial-gradient(900px 640px at 50% 58%,rgba(var(--acrgb),.34),rgba(var(--acrgb),0) 64%),
-    radial-gradient(700px 360px at 50% 0%,rgba(255,255,255,.20),rgba(255,255,255,0) 70%),
+    radial-gradient(900px 620px at 50% 46%,rgba(var(--acrgb),.20),rgba(var(--acrgb),0) 62%),
     radial-gradient(700px 500px at 100% 0%,var(--glow),transparent 70%),
     linear-gradient(165deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%)}
   /* franjas diagonales doradas */
@@ -40,7 +39,7 @@
   .sub{position:absolute;top:548px;left:90px;right:90px;text-align:center;font-size:35px;line-height:1.3;color:var(--suave)}
   .sub b{color:#fff}
   /* tarjeta del precio */
-  .precio{position:absolute;top:690px;left:120px;right:120px;height:290px;border-radius:44px;background:linear-gradient(180deg,rgba(9,32,120,.88),rgba(5,20,88,.92));border:3px solid var(--ac);box-shadow:0 30px 70px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .precio{position:absolute;top:690px;left:120px;right:120px;height:290px;border-radius:44px;background:linear-gradient(180deg,#0e2253,#081538);border:2.5px solid var(--ac);box-shadow:0 24px 60px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center}
   .solo{font-weight:700;font-size:34px;letter-spacing:10px;color:var(--suave);text-transform:uppercase}
   .cifra{font-family:'Montserrat',sans-serif;font-weight:800;font-size:164px;line-height:1;margin:4px 0 0;color:var(--ac);text-shadow:0 10px 34px rgba(var(--acrgb),.45);letter-spacing:-2px}
   .cifra small{font-size:84px;vertical-align:top;margin-right:6px;position:relative;top:18px}
@@ -49,7 +48,7 @@
   .antes s{color:#b91c1c;font-weight:800}
   /* beneficios */
   .ben{position:absolute;top:1018px;left:90px;right:90px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
-  .it{display:flex;align-items:center;gap:20px;background:rgba(6,24,100,.55);border:2px solid rgba(255,255,255,.40);border-radius:28px;padding:22px 24px}
+  .it{display:flex;align-items:center;gap:20px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.18);border-radius:28px;padding:22px 24px}
   .it svg{flex:none;width:76px;height:76px}
   .it b{display:block;font-family:'Montserrat',sans-serif;font-weight:800;font-size:29px;line-height:1.1;color:#fff}
   .it span{display:block;font-size:22px;line-height:1.25;color:var(--suave2);margin-top:6px}
