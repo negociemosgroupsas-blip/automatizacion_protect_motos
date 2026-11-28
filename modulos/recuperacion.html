@@ -164,7 +164,7 @@
       cs.forEach(function(c){if(c.celular&&String(c.celular).replace(/\D/g,'').length>=7)tel=tel||c.celular;if(c.correo)mail=mail||c.correo});
       var ref=u.fechaCancelacionISO||u.finISO||u.fechaFirmaISO||'',dias=ref?Math.max(0,diasEntre(ref,HOY)):9999;
       var o={clave:k,cliente:u.cliente,cedula:u.cedula,celular:tel,correo:mail,placa:u.placa,asesor:u.asesor,n:cs.length,u:u,estadoHoja:u.estado,ref:ref,dias:dias,motivo:mot,motivoHoja:u.motivoCancelacion||'',
-        h:h,ult:ult,res:ult?ult.resultado:'',prox:ult?ult.proximo:'',recup:h.some(function(x){return x.tipo==='gestion'&&x.resultado==='Recuperado'})};
+        h:h,ult:ult,res:ult?ult.resultado:'',prox:ult?(ult.proximo||(CERRADOS[ult.resultado]?'':sumaDias(ult.fecha.slice(0,10),7))):'',recup:h.some(function(x){return x.tipo==='gestion'&&x.resultado==='Recuperado'})};
       o.cerrado=!!CERRADOS[o.res];
       o.pri=prioridad(o);out.push(o)});
     return out;
