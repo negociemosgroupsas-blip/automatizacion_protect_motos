@@ -193,8 +193,8 @@
 
   function msgs(){var m={};try{m=JSON.parse(lsg('pm_recup_msgs')||'{}')}catch(e){}return m}
   function plantilla(mot){var m=msgs();return m[mot]||MSG0[mot]||m.General||MSG0.General}
-  var PROMO0={nombre:'Vuelve a protegerte',normal:'',precio:'',hasta:'',costo:199857,comision:40000,margen:15};
-  function promo(){var p={};try{p=JSON.parse(lsg('pm_recup_promo')||'{}')}catch(e){}for(var k in PROMO0)if(p[k]==null||p[k]==='')p[k]=(k==='normal'||k==='precio'||k==='hasta')?'':PROMO0[k];return p}
+  var PROMO0={nombre:'Vuelve a protegerte',normal:'',precio:'290000',hasta:'',costo:199857,comision:40000,margen:15};
+  function promo(){var p={};try{p=JSON.parse(lsg('pm_recup_promo')||'{}')}catch(e){}for(var k in PROMO0)if(p[k]==null||p[k]==='')p[k]=PROMO0[k];return p}
   function guardaPromo(){var o={};['nombre','normal','precio','hasta','costo','comision','margen'].forEach(function(k){var e=$('pr_'+k);if(e)o[k]=e.value});lss('pm_recup_promo',JSON.stringify(o))}
   function num(v){return Number(String(v||'').replace(/[^0-9.]/g,''))||0}
   function oferta(){var p=promo(),pr=num(p.precio);if(!pr)return OFERTA0;
