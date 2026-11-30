@@ -670,6 +670,7 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
     var g=t==='g';$('pSel').style.display=(g||t==='k')?'':'none';$('pRes').style.display=t==='r'?'block':'none';$('pInforme').style.display=g?'':'none';$('pDetG').style.display=g?'':'none';$('pDif').style.display=(g&&calc&&calc.dif.length)?'block':'none';$('pKelli').style.display=t==='k'?'block':'none';$('pHist').style.display=t==='h'?'block':'none';$('pAnual').style.display=t==='a'?'block':'none';tabA=t==='a';if(t==='a')pintarAnual();
     $('pCasos').style.display=((t==='g'||t==='k')&&calc&&espList().length)?'block':'none';if(t==='h')listarHist();if(t==='r')pintarRes()});
   var tabK=false,tabA=false,tabT='r';
+  window.addEventListener('message',function(ev){var d=ev.data;if(!d||typeof d.pmAccion!=='string'||d.pmAccion.indexOf('tab:')!==0)return;var b=document.querySelector('.tab[data-t="'+d.pmAccion.slice(4)+'"]');if(b)b.click()});
   cargar();
 })();
 </script>

@@ -1049,6 +1049,8 @@
   if(estado.url){ cargar(false); } else { mostrar('error','Primero pega la URL del conector de SOAT arriba y pulsa «Guardar».'); }
   setInterval(function(){ if(estado.url && !document.hidden) cargar(true); }, AUTO_MS);
 })();
+/* Desde la pantalla «Informes»: abre el informe para el jefe */
+window.addEventListener('message',function(ev){var d=ev.data;if(d&&d.pmAccion==='informe'){var b=document.getElementById('btnInfJefe');if(b)b.click()}});
 </script>
 <script src="../assets/wa_limpio.js"></script>
 <script src="../assets/tema_modulo.js"></script>
