@@ -65,7 +65,7 @@
   <div id="aviso"></div>
   <div class="kp" id="kp"></div>
   <div class="panel"><h2>Cómo se reparte el dinero</h2><p class="sub" id="repSub"></p><div id="rep"></div></div>
-  <div class="panel"><h2>Mes a mes</h2><p class="sub">Lo contratado en cada mes (según el mes del contrato). Cifras en pesos colombianos (COP).</p><div class="scroll"><table id="tMes"></table></div></div>
+  <div class="panel"><h2 id="tTitulo">Mes a mes</h2><p class="sub" id="tSub"></p><div class="scroll"><table id="tMes"></table></div></div>
   <div class="dos">
     <div class="panel"><h2>Contado frente a financiado</h2><div class="scroll"><table id="tForma"></table></div></div>
     <div class="panel"><h2>Por asesor</h2><div class="scroll"><table id="tAs"></table></div></div>
@@ -130,7 +130,7 @@
     (datos.contratos||[]).forEach(function(x){
       if(!String(x.cliente||'').trim()||/^\s*anulad/i.test(x.cliente)||x.estado==='ANULADO')return;
       var r=mesAnio(x);if(!r.m||!r.a)return;anios[r.a]=1;
-      if(r.a!==anio||(mes&&r.m!==mes))return;
+      if((anio&&r.a!==anio)||(mes&&r.m!==mes))return;
       if($('fAs').value&&normA(x.asesor)!==$('fAs').value)return;
       if(canc&&x.estado==='CANCELADO')return;
       tot++;if(!conDatos(x)){sinDato++;return}
@@ -139,7 +139,7 @@
     var PR=[];
     gest.forEach(function(g){
       if(g.tipo!=='gestion'||g.resultado!=='Recuperado'||!/^\d{4}-\d{2}/.test(String(g.fecha||'')))return;
-      var y=+g.fecha.slice(0,4),m=+g.fecha.slice(5,7);if(y!==anio||(mes&&m!==mes))return;
+      var y=+g.fecha.slice(0,4),m=+g.fecha.slice(5,7);if((anio&&y!==anio)||(mes&&m!==mes))return;
       if($('fAs').value&&$('fAs').value!=='KELLI')return;
       var v=+g.valor||0;if(!v||!g.producto)return;
       var rc=(g.producto==='Solo RC'||g.producto==='RC + AP juntos')?COSTO_RC:0,ap=(g.producto==='Solo AP'||g.producto==='RC + AP juntos')?COSTO_AP:0;
@@ -148,6 +148,7 @@
     ultimo={F:F,PR:PR,sinDato:sinDato,tot:tot,anios:anios};
     return ultimo}
 
+  function perTxt(){return (mes?MESES[mes-1]+' ':'')+(anio?anio:'todos los años')}
   function suma(L,k){return L.reduce(function(a,x){return a+(x[k]||0)},0)}
   function sumM(L){return L.reduce(function(a,x){return a+aMundial(x)},0)}
   function T4(L){var p=suma(L,'p'),rc=suma(L,'rc'),ap=suma(L,'ap'),c=suma(L,'caja'),m=sumM(L);return {n:L.length,p:p,rc:rc,ap:ap,caja:c,m:m,q:c-m}}
@@ -156,7 +157,7 @@
 
   function pintar(){
     if(!datos)return;var R=calcular(),A=R.F.concat(R.PR),T=T4(A),F=R.F,PR=R.PR;
-    var per=(mes?MESES[mes-1]+' ':'')+anio+($('fAs').value?' · '+nc($('fAs').value):'');$('impPer').textContent=per;
+    var per=perTxt()+($('fAs').value?' · '+nc($('fAs').value):'');$('impPer').textContent=per;
     $('aviso').innerHTML=R.sinDato?'<div class="aviso nop"><b>'+R.sinDato+' de '+R.tot+' contratos no se cuentan</b> porque no tienen guardado el valor de RC, de AP o de caja (son contratos anteriores a esas columnas). El informe se hace solo con los '+F.length+' que sí tienen la información.</div>':'';
     var nrc=A.filter(function(x){return x.conRC}).length,nap=A.filter(function(x){return x.conAP}).length;
     $('kp').innerHTML='<div class="k"><h4>Protect Motos</h4><b>'+pesos(T.p)+'</b><span>'+A.length+' contratos'+(PR.length?' (incluye '+PR.length+' venta(s) de la promoción)':'')+' · '+per+'</span></div>'+
@@ -167,9 +168,12 @@
     $('rep').innerHTML=T.caja?'<div class="barra"><div style="width:'+(T.m/T.caja*100)+'%;background:var(--crc)">'+Math.round(T.m/T.caja*100)+' %</div><div style="width:'+(Math.max(0,T.q)/T.caja*100)+'%;background:var(--cp)">'+Math.round(Math.max(0,T.q)/T.caja*100)+' %</div></div>'+
       '<div class="ley"><span><i style="background:var(--crc)"></i><b>Para Seguros Mundial: '+pesos(T.m)+'</b> (RC '+pesos(T.rc)+($('fApM').checked?' + AP '+pesos(T.ap):'')+')</span><span><i style="background:var(--cp)"></i><b>Queda para Protect Motos: '+pesos(T.q)+'</b></span></div>'+
       '<p class="sub" style="margin:10px 0 0">Valor pagado en caja = lo que el cliente paga al firmar el contrato: en un contrato de contado es Protect + RC + AP, y en uno financiado es la primera cuota + RC + AP. El «Protect Motos» de arriba es el valor del contrato completo, igual que en el contrato.</p>':'';
-    var ms=[];for(var m=1;m<=12;m++)if(!mes||m===mes)ms.push(m);
-    var h='<thead><tr><th>Mes</th><th>Contratos</th>'+CAB+'</tr></thead><tbody>';
-    ms.forEach(function(m){var L=A.filter(function(x){return x.m===m});if(!L.length)return;var t=T4(L);h+='<tr><td>'+MESES[m-1]+'</td><td>'+t.n+'</td>'+celdas(t)+'</tr>'});
+    var dim=anio?'m':'y',claves=[];
+    if(dim==='m'){for(var m=1;m<=12;m++)if(!mes||m===mes)claves.push(m)}else{var ya={};A.forEach(function(x){ya[x.y]=1});claves=Object.keys(ya).map(Number).sort()}
+    $('tTitulo').textContent=dim==='m'?'Mes a mes':'Año a año';
+    $('tSub').textContent=dim==='m'?'Lo contratado en cada mes (según el mes del contrato). Cifras en pesos colombianos (COP).':'Lo contratado en cada año'+(mes?' (solo el mes de '+MESES[mes-1]+')':'')+'. Cifras en pesos colombianos (COP).';
+    var h='<thead><tr><th>'+(dim==='m'?'Mes':'Año')+'</th><th>Contratos</th>'+CAB+'</tr></thead><tbody>';
+    claves.forEach(function(k){var L=A.filter(function(x){return (dim==='m'?x.m:x.y)===k});if(!L.length)return;var t=T4(L);h+='<tr><td>'+(dim==='m'?MESES[k-1]:k)+'</td><td>'+t.n+'</td>'+celdas(t)+'</tr>'});
     h+='<tr class="tot"><td>TOTAL</td><td>'+T.n+'</td>'+celdas(T)+'</tr></tbody>';$('tMes').innerHTML=h;
     var hf='<thead><tr><th>Forma de pago</th><th>Contratos</th>'+CAB+'</tr></thead><tbody>';
     ['CONTADO','FINANCIADO'].forEach(function(fm){var t=T4(A.filter(function(x){return x.forma===fm}));hf+='<tr><td>'+(fm==='CONTADO'?'De contado':'Financiado')+'</td><td>'+t.n+'</td>'+celdas(t)+'</tr>'});
@@ -187,23 +191,24 @@
   var cab=['Protect Motos','RC','AP','Pagado en caja','Para Seguros Mundial','Queda para Protect Motos'];
   function fila(n,l,t){return [n,l,t.p,t.rc,t.ap,t.caja,t.m,t.q]}
   $('bXls').addEventListener('click',function(){
-    var R=ultimo;if(!R)return;var A=R.F.concat(R.PR),f=[['DESGLOSE POR PRODUCTO – '+(mes?MESES[mes-1]+' ':'')+anio],['El AP '+($('fApM').checked?'SÍ':'NO')+' se le paga a Seguros Mundial'],[],['Mes','Contratos'].concat(cab)];
-    for(var m=1;m<=12;m++){if(mes&&m!==mes)continue;var L=A.filter(function(x){return x.m===m});if(!L.length)continue;var t=T4(L);f.push(fila(MESES[m-1],t.n,t))}
+    var R=ultimo;if(!R)return;var A=R.F.concat(R.PR),f=[['DESGLOSE POR PRODUCTO – '+perTxt()],['El AP '+($('fApM').checked?'SÍ':'NO')+' se le paga a Seguros Mundial'],[],[anio?'Mes':'Año','Contratos'].concat(cab)];
+    if(anio){for(var m=1;m<=12;m++){if(mes&&m!==mes)continue;var L=A.filter(function(x){return x.m===m});if(!L.length)continue;var t=T4(L);f.push(fila(MESES[m-1],t.n,t))}}
+    else{var ya={};A.forEach(function(x){ya[x.y]=1});Object.keys(ya).map(Number).sort().forEach(function(yy){var L=A.filter(function(x){return x.y===yy}),t=T4(L);f.push(fila(yy,t.n,t))})}
     var T=T4(A);f.push(fila('TOTAL',T.n,T));f.push([]);f.push(['Contratos que no se cuentan por no tener valor de RC, AP o caja',R.sinDato]);
     f.push([]);f.push(['POR ASESOR'],['Asesor','Contratos'].concat(cab));var G={};A.forEach(function(x){(G[x.as]=G[x.as]||[]).push(x)});Object.keys(G).sort().forEach(function(k){var t=T4(G[k]);f.push(fila(nc(k),t.n,t))});
-    bajar('desglose_por_producto_'+anio+(mes?'-'+('0'+mes).slice(-2):'')+'.csv',csv(f))});
+    bajar('desglose_por_producto_'+(anio||'todos_los_anios')+(mes?'-'+('0'+mes).slice(-2):'')+'.csv',csv(f))});
   $('bDet').addEventListener('click',function(){
-    var R=ultimo;if(!R)return;var f=[['Origen','Mes','Cliente','N° contrato','Asesor','Forma de pago','Estado','Protect Motos','RC','AP','Pagado en caja','Para Seguros Mundial','Queda para Protect Motos']];
-    R.F.concat(R.PR).sort(function(a,b){return a.m-b.m}).forEach(function(x){f.push([x.promo?'Promoción':'Contrato',MESES[x.m-1],x.cli,x.contrato||'',nc(x.as),x.forma,x.estado||(x.promo?'Recuperado':''),x.p,x.rc,x.ap,x.caja,aMundial(x),x.caja-aMundial(x)])});
-    bajar('desglose_por_contrato_'+anio+(mes?'-'+('0'+mes).slice(-2):'')+'.csv',csv(f))});
+    var R=ultimo;if(!R)return;var f=[['Origen','Año','Mes','Cliente','N° contrato','Asesor','Forma de pago','Estado','Protect Motos','RC','AP','Pagado en caja','Para Seguros Mundial','Queda para Protect Motos']];
+    R.F.concat(R.PR).sort(function(a,b){return a.y-b.y||a.m-b.m}).forEach(function(x){f.push([x.promo?'Promoción':'Contrato',x.y,MESES[x.m-1],x.cli,x.contrato||'',nc(x.as),x.forma,x.estado||(x.promo?'Recuperado':''),x.p,x.rc,x.ap,x.caja,aMundial(x),x.caja-aMundial(x)])});
+    bajar('desglose_por_contrato_'+(anio||'todos_los_anios')+(mes?'-'+('0'+mes).slice(-2):'')+'.csv',csv(f))});
   $('bPdf').addEventListener('click',function(){window.print()});
 
   /* ---------- filtros y carga ---------- */
   function filtros(){
-    var ys={};ys[anio]=1;Object.keys(ultimo?ultimo.anios:{}).forEach(function(y){ys[y]=1});
+    var ys={};if(anio)ys[anio]=1;Object.keys(ultimo?ultimo.anios:{}).forEach(function(y){ys[y]=1});
     (datos.contratos||[]).forEach(function(x){var a=mesAnio(x).a;if(a)ys[a]=1});
-    $('fAnio').innerHTML=Object.keys(ys).sort(function(a,b){return b-a}).map(function(y){return '<option value="'+y+'">'+y+'</option>'}).join('');$('fAnio').value=String(anio);
-    $('fMes').innerHTML='<option value="0">Todo el año</option>'+MESES.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>'}).join('');$('fMes').value=String(mes);
+    $('fAnio').innerHTML='<option value="0">Todos los años</option>'+Object.keys(ys).sort(function(a,b){return b-a}).map(function(y){return '<option value="'+y+'">'+y+'</option>'}).join('');$('fAnio').value=String(anio);
+    $('fMes').innerHTML='<option value="0">Todos los meses</option>'+MESES.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>'}).join('');$('fMes').value=String(mes);
     var as={};(datos.contratos||[]).forEach(function(x){if(String(x.cliente||'').trim())as[normA(x.asesor)]=1});var pv=$('fAs').value;
     $('fAs').innerHTML='<option value="">Todos</option>'+Object.keys(as).sort().map(function(a){return '<option value="'+esc(a)+'">'+esc(nc(a))+'</option>'}).join('');$('fAs').value=pv}
   function cargar(){
