@@ -745,8 +745,12 @@ function doGet(e) {
         salida = accionRecupLeer();
       } else if (accion === 'recup_guardar') {
         salida = accionRecupGuardar(params);
+      } else if (accion === 'mora_leer') {
+        salida = accionMoraLeer();
+      } else if (accion === 'mora_guardar') {
+        salida = accionMoraGuardar(params);
       } else if (accion === 'ping') {
-        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-15' };
+        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-16' };
       } else {
         salida = { ok: false, error: 'Acción no disponible: ' + accion };
       }
@@ -1517,6 +1521,55 @@ function accionRecupGuardar(p) {
     h.getRange(fila, 1, 1, RECUP_ENC.length).setNumberFormat('@').setValues([[ahora, clave, String(p.cliente || ''), String(p.cedula || ''), String(p.celular || ''),
       tipo, String(p.resultado || ''), String(p.motivo || ''), String(p.proximo || ''), String(p.valor || ''), String(p.nota || '').slice(0, 900), String(p.por || ''), String(p.placa || ''), String(p.producto || ''), String(p.vendedor || ''), String(p.comision || '')]]);
     return { ok: true, fila: fila };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+
+// ==================== CARTERA EN MORA: foto de cada cierre de mes (nuevo) ====================
+// Guarda en la pestaña nueva «Mora_Historico» cuánto se debía al cierre de un mes, por asesor, para poder comparar mes a mes.
+// Si ya había una foto de ese mes, la reemplaza (queda la última). No modifica Protect ni Pagos.
+var HOJA_MORA = 'Mora_Historico';
+var MORA_ENC = ['Mes', 'Año', 'Asesor', 'Clientes en mora', '1 a 30 días', '31 a 60 días', 'Más de 60 días', 'Total en mora', 'Guardado', 'Guardado por'];
+
+function accionMoraLeer() {
+  var h = SpreadsheetApp.openById(SHEET_ID).getSheetByName(HOJA_MORA), out = [];
+  if (!h || h.getLastRow() < 2) return { ok: true, filas: out };
+  var d = h.getRange(2, 1, h.getLastRow() - 1, MORA_ENC.length).getDisplayValues();
+  for (var i = 0; i < d.length; i++) {
+    if (!d[i][0]) continue;
+    var n = function (v) { return Number(String(v).replace(/[^0-9.-]/g, '')) || 0; };
+    out.push({ mes: n(d[i][0]), anio: n(d[i][1]), asesor: String(d[i][2]), clientes: n(d[i][3]), b1: n(d[i][4]), b2: n(d[i][5]), b3: n(d[i][6]), total: n(d[i][7]), guardado: String(d[i][8]), por: String(d[i][9]) });
+  }
+  return { ok: true, filas: out };
+}
+
+function accionMoraGuardar(p) {
+  var mes = Number(p.mes), anio = Number(p.anio), filas;
+  if (!(mes >= 1 && mes <= 12) || !(anio >= 2000)) return { ok: false, error: 'Mes o año no válido.' };
+  try { filas = JSON.parse(String(p.filas || '[]')); } catch (e) { return { ok: false, error: 'Las filas no son válidas.' }; }
+  if (!filas.length) return { ok: false, error: 'No hay filas de mora para guardar.' };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var ss = SpreadsheetApp.openById(SHEET_ID), h = ss.getSheetByName(HOJA_MORA);
+    if (!h) {
+      h = ss.insertSheet(HOJA_MORA);
+      h.getRange(1, 1, 1, MORA_ENC.length).setValues([MORA_ENC]).setFontWeight('bold').setBackground('#13223f').setFontColor('#ffffff');
+      h.setFrozenRows(1);
+    }
+    var n = h.getLastRow();
+    for (var i = n; i >= 2; i--) {   // quita la foto anterior de ese mismo mes
+      if (Number(h.getRange(i, 1).getValue()) === mes && Number(h.getRange(i, 2).getValue()) === anio) h.deleteRow(i);
+    }
+    var ahora = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss'), out = [];
+    for (var k = 0; k < filas.length; k++) {
+      var f = filas[k];
+      out.push([mes, anio, String(f.a || ''), Number(f.n) || 0, Number(f.b1) || 0, Number(f.b2) || 0, Number(f.b3) || 0, Number(f.t) || 0, ahora, String(p.por || '')]);
+    }
+    h.getRange(h.getLastRow() + 1, 1, out.length, MORA_ENC.length).setValues(out);
+    return { ok: true, filas: out.length };
   } finally {
     lock.releaseLock();
   }
