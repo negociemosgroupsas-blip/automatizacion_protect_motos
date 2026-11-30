@@ -89,7 +89,7 @@ function doGet(e) {
       } else if (accion === 'recup_guardar') {
         salida = accionRecupGuardar(params);
       } else if (accion === 'ping') {
-        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-14' };
+        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-15' };
       } else {
         salida = { ok: false, error: 'Acción no disponible: ' + accion };
       }
@@ -184,6 +184,8 @@ function leerContratos(hoja) {
       ap: String(fila[COL.AP - 1] || '').trim().toUpperCase(),
       estado: String(fila[COL.ESTADO_CLIENTE - 1] || '').trim().toUpperCase(),
       valorCaja: numeroErp_(fila[15]),   // columna P: valor pagado a Dugo Motos (lo que se cobró en caja)
+      valorRC: numeroErp_(fila[21]),     // columna V: valor de la RC (se le paga a Seguros Mundial); null si está vacío
+      valorAP: numeroErp_(fila[25]),     // columna Z: valor de las asistencias (AP); null si está vacío
       fechaCancelacionISO: colFC ? formatoISO(fila[colFC - 1]) : '',
       motivoCancelacion: colMC ? String(fila[colMC - 1] || '').trim() : ''
     });

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protect Motos · Desglose por producto</title>
+<link rel="icon" type="image/png" href="../assets/logo_menu.png">
+<style>
+  :root{--azul:#13223f;--azul2:#1f4e79;--dorado:#d6a417;--fondo:#f4f5f7;--tarjeta:#fff;--texto:#1f2430;--suave:#6b7280;--borde:#e3e6eb;--verde:#1f9d55;--rojo:#dc2626;--cp:#3a5ba9;--crc:#2a9d8f;--cap:#d4a017;--cpr:#7c6bb0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--texto)}
+  header{background:linear-gradient(135deg,#13223f,#1c3050);color:#fff;padding:18px 24px}
+  header h1{margin:0;font-size:1.25rem} header p{margin:4px 0 0;font-size:.85rem;opacity:.8}
+  main{max-width:1280px;margin:0 auto;padding:18px}
+  .panel{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+  .panel h2{margin:0 0 4px;font-size:1.02rem;color:var(--azul)} .sub{font-size:.85rem;color:var(--suave);margin:0 0 12px}
+  .fil{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+  label{font-size:.82rem;color:var(--suave);display:flex;flex-direction:column;gap:4px}
+  select,input[type=text],input[type=number]{border:1px solid var(--borde);border-radius:8px;padding:7px 10px;font-size:.88rem;background:#fff;font-family:inherit;color:var(--texto)}
+  .btn{border:0;border-radius:9px;padding:9px 15px;font-size:.86rem;font-weight:600;cursor:pointer;background:var(--azul);color:#fff;font-family:inherit}
+  .btn.d{background:var(--dorado);color:#13223f} .btn.g{background:#e9edf3;color:var(--azul)}
+  .estado{font-size:.85rem;color:var(--suave)} .estado.ok{color:var(--verde)} .estado.er{color:var(--rojo)}
+  .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+  .k{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px 16px;border-top:4px solid var(--cp)} .k h4{margin:0;font-size:.85rem;color:var(--azul)} .k b{display:block;font-size:1.5rem;color:var(--azul);margin:4px 0 2px;line-height:1.1} .k span{font-size:.8rem;color:var(--suave)}
+  .k.rc{border-top-color:var(--crc)} .k.ap{border-top-color:var(--cap)} .k.tt{border-top-color:var(--azul)}
+  table{width:100%;border-collapse:collapse;font-size:.86rem} th,td{padding:8px 10px;border-bottom:1px solid var(--borde);text-align:right;white-space:nowrap} th:first-child,td:first-child{text-align:left}
+  th{font-size:.76rem;text-transform:uppercase;letter-spacing:.3px;color:var(--suave);background:#fafbfc}
+  tr.tot td{font-weight:800;background:#eaf1fb;color:var(--azul2);border-top:2px solid var(--azul2)}
+  .scroll{overflow-x:auto}
+  .aviso{border:1px solid #f3d9a8;background:#fff3e0;border-left:6px solid #d97706;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:.88rem}
+  .barra{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:8px 0 6px} .barra div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:.78rem;font-weight:700}
+  .ley{display:flex;gap:18px;flex-wrap:wrap;font-size:.82rem;color:var(--suave)} .ley i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+  .dos{display:grid;grid-template-columns:1fr;gap:14px} .dos .panel{margin:0}
+  .imp-t{display:none}
+  @media(max-width:900px){.kp{grid-template-columns:repeat(2,1fr)}}
+  @media print{
+    @page{size:A4 landscape;margin:10mm}
+    body{background:#fff} header,.nop,.dos{display:none!important} main{padding:0;max-width:none;zoom:.84}
+    .imp-t{display:block;text-align:center;margin-bottom:8px} .imp-t b{display:block;font-size:1.2rem;color:var(--azul)}
+    .panel{border:1px solid #bbb;padding:6px 10px;margin-bottom:6px;break-inside:avoid} .k{padding:8px 10px} .k b{font-size:1.1rem;margin:2px 0} .kp{grid-template-columns:repeat(4,1fr)!important;gap:8px;margin-bottom:6px} .panel h2{font-size:.9rem} .barra{height:20px;margin:4px 0}
+    th,td{padding:2px 6px;font-size:.7rem} .sub{margin-bottom:3px;font-size:.7rem}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+<link rel="stylesheet" href="../assets/tipografia.css">
+<link rel="stylesheet" href="../assets/corporativo.css">
+</head>
+<body>
+<header><div><h1>📊 Desglose por producto</h1><p>Como en el contrato: Protect Motos, RC, AP y el valor pagado en caja · cuánto va para Seguros Mundial y cuánto queda para Protect Motos · solo cuentan los contratos que tienen guardado el valor de RC y de AP</p></div></header>
+<main>
+  <div class="panel nop" style="padding:12px 18px"><div class="fil">
+    <label>Año <select id="fAnio"></select></label>
+    <label>Mes <select id="fMes"></select></label>
+    <label>Asesor <select id="fAs"></select></label>
+    <label style="flex-direction:row;align-items:center;gap:6px;margin-bottom:8px"><input type="checkbox" id="fCan"> No contar los cancelados</label>
+    <label style="flex-direction:row;align-items:center;gap:6px;margin-bottom:8px" title="Si el AP lo cobra otra empresa, quite la marca"><input type="checkbox" id="fApM" checked> El AP también se le paga a Seguros Mundial</label>
+    <button class="btn g" id="bRec" type="button">🔄 Volver a leer la hoja</button>
+    <button class="btn d" id="bPdf" type="button">🖨️ Imprimir / PDF</button>
+    <button class="btn" id="bXls" type="button">⬇ Excel resumen</button>
+    <button class="btn" id="bDet" type="button">⬇ Excel por contrato</button>
+    <span class="estado" id="est" style="flex:1">Cargando…</span>
+  </div></div>
+
+  <div class="imp-t"><b>PROTECT MOTOS · Desglose por producto</b><span id="impPer"></span></div>
+  <div id="aviso"></div>
+  <div class="kp" id="kp"></div>
+  <div class="panel"><h2>Cómo se reparte el dinero</h2><p class="sub" id="repSub"></p><div id="rep"></div></div>
+  <div class="panel"><h2>Mes a mes</h2><p class="sub">Lo contratado en cada mes (según el mes del contrato). Cifras en pesos colombianos (COP).</p><div class="scroll"><table id="tMes"></table></div></div>
+  <div class="dos">
+    <div class="panel"><h2>Contado frente a financiado</h2><div class="scroll"><table id="tForma"></table></div></div>
+    <div class="panel"><h2>Por asesor</h2><div class="scroll"><table id="tAs"></table></div></div>
+  </div>
+  <div class="panel" id="pPromo" style="display:none;margin-top:16px"><h2>Promoción «Vuelve a protegerte» (clientes recuperados)</h2><p class="sub">Ventas de RC y AP a clientes que volvieron. Ya están sumadas arriba. En cada venta, RC y AP valen lo que cuestan ($152.857 y $47.000) y lo demás del valor cobrado es para Protect Motos.</p><div class="scroll"><table id="tPromo"></table></div></div>
+</main>
+
+<script>
+(function(){
+  'use strict';
+  var MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var hoy=new Date(),anio=hoy.getFullYear(),mes=0,datos=null,gest=[];
+  var COSTO_RC=152857,COSTO_AP=47000;   // para repartir una venta de «RC + AP juntos» de la promoción
+  function $(i){return document.getElementById(i)}
+  function lsg(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function pesos(n){return '$ '+Math.round(n||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+  function nc(a){return window.pmNombreAsesor?window.pmNombreAsesor(window.pmAsesorBase?window.pmAsesorBase(a):a):a}
+  function normA(a){var x=String(a==null?'':a).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim().toUpperCase();return (window.PM_ALIAS&&window.PM_ALIAS[x])||x||'SIN ASESOR'}
+
+  /* ---------- conexión (igual que Comisiones) ---------- */
+  function llamar(params,cb){
+    var url=lsg('pm_crm_url'),tok=lsg('pm_crm_token')||'PM-CRM-2026';
+    if(!url){cb({ok:false,error:'Falta la URL del conector del CRM. Pégala en «Conexiones».'});return}
+    var n='pmPro'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script'),t;
+    function fin(){clearTimeout(t);delete window[n];s.remove()}
+    window[n]=function(r){fin();cb(r)};
+    t=setTimeout(function(){if(window[n]){fin();cb({ok:false,error:'El conector tardó demasiado en responder.'})}},45000);
+    s.onerror=function(){if(window[n]){fin();cb({ok:false,error:'No se pudo conectar. Revisa la URL en «Conexiones».'})}};
+    s.onload=function(){if(window[n]){fin();cb({ok:false,error:'El conector no devolvió datos.'})}};
+    var q='?';for(var k in params){q+=encodeURIComponent(k)+'='+encodeURIComponent(params[k])+'&'}
+    s.src=url+(url.indexOf('?')<0?q:'&'+q.slice(1))+'token='+encodeURIComponent(tok)+'&callback='+n+'&_='+Date.now();
+    document.head.appendChild(s);
+  }
+  function est(t,c){var e=$('est');e.textContent=t;e.className='estado'+(c?' '+c:'')}
+
+  /* ---------- fechas (igual que Comisiones) ---------- */
+  function numMes(v){v=String(v==null?'':v).trim().toLowerCase();if(!v)return 0;if(/^\d+$/.test(v))return +v;
+    v=v.normalize('NFD').replace(/[̀-ͯ]/g,'').slice(0,3);if(v==='set')return 9;
+    for(var i=0;i<12;i++){if(MESES[i].toLowerCase().slice(0,3)===v)return i+1}return 0}
+  function numAnio(v){var n=parseInt(String(v==null?'':v).trim(),10);return isNaN(n)?0:(n<100?2000+n:n)}
+  function mesAnio(x){var m=numMes(x.mes),a=numAnio(x.anio);
+    if((!m||!a)&&x.fechaFirmaISO&&/^\d{4}-\d{2}/.test(x.fechaFirmaISO)){if(!m)m=+x.fechaFirmaISO.slice(5,7);if(!a)a=+x.fechaFirmaISO.slice(0,4)}
+    return {m:m,a:a}}
+
+  /* ---------- qué contratos tienen la información ---------- */
+  function conDatos(x){
+    var rc=String(x.rc||'').toUpperCase(),ap=String(x.ap||'').toUpperCase();
+    if((rc!=='SI'&&rc!=='NO')||(ap!=='SI'&&ap!=='NO'))return false;      // contratos viejos: sin esas columnas
+    if(!(+x.valorProtect>0))return false;
+    if(!(+x.valorCaja>0))return false;
+    if(rc==='SI'&&!(+x.valorRC>0))return false;
+    if(ap==='SI'&&!(+x.valorAP>0))return false;
+    return true}
+  function filaDe(x){var rcSi=String(x.rc).toUpperCase()==='SI',apSi=String(x.ap).toUpperCase()==='SI';
+    return {cli:x.cliente,p:+x.valorProtect||0,rc:rcSi?+x.valorRC:0,ap:apSi?+x.valorAP:0,caja:+x.valorCaja||0,forma:x.forma==='CONTADO'?'CONTADO':'FINANCIADO',as:normA(x.asesor),y:0,m:0,conRC:rcSi,conAP:apSi,contrato:x.contrato,estado:x.estado}}
+  function aMundial(f){return f.rc+($('fApM').checked?f.ap:0)}
+
+  var ultimo=null;
+  function calcular(){
+    var sinDato=0,tot=0,F=[],canc=$('fCan').checked,anios={};
+    (datos.contratos||[]).forEach(function(x){
+      if(!String(x.cliente||'').trim()||/^\s*anulad/i.test(x.cliente)||x.estado==='ANULADO')return;
+      var r=mesAnio(x);if(!r.m||!r.a)return;anios[r.a]=1;
+      if(r.a!==anio||(mes&&r.m!==mes))return;
+      if($('fAs').value&&normA(x.asesor)!==$('fAs').value)return;
+      if(canc&&x.estado==='CANCELADO')return;
+      tot++;if(!conDatos(x)){sinDato++;return}
+      var f=filaDe(x);f.y=r.a;f.m=r.m;F.push(f)});
+    /* promoción «Vuelve a protegerte»: RC y AP valen lo que cuestan; lo demás de lo cobrado es de Protect Motos */
+    var PR=[];
+    gest.forEach(function(g){
+      if(g.tipo!=='gestion'||g.resultado!=='Recuperado'||!/^\d{4}-\d{2}/.test(String(g.fecha||'')))return;
+      var y=+g.fecha.slice(0,4),m=+g.fecha.slice(5,7);if(y!==anio||(mes&&m!==mes))return;
+      if($('fAs').value&&$('fAs').value!=='KELLI')return;
+      var v=+g.valor||0;if(!v||!g.producto)return;
+      var rc=(g.producto==='Solo RC'||g.producto==='RC + AP juntos')?COSTO_RC:0,ap=(g.producto==='Solo AP'||g.producto==='RC + AP juntos')?COSTO_AP:0;
+      if(!rc&&!ap)return;
+      PR.push({y:y,m:m,cli:g.cliente,prod:g.producto,caja:v,rc:rc,ap:ap,p:Math.max(0,v-rc-ap),fecha:g.fecha.slice(0,10),forma:'CONTADO',as:'KELLI',conRC:!!rc,conAP:!!ap,promo:true})});
+    ultimo={F:F,PR:PR,sinDato:sinDato,tot:tot,anios:anios};
+    return ultimo}
+
+  function suma(L,k){return L.reduce(function(a,x){return a+(x[k]||0)},0)}
+  function sumM(L){return L.reduce(function(a,x){return a+aMundial(x)},0)}
+  function T4(L){var p=suma(L,'p'),rc=suma(L,'rc'),ap=suma(L,'ap'),c=suma(L,'caja'),m=sumM(L);return {n:L.length,p:p,rc:rc,ap:ap,caja:c,m:m,q:c-m}}
+  function celdas(t){return '<td>'+pesos(t.p)+'</td><td>'+pesos(t.rc)+'</td><td>'+pesos(t.ap)+'</td><td><b>'+pesos(t.caja)+'</b></td><td>'+pesos(t.m)+'</td><td><b>'+pesos(t.q)+'</b></td>'}
+  var CAB='<th>Protect Motos</th><th>RC</th><th>AP</th><th>Pagado en caja</th><th>Para Seguros Mundial</th><th>Queda para Protect Motos</th>';
+
+  function pintar(){
+    if(!datos)return;var R=calcular(),A=R.F.concat(R.PR),T=T4(A),F=R.F,PR=R.PR;
+    var per=(mes?MESES[mes-1]+' ':'')+anio+($('fAs').value?' · '+nc($('fAs').value):'');$('impPer').textContent=per;
+    $('aviso').innerHTML=R.sinDato?'<div class="aviso nop"><b>'+R.sinDato+' de '+R.tot+' contratos no se cuentan</b> porque no tienen guardado el valor de RC, de AP o de caja (son contratos anteriores a esas columnas). El informe se hace solo con los '+F.length+' que sí tienen la información.</div>':'';
+    var nrc=A.filter(function(x){return x.conRC}).length,nap=A.filter(function(x){return x.conAP}).length;
+    $('kp').innerHTML='<div class="k"><h4>Protect Motos</h4><b>'+pesos(T.p)+'</b><span>'+A.length+' contratos'+(PR.length?' (incluye '+PR.length+' venta(s) de la promoción)':'')+' · '+per+'</span></div>'+
+      '<div class="k rc"><h4>RC (Responsabilidad Civil)</h4><b>'+pesos(T.rc)+'</b><span>'+nrc+' con RC</span></div>'+
+      '<div class="k ap"><h4>AP (Asistencias)</h4><b>'+pesos(T.ap)+'</b><span>'+nap+' con AP</span></div>'+
+      '<div class="k tt"><h4>Pagado en caja</h4><b>'+pesos(T.caja)+'</b><span>total cobrado al firmar</span></div>';
+    $('repSub').textContent=T.caja?'Del valor pagado en caja: lo que se le paga a Seguros Mundial y lo que realmente queda para Protect Motos.':'No hay contratos con información en el período elegido.';
+    $('rep').innerHTML=T.caja?'<div class="barra"><div style="width:'+(T.m/T.caja*100)+'%;background:var(--crc)">'+Math.round(T.m/T.caja*100)+' %</div><div style="width:'+(Math.max(0,T.q)/T.caja*100)+'%;background:var(--cp)">'+Math.round(Math.max(0,T.q)/T.caja*100)+' %</div></div>'+
+      '<div class="ley"><span><i style="background:var(--crc)"></i><b>Para Seguros Mundial: '+pesos(T.m)+'</b> (RC '+pesos(T.rc)+($('fApM').checked?' + AP '+pesos(T.ap):'')+')</span><span><i style="background:var(--cp)"></i><b>Queda para Protect Motos: '+pesos(T.q)+'</b></span></div>'+
+      '<p class="sub" style="margin:10px 0 0">Valor pagado en caja = lo que el cliente paga al firmar el contrato: en un contrato de contado es Protect + RC + AP, y en uno financiado es la primera cuota + RC + AP. El «Protect Motos» de arriba es el valor del contrato completo, igual que en el contrato.</p>':'';
+    var ms=[];for(var m=1;m<=12;m++)if(!mes||m===mes)ms.push(m);
+    var h='<thead><tr><th>Mes</th><th>Contratos</th>'+CAB+'</tr></thead><tbody>';
+    ms.forEach(function(m){var L=A.filter(function(x){return x.m===m});if(!L.length)return;var t=T4(L);h+='<tr><td>'+MESES[m-1]+'</td><td>'+t.n+'</td>'+celdas(t)+'</tr>'});
+    h+='<tr class="tot"><td>TOTAL</td><td>'+T.n+'</td>'+celdas(T)+'</tr></tbody>';$('tMes').innerHTML=h;
+    var hf='<thead><tr><th>Forma de pago</th><th>Contratos</th>'+CAB+'</tr></thead><tbody>';
+    ['CONTADO','FINANCIADO'].forEach(function(fm){var t=T4(A.filter(function(x){return x.forma===fm}));hf+='<tr><td>'+(fm==='CONTADO'?'De contado':'Financiado')+'</td><td>'+t.n+'</td>'+celdas(t)+'</tr>'});
+    $('tForma').innerHTML=hf+'</tbody>';
+    var G={};A.forEach(function(x){(G[x.as]=G[x.as]||[]).push(x)});
+    var ks=Object.keys(G).sort(function(a,b){return suma(G[b],'caja')-suma(G[a],'caja')});
+    $('tAs').innerHTML='<thead><tr><th>Asesor</th><th>Contratos</th>'+CAB+'</tr></thead><tbody>'+(ks.map(function(k){return '<tr><td>'+esc(nc(k))+'</td><td>'+G[k].length+'</td>'+celdas(T4(G[k]))+'</tr>'}).join('')||'<tr><td colspan="8" style="text-align:center;color:#6b7280">Sin datos</td></tr>')+'</tbody>';
+    $('pPromo').style.display=PR.length?'':'none';
+    $('tPromo').innerHTML='<thead><tr><th>Cliente</th><th>Fecha</th><th>Producto</th><th>Valor cobrado</th><th>RC</th><th>AP</th><th>Queda para Protect Motos</th></tr></thead><tbody>'+PR.map(function(x){return '<tr><td>'+esc(x.cli)+'</td><td>'+x.fecha+'</td><td>'+esc(x.prod)+'</td><td>'+pesos(x.caja)+'</td><td>'+pesos(x.rc)+'</td><td>'+pesos(x.ap)+'</td><td><b>'+pesos(x.p)+'</b></td></tr>'}).join('')+'</tbody>';
+  }
+
+  /* ---------- Excel (CSV) ---------- */
+  function csv(f){return '﻿'+f.map(function(r){return r.map(function(v){v=v==null?'':String(v);return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')}).join('\r\n')}
+  function bajar(n,t){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download=n;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
+  var cab=['Protect Motos','RC','AP','Pagado en caja','Para Seguros Mundial','Queda para Protect Motos'];
+  function fila(n,l,t){return [n,l,t.p,t.rc,t.ap,t.caja,t.m,t.q]}
+  $('bXls').addEventListener('click',function(){
+    var R=ultimo;if(!R)return;var A=R.F.concat(R.PR),f=[['DESGLOSE POR PRODUCTO – '+(mes?MESES[mes-1]+' ':'')+anio],['El AP '+($('fApM').checked?'SÍ':'NO')+' se le paga a Seguros Mundial'],[],['Mes','Contratos'].concat(cab)];
+    for(var m=1;m<=12;m++){if(mes&&m!==mes)continue;var L=A.filter(function(x){return x.m===m});if(!L.length)continue;var t=T4(L);f.push(fila(MESES[m-1],t.n,t))}
+    var T=T4(A);f.push(fila('TOTAL',T.n,T));f.push([]);f.push(['Contratos que no se cuentan por no tener valor de RC, AP o caja',R.sinDato]);
+    f.push([]);f.push(['POR ASESOR'],['Asesor','Contratos'].concat(cab));var G={};A.forEach(function(x){(G[x.as]=G[x.as]||[]).push(x)});Object.keys(G).sort().forEach(function(k){var t=T4(G[k]);f.push(fila(nc(k),t.n,t))});
+    bajar('desglose_por_producto_'+anio+(mes?'-'+('0'+mes).slice(-2):'')+'.csv',csv(f))});
+  $('bDet').addEventListener('click',function(){
+    var R=ultimo;if(!R)return;var f=[['Origen','Mes','Cliente','N° contrato','Asesor','Forma de pago','Estado','Protect Motos','RC','AP','Pagado en caja','Para Seguros Mundial','Queda para Protect Motos']];
+    R.F.concat(R.PR).sort(function(a,b){return a.m-b.m}).forEach(function(x){f.push([x.promo?'Promoción':'Contrato',MESES[x.m-1],x.cli,x.contrato||'',nc(x.as),x.forma,x.estado||(x.promo?'Recuperado':''),x.p,x.rc,x.ap,x.caja,aMundial(x),x.caja-aMundial(x)])});
+    bajar('desglose_por_contrato_'+anio+(mes?'-'+('0'+mes).slice(-2):'')+'.csv',csv(f))});
+  $('bPdf').addEventListener('click',function(){window.print()});
+
+  /* ---------- filtros y carga ---------- */
+  function filtros(){
+    var ys={};ys[anio]=1;Object.keys(ultimo?ultimo.anios:{}).forEach(function(y){ys[y]=1});
+    (datos.contratos||[]).forEach(function(x){var a=mesAnio(x).a;if(a)ys[a]=1});
+    $('fAnio').innerHTML=Object.keys(ys).sort(function(a,b){return b-a}).map(function(y){return '<option value="'+y+'">'+y+'</option>'}).join('');$('fAnio').value=String(anio);
+    $('fMes').innerHTML='<option value="0">Todo el año</option>'+MESES.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>'}).join('');$('fMes').value=String(mes);
+    var as={};(datos.contratos||[]).forEach(function(x){if(String(x.cliente||'').trim())as[normA(x.asesor)]=1});var pv=$('fAs').value;
+    $('fAs').innerHTML='<option value="">Todos</option>'+Object.keys(as).sort().map(function(a){return '<option value="'+esc(a)+'">'+esc(nc(a))+'</option>'}).join('');$('fAs').value=pv}
+  function cargar(){
+    est('Leyendo la hoja Protect… puede tardar hasta 30 segundos');
+    llamar({action:'datos'},function(r){
+      if(!r||!r.ok){est((r&&r.error)||'No se pudo leer.','er');return}
+      (r.contratos||[]).forEach(function(c){c.asesor=normA(c.asesor)});datos=r;
+      var conV=(r.contratos||[]).some(function(x){return x.valorRC!==undefined});
+      llamar({action:'recup_leer'},function(g){gest=(g&&g.ok)?g.gestiones:[];
+        filtros();pintar();var nd=(r.contratos||[]).filter(function(x){return String(x.cliente||'').trim()&&conDatos(x)}).length;
+        est(conV?'Conectado · '+(r.contratos||[]).length+' contratos leídos · '+nd+' con valor de RC y AP':'Conectado, pero el conector es una versión vieja: pegue el código nuevo y publique «Nueva versión».',conV?'ok':'er')})});
+  }
+  $('fAnio').addEventListener('change',function(){anio=+this.value;pintar()});$('fMes').addEventListener('change',function(){mes=+this.value;pintar()});
+  $('fAs').addEventListener('change',pintar);$('fCan').addEventListener('change',pintar);$('fApM').checked=lsg('pm_prod_apm')!=='0';$('fApM').addEventListener('change',function(){try{localStorage.setItem('pm_prod_apm',this.checked?'1':'0')}catch(e){}pintar()});$('bRec').addEventListener('click',cargar);
+  cargar();
+})();
+</script>
+<script src="../assets/asesores.js"></script>
+<script src="../assets/recup_core.js"></script>
+<script src="../assets/tema_modulo.js"></script>
+<script src="../assets/corporativo.js"></script>
+</body>
+</html>
