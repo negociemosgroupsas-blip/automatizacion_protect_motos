@@ -122,6 +122,8 @@ Botón del grupo **Gestión** (`modulos/recuperacion.html`): clientes cancelados
 
 **Imagen de la promoción:** `assets/promo_imagen.html` genera la imagen de 1080 x 1350 para WhatsApp («Promoción válida por tiempo limitado»). Para otro precio o fecha se abre con `promo_imagen.html?precio=290000&hasta=2026-12-15&wa=3001234567&confianza=Respaldado%20por%20Seguros%20Mundial&clientes=700` (solo aparece lo que se escribe; versión vendedora con gancho, beneficios en palabras sencillas y llamado a responder SÍ; la versión anterior quedó en `promo_imagen_v1.html`); con `&tema=` se cambia el color: oscuro (actual), sura (azul vivo), verde, naranja, negro o rojo.
 
+**Contratos · filas para los archivos de RC y AP:** en la pestaña «Fila Google Sheet» hay, además de la fila de Protect, una fila para pegar en el **archivo de RC** y otra para el **archivo de AP** (con su botón «Copiar»). Al **recuperar un contrato**, el aviso de arriba trae los botones «Copiar fila de Protect / RC / AP». Se pegan con Ctrl + V en la columna A de la primera fila vacía; solo salen si el contrato lleva RC o AP.
+
 ## Informes (un solo botón para los jefes)
 Botón **Informes** (`modulos/informes.html`, debajo de Dashboard): reúne todos los informes para los jefes en tarjetas por tema (Para los jefes · Comisiones · Dinero y pagos · Próximamente) con buscador. Cada tarjeta abre el informe donde vive (módulo, pestaña o botón) y el **Desglose por producto** se muestra dentro de la misma pantalla. Para agregar un informe nuevo basta una línea en la lista `SECCIONES` de `informes.html`; no hay que crear más botones en el menú.
 

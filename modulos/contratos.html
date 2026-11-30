@@ -442,6 +442,18 @@ body.print-otrosi #panel-otrosi{display:block !important;}
             <li>Las columnas de pagos por mes no se tocan.</li>
           </ol>
         </div></div>
+        <div class="card no-print" id="cardRC"><h2>Fila para el archivo de RC <span>(Responsabilidad Civil)</span></h2><div class="body one copybox">
+          <div class="hint" id="rcNo" style="display:none">Este contrato <b>no lleva RC</b>: no hay fila para el archivo de RC.</div>
+          <textarea autocomplete="off" id="rcRowTxt" readonly></textarea>
+          <div class="toolbar"><button class="btn" type="button" data-copiar="rcRowTxt">Copiar fila de RC</button><span class="ok-msg" data-ok="rcRowTxt" style="display:none">¡Copiada! Pega con Ctrl+V.</span></div>
+          <ol class="steps"><li>Abra el <b>archivo de RC</b> y haga clic en la celda de la <b>columna A</b> de la primera fila vacía.</li><li>Pegue con <b>Ctrl + V</b>: cada dato cae en su columna.</li></ol>
+        </div></div>
+        <div class="card no-print" id="cardAP"><h2>Fila para el archivo de AP <span>(Accidentes Personales / Asistencias)</span></h2><div class="body one copybox">
+          <div class="hint" id="apNo" style="display:none">Este contrato <b>no lleva AP</b>: no hay fila para el archivo de AP.</div>
+          <textarea autocomplete="off" id="apRowTxt" readonly></textarea>
+          <div class="toolbar"><button class="btn" type="button" data-copiar="apRowTxt">Copiar fila de AP</button><span class="ok-msg" data-ok="apRowTxt" style="display:none">¡Copiada! Pega con Ctrl+V.</span></div>
+          <ol class="steps"><li>Abra el <b>archivo de AP</b> y haga clic en la celda de la <b>columna A</b> de la primera fila vacía.</li><li>Pegue con <b>Ctrl + V</b>: cada dato cae en su columna.</li></ol>
+        </div></div>
       </div>
 
       <div class="panel" id="panel-caratula">
@@ -985,6 +997,9 @@ function render(){
   var d=data();
   try{document.title="PROTECT MOTOS "+(d.rc==="SI"?"CON RC":"SIN RC")+(d.contrato?("-"+d.contrato):"")+(d.titular?("-"+d.titular):"");}catch(e){}
   $("sheetRow").value=buildRow(d);
+  var conRC=d.rc==="SI",conAP=d.asistencias==="SI";
+  $("rcRowTxt").value=conRC?buildRCRow(d).join("\t"):"";$("rcRowTxt").style.display=conRC?"":"none";$("rcNo").style.display=conRC?"none":"";
+  $("apRowTxt").value=conAP?buildAPRow(d).join("\t"):"";$("apRowTxt").style.display=conAP?"":"none";$("apNo").style.display=conAP?"none":"";
   $("contractView").innerHTML=buildFullContract(d);
   $("constancia").innerHTML=buildConstancia(d);
   $("ap").innerHTML=buildAP(d);
@@ -1037,6 +1052,16 @@ $("copyBtn").addEventListener("click",function(){
   var done=function(){var m=$("copyMsg");m.style.display="inline";setTimeout(function(){m.style.display="none";},2500);};
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(done,function(){document.execCommand("copy");done();});}
   else{document.execCommand("copy");done();}
+});
+function copiarTexto(txt,okEl){
+  var done=function(){if(okEl){okEl.style.display="inline";setTimeout(function(){okEl.style.display="none";},2500);}};
+  var fallback=function(){var t=document.createElement("textarea");t.value=txt;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy");done();}catch(e){window.alert("No se pudo copiar. Seleccione la fila y use Ctrl + C.");}t.remove();};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,fallback);}else{fallback();}
+}
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest("[data-copiar]");if(!b)return;
+  var ta=document.getElementById(b.getAttribute("data-copiar"));if(!ta||!ta.value){window.alert("Este contrato no lleva esa fila.");return;}
+  copiarTexto(ta.value,document.querySelector('[data-ok="'+b.getAttribute("data-copiar")+'"]')||(b.closest("#recBanner")?document.getElementById("recCopiada"):null));
 });
 function printDoc(which){
   document.body.classList.remove("print-caratula","print-constancia","print-ap","print-cliente","print-otrosi","print-osiapp");
@@ -1270,7 +1295,7 @@ applyForma();
     salir();
     var tab=document.querySelector('.tabs [data-tab="caratula"]');if(tab)tab.click();window.scrollTo(0,0);
     var ban=$("recBanner");ban.style.display="";
-    ban.innerHTML='<h3>Contrato recuperado · fila '+r.fila+' de la hoja Protect</h3><div class="hint">Se llenó con lo que dicen las hojas. Revisa en el formulario lo que <b>no se guarda en las hojas</b> y escríbelo a mano si lo necesitas en el PDF: '+falt.map(esc).join("; ")+'.'+((r.avisos&&r.avisos.length)?' <span style="color:#b23a3a">('+r.avisos.map(esc).join(" ")+')</span>':'')+'</div><div class="os-row"><button type="button" class="btn gold big" onclick="printDoc(\'cliente\')">Descargar PDF completo</button><button type="button" class="btn" onclick="document.getElementById(\'recBanner\').style.display=\'none\'">Cerrar aviso</button></div>';
+    ban.innerHTML='<h3>Contrato recuperado · fila '+r.fila+' de la hoja Protect</h3><div class="hint">Se llenó con lo que dicen las hojas. Revisa en el formulario lo que <b>no se guarda en las hojas</b> y escríbelo a mano si lo necesitas en el PDF: '+falt.map(esc).join("; ")+'.'+((r.avisos&&r.avisos.length)?' <span style="color:#b23a3a">('+r.avisos.map(esc).join(" ")+')</span>':'')+'</div><div class="os-row"><button type="button" class="btn gold big" onclick="printDoc(\'cliente\')">Descargar PDF completo</button><button type="button" class="btn" data-copiar="sheetRow">Copiar fila de Protect</button>'+(conRC?'<button type="button" class="btn" data-copiar="rcRowTxt">Copiar fila de RC</button>':'')+(ap?'<button type="button" class="btn" data-copiar="apRowTxt">Copiar fila de AP</button>':'')+'<span class="ok-msg" id="recCopiada" style="display:none">¡Copiada! Pega con Ctrl+V en la columna A del archivo.</span><button type="button" class="btn" onclick="document.getElementById(\'recBanner\').style.display=\'none\'">Cerrar aviso</button></div>';
   }
 })();
 
