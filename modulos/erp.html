@@ -79,7 +79,7 @@
   var $=function(i){return document.getElementById(i)};
   var ST={C:'CONSOLIDADO',P:'PENDIENTE POR CONSOLIDAR',V:'VALOR POR VERIFICAR'};
   var RCV=152857,APV=47000;                       // lo que debe estar pagado a Seguros Mundial por RC y por AP
-  var PROT=null,ENC_P='',ARCH={P:null,M:null},RES={P:null,M:null},filtroEstado={P:'',M:''};
+  var PROT=null,ENC_P='',ARCH={P:null,M:null},RES={P:null,M:null},filtroEstado={P:'',M:''},filtroHall={P:'',M:''};
   function LS(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function cop(n){if(n===null||n===undefined||n==='')return '—';var v=Math.round(Number(n)),s=Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (v<0?'-':'')+'$'+s}
@@ -159,9 +159,9 @@
     var rcSi=p.rc==='SI',apSi=p.ap==='SI',sinFlags=(p.rc!=='SI'&&p.rc!=='NO')||(p.ap!=='SI'&&p.ap!=='NO');
     var vrc=rcSi?(p.valorRC>0?p.valorRC:RCV):0,vap=apSi?(p.valorAP>0?p.valorAP:APV):0;
     return {rcSi:rcSi,apSi:apSi,sinFlags:sinFlags,vrc:vrc,vap:vap,soloProtect:p.valorP==null?null:p.valorP-vrc-vap}}
-  function nuevaFila(f){return {n:f.n,negocio:f.negocio,cliente:f.cliente,asesor:f.asesor,placa:f.placa,moto:f.moto,fecha:f.fecha,obs:[],revisar:false,dup:false,p:null,dif:null,estado:null,archivo:'',esperado:'',archivoVal:null,esperadoVal:null}}
+  function nuevaFila(f){return {n:f.n,negocio:f.negocio,cliente:f.cliente,asesor:f.asesor,placa:f.placa,moto:f.moto,fecha:f.fecha,obs:[],hall:[],revisar:false,dup:false,p:null,dif:null,estado:null,archivo:'',esperado:'',archivoVal:null,esperadoVal:null,rcA:null,rcP:null,apA:null,apP:null}}
   function comunes(r,f,b,p){
-    if(!b.p){var mejor=null;PROT.forEach(function(q){var s=similitud(f.cliente,q.cliente);if(s.c>=1&&s.s>=0.5&&(!mejor||s.s>mejor.s))mejor={p:q,s:s.s}});
+    if(!b.p){r.hall.push('NOPROT');var mejor=null;PROT.forEach(function(q){var s=similitud(f.cliente,q.cliente);if(s.c>=1&&s.s>=0.5&&(!mejor||s.s>mejor.s))mejor={p:q,s:s.s}});
       r.estado=ST.P;r.obs.push('No aparece en la hoja Protect (ni por placa'+(f.placa?' '+f.placa:'')+' ni por nombre).');if(mejor){r.revisar=true;r.obs.push('Hay un cliente parecido: '+mejor.p.cliente+' (placa '+(mejor.p.placa||'—')+', fila '+mejor.p.fila+' de Protect). Revise el nombre o la placa.')}
       return false}
     r.p=p;r.prow=p.fila;
@@ -201,16 +201,21 @@
       var S=function(L,key){return L.reduce(function(s_,x){return s_+(x[key]||0)},0)},rcP=S(rc,'pactado'),rcY=S(rc,'ya'),apP=S(ap,'pactado'),apY=S(ap,'ya'),otP=S(ot,'pactado'),otY=S(ot,'ya');
       r.n=g.rows.map(function(x){return x.n}).join(', ');
       r.archivo=(rc.length?'RC '+cop(rcP)+' · pagó '+cop(rcY):'')+(rc.length&&(ap.length||ot.length)?'<br>':'')+(ap.length?'AP '+cop(apP)+' · pagó '+cop(apY):'')+(ot.length?(rc.length||ap.length?'<br>':'')+'Otro seguro '+cop(otP)+' · pagó '+cop(otY):'')||'—';
-      var b=buscar(f,IX);if(!comunes(r,f,b,b.p)){out.push(r);return}
+      var b=buscar(f,IX);if(!comunes(r,f,b,b.p)){r.rcA=rc.length>0;r.apA=ap.length>0;r.obs.push('El archivo trae '+(rc.length?'RC':'')+(rc.length&&ap.length?' y ':'')+(ap.length?'AP':'')+(!rc.length&&!ap.length?'otros seguros':'')+' para este negocio, pero el contrato no está en Protect.');out.push(r);return}
       var p=b.p,v=valoresDe(p),prob=[];
+      r.rcA=rc.length>0;r.apA=ap.length>0;r.rcP=v.sinFlags?null:v.rcSi;r.apP=v.sinFlags?null:v.apSi;
+      if(!v.sinFlags){
+        if(r.rcA&&!v.rcSi)r.hall.push('RC_ARCH_NO_PROT');if(r.apA&&!v.apSi)r.hall.push('AP_ARCH_NO_PROT');
+        if(v.rcSi&&!r.rcA)r.hall.push('RC_PROT_NO_ARCH');if(v.apSi&&!r.apA)r.hall.push('AP_PROT_NO_ARCH')}
+      else r.hall.push('SIN_MARCA');
       if(v.sinFlags){r.revisar=true;r.obs.push('En Protect no está marcado si lleva RC o AP (columnas U y W): no se puede verificar con certeza.')}
       r.esperado=(v.rcSi?'RC '+cop(RCV)+' pagado':'sin RC')+' · '+(v.apSi?'AP '+cop(APV)+' pagado':'sin AP');
-      if(v.rcSi){if(!rc.length)prob.push('Protect dice que lleva RC pero el archivo no trae RC para este negocio'+(ot.length?' (hay «Otro seguro» por '+cop(otP)+')':'')+'.');
+      if(v.rcSi){if(!rc.length)prob.push('En Protect este contrato SÍ lleva RC, pero el archivo NO trae RC para este negocio'+(ot.length?' (hay «Otro seguro» por '+cop(otP)+')':'')+'.');
         else{if(Math.round(rcP)!==RCV)prob.push('El RC del archivo es '+cop(rcP)+' y debe ser '+cop(RCV)+'.');if(Math.round(rcY)!==RCV)prob.push('El RC no está pagado completo: pagó '+cop(rcY)+' de '+cop(RCV)+(rcY===0?' (no ha pagado nada)':'')+'.')}}
-      else if(rc.length&&!v.sinFlags)prob.push('El archivo cobra RC ('+cop(rcP)+') pero Protect dice que NO lleva RC.');
-      if(v.apSi){if(!ap.length)prob.push('Protect dice que lleva AP pero el archivo no trae AP para este negocio.');
+      else if(rc.length&&!v.sinFlags)prob.push('El archivo marca RC ('+cop(rcP)+') y en la hoja Protect este contrato NO tiene RC.');
+      if(v.apSi){if(!ap.length)prob.push('En Protect este contrato SÍ lleva AP, pero el archivo NO trae AP para este negocio.');
         else{if(Math.round(apP)!==APV)prob.push('El AP del archivo es '+cop(apP)+' y debe ser '+cop(APV)+'.');if(Math.round(apY)!==APV)prob.push('El AP no está pagado completo: pagó '+cop(apY)+' de '+cop(APV)+'.')}}
-      else if(ap.length&&!v.sinFlags)prob.push('El archivo cobra AP ('+cop(apP)+') pero Protect dice que NO lleva AP.');
+      else if(ap.length&&!v.sinFlags)prob.push('El archivo marca AP ('+cop(apP)+') y en la hoja Protect este contrato NO tiene AP.');
       if(ot.length){r.revisar=true;prob.push('Aparece «'+ot.map(function(x){return x.concepto}).filter(function(x,i,a_){return a_.indexOf(x)===i}).join(' / ')+'» por '+cop(otP)+(otP===RCV+APV?' (es justo RC + AP: revise por qué no viene separado)':'')+'.')}
       r.esperadoVal=(v.rcSi?RCV:0)+(v.apSi?APV:0);r.archivoVal=rcY+apY+otY;r.dif=Math.round(r.archivoVal)-Math.round(r.esperadoVal);   // lo realmente pagado frente a lo que debe estar pagado
       if(prob.length){r.estado=ST.V;prob.forEach(function(t){r.obs.push(t)})}else r.estado=ST.C;
@@ -221,7 +226,7 @@
   function faltantes(a,res,tipo,IX){
     if(!a.desde||!a.hasta)return [];var usados={};res.forEach(function(r){if(r.p)usados[r.p.fila]=1});
     return PROT.filter(function(p){if(usados[p.fila]||esAnulado(p)||!p.fechaFirmaISO||p.fechaFirmaISO<a.desde||p.fechaFirmaISO>a.hasta)return false;
-      var v=valoresDe(p);return tipo==='M'?(v.rcSi||v.apSi):true}).map(function(p){var v=valoresDe(p);return {n:'',negocio:'',cliente:p.cliente,asesor:p.asesor,placa:p.placa,moto:'',fecha:p.fechaFirmaISO,estado:'FALTA',p:p,prow:p.fila,dif:null,obs:['Está en Protect (firmado el '+p.fechaFirmaISO+', contrato '+(p.contrato||'—')+'), pero no aparece en el archivo.'],revisar:false,archivo:'—',esperado:tipo==='M'?((v.rcSi?'RC '+cop(RCV):'')+(v.rcSi&&v.apSi?' + ':'')+(v.apSi?'AP '+cop(APV):'')):('Protect solo: '+cop(v.soloProtect))}})}
+      var v=valoresDe(p);return tipo==='M'?(v.rcSi||v.apSi):true}).map(function(p){var v=valoresDe(p);return {n:'',negocio:'',cliente:p.cliente,asesor:p.asesor,placa:p.placa,moto:'',fecha:p.fechaFirmaISO,estado:'FALTA',p:p,prow:p.fila,dif:null,hall:tipo==='M'?[v.rcSi?'RC_PROT_NO_ARCH':'',v.apSi?'AP_PROT_NO_ARCH':''].filter(Boolean):[],rcA:tipo==='M'?false:null,apA:tipo==='M'?false:null,rcP:tipo==='M'?(v.sinFlags?null:v.rcSi):null,apP:tipo==='M'?(v.sinFlags?null:v.apSi):null,obs:['Está en Protect (firmado el '+p.fechaFirmaISO+', contrato '+(p.contrato||'—')+'), pero no aparece en el archivo.'],revisar:false,archivo:'—',esperado:tipo==='M'?((v.rcSi?'RC '+cop(RCV):'')+(v.rcSi&&v.apSi?' + ':'')+(v.apSi?'AP '+cop(APV):'')):('Protect solo: '+cop(v.soloProtect))}})}
 
   function cruzarTodo(){
     if(!PROT)return;var IX=indices();
@@ -233,34 +238,41 @@
   var SEC=[[ST.C,'1. CONSOLIDADOS','Todo coincide','#1f9d55'],[ST.P,'2. PENDIENTES POR CONSOLIDAR','Aparecen en el archivo pero no se encuentran en la hoja Protect','#d97706'],[ST.V,'3. VALORES POR VERIFICAR','Encontrados, pero con valores distintos o pagos incompletos','#dc2626'],['FALTA','4. EN PROTECT PERO NO EN EL ARCHIVO','Contratos firmados dentro del período del archivo que no aparecen en él','#7c6bb0']];
   function etiqueta(e){return e===ST.C?'<span class="tag sc">CONSOLIDADO</span>':e===ST.P?'<span class="tag sp">⏳ PENDIENTE POR CONSOLIDAR</span>':e==='FALTA'?'<span class="tag" style="background:#efeaf8;color:#5b4a99">NO ESTÁ EN EL ARCHIVO</span>':'<span class="tag sv">VALOR POR VERIFICAR</span>'}
   function celdaDif(r){if(r.dif===null||r.dif===undefined)return '—';if(r.dif===0)return '<span class="dok">$0</span>';return '<span class="'+(r.dif>0?'dpos':'dneg')+'">'+(r.dif>0?'+':'')+cop(r.dif)+'</span>'}
-  function fila(r,tipo){return '<tr><td class="num">'+esc(r.n||'—')+'</td><td>'+esc(r.negocio||'—')+'</td><td><b>'+esc(r.cliente)+'</b>'+(r.revisar?'<span class="rev">🔎 revisar</span>':'')+'<div style="font-size:.85rem;color:#6b7280">'+esc(r.asesor||'')+(r.placa?' · '+esc(r.placa):'')+(r.fecha?' · '+esc(r.fecha):'')+'</div></td><td>'+(r.archivo||'—')+'</td><td>'+esc(r.esperado||'—')+'</td><td class="num">'+celdaDif(r)+'</td><td class="num">'+(r.prow||'—')+'</td><td>'+etiqueta(r.estado)+'</td><td class="obs">'+r.obs.map(function(o){return '<div>'+esc(o)+'</div>'}).join('')+'</td></tr>'}
-  function visible(r){var b=norm($('busca').value),q=b?norm(r.cliente+' '+r.placa+' '+r.negocio+' '+r.obs.join(' ')):'';return (!b||q.indexOf(b)>=0)&&(!$('soloRev').checked||r.revisar)}
+  function fila(r,tipo){return '<tr><td class="num">'+esc(r.n||'—')+'</td><td>'+esc(r.negocio||'—')+'</td><td><b>'+esc(r.cliente)+'</b>'+(r.revisar?'<span class="rev">🔎 revisar</span>':'')+'<div style="font-size:.85rem;color:#6b7280">'+esc(r.asesor||'')+(r.placa?' · '+esc(r.placa):'')+(r.fecha?' · '+esc(r.fecha):'')+'</div></td><td>'+(r.archivo||'—')+'</td>'+(tipo==='M'?celdasRC(r):'')+'<td>'+esc(r.esperado||'—')+'</td><td class="num">'+celdaDif(r)+'</td><td class="num">'+(r.prow||'—')+'</td><td>'+etiqueta(r.estado)+'</td><td class="obs">'+r.obs.map(function(o){return '<div>'+esc(o)+'</div>'}).join('')+'</td></tr>'}
+  function visible(r,tipo){var b=norm($('busca').value),q=b?norm(r.cliente+' '+r.placa+' '+r.negocio+' '+r.obs.join(' ')):'';
+    var fh=tipo?filtroHall[tipo]:'',okH=!fh||fh.split(',').some(function(h){return (r.hall||[]).indexOf(h)>=0});
+    return (!b||q.indexOf(b)>=0)&&(!$('soloRev').checked||r.revisar)&&okH}
+  function si(v,otro){if(v===null||v===undefined)return '<span style="color:#9ca3af">?</span>';var t=v?'SÍ':'NO',mal=otro!==null&&otro!==undefined&&otro!==v;return '<b style="color:'+(mal?'#b42318':(v?'#166534':'#6b7280'))+'">'+t+'</b>'}
+  function celdasRC(r){return '<td>'+(r.rcA===null?'—':'Archivo '+si(r.rcA,r.rcP)+' · Protect '+si(r.rcP,r.rcA))+'</td><td>'+(r.apA===null?'—':'Archivo '+si(r.apA,r.apP)+' · Protect '+si(r.apP,r.apA))+'</td>'}
+  var HALL={NOPROT:'El negocio no está en la hoja Protect',RC_ARCH_NO_PROT:'El archivo marca RC y Protect no lo tiene',AP_ARCH_NO_PROT:'El archivo marca AP y Protect no lo tiene',RC_PROT_NO_ARCH:'Protect tiene RC y el archivo no lo trae',AP_PROT_NO_ARCH:'Protect tiene AP y el archivo no lo trae',SIN_MARCA:'Protect no tiene marcado RC/AP'};
   function bloque(tipo){
     var A=ARCH[tipo],R=RES[tipo];if(!A||!R)return '';
+    var cnt=function(cs){return R.concat(R.falta||[]).filter(function(r){return !r.dup&&cs.split(',').some(function(h){return (r.hall||[]).indexOf(h)>=0})}).length};
     var base=R.filter(function(r){return !r.dup}),dups=R.filter(function(r){return r.dup}),n=function(e){return base.filter(function(r){return r.estado===e}).length},rev=base.filter(function(r){return r.revisar}).length,F=R.falta||[];
     var regla=tipo==='P'?'<b>Regla:</b> el valor «Pactado» de cada negocio debe ser <b>lo que se le debe a Protect Motos solamente</b>: la columna P de la hoja Protect menos el RC y menos el AP (cuando el contrato los lleva).':'<b>Regla:</b> cada contrato de Protect que lleva <b>RC</b> debe tener en este archivo el RC pactado y <b>pagado por '+cop(RCV)+'</b>, y el que lleva <b>AP</b>, el AP pactado y <b>pagado por '+cop(APV)+'</b>. No debe haber RC ni AP que Protect no tenga.';
-    var T=function(e,c,l){return '<div class="t" data-t="'+tipo+'" data-e="'+(e||'')+'" style="--c:'+c+'"><span>'+l[0]+'</span><b>'+l[1]+'</b><small>'+l[2]+'</small></div>'};
+    var T=function(e,c,l,hh){return '<div class="t" data-t="'+tipo+'" data-e="'+(e||'')+'" data-h="'+(hh||'')+'" style="--c:'+c+'"><span>'+l[0]+'</span><b>'+l[1]+'</b><small>'+l[2]+'</small></div>'};
     var h='<div class="bloque"><h2 class="tit">'+(tipo==='P'?'Archivo de Protect Motos':'Archivo de Seguros Mundial')+'</h2><section class="panel"><p class="estado" style="margin:0 0 8px">Archivo: <b>'+esc(A.nombre)+'</b>'+(A.titulo?' · '+esc(A.titulo):'')+'</p><div class="regla">'+regla+'</div>';
     if(dups.length)h+='<div class="aviso">🔁 <b>'+dups.length+'</b> fila(s) repetida(s) en el archivo; no se cuentan.</div>';
     if(rev)h+='<div class="aviso">🔎 <b>'+rev+'</b> negocio(s) piden <b>revisión manual</b>. Filtre con «Solo los que piden revisión manual».</div>';
-    h+='<div class="tiles">'+T('','#13223f',['Negocios del archivo',base.length,'sin contar repetidos'])+T(ST.C,'#1f9d55',['Consolidados',n(ST.C),'todo coincide'])+T(ST.P,'#d97706',['Pendientes por consolidar',n(ST.P),'no están en Protect'])+T(ST.V,'#dc2626',['Valores por verificar',n(ST.V),'distinto o sin pagar'])+T('FALTA','#7c6bb0',['En Protect y no en el archivo',F.length,A.desde?'firmados del '+A.desde+' al '+A.hasta:'sin período en el archivo'])+'</div></section>';
+    h+='<div class="tiles">'+T('','#13223f',['Negocios del archivo',base.length,'sin contar repetidos'])+T(ST.C,'#1f9d55',['Consolidados',n(ST.C),'todo coincide'])+T(ST.P,'#d97706',['No están en la hoja Protect',n(ST.P),'pendientes por consolidar'])+T(ST.V,'#dc2626',['Valores por verificar',n(ST.V),'distinto o sin pagar'])+T('FALTA','#7c6bb0',['En Protect y no en el archivo',F.length,A.desde?'firmados del '+A.desde+' al '+A.hasta:'sin período en el archivo'])+(tipo==='M'?T('','#b42318',['El archivo marca RC o AP y Protect no',cnt('RC_ARCH_NO_PROT,AP_ARCH_NO_PROT'),'el contrato no los tiene en la hoja'],'RC_ARCH_NO_PROT,AP_ARCH_NO_PROT')+T('','#b42318',['Protect tiene RC o AP y el archivo no',cnt('RC_PROT_NO_ARCH,AP_PROT_NO_ARCH'),'incluye los contratos que no aparecen en el archivo'],'RC_PROT_NO_ARCH,AP_PROT_NO_ARCH'):'')+'</div></section>';
     SEC.forEach(function(S){
       if(filtroEstado[tipo]&&filtroEstado[tipo]!==S[0])return;
-      var L=(S[0]==='FALTA'?F:base.filter(function(r){return r.estado===S[0]})).filter(visible),tot=S[0]==='FALTA'?F.length:n(S[0]);
+      var L=(S[0]==='FALTA'?F:base.filter(function(r){return r.estado===S[0]})).filter(function(r){return visible(r,tipo)}),tot=S[0]==='FALTA'?F.length:n(S[0]);
       h+='<details class="sec" '+(S[0]===ST.C?'':'open')+' style="--c:'+S[3]+'"><summary>'+S[1]+' <span class="tag" style="background:'+S[3]+';color:#fff">'+tot+'</span><small>'+S[2]+(L.length!==tot?' · mostrando '+L.length:'')+'</small></summary>'+
-        (L.length?'<div class="scroll"><table><thead><tr><th>#</th><th>Negocio</th><th>Cliente</th><th>En el archivo</th><th>Lo que debe ser (Protect)</th><th class="num">Diferencia</th><th class="num">Fila Protect</th><th>Estado</th><th>Observaciones</th></tr></thead><tbody>'+L.map(function(r){return fila(r,tipo)}).join('')+'</tbody></table></div>':'<div class="vacio">'+(tot?'Ningún negocio coincide con el filtro.':'Ninguno.')+'</div>')+'</details>'});
+        (L.length?'<div class="scroll"><table><thead><tr><th>#</th><th>Negocio</th><th>Cliente</th><th>En el archivo</th>'+(tipo==='M'?'<th>¿Lleva RC?</th><th>¿Lleva AP?</th>':'')+'<th>Lo que debe ser (Protect)</th><th class="num">Diferencia</th><th class="num">Fila Protect</th><th>Estado</th><th>Observaciones</th></tr></thead><tbody>'+L.map(function(r){return fila(r,tipo)}).join('')+'</tbody></table></div>':'<div class="vacio">'+(tot?'Ningún negocio coincide con el filtro.':'Ninguno.')+'</div>')+'</details>'});
     return h+'</div>'}
   function pintar(){
     $('resultado').style.display=(RES.P||RES.M)?'block':'none';
     $('bloques').innerHTML=bloque('P')+bloque('M');
-    Array.prototype.forEach.call($('bloques').querySelectorAll('.t'),function(t){t.addEventListener('click',function(){var tp=t.dataset.t,e=t.dataset.e;filtroEstado[tp]=(filtroEstado[tp]===e?'':e);pintar()})});
+    Array.prototype.forEach.call($('bloques').querySelectorAll('.t'),function(t){t.addEventListener('click',function(){var tp=t.dataset.t,e=t.dataset.e,hh=t.dataset.h;if(hh){filtroHall[tp]=(filtroHall[tp]===hh?'':hh);filtroEstado[tp]=''}else{filtroEstado[tp]=(filtroEstado[tp]===e?'':e);filtroHall[tp]=''}pintar()})});
     $('zP').className=ARCH.P?'ok':'';$('zP').innerHTML=ARCH.P?'✔ Archivo de <b>Protect Motos</b>: '+esc(ARCH.P.nombre)+' ('+ARCH.P.filas.length+' negocios)':'Archivo de <b>Protect Motos</b>: todavía no se ha subido.';
     $('zM').className=ARCH.M?'ok':'';$('zM').innerHTML=ARCH.M?'✔ Archivo de <b>Seguros Mundial</b>: '+esc(ARCH.M.nombre)+' ('+Object.keys(ARCH.M.filas.reduce(function(o,f){o[f.negocio]=1;return o},{})).length+' negocios)':'Archivo de <b>Seguros Mundial</b>: todavía no se ha subido.'}
   ['busca','soloRev'].forEach(function(i){$(i).addEventListener('input',function(){pintar()});$(i).addEventListener('change',function(){pintar()})});
 
   /* ---------- informe en Excel (archivo nuevo e independiente) ---------- */
-  function filasXlsx(L){return [['Fila(s) archivo','Negocio','Cliente','Asesor','Placa','Fecha del negocio','En el archivo','Lo que debe ser (Protect)','Diferencia','Fila en Protect','Estado','Revisión manual','Observaciones']].concat(L.map(function(r){return [r.n,r.negocio,r.cliente,r.asesor,r.placa,r.fecha,String(r.archivo||'').replace(/<br>/g,' | '),r.esperado,r.dif===null||r.dif===undefined?'':r.dif,r.prow||'',r.estado==='FALTA'?'NO ESTÁ EN EL ARCHIVO':r.estado,r.revisar?'SÍ':'',r.obs.join(' ')]}))}
-  function hoja(A){var ws=XLSX.utils.aoa_to_sheet(A);ws['!cols']=[10,12,34,22,10,14,42,44,14,10,26,10,90].map(function(w){return {wch:w}});return ws}
+  function sn(v){return v===null||v===undefined?'':(v?'SÍ':'NO')}
+  function filasXlsx(L){return [['Fila(s) archivo','Negocio','Cliente','Asesor','Placa','Fecha del negocio','En el archivo','Lleva RC (archivo)','Lleva RC (Protect)','Lleva AP (archivo)','Lleva AP (Protect)','Hallazgos','Lo que debe ser (Protect)','Diferencia','Fila en Protect','Estado','Revisión manual','Observaciones']].concat(L.map(function(r){return [r.n,r.negocio,r.cliente,r.asesor,r.placa,r.fecha,String(r.archivo||'').replace(/<br>/g,' | '),sn(r.rcA),sn(r.rcP),sn(r.apA),sn(r.apP),(r.hall||[]).map(function(h){return HALL[h]}).join(' · '),r.esperado,r.dif===null||r.dif===undefined?'':r.dif,r.prow||'',r.estado==='FALTA'?'NO ESTÁ EN EL ARCHIVO':r.estado,r.revisar?'SÍ':'',r.obs.join(' ')]}))}
+  function hoja(A){var ws=XLSX.utils.aoa_to_sheet(A);ws['!cols']=[10,12,34,22,10,14,42,12,12,12,12,40,44,14,10,26,10,90].map(function(w){return {wch:w}});return ws}
   $('bXlsx').addEventListener('click',function(){
     var wb=XLSX.utils.book_new(),hoy=new Date(),f=hoy.getFullYear()+'-'+('0'+(hoy.getMonth()+1)).slice(-2)+'-'+('0'+hoy.getDate()).slice(-2);
     var R=[['CRUCE SEMANAL ERP · PLATA DE TERCEROS'],['Fecha del cruce',f],['Regla Protect Motos','El valor «Pactado» debe ser lo que se debe a Protect Motos solamente: columna P − RC − AP.'],['Regla Seguros Mundial','Cada contrato con RC debe tener RC pagado por '+RCV+' y con AP, AP pagado por '+APV+'.'],[]];
