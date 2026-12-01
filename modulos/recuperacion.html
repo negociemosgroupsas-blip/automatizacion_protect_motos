@@ -89,6 +89,24 @@
       <div class="fil"><label>Nombre de la promoción <input type="text" id="pr_nombre" style="width:210px"></label><label>Precio normal (antes) $ <input type="number" id="pr_normal" min="0" step="1000" style="width:140px"></label>
         <label>Precio de la promoción $ <input type="number" id="pr_precio" min="0" step="1000" style="width:150px"></label><label>Vigente hasta <input type="date" id="pr_hasta"></label></div>
       <div class="msg" id="prVista" style="margin-top:12px"></div>
+      <div class="mg" id="imgPromo" style="background:#fff;border-color:#d6dcea;margin-top:12px"><h4>🖼️ Imagen para enviar al cliente</h4>
+        <p class="sub" style="margin:0 0 8px">Cambie los datos y la imagen se actualiza sola. Cuando le guste, pulse <b>Descargar imagen</b> y envíela por WhatsApp. Lo que deje vacío no aparece en la imagen.</p>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
+          <div style="flex:1 1 280px;min-width:260px">
+            <div class="fil" style="flex-direction:column;align-items:stretch;gap:8px">
+              <label>Precio $ <input type="number" id="im_precio" min="0" step="1000" style="width:100%"></label>
+              <label>Solo hasta (fecha límite) <input type="date" id="im_hasta" style="width:100%"></label>
+              <label>WhatsApp para responder <input type="text" id="im_wa" placeholder="3001234567" style="width:100%"></label>
+              <label>Motos protegidas (número) <input type="number" id="im_clientes" min="0" placeholder="Ej. 700" style="width:100%"></label>
+              <label>Línea de confianza <input type="text" id="im_conf" style="width:100%"></label>
+              <label>Texto de la cinta dorada <input type="text" id="im_cinta" style="width:100%"></label>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="im_bajar">⬇ Descargar imagen</button><button type="button" class="btn sec" id="im_reset">Restablecer</button></div>
+            <p class="sub" id="im_msg" style="margin:8px 0 0"></p>
+          </div>
+          <div style="flex:0 0 auto;width:324px;height:405px;border:1px solid #d6dcea;border-radius:10px;overflow:hidden;background:#061136;position:relative"><iframe id="im_vista" title="Vista previa de la imagen" style="border:0;width:1080px;height:1350px;transform:scale(.3);transform-origin:0 0;position:absolute;left:0;top:0"></iframe></div>
+        </div>
+      </div>
       <h4 style="margin:12px 0 4px">🧮 ¿Cuánto cobrar? Calculadora de precio</h4>
       <div class="fil"><label>Lo que nos cuestan RC + AP $ <input type="number" id="pr_costo" min="0" style="width:140px"></label><label>Comisión del asesor $ (AP 10.000 + RC 10.000) <input type="number" id="pr_comision" min="0" style="width:130px"></label><label>Ganancia mínima que quiere (%) <input type="number" id="pr_margen" min="0" max="80" style="width:120px"></label></div>
       <div id="prCalc" style="margin-top:10px;font-size:.88rem;line-height:1.7"></div></div>
@@ -405,9 +423,24 @@
   function pintarMensajes(){
     var m=msgs(),ks=MOTIVOS.slice(0,3).concat(['General']);
     var pp=promo();['nombre','normal','precio','hasta','costo','comision','margen'].forEach(function(k){$('pr_'+k).value=pp[k]});pintaPromo();
+    if(!window.__imIni){window.__imIni=1;imIniciar()}
     $('mLista').innerHTML=ks.map(function(k){return '<div class="mg"><h4>'+(k==='General'?'General (clientes sin motivo)':'Cuando el motivo es: '+k)+'</h4><textarea data-m="'+esc(k)+'">'+esc(m[k]||MSG0[k])+'</textarea></div>'}).join('');
   }
 
+
+  /* ---------- imagen de la promoción (editable y descargable) ---------- */
+  var IMG0={conf:'Respaldado por Seguros Mundial',cinta:'Promoción válida por tiempo limitado'};
+  function imgDatos(){var o={};try{o=JSON.parse(lsg('pm_recup_img')||'{}')}catch(e){}var p=promo();
+    return {precio:o.precio!=null&&o.precio!==''?o.precio:p.precio,hasta:o.hasta!=null?o.hasta:(p.hasta||''),wa:o.wa||'',clientes:o.clientes||'',conf:o.conf!=null?o.conf:IMG0.conf,cinta:o.cinta!=null?o.cinta:IMG0.cinta}}
+  function imgUrl(){var d=imgDatos(),q=[];q.push('precio='+encodeURIComponent(d.precio||''));if(d.hasta)q.push('hasta='+d.hasta);if(d.wa)q.push('wa='+encodeURIComponent(d.wa));if(d.clientes)q.push('clientes='+encodeURIComponent(d.clientes));q.push('confianza='+encodeURIComponent(d.conf||''));if(d.cinta)q.push('cinta='+encodeURIComponent(d.cinta));return '../assets/promo_imagen.html?'+q.join('&')}
+  var imT=null;
+  function imPintar(){var f=$('im_vista');if(f)f.src=imgUrl()}
+  function imLeer(){var d={};['precio','hasta','wa','clientes','conf','cinta'].forEach(function(k){d[k]=$('im_'+k).value});lss('pm_recup_img',JSON.stringify(d));clearTimeout(imT);imT=setTimeout(imPintar,350)}
+  function imIniciar(){var d=imgDatos();['precio','hasta','wa','clientes','conf','cinta'].forEach(function(k){var e=$('im_'+k);if(e){e.value=d[k]==null?'':d[k];e.addEventListener('input',imLeer)}});
+    $('im_bajar').addEventListener('click',function(){var f=$('im_vista');$('im_msg').textContent='Preparando la imagen…';try{f.contentWindow.postMessage({pmPromoPNG:1,nombre:'Protect_Motos_Promocion.png'},'*')}catch(e){$('im_msg').textContent='No se pudo preparar la imagen.'}});
+    $('im_reset').addEventListener('click',function(){lss('pm_recup_img','{}');var d=imgDatos();['precio','hasta','wa','clientes','conf','cinta'].forEach(function(k){$('im_'+k).value=d[k]==null?'':d[k]});imPintar()});
+    window.addEventListener('message',function(e){if(e.data&&e.data.pmPromoListo!==undefined)$('im_msg').textContent=e.data.pmPromoListo?'✓ Imagen descargada (búsquela en Descargas).':'No se pudo crear la imagen; pruebe con otro navegador.'});
+    imPintar()}
   /* ---------- carga y eventos ---------- */
   function pintar(){
     clientes=armar();filtros();

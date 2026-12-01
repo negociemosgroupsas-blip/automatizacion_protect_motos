@@ -2352,7 +2352,7 @@
       var confirmar = window.confirm(
         'Este cliente no tiene registrada'+(faltantes.length>1?'s las cuotas ':' la cuota ')+listaTxt+'.\n\n'+
         '¿Fueron pagadas antes de tener este sistema y quieres marcarlas como cubiertas (histórico), por '+formatoDinero(valorUnitario)+' c/u?\n\n'+
-        'Aceptar = sí, cúbrelas como histórico y sigue con el registro de hoy.\n'+
+        '⚠ Si NO las pagó, pulse Cancelar y registre primero esa cuota.\n\nAceptar = sí, cúbrelas como histórico y sigue con el registro de hoy.\n'+
         'Cancelar = no, el cliente las debe — no se registra nada.'
       );
       if(!confirmar) return;
@@ -2800,7 +2800,7 @@
       var pagosOrdenados = info.pagos.slice().sort(function(a,b){
         return (a.fechaPagoISO||'').localeCompare(b.fechaPagoISO||'');
       });
-      html += '<table><thead><tr><th>Fecha de pago</th><th>Cuota</th><th>Valor</th><th>Comprobante / nota</th><th>Registrado por</th><th>Puntualidad</th></tr></thead><tbody>';
+      html += '<table><thead><tr><th>Fecha de pago</th><th>Cuota</th><th>Valor</th><th>Comprobante / nota</th><th>Registrado por</th><th>Puntualidad</th><th></th></tr></thead><tbody>';
       pagosOrdenados.forEach(function(p){
         var puntualidad = '—';
         var numeros = extraerNumerosCuota(p.cuota);
@@ -2822,6 +2822,7 @@
           '<td data-etiqueta="Nota">'+escapeHtml(p.nota)+'</td>'+
           '<td data-etiqueta="Registrado por">'+escapeHtml(p.registradoPor)+'</td>'+
           '<td data-etiqueta="Puntualidad">'+puntualidad+'</td>'+
+          '<td>'+(p.fila?'<button type="button" class="btn btn-gris btn-sm" data-corregir-cuota="'+p.fila+'" data-cuota="'+escapeHtml(p.cuota)+'" data-contrato="'+escapeHtml(p.contrato)+'">Corregir cuota</button>':'')+'</td>'+
         '</tr>';
       });
       html += '</tbody></table>';
@@ -2847,6 +2848,22 @@
     }
 
     tarjeta.innerHTML = html + '</div>';
+    Array.prototype.forEach.call(tarjeta.querySelectorAll('[data-corregir-cuota]'), function(b){
+      b.addEventListener('click', function(){
+        var fila = b.getAttribute('data-corregir-cuota'), actual = b.getAttribute('data-cuota'), ctr = b.getAttribute('data-contrato');
+        var nueva = window.prompt('Este pago está guardado como cuota «'+actual+'».\n\n¿A qué número de cuota corresponde en realidad?\n(Solo se cambia el número; la fecha, el valor y el comprobante no se tocan.)', actual);
+        if(nueva===null) return; nueva = nueva.trim();
+        if(!nueva || nueva===actual) return;
+        if(extraerNumerosCuota(nueva).length===0){ alert('No entendí «'+nueva+'» como número de cuota. Ejemplo: 7'); return; }
+        if(!window.confirm('Confirmar: cambiar la cuota de «'+actual+'» a «'+nueva+'».\nQuedará una anotación en el pago con quién y cuándo lo corrigió.')) return;
+        b.disabled = true; b.textContent = 'Guardando…';
+        var quien=''; try{ quien = localStorage.getItem('pm_cobros_registrado_por')||''; }catch(e){}
+        llamarConector({ action:'corregirCuota', contrato:ctr, fila:fila, cuotaActual:actual, cuotaNueva:nueva, registradoPor:quien }).then(function(r){
+          if(r.ok){ alert('Listo: la cuota quedó corregida.'); cargarDatos(); }
+          else { alert(r.error||'No se pudo corregir.'); b.disabled=false; b.textContent='Corregir cuota'; }
+        }).catch(function(err){ alert(err.message); b.disabled=false; b.textContent='Corregir cuota'; });
+      });
+    });
     contenedor.appendChild(tarjeta);
 
     var accWhatsapp = tarjeta.querySelector('[data-accion="whatsapp-cobro"]');

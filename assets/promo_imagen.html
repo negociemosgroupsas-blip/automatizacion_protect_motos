@@ -78,7 +78,7 @@
     <div class="dia"><div id="dia">Menos de <b>$800 al día</b> · Sin cuotas ni sorpresas</div></div>
   </div>
 
-  <div class="cinta"><div><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>Promoción válida por tiempo limitado</span></div></div>
+  <div class="cinta"><div><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span id="cintaT">Promoción válida por tiempo limitado</span></div></div>
   <div class="vig" id="vig"></div>
   <div class="conf" id="conf"></div>
 
@@ -87,6 +87,8 @@
     <div><div class="t1">Responda SÍ y la activamos hoy</div><div class="t2" id="wa" style="display:none"></div></div>
   </div>
 </div>
+<script src="promo_fonts.js"></script>
+<script src="logo_data.js"></script>
 <script>
 (function(){
   var q=new URLSearchParams(location.search),
@@ -94,6 +96,7 @@
       fmt=function(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')},
       MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   if(q.get('tema'))document.body.className='t-'+q.get('tema');
+  if(q.get('cinta'))document.getElementById('cintaT').textContent=q.get('cinta');
   var precio=num(q.get('precio'),290000);
   document.getElementById('cifra').innerHTML='<small>$</small>'+fmt(precio);
   var porDia=Math.ceil(precio/365/50)*50;   // "menos de $X al día" redondeado hacia arriba a 50
@@ -105,6 +108,23 @@
   if(c.length){conf.innerHTML=c.join('  ·  ');conf.style.display='block';if(lineas.length){conf.style.top='1184px'}}
   var cta=document.getElementById('cta');if(lineas.length&&c.length){cta.style.top='1240px';cta.style.height='94px'}else if(lineas.length||c.length){cta.style.top='1226px'}
   var wa=q.get('wa');if(wa){var d=String(wa).replace(/\D/g,'');var el=document.getElementById('wa');el.textContent='WhatsApp '+d.replace(/(\d{3})(\d{3})(\d{4})$/,'$1 $2 $3');el.style.display='block'}
+  /* ---- Descargar como imagen PNG (1080 x 1350): la pide el módulo Recuperación con postMessage ---- */
+  function exportar(nombre){
+    var css=Array.prototype.map.call(document.querySelectorAll('style'),function(s){return s.textContent}).join('\n')
+      .replace(/url\(fonts\/([^)]+)\)/g,function(m,f){return 'url('+(window.PM_FONTS&&window.PM_FONTS[f]||m)+')'})
+      .replace(/html,body\{/g,'.pmwrap{').replace(/:root\{/g,'.pmwrap{').replace(/\nbody\{|\n  body\{/g,'\n.pmwrap{');
+    var lz=document.querySelector('.lienzo').cloneNode(true);
+    var im=lz.querySelector('.logo img');if(im&&window.PM_LOGO)im.setAttribute('src',window.PM_LOGO);
+    var xml=new XMLSerializer().serializeToString(lz);
+    var svg='<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350"><foreignObject width="1080" height="1350"><div xmlns="http://www.w3.org/1999/xhtml" class="pmwrap" style="width:1080px;height:1350px;font-family:Lato,sans-serif;color:#fff"><style>'+css.replace(/</g,'&lt;')+'</style>'+xml+'</div></foreignObject></svg>';
+    var img=new Image();
+    img.onload=function(){var c=document.createElement('canvas');c.width=1080;c.height=1350;c.getContext('2d').drawImage(img,0,0);
+      c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre||'Protect_Motos_Promocion.png';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);
+        try{parent.postMessage({pmPromoListo:true},'*')}catch(e){}},'image/png')};
+    img.onerror=function(){try{parent.postMessage({pmPromoListo:false},'*')}catch(e){}};
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  }
+  window.addEventListener('message',function(e){if(e.data&&e.data.pmPromoPNG)exportar(e.data.nombre)});
 })();
 </script>
 </body>

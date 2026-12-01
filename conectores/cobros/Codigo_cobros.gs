@@ -90,6 +90,8 @@ function doGet(e) {
         salida = accionDatos();
       } else if (accion === 'registrarPago') {
         salida = accionRegistrarPago(params);
+      } else if (accion === 'corregirCuota') {
+        salida = accionCorregirCuota(params);
       } else if (accion === 'estado') {
         salida = accionCambiarEstado(params);
       } else if (accion === 'registrarGestion') {
@@ -208,6 +210,7 @@ function leerPagos(hoja) {
     var contrato = String(fila[1] || '').trim();
     if (!contrato) continue;
     resultado.push({
+      fila: i + 2,
       fechaPago: formatoFecha(fila[0]),
       fechaPagoISO: formatoISO(fila[0]),
       contrato: contrato,
@@ -339,6 +342,36 @@ function accionRegistrarPago(params) {
     return { ok: true, mensaje: 'Pago registrado correctamente.', finalizado: finalizado };
   } catch (err) {
     return { ok: false, error: 'No se pudo registrar el pago: ' + err.message };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Corrige SOLO el número de cuota de un pago ya registrado (no toca fecha, valor ni comprobante).
+// Comprueba que la fila siga siendo de ese contrato y de esa cuota antes de cambiarla.
+function accionCorregirCuota(params) {
+  var contrato = String(params.contrato || '').trim();
+  var fila = Number(params.fila || 0);
+  var cuotaActual = String(params.cuotaActual || '').trim();
+  var cuotaNueva = String(params.cuotaNueva || '').trim();
+  var quien = String(params.registradoPor || '').trim();
+  if (!contrato || !(fila > 1)) return { ok: false, error: 'Falta el contrato o la fila del pago.' };
+  if (!cuotaNueva || extraerNumerosCuota(cuotaNueva).length === 0) return { ok: false, error: 'La cuota nueva no es válida.' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { ok: false, error: 'El sistema está ocupado, intenta de nuevo en unos segundos.' };
+  try {
+    var hoja = SpreadsheetApp.openById(SHEET_ID).getSheetByName(HOJA_PAGOS);
+    if (!hoja || fila > hoja.getLastRow()) return { ok: false, error: 'No encontré ese pago en la hoja.' };
+    var f = hoja.getRange(fila, 1, 1, 8).getValues()[0];
+    if (String(f[1] || '').trim() !== contrato) return { ok: false, error: 'La fila cambió (ya no es de este contrato). Recarga y vuelve a intentar.' };
+    if (String(f[4] || '').trim() !== cuotaActual) return { ok: false, error: 'La cuota de ese pago ya fue cambiada por otra persona. Recarga y vuelve a intentar.' };
+    hoja.getRange(fila, 5).setValue(cuotaNueva);
+    var nota = String(f[6] || '');
+    var aviso = 'Cuota corregida de ' + cuotaActual + ' a ' + cuotaNueva + (quien ? ' por ' + quien : '') + ' el ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy');
+    hoja.getRange(fila, 7).setValue(nota ? nota + '\n' + aviso : aviso);
+    return { ok: true, mensaje: 'Cuota corregida.' };
+  } catch (err) {
+    return { ok: false, error: 'No se pudo corregir: ' + err.message };
   } finally {
     lock.releaseLock();
   }
