@@ -750,7 +750,7 @@ function doGet(e) {
       } else if (accion === 'mora_guardar') {
         salida = accionMoraGuardar(params);
       } else if (accion === 'ping') {
-        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-16' };
+        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-17' };
       } else {
         salida = { ok: false, error: 'Acción no disponible: ' + accion };
       }
@@ -1202,7 +1202,7 @@ function numeroErp_(v) {
 function accionErpProtect() {
   var hoja = hojaSeguimiento(SpreadsheetApp.openById(SHEET_ID));
   var ult = hoja.getLastRow(), out = [];
-  var ancho = Math.min(Math.max(hoja.getLastColumn(), 16), 44);
+  var ancho = Math.min(Math.max(hoja.getLastColumn(), 26), 44);
   var encP = '';
   try {
     var t = hoja.getRange(1, 16, 2, 1).getDisplayValues();
@@ -1218,7 +1218,10 @@ function accionErpProtect() {
     if (!/\d/.test(ced) && !cli && !ctr) continue;
     if (!/\d/.test(ced)) continue;          // fila de títulos o sin cédula
     out.push({ fila: i + 2, asesor: String(f[1] || '').trim(), cedula: ced, cliente: cli, placa: String(f[12] || '').trim(),
-      contrato: ctr, valorP: numeroErp_(f[15]), estado: ancho >= 44 ? String(f[43] || '').trim().toUpperCase() : '' });
+      contrato: ctr, valorP: numeroErp_(f[15]), estado: ancho >= 44 ? String(f[43] || '').trim().toUpperCase() : '',
+      // para el cruce de los archivos «Plata de terceros»: lo que es de Protect, de RC y de AP en cada contrato
+      valorProtect: numeroErp_(f[14]), rc: String(f[20] || '').trim().toUpperCase(), ap: String(f[22] || '').trim().toUpperCase(),
+      valorRC: numeroErp_(f[21]), valorAP: numeroErp_(f[25]), forma: String(f[19] || '').trim().toUpperCase(), fechaFirmaISO: formatoISO(f[10]) });
   }
   return { ok: true, filas: out, encabezadoP: encP };
 }
