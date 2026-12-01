@@ -46,15 +46,18 @@
       var pr = String(R[28]||'').split('-'), mo = (pr.length>=3 && pr[0]==='Moto') ? pr.slice(1).join(' ') : [R[27], R[28]].filter(Boolean).join(' ');
       poner('cn_moto', mo.trim());
       var est = String(R[29]||'').toUpperCase().indexOf('USAD')>=0 ? 'USADA' : 'NUEVA'; poner('cn_estado', est);
-      var vm = dig(R[26]); if($('cn_met')) poner('cn_met','val'); if(vm) poner('cn_valor', vm); 
+      var vm = dig(R[26]); if(vm){ poner('cn_valor', vm); poner('cn_fac', vm); }   /* sirve para los dos cotizadores; en el de renovación falta escribir el valor de Fasecolda */
       var forma = String(R[19]||'').toUpperCase().indexOf('FINANC')===0 ? 'financiado' : 'de contado';
       var ban = $('rcBan'); ban.style.display = '';
       ban.innerHTML = '<b>Contrato anterior N° '+esc(R[13]||'—')+'</b> · '+esc(R[7])+' · placa '+esc(R[12])+' · firmado '+esc(fechaTxt(String(R[10]||'').slice(0,10)))+' · '+forma+(String(R[20]).toUpperCase()==='SI'?' · RC':'')+(String(R[22]).toUpperCase()==='SI'?' · AP':'')+' · valor Protect de entonces '+cop(dig(R[14]))+
-        '<div class="cn-nota" style="margin:6px 0 0">Ya se llenaron los datos del cliente y de la moto en el cotizador de abajo. Revise el valor de la moto, el plazo y la referencia: los precios que salgan son los <b>nuevos</b>. Cuando esté listo, elija la opción y cree el contrato.</div>'+
-        '<div class="cn-g" style="margin-top:8px"><label>Opción para el contrato nuevo<select id="rcOp"><option value="2">Opción 2 · hurto/pérdida total + RC + asistencias</option><option value="1">Opción 1 · solo hurto o pérdida total</option></select></label>'+
+        '<div class="cn-nota" style="margin:6px 0 0">Ya se llenaron los datos del cliente y de la moto en el cotizador de abajo. Escoja abajo con cuál cotizador calcular, y revise el valor, el plazo y la referencia: los precios que salgan son los <b>nuevos</b>. Cuando esté listo, elija la opción y cree el contrato.</div>'+
+        '<div class="cn-g" style="margin-top:8px"><label style="grid-column:1/-1">¿Con qué cotizador calculo? (escoja el que corresponda)<select id="rcMet"><option value="val">Cotizador de Contratos: con el valor de la moto</option><option value="fas">Cotizador de renovación: con la factura y el valor de Fasecolda</option></select></label><label>Opción para el contrato nuevo<select id="rcOp"><option value="2">Opción 2 · hurto/pérdida total + RC + asistencias</option><option value="1">Opción 1 · solo hurto o pérdida total</option></select></label>'+
         '<label>Forma de pago<select id="rcPago"><option value="FINANCIADO">Financiado (usa el plazo del cotizador)</option><option value="CONTADO">De contado</option></select></label></div>'+
         '<div class="cn-bar"><button type="button" class="cn-b v" id="rcCrear">📝 Crear contrato nuevo con estos valores</button></div>';
       $('rcPago').value = forma==='financiado' ? 'FINANCIADO' : 'CONTADO';
+      var cm = $('cn_met'); $('rcMet').value = cm ? cm.value : 'val';
+      $('rcMet').onchange = function(){ if(cm){ cm.value = $('rcMet').value; cm.dispatchEvent(new Event('change',{bubbles:true})); } msg($('rcMet').value==='fas' ? 'Cotizador de renovación: escriba el valor de Fasecolda actual (la factura ya está puesta con el valor de la moto del contrato anterior; corríjala si es otra).' : 'Cotizador de Contratos: se calcula con el valor de la moto.','bien'); };
+      if(cm && cm.value!==$('rcMet').value) cm.value = $('rcMet').value; if(cm) cm.dispatchEvent(new Event('change',{bubbles:true}));
       $('rcCrear').onclick = crear; msg('Contrato leído. Revise el cotizador de abajo.','bien');
       var f = $('cnForm'); if(f && f.scrollIntoView) f.scrollIntoView({behavior:'smooth', block:'start'});
     }).catch(function(e){ btn.disabled = false; msg(e.message,'mal'); });
@@ -64,8 +67,8 @@
     if(!q || !q.listo){ msg('Primero complete el cotizador (valor de la moto) para que haya valores nuevos.','mal'); return; }
     if(q.propia === false){ msg('Este contrato se crea solo con el cotizador de Protect Motos (no con valores de otra aseguradora).','mal'); return; }
     var op = $('rcOp').value === '2', pago = $('rcPago').value;
-    if(!w.confirm('¿Crear el contrato nuevo de '+q.nombre+'?\n\n'+(op?'Opción 2 (con RC y asistencias)':'Opción 1 (solo hurto o pérdida total)')+' · '+(pago==='CONTADO'?'de contado':'financiado a '+q.plazo+' meses')+'\n\nSe abrirá el módulo Contratos con los datos del cliente y los valores nuevos. Allí falta escribir el N° de contrato nuevo.')) return;
-    try{ localStorage.setItem('pm_renovar', JSON.stringify({ fila:actual.fila, anterior:actual.contrato, forma:pago, plazo:q.plazo, rc:op, ap:op, valorMoto:q.valor, ref:q.ref ? q.ref.nombre : '', estadoMoto:q.usada?'USADA':'NUEVA', ts:Date.now() })); }catch(e){ msg('El navegador no dejó guardar el traspaso de datos.','mal'); return; }
+    if(!w.confirm('¿Crear el contrato nuevo de '+q.nombre+'?\n\n'+(op?'Opción 2 (con RC y asistencias)':'Opción 1 (solo hurto o pérdida total)')+(q.metodo==='fas'?' · calculado con factura y Fasecolda (valor a garantizar '+cop(q.valor)+')':'')+' · '+(pago==='CONTADO'?'de contado':'financiado a '+q.plazo+' meses')+'\n\nSe abrirá el módulo Contratos con los datos del cliente y los valores nuevos. Allí falta escribir el N° de contrato nuevo.')) return;
+    try{ localStorage.setItem('pm_renovar', JSON.stringify({ fila:actual.fila, anterior:actual.contrato, forma:pago, plazo:q.plazo, rc:op, ap:op, valorMoto:q.valor, metodo:q.metodo, ref:q.ref ? q.ref.nombre : '', estadoMoto:q.usada?'USADA':'NUEVA', ts:Date.now() })); }catch(e){ msg('El navegador no dejó guardar el traspaso de datos.','mal'); return; }
     try{ w.parent.postMessage({pmAbrir:'contratos', accion:'renovar'}, '*'); msg('Abriendo Contratos…','bien'); }catch(e){ msg('Abra el botón «Contratos» del menú: allí queda el contrato listo.','bien'); }
   }
   function iniciar(cont){
