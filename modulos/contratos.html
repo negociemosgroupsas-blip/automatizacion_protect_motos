@@ -1271,7 +1271,7 @@ applyForma();
   function digitos(v){if(typeof v==="number")return String(Math.round(v));return String(v==null?"":v).replace(/[^\d]/g,"");}
   function iso(v){return /^\d{4}-\d{2}-\d{2}/.test(String(v||""))?String(v).slice(0,10):"";}
   function set(id,v){var e=$(id);if(!e||v==null||String(v).trim()==="")return;if(e.tagName==="SELECT"){var ok=[].some.call(e.options,function(o){return o.value===String(v)||o.text===String(v)});if(!ok)return;}e.value=String(v).trim();}
-  function llenar(r){
+  function llenar(r,renov){
     var R=r.row,C=r.rc,A=r.ap,falt=[];
     if(window.pmReiniciar)window.pmReiniciar();
     var conRC=String(R[20]).toUpperCase()==="SI",btn=document.querySelector('[data-rc="'+(conRC?"SI":"NO")+'"]');if(btn&&!btn.classList.contains("active"))btn.click();
@@ -1291,12 +1291,38 @@ applyForma();
     else{if(conRC)falt.push("ciudad, sexo, Fasecolda, modelo, motor, chasis y color (no se encontró al cliente en la hoja de RC)");else falt.push("motor, chasis, color y modelo (los contratos sin RC no guardan esos datos)");}
     if(A&&A[7]&&!$("sexo").value)set("sexo",A[7]);
     falt.push("el beneficiario (nombre y cédula), porque no se guarda en ninguna hoja");
+    if(renov){   /* RENOVACIÓN: datos del cliente y de la moto del contrato anterior; todo lo que es del contrato se vuelve a calcular con las reglas nuevas */
+      var hoy=new Date(),p2=function(n){return (n<10?"0":"")+n;};
+      $("contrato").value="";$("fechaInicio").value=hoy.getFullYear()+"-"+p2(hoy.getMonth()+1)+"-"+p2(hoy.getDate());
+      ["fechaPago","valorProtect","valorCuota","valorCaja","valorDugo","comision","valorRC","valorAsist"].forEach(function(i){if($(i))$(i).value="";});
+      if(renov.valorMoto)$("valorMoto").value=String(Math.round(Number(renov.valorMoto)));
+      if(renov.estadoMoto)set("estadoMoto",renov.estadoMoto);
+      var rb=document.querySelector('[data-rc="'+(renov.rc?"SI":"NO")+'"]');if(rb&&!rb.classList.contains("active"))rb.click();
+      $("asistCheck").checked=!!renov.ap;
+      set("forma",renov.forma);if(typeof applyForma==="function")applyForma();
+      if(renov.forma==="FINANCIADO"){set("plazo",String(renov.plazo));set("plazoSel",String(renov.plazo));}
+      if($("cotRef"))$("cotRef").value=renov.ref||"";
+      if(window.recalcProtect)window.recalcProtect();
+      falt.unshift("el N° del contrato nuevo");
+    }
     if(typeof render==="function")render();
     salir();
     var tab=document.querySelector('.tabs [data-tab="caratula"]');if(tab)tab.click();window.scrollTo(0,0);
     var ban=$("recBanner");ban.style.display="";
-    ban.innerHTML='<h3>Contrato recuperado · fila '+r.fila+' de la hoja Protect</h3><div class="hint">Se llenó con lo que dicen las hojas. Revisa en el formulario lo que <b>no se guarda en las hojas</b> y escríbelo a mano si lo necesitas en el PDF: '+falt.map(esc).join("; ")+'.'+((r.avisos&&r.avisos.length)?' <span style="color:#b23a3a">('+r.avisos.map(esc).join(" ")+')</span>':'')+'</div><div class="os-row"><button type="button" class="btn gold big" onclick="printDoc(\'cliente\')">Descargar PDF completo</button><button type="button" class="btn" data-copiar="sheetRow">Copiar fila de Protect</button>'+(conRC?'<button type="button" class="btn" data-copiar="rcRowTxt">Copiar fila de RC</button>':'')+(ap?'<button type="button" class="btn" data-copiar="apRowTxt">Copiar fila de AP</button>':'')+'<span class="ok-msg" id="recCopiada" style="display:none">¡Copiada! Pega con Ctrl+V en la columna A del archivo.</span><button type="button" class="btn" onclick="document.getElementById(\'recBanner\').style.display=\'none\'">Cerrar aviso</button></div>';
+    ban.innerHTML='<h3>'+(renov?'Renovación · datos tomados del contrato anterior N° '+esc(renov.anterior||R[13])+' (fila '+r.fila+')':'Contrato recuperado · fila '+r.fila+' de la hoja Protect')+'</h3><div class="hint">'+(renov?'Los valores (Protect, cuota, caja) salen del cotizador con las reglas nuevas. Escriba el N° de contrato nuevo y revise ':'Se llenó con lo que dicen las hojas. Revisa')+' en el formulario lo que <b>no se guarda en las hojas</b> y escríbelo a mano si lo necesitas en el PDF: '+falt.map(esc).join("; ")+'.'+((r.avisos&&r.avisos.length)?' <span style="color:#b23a3a">('+r.avisos.map(esc).join(" ")+')</span>':'')+'</div><div class="os-row"><button type="button" class="btn gold big" onclick="printDoc(\'cliente\')">Descargar PDF completo</button><button type="button" class="btn" data-copiar="sheetRow">Copiar fila de Protect</button>'+(conRC?'<button type="button" class="btn" data-copiar="rcRowTxt">Copiar fila de RC</button>':'')+(ap?'<button type="button" class="btn" data-copiar="apRowTxt">Copiar fila de AP</button>':'')+'<span class="ok-msg" id="recCopiada" style="display:none">¡Copiada! Pega con Ctrl+V en la columna A del archivo.</span><button type="button" class="btn" onclick="document.getElementById(\'recBanner\').style.display=\'none\'">Cerrar aviso</button></div>';
   }
+  /* ===== Renovación: el módulo Cotizador deja un traspaso (pm_renovar) y aquí se arma el contrato nuevo ===== */
+  function renovarDesdeCot(){
+    var h=null;try{h=JSON.parse(localStorage.getItem("pm_renovar")||"null");}catch(e){}
+    if(!h||!h.fila||Date.now()-(h.ts||0)>600000)return;
+    try{localStorage.removeItem("pm_renovar");}catch(e){}
+    llamar({action:"contrato_traer",fila:h.fila},function(r,err){
+      if(err||!r||!r.ok){alert("No se pudo leer el contrato anterior: "+(err||(r&&r.error)||"error del conector"));return;}
+      try{llenar(r,h);}catch(e){alert("No se pudo armar la renovación: "+e.message);}});
+  }
+  window.addEventListener("message",function(ev){if(ev.data&&ev.data.pmAccion==="renovar")renovarDesdeCot();});
+  window.addEventListener("load",function(){setTimeout(renovarDesdeCot,700);});
+
 })();
 
 /* Otro Sí: permitir escoger RC / AP manualmente */

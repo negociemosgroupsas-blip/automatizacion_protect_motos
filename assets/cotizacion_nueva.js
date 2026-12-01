@@ -170,5 +170,5 @@
     $('cn_plan').value = PMCotDoc.planSalud().join('\n'); $('cn_plan').addEventListener('change', function(){ PMCotDoc.guardarPlanSalud(lineasCob('cn_plan')); }); $('cn_plan').addEventListener('input', recalcular);
     cargarCob();
   }
-  w.PMCotNueva = { iniciar:iniciar, _mensaje:mensaje };
+  w.PMCotNueva = { iniciar:iniciar, leer:leer, _mensaje:mensaje };
 })(window);
