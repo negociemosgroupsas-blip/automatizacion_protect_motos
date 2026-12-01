@@ -22,3 +22,15 @@ body.tema-inicio .fx-win,body.tema-inicio .fx-win *{color-scheme:light}
 .fx-fondo>.sub{color:#fff;max-width:1100px;margin:0 auto 12px!important}
 .fx-cerrar{position:fixed;right:24px;top:16px;z-index:95;border:0;background:#fff;color:#13223f;border-radius:999px;padding:8px 16px;font-weight:800;font-size:.9rem;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .fx-win+.fx-win{margin-top:0!important;padding-top:0!important;border-top:3px solid var(--fx-c)!important}
+
+/* La ventana del cliente es SIEMPRE clara (también con «Fondo oscuro»): se fijan sus colores de texto para que se lea bien */
+.fx-win,body.tema-inicio .fx-win{--suave:#52617f;--texto:#1f2430;--titulo:#13223f;--borde:#d9e0ee;--tarjeta:#fff;--fondo:#f1f3f7;color:#1f2430!important}
+.fx-win h4,.fx-win .f-dat span,.fx-win .f-tabla th,.fx-win .nota,.fx-win .sub,.fx-win .fic-g span,.fx-win .fic-g small{color:#52617f!important}
+.fx-win .f-dat div,.fx-win .f-tabla td{color:#1f2430}
+body.tema-inicio .f-caja.fx-win{background:#fff!important}
+body.tema-inicio .fx-win .f-acc a,body.tema-inicio .fx-win .f-acc button,body.tema-inicio .fx-win .f-acc .sec{background:#fff!important;color:#13223f!important;border:2px solid #13223f!important}
+body.tema-inicio .fx-win .bd{background:#e6ebf7;color:#13223f}
+body.tema-inicio .fx-win .bd.v{background:#dcf5e8;color:#136c3a}
+body.tema-inicio .fx-win .bd.r{background:#fde2e4;color:#9b1c2c}
+body.tema-inicio .fx-win .bd.n{background:#fdecc8;color:#8a5a00}
+body.tema-inicio .fx-win .bd.a{background:#dbe6ff;color:#1e3a8a}
