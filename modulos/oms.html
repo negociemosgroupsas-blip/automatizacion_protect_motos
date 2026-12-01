@@ -322,6 +322,7 @@
 </style>
 <script src="../assets/zip_simple.js"></script>
 <link rel="stylesheet" href="../assets/tipografia.css">
+<link rel="stylesheet" href="../assets/ficha_cliente.css">
 <link rel="stylesheet" href="../assets/corporativo.css">
 </head>
 <body>
@@ -749,11 +750,13 @@
     function abrirFicha(c){
       var a=D.analizar(estado.clientes,estado.gestiones).filter(function(x){return x.c===c})[0],pg=(estado.pagos||[]).filter(function(p){return p.contrato===c.contrato}).sort(function(x,y){return y.fechaPagoISO.localeCompare(x.fechaPagoISO)}),gs=(estado.gestiones||[]).filter(function(g){return g.contrato===c.contrato}).sort(function(x,y){return (y.fechaGestionISO||'').localeCompare(x.fechaGestionISO||'')});
       var e=a?ETQ[a.tipo]:['vig','—'],dato=function(l,v){return '<div><span>'+l+'</span>'+(v||'—')+'</div>'};
-      $('fichaCuerpo').innerHTML='<h3>'+esc(c.cliente)+'</h3><div class="sub">Ficha del cliente OMS · referencia '+esc(c.contrato)+'</div><div class="fic-g">'+dato('Cédula',esc(c.cedula))+dato('Celular',esc(c.celular))+dato('Vehículo',esc(c.placa))+dato('Aseguradora',esc(c.aseguradora))+dato('Asesor',esc(c.asesor))+dato('Compra',esc(c.forma==='FINANCIADO'?'Financiado':c.forma==='CONTADO'?'Contado':c.forma))+dato('Valor de la póliza',c.valorProtect?cop(c.valorProtect):'')+dato('Inicio',fechaCO(c.fechaFirmaISO))+dato('Cumple su año',fechaCO(c.finISO)+(a&&a.d!==null?' · '+etqDias(a.d):''))+dato('Estado de renovación','<span class="tag '+e[0]+'">'+e[1]+'</span>')+dato('Primer pago',badge(c))+'</div>'+
+      var fxC={vig:'fx-verde',ren:'fx-naranja',env:'fx-naranja',ven:'fx-rojo',hecho:'fx-azul','no':'fx-gris'}[e[0]]||'fx-verde';
+      $('fichaCuerpo').className='modal ancho fx-win '+fxC;
+      $('fichaCuerpo').innerHTML='<div class="fx-band"><div><h3>'+esc(c.cliente)+'</h3><small>CC '+esc(c.cedula||'—')+' · Vehículo '+esc(c.placa||'—')+' · Referencia '+esc(c.contrato)+'</small></div><span class="fx-sello"><i></i>'+esc(e[1])+'</span></div><div class="fx-cuerpo"><div class="sub">Ficha del cliente OMS</div><div class="fic-g">'+dato('Cédula',esc(c.cedula))+dato('Celular',esc(c.celular))+dato('Vehículo',esc(c.placa))+dato('Aseguradora',esc(c.aseguradora))+dato('Asesor',esc(c.asesor))+dato('Compra',esc(c.forma==='FINANCIADO'?'Financiado':c.forma==='CONTADO'?'Contado':c.forma))+dato('Valor de la póliza',c.valorProtect?cop(c.valorProtect):'')+dato('Inicio',fechaCO(c.fechaFirmaISO))+dato('Cumple su año',fechaCO(c.finISO)+(a&&a.d!==null?' · '+etqDias(a.d):''))+dato('Estado de renovación','<span class="tag '+e[0]+'">'+e[1]+'</span>')+dato('Primer pago',badge(c))+'</div>'+
         '<div class="acciones-fila" style="margin-bottom:14px"><button class="btn btn-verde btn-sm" id="fcPago" type="button">💳 Registrar primer pago</button><button class="btn btn-oro btn-sm" id="fcWa" type="button">WhatsApp</button></div>'+
         '<h3 style="font-size:.95rem;margin:6px 0">Primer pago y comprobante</h3>'+(pg.length?'<div class="seg-tabla-w"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Valor (COP)</th><th>Comprobante</th><th>Nota</th></tr></thead><tbody>'+pg.map(function(p){return '<tr><td>'+fechaCO(p.fechaPagoISO)+'</td><td>'+esc(p.concepto)+'</td><td><strong>'+cop(p.valorPagado)+'</strong></td><td>'+(p.comprobante?'<a class="lnk" href="'+esc(p.comprobante)+'" target="_blank" rel="noopener">📎 Ver</a>':'—')+'</td><td>'+esc(p.nota)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="seg-nota">Todavía no hay primer pago registrado para este cliente.</p>')+
         '<h3 style="font-size:.95rem;margin:14px 0 6px">Historial de renovación</h3>'+(gs.length?'<div class="seg-tabla-w"><table><thead><tr><th>Fecha</th><th>Acción</th><th>Registrado por</th></tr></thead><tbody>'+gs.map(function(g){return '<tr><td>'+esc(g.fechaGestion)+'</td><td>'+esc(g.accion)+'</td><td>'+esc(g.registradoPor)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="seg-nota">Sin mensajes ni gestiones de renovación todavía.</p>')+
-        '<div class="modal-acciones"><button class="btn btn-gris" id="fcCerrar" type="button">Cerrar</button></div>';
+        '<div class="modal-acciones"><button class="btn btn-gris" id="fcCerrar" type="button">Cerrar</button></div></div>';
       $('modalFicha').classList.add('abierto');
       $('fcCerrar').addEventListener('click',function(){$('modalFicha').classList.remove('abierto')});
       $('fcPago').addEventListener('click',function(){$('modalFicha').classList.remove('abierto');abrirPago(c)});

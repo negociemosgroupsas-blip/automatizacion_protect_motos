@@ -140,3 +140,6 @@ Informe **Desglose por producto** (`modulos/producto.html`, se abre desde Inform
 
 ## Dashboard
 Botón **Dashboard** del menú (debajo de Inicio): tablero con un tipo de gráfica distinto según el dato (columnas apiladas, áreas, columnas + línea, palitos, escalera, aro, medidor, barras), con título y total en cada tarjeta (`assets/dashboard.js`). Los valores van en pesos completos (ej. $ 24.000.000). No toca el Inicio ni los demás módulos ni pide datos nuevos: dibuja con lo que el Inicio ya leyó. Paleta azul marino y dorado (colores de Protect Motos). Selector de año; sigue el «Fondo claro / Fondo oscuro» del Inicio.
+
+## Ventana flotante del cliente
+Cada vez que se busca un cliente se abre la misma **ventana flotante** (`assets/ficha_cliente.css`): banda azul marino con línea dorada, nombre, CC · Placa · Contrato, y un **sello con el estado** (verde «Al día», naranja «Cobrar hoy / Atraso leve», rojo «Atrasado», azul «Finalizado», gris «Cancelado»). El borde y el fondo suave toman el color del estado; los botones son blancos con borde azul marino (sin color). Se cierra con ✕, Esc o tocando afuera. Aplica en: Cobros (Historial del cliente), buscador del Inicio y ficha del cliente en OMS. No requiere cambiar el conector.

@@ -315,6 +315,7 @@
 <script src="../assets/cotizacion_doc.js"></script>
 <script src="../assets/cotizacion_renov.js"></script>
 <link rel="stylesheet" href="../assets/tipografia.css">
+<link rel="stylesheet" href="../assets/ficha_cliente.css">
 <link rel="stylesheet" href="../assets/corporativo.css">
 </head>
 <body>
@@ -1844,7 +1845,7 @@
 
   function irAHistorial(c){
     document.getElementById('inputBusqueda').value = c.contrato || c.cedula || c.placa || '';
-    buscarCliente();
+    buscarCliente(true);
     var panelHist = document.getElementById('panelHistorial');
     if(panelHist) panelHist.scrollIntoView({behavior:'smooth', block:'start'});
   }
@@ -2640,11 +2641,18 @@
   }
 
   // ==================== HISTORIAL ====================
-  function buscarCliente(){
+  function cerrarFichaFlotante(){
+    var c = document.getElementById('resultadoHistorial');
+    c.className=''; c.innerHTML=''; document.body.style.overflow='';
+  }
+  // abrir=true cuando el usuario busca (botón, Enter o desde una lista). Las actualizaciones automáticas solo refrescan la ventana si ya estaba abierta.
+  function buscarCliente(abrir){
     var termino = document.getElementById('inputBusqueda').value.trim().toLowerCase();
     var contenedor = document.getElementById('resultadoHistorial');
-    contenedor.innerHTML='';
-    if(!termino){ return; }
+    var estabaAbierta = contenedor.classList.contains('abierto');
+    contenedor.innerHTML=''; contenedor.className='';
+    if(!termino){ document.body.style.overflow=''; return; }
+    if(abrir!==true && !estabaAbierta){ return; }
 
     var encontrados = estado.contratos.filter(function(c){
       return c.cedula.toLowerCase()===termino ||
@@ -2655,6 +2663,7 @@
 
     if(encontrados.length===0){
       contenedor.innerHTML = '<div class="vacio">No se encontró ningún cliente con ese dato.</div>';
+      document.body.style.overflow='';
       return;
     }
 
@@ -2676,7 +2685,17 @@
     encontrados.forEach(function(encontrado){
       renderizarFichaPoliza(contenedor, encontrado, mapaPagos, encontrados.length);
     });
+    // ventana flotante: la ficha se separa del resto de la pantalla
+    contenedor.className = 'fx-fondo abierto';
+    contenedor.insertAdjacentHTML('afterbegin','<button type="button" class="fx-cerrar" data-fx-cerrar="1">✕ Cerrar</button>');
+    document.body.style.overflow='hidden';
   }
+  document.getElementById('resultadoHistorial').addEventListener('click', function(ev){
+    if(ev.target.closest('[data-fx-cerrar]') || ev.target===this) cerrarFichaFlotante();
+  });
+  document.addEventListener('keydown', function(ev){
+    if(ev.key==='Escape' && document.getElementById('resultadoHistorial').classList.contains('abierto') && !document.querySelector('.modal-fondo.abierto')) cerrarFichaFlotante();
+  });
 
   // Botón de alarma que va debajo de «Lleva RC» / «Lleva AP»: rojo si venció, ámbar si vence pronto; al pulsarlo se ve el detalle
   function botonVigencia(c, tipo){
@@ -2724,9 +2743,11 @@
     var info = calcularEstadoCuotas(encontrado, mapaPagos);
     var sem = semaforoDe(encontrado, info);
     var tarjeta = document.createElement('div');
-    tarjeta.className = 'tarjeta-poliza';
+    var fxCls = encontrado.estado==='CANCELADO' ? 'fx-gris' : sem.clase==='finalizado' ? 'fx-azul' : sem.clase==='rojo' ? 'fx-rojo' : sem.clase==='naranja' ? 'fx-naranja' : 'fx-verde';
+    var fxTxt = encontrado.estado==='CANCELADO' ? 'Cancelado' : sem.texto;
+    tarjeta.className = 'tarjeta-poliza fx-win '+fxCls;
 
-    var html = '';
+    var html = '<div class="fx-band"><div><h3>'+escapeHtml(encontrado.cliente)+'</h3><small>CC '+escapeHtml(encontrado.cedula)+' · Placa '+escapeHtml(encontrado.placa||'—')+' · Contrato '+escapeHtml(encontrado.contrato)+'</small></div><span class="fx-sello"><i></i>'+escapeHtml(fxTxt)+'</span></div><div class="fx-cuerpo">';
     if(totalPolizas>1){
       html += '<h3 style="margin:0 0 10px;color:var(--azul);font-size:.95rem;">Póliza · Contrato '+escapeHtml(encontrado.contrato)+' ('+escapeHtml(encontrado.fechaFirma)+')</h3>';
     }
@@ -2825,7 +2846,7 @@
       html += '</tbody></table>';
     }
 
-    tarjeta.innerHTML = html;
+    tarjeta.innerHTML = html + '</div>';
     contenedor.appendChild(tarjeta);
 
     var accWhatsapp = tarjeta.querySelector('[data-accion="whatsapp-cobro"]');
@@ -2883,9 +2904,9 @@
     return '<div class="campo"><div class="etiqueta">'+etiqueta+'</div><div class="valor">'+escapeHtml(valor)+'</div></div>';
   }
 
-  document.getElementById('btnBuscar').addEventListener('click', buscarCliente);
+  document.getElementById('btnBuscar').addEventListener('click', function(){ buscarCliente(true); });
   document.getElementById('inputBusqueda').addEventListener('keydown', function(e){
-    if(e.key==='Enter') buscarCliente();
+    if(e.key==='Enter') buscarCliente(true);
   });
 
   // ==================== PAGOS POR MES ====================

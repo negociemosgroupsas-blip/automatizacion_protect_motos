@@ -624,6 +624,7 @@
 <script src="assets/pptxgen.bundle.js"></script>
 <script src="assets/zip_simple.js"></script>
 <link rel="stylesheet" href="assets/tipografia.css">
+<link rel="stylesheet" href="assets/ficha_cliente.css">
 <link rel="stylesheet" href="assets/corporativo.css">
 </head>
 <body>
@@ -1984,10 +1985,23 @@
 
   // ---------- Ficha del cliente
   function d(l,v){return '<div><span>'+l+'</span>'+(v===''||v==null?'—':esc(v))+'</div>'}
+  /* estado de pago del cliente para el color de la ventana (mismo criterio que Cobros: 5 o más días de atraso = rojo) */
+  function estadoVentana(c,pagos,fin){
+    if(c.estado==='CANCELADO')return ['fx-gris','Cancelado'];
+    if(c.estado==='FINALIZADO')return ['fx-azul','Finalizado'];
+    if(c.origen==='OMS')return ['fx-verde','Vigente'];
+    if(fin&&c.estado==='ACTIVO'&&c.fechaFirmaISO&&/^\d{4}-\d{2}-\d{2}/.test(c.fechaFirmaISO)){
+      var set={1:1};pagos.forEach(function(p){String(p.cuota||'').split(/[\s,;]+/).forEach(function(tok){var m=tok.match(/^(\d+)-(\d+)$/);if(m){for(var i=+m[1];i<=+m[2]&&i<=120;i++)set[i]=1;return}(tok.match(/\d+/g)||[]).forEach(function(n){set[+n]=1})});var rg=String(p.cuota||'').match(/^\s*(\d+)\s+a\s+(\d+)\s*$/i);if(rg){for(var j=+rg[1];j<=+rg[2]&&j<=120;j++)set[j]=1}});
+      var f0=new Date(+c.fechaFirmaISO.slice(0,4),+c.fechaFirmaISO.slice(5,7)-1,+c.fechaFirmaISO.slice(8,10)),h0=new Date();h0.setHours(0,0,0,0);
+      for(var n=1;n<=c.plazo;n++){if(set[n])continue;var v=new Date(f0.getFullYear(),f0.getMonth()+n-1,1),u=new Date(v.getFullYear(),v.getMonth()+1,0).getDate();v.setDate(Math.min(f0.getDate(),u));
+        if(v.getTime()<=h0.getTime()){var dias=Math.round((h0.getTime()-v.getTime())/86400000);return dias>=5?['fx-rojo','Atrasado ('+dias+' días)']:dias===0?['fx-naranja','Cobrar hoy']:['fx-naranja','Atraso leve ('+dias+' d)']}
+        break}}
+    return ['fx-verde',c.estado==='ACTIVO'?'Al día':(c.estado||'Vigente')]}
   function ficha(c){
-    var om=c.origen==='OMS',pagos=pagosDe(c),f=concDe(c),fin=c.forma==='FINANCIADO'&&c.plazo>0,pag=fin?cuotasPagadas(c,pagos):0;
-    var h='<div class="f-caja"><button class="f-cerrar" id="fx" type="button" aria-label="Cerrar">✕</button>'+
-      '<h2>'+esc(c.cliente||'(sin nombre)')+'</h2><div>'+(om?'<span class="bd a">Cliente OMS</span>':'')+badgeEstado(c.estado)+'<span class="bd">'+esc(c.forma||'')+'</span>'+(!om&&c.rc!==undefined?(c.rc==='SI'?'<span class="bd a">Lleva RC</span>':'<span class="bd">Sin RC</span>')+(c.ap==='SI'?'<span class="bd a">Lleva AP</span>':'<span class="bd">Sin AP</span>'):'')+badgeConc(f)+'</div>'+
+    var om=c.origen==='OMS',pagos=pagosDe(c),f=concDe(c),fin=c.forma==='FINANCIADO'&&c.plazo>0,pag=fin?cuotasPagadas(c,pagos):0,stv=estadoVentana(c,pagos,fin);
+    var h='<div class="f-caja fx-win '+stv[0]+'"><button class="f-cerrar" id="fx" type="button" aria-label="Cerrar">✕</button>'+
+      '<div class="fx-band"><div><h3>'+esc(c.cliente||'(sin nombre)')+'</h3><small>CC '+esc(c.cedula||'—')+' · '+(om?'Vehículo ':'Placa ')+esc(c.placa||'—')+' · '+(om?'Referencia ':'Contrato ')+esc(c.contrato||'—')+'</small></div><span class="fx-sello"><i></i>'+esc(stv[1])+'</span></div><div class="fx-cuerpo">'+
+      '<div>'+(om?'<span class="bd a">Cliente OMS</span>':'')+badgeEstado(c.estado)+'<span class="bd">'+esc(c.forma||'')+'</span>'+(!om&&c.rc!==undefined?(c.rc==='SI'?'<span class="bd a">Lleva RC</span>':'<span class="bd">Sin RC</span>')+(c.ap==='SI'?'<span class="bd a">Lleva AP</span>':'<span class="bd">Sin AP</span>'):'')+badgeConc(f)+'</div>'+
       '<h4>Contrato</h4><div class="f-dat">'+d('Cédula',c.cedula)+d(om?'Vehículo':'Placa',c.placa)+(!om&&c.rc!==undefined?d('Lleva RC',c.rc==='SI'?'Sí':'No')+d('Lleva AP',c.ap==='SI'?'Sí':'No'):'')+d(om?'Referencia':'N° contrato',c.contrato)+d('Asesor',c.asesor)+d('Celular',c.celular)+d('Correo',c.correo||'—')+d(om?'Fecha de inicio':'Fecha de firma',c.fechaFirma)+d('Vence póliza',c.fin)+(om?'':d('Mes / año',[c.mes,c.anio].filter(Boolean).join(' / ')))+
       (om?d('Compra',c.forma==='FINANCIADO'?'Financiado':c.forma==='CONTADO'?'Contado':c.forma)+d('Valor',c.valorProtect?pesos(c.valorProtect):'')+d('Cumple su año',c.fin):fin?d('Valor cuota',c.valorCuota?pesos(c.valorCuota):'No registrado')+d('Plazo',c.plazo+' cuotas')+d('Cuotas pagadas',pag+' / '+c.plazo)+d('Saldo estimado',c.valorCuota?pesos(Math.max(0,c.plazo-pag)*c.valorCuota):'No registrado'):d('Valor Protect',c.valorProtect?pesos(c.valorProtect):''))+'</div>';
     if(!om){h+='<h4>Pagos registrados ('+pagos.length+')</h4>';
@@ -1997,7 +2011,7 @@
     else if(!f)h+='<div class="nota">Este contrato no aparece en la conciliación.</div>';
     else h+='<div class="f-dat">'+d('Estado',f.estado+(f.revisado?' · revisado':''))+d('Valor Dugo Motos (Protect)',f.pagado!=null&&f.pagado!==''?pesos(f.pagado):'')+d('Valor en Consolidado',f.c!=null&&f.c!==''?pesos(f.c):'')+d('Diferencia',f.dif!=null&&f.dif!==''?pesos(f.dif):'')+'</div>';}
     var wa=String(c.celular||'').replace(/\D/g,'');if(wa&&wa.length===10)wa='57'+wa;
-    h+='<div class="f-acc">'+(om?'<a href="#oms">Ir a Clientes OMS</a>':'<a href="#cobros">Ir a Cobros</a><a href="#conciliacion">Ir a Valor cobrado a Dugo Motos</a>')+''+(wa?'<a class="sec" target="_blank" rel="noopener" href="https://wa.me/'+wa+'">WhatsApp</a>':'')+'</div></div>';
+    h+='<div class="f-acc">'+(om?'<a href="#oms">Ir a Clientes OMS</a>':'<a href="#cobros">Ir a Cobros</a><a href="#conciliacion">Ir a Valor cobrado a Dugo Motos</a>')+''+(wa?'<a class="sec" target="_blank" rel="noopener" href="https://wa.me/'+wa+'">WhatsApp</a>':'')+'</div></div></div>';
     var box=$('ficha');box.innerHTML=h;box.className='abierto';
     $('fx').onclick=cerrar;box.onclick=function(e){if(e.target===box)cerrar()};
     box.querySelectorAll('.f-acc a[href^="#"]').forEach(function(a){a.addEventListener('click',cerrar)})}

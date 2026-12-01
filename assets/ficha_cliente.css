@@ -1,0 +1,24 @@
+/* PROTECT MOTOS — Ventana flotante del cliente (misma en todo el CRM).
+   Franja azul marino con línea dorada (igual que el encabezado), el estado del cliente en un sello de color,
+   borde y fondo suave del color del estado, y los botones SIN color (blancos con borde azul marino). */
+.fx-win{--fx-c:#1f9d55;--fx-t:#eaf7f0;border:3px solid var(--fx-c)!important;border-radius:18px!important;box-shadow:0 24px 70px rgba(0,0,0,.45);overflow:hidden;background:#fff!important;color:#1f2430!important;position:relative;padding:0!important;max-width:1100px}
+.fx-win.fx-naranja{--fx-c:#d97706;--fx-t:#fff4e2}
+.fx-win.fx-rojo{--fx-c:#b42318;--fx-t:#fdeaea}
+.fx-win.fx-azul{--fx-c:#1e3a8a;--fx-t:#e8eefb}
+.fx-win.fx-gris{--fx-c:#64748b;--fx-t:#f1f3f7}
+.fx-band{background:linear-gradient(135deg,#13223f,#1c3050);border-bottom:4px solid #fdc33e;color:#fff;padding:14px 64px 12px 22px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.fx-band h3{margin:0!important;font-size:1.25rem!important;color:#fff!important;font-family:Montserrat,Lato,sans-serif;letter-spacing:.3px;text-transform:uppercase}
+.fx-band small{display:block;color:#dbe4ff;font-size:.88rem;margin-top:2px}
+.fx-sello{display:inline-flex;align-items:center;gap:8px;background:var(--fx-c);color:#fff;border-radius:999px;padding:6px 18px;font-weight:800;font-size:.95rem;white-space:nowrap}
+.fx-sello i{width:10px;height:10px;border-radius:50%;background:#fff;display:inline-block}
+.fx-cuerpo{padding:16px 22px 22px;background:linear-gradient(180deg,var(--fx-t),#fff 240px)}
+body.tema-inicio .fx-win,body.tema-inicio .fx-win *{color-scheme:light}
+/* botones sin color: todos iguales */
+.fx-win .acciones-fila .btn,.fx-win .modal-acciones .btn,.fx-win .f-acc a,.fx-win .f-acc button,.fx-win .f-acc .sec{background:#fff!important;color:#13223f!important;border:2px solid #13223f!important;font-weight:700;border-radius:9px!important}
+.fx-win .acciones-fila .btn:hover,.fx-win .modal-acciones .btn:hover,.fx-win .f-acc a:hover,.fx-win .f-acc button:hover{background:#eef2fa!important}
+/* contenedor flotante (Cobros): cubre la pantalla del módulo */
+.fx-fondo{position:fixed;inset:0;z-index:90;background:rgba(10,18,40,.6);overflow:auto;padding:30px 18px}
+.fx-fondo>.fx-win{margin:0 auto 22px}
+.fx-fondo>.sub{color:#fff;max-width:1100px;margin:0 auto 12px!important}
+.fx-cerrar{position:fixed;right:24px;top:16px;z-index:95;border:0;background:#fff;color:#13223f;border-radius:999px;padding:8px 16px;font-weight:800;font-size:.9rem;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.fx-win+.fx-win{margin-top:0!important;padding-top:0!important;border-top:3px solid var(--fx-c)!important}
