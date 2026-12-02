@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protect Motos · Embudo de renovación</title>
+<link rel="icon" type="image/png" href="../assets/logo_menu.png">
+<style>
+  :root{--azul:#13223f;--azul2:#1f4e79;--dorado:#d6a417;--fondo:#f4f5f7;--tarjeta:#fff;--texto:#1f2430;--suave:#6b7280;--borde:#e3e6eb;--verde:#1f9d55;--rojo:#c0392b;--nar:#d97706}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--texto)}
+  header{background:linear-gradient(135deg,#13223f,#1c3050);color:#fff;padding:18px 24px}
+  header h1{margin:0;font-size:1.25rem} header p{margin:4px 0 0;font-size:.85rem;opacity:.8}
+  main{max-width:1280px;margin:0 auto;padding:18px}
+  .panel{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+  .panel h2{margin:0 0 4px;font-size:1.02rem;color:var(--azul)} .sub{font-size:.85rem;color:var(--suave);margin:0 0 12px}
+  .fil{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+  label{font-size:.82rem;color:var(--suave);display:flex;flex-direction:column;gap:4px}
+  select,input[type=text]{border:1px solid var(--borde);border-radius:8px;padding:7px 10px;font-size:.88rem;background:#fff;font-family:inherit;color:var(--texto)}
+  .btn{border:0;border-radius:9px;padding:9px 15px;font-size:.86rem;font-weight:600;cursor:pointer;background:var(--azul);color:#fff;font-family:inherit}
+  .btn.d{background:var(--dorado);color:#13223f} .btn.g{background:#e9edf3;color:var(--azul)}
+  .estado{font-size:.85rem;color:var(--suave)} .estado.ok{color:var(--verde)} .estado.er{color:var(--rojo)}
+  .kp{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
+  .k{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:13px 15px;border-top:4px solid var(--azul2)}
+  .k h4{margin:0;font-size:.8rem;color:var(--suave);font-weight:600} .k b{display:block;font-size:1.7rem;color:var(--azul);margin:3px 0} .k small{font-size:.78rem;color:var(--suave)}
+  .k.v{border-top-color:var(--verde)} .k.r{border-top-color:var(--rojo)} .k.n{border-top-color:var(--nar)} .k.d{border-top-color:var(--dorado)}
+  .fn{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .fn div{display:flex;align-items:center;gap:10px;font-size:.88rem} .fn span.l{width:210px;color:var(--azul);font-weight:600} .fn .bar{height:22px;border-radius:6px;background:var(--azul2);min-width:3px} .fn .n{color:var(--suave)}
+  table{width:100%;border-collapse:collapse;font-size:.85rem} th,td{padding:7px 9px;border-bottom:1px solid var(--borde);text-align:left;white-space:nowrap} th{font-size:.74rem;text-transform:uppercase;color:#52617f}
+  .scroll{overflow:auto;max-height:560px}
+  .tg{display:inline-block;border-radius:20px;padding:2px 10px;font-size:.78rem;font-weight:700}
+  .tg.a{background:#dcf5e8;color:#136c3a} .tg.n{background:#fdecc8;color:#8a5a00} .tg.r{background:#fde2e4;color:#9b1c2c} .tg.g{background:#e6ebf7;color:#13223f} .tg.p{background:#fff3c4;color:#7a5b00}
+  @media(max-width:1000px){.kp{grid-template-columns:repeat(3,1fr)}}
+  @media print{header .no,.no{display:none!important} body{background:#fff} .panel{break-inside:avoid;border:1px solid #bbb} .scroll{max-height:none;overflow:visible} @page{size:A4 landscape;margin:10mm}}
+</style>
+<link rel="stylesheet" href="../assets/tipografia.css">
+<link rel="stylesheet" href="../assets/corporativo.css">
+</head>
+<body>
+<header><h1>🔁 Embudo de renovación</h1><p>De los clientes a quienes se les envió el mensaje de renovación: cuántos cotizaron, cuántos aceptaron y a quién hay que llamar. Cruza las hojas Gestiones, Cotizaciones Renovación y Cotizaciones Clientes Nuevos.</p></header>
+<main>
+  <div class="panel no"><div class="fil">
+    <label>Resultado<select id="fRes"><option value="">Todos</option><option>Aceptó</option><option>Cotizó · falta respuesta</option><option>No aceptó</option><option>Sin cotizar</option><option>Venció sin responder</option></select></label>
+    <label>Asesor<select id="fAs"><option value="">Todos</option></select></label>
+    <label>Buscar<input type="text" id="fBus" placeholder="nombre, cédula, placa o contrato"></label>
+    <button class="btn g" id="bRec" type="button">🔄 Actualizar</button><button class="btn d" id="bXls" type="button">⬇ Excel (CSV)</button><button class="btn" id="bPdf" type="button">📄 PDF</button>
+    <span class="estado" id="est"></span></div></div>
+  <div class="kp" id="kp"></div>
+  <div class="panel"><h2>El recorrido de los clientes</h2><p class="sub" id="fnSub"></p><div class="fn" id="fn"></div></div>
+  <div class="panel"><h2>Cliente por cliente</h2><p class="sub" id="tSub"></p><div class="scroll"><table id="t"></table></div></div>
+  <div class="panel" id="pSin" style="display:none"><h2>Cotizaron sin haber recibido el mensaje</h2><p class="sub">Clientes con cotización guardada que no aparecen con mensaje de renovación (por ejemplo, vinieron solos o son clientes nuevos).</p><div class="scroll"><table id="tSin"></table></div></div>
+</main>
+<script>
+(function(){
+  'use strict';
+  var $=function(i){return document.getElementById(i)};
+  function lsg(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function cop(n){return n?'$'+Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'):'—'}
+  function dg(v){return String(v==null?'':v).replace(/\D/g,'')}
+  function pl(v){return String(v==null?'':v).toUpperCase().replace(/[^A-Z0-9]/g,'')}
+  function est(t,c){$('est').textContent=t;$('est').className='estado'+(c?' '+c:'')}
+  function llamar(params,cb){
+    var url=lsg('pm_crm_url'),tok=lsg('pm_crm_token')||'PM-CRM-2026';
+    if(!url){cb({ok:false,error:'Falta la URL del conector del CRM. Pégala en «Conexiones».'});return}
+    var n='pmEmb'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script'),t;
+    function fin(){clearTimeout(t);delete window[n];s.remove()}
+    window[n]=function(r){fin();cb(r)};
+    t=setTimeout(function(){if(window[n]){fin();cb({ok:false,error:'El conector tardó demasiado en responder.'})}},45000);
+    s.onerror=function(){if(window[n]){fin();cb({ok:false,error:'No se pudo conectar. Revisa la URL en «Conexiones».'})}};
+    var q='?';for(var k in params){q+=encodeURIComponent(k)+'='+encodeURIComponent(params[k])+'&'}
+    s.src=url+(url.indexOf('?')<0?q:'&'+q.slice(1))+'token='+encodeURIComponent(tok)+'&callback='+n+'&_='+Date.now();
+    document.head.appendChild(s);
+  }
+  var D={contratos:[],gest:[],cotR:[],cotN:[]},FILAS=[],SIN=[];
+  function normA(a){var x=String(a==null?'':a).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim().toUpperCase();return (window.PM_ALIAS&&window.PM_ALIAS[x])||x||'SIN ASESOR'}
+  function nc(a){return window.pmNombreAsesor?window.pmNombreAsesor(window.pmAsesorBase?window.pmAsesorBase(a):a):a}
+  function fechaTxt(iso){return /^\d{4}-\d{2}-\d{2}/.test(iso||'')?iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4):(iso||'')}
+
+  /* ---------- el cruce ---------- */
+  function armar(){
+    var porContrato={};D.contratos.forEach(function(c){if(c.contrato)porContrato[String(c.contrato).trim()]=c});
+    /* 1) clientes con mensaje de renovación (hoja Gestiones), uno por contrato */
+    var G={};
+    D.gest.forEach(function(g){
+      var k=String(g.contrato||'').trim();if(!k)return;
+      var o=G[k]=G[k]||{contrato:k,cliente:g.cliente,envio:'',resp:'',respISO:''},a=String(g.accion||''),f=g.fechaISO||'';
+      if(g.cliente)o.cliente=g.cliente;
+      if(/mensaje de renovaci[oó]n enviado/i.test(a)){if(!o.envio||(f&&f<o.envio))o.envio=f}
+      else{var r=/renovaci[oó]n aceptada/i.test(a)?'acepto':/renovaci[oó]n no aceptada/i.test(a)?'no':/venci/i.test(a)?'vencio':'';
+        if(r&&(!o.respISO||f>=o.respISO)){o.resp=r;o.respISO=f}
+        if(!o.envio||(f&&f<o.envio))o.envio=o.envio||f}
+    });
+    /* 2) todas las cotizaciones guardadas (de las dos hojas) con su llave de cruce */
+    var COT=D.cotR.map(function(x){return {x:x,hoja:'Renovación',ced:dg(x.cedula),pla:pl(x.placa),con:String(x.contrato||'').trim()}})
+      .concat(D.cotN.map(function(x){return {x:x,hoja:'Cotizador',ced:dg(x.cedula),pla:pl(x.placa),con:''}}));
+    var usadas={};
+    FILAS=Object.keys(G).map(function(k){
+      var g=G[k],c=porContrato[k]||{},ced=dg(c.cedula),pla=pl(c.placa),L=[];
+      COT.forEach(function(q,i){if((ced&&q.ced&&q.ced===ced)||(pla&&q.pla&&q.pla===pla)||(q.con&&q.con===k)){L.push(q);usadas[i]=1}});
+      L.sort(function(a,b){return String(b.x.fecha).localeCompare(String(a.x.fecha))});
+      var acep=L.filter(function(q){return q.x.estado==='Aceptó renovación'})[0],pend=L.filter(function(q){return q.x.estado==='Pendiente'})[0],nop=L.filter(function(q){return q.x.estado==='No aceptó renovación'})[0];
+      var cot=L.length?(acep?'Aceptó':pend?'Pendiente':'No aceptó'):'';
+      var res=(g.resp==='acepto'||acep)?'Aceptó':pend?'Cotizó · falta respuesta':(g.resp==='no'||nop)?'No aceptó':g.resp==='vencio'?'Venció sin responder':L.length?'Cotizó · falta respuesta':'Sin cotizar';
+      var ult=L[0];
+      return {contrato:k,cliente:c.cliente||g.cliente||'',cedula:c.cedula||'',placa:c.placa||'',celular:c.celular||'',asesor:normA(c.asesor),envio:g.envio,resp:g.resp==='acepto'?'Aceptó':g.resp==='no'?'No aceptó':g.resp==='vencio'?'Venció':'Esperando',
+        nCot:L.length,cot:cot,cotId:ult?ult.x.id:'',cotFecha:ult?String(ult.x.fecha).slice(0,10):'',cotContado:ult?ult.x.contado:0,cotFin:ult?ult.x.financiado:0,valorFinal:acep?acep.x.valorFinal:0,res:res};
+    });
+    SIN=COT.filter(function(q,i){return !usadas[i]}).map(function(q){return {nombre:q.x.nombre,cedula:q.x.cedula,placa:q.x.placa,id:q.x.id,fecha:String(q.x.fecha).slice(0,10),estado:q.x.estado,hoja:q.hoja,contado:q.x.contado,financiado:q.x.financiado,valorFinal:q.x.valorFinal}});
+    var as={};FILAS.forEach(function(f){as[f.asesor]=1});var pv=$('fAs').value;
+    $('fAs').innerHTML='<option value="">Todos</option>'+Object.keys(as).sort().map(function(a){return '<option value="'+esc(a)+'">'+esc(nc(a))+'</option>'}).join('');$('fAs').value=pv;
+  }
+  function filtradas(){
+    var r=$('fRes').value,a=$('fAs').value,b=$('fBus').value.toLowerCase().trim();
+    return FILAS.filter(function(f){return (!r||f.res===r)&&(!a||f.asesor===a)&&(!b||(f.cliente+' '+f.cedula+' '+f.placa+' '+f.contrato).toLowerCase().indexOf(b)>=0)});
+  }
+  function pintar(){
+    var F=filtradas(),n=F.length,cnt=function(r){return F.filter(function(f){return f.res===r}).length},
+      ac=cnt('Aceptó'),fr=cnt('Cotizó · falta respuesta'),no=cnt('No aceptó'),sc=cnt('Sin cotizar'),ve=cnt('Venció sin responder'),
+      cz=F.filter(function(f){return f.nCot>0}).length,pc=function(a,b){return b?Math.round(a*1000/b)/10+' %':'—'},vf=F.reduce(function(s,f){return s+(f.res==='Aceptó'?(f.valorFinal||0):0)},0);
+    $('kp').innerHTML=[['Recibieron el mensaje',n,'clientes','',''],['Cotizaron',cz,pc(cz,n)+' de los que recibieron el mensaje','d',''],['Aceptaron',ac,pc(ac,n)+' de los mensajes · '+pc(F.filter(function(f){return f.res==='Aceptó'&&f.nCot>0}).length,cz)+' de los que cotizaron','v',''],
+      ['Cotizaron y no responden',fr,'seguimiento pendiente','n',''],['No aceptaron',no,pc(no,n),'r',''],['Sin cotizar',sc,'recibieron el mensaje y no cotizaron','n','']]
+      .map(function(k){return '<div class="k '+k[3]+'"><h4>'+k[0]+'</h4><b>'+k[1]+'</b><small>'+k[2]+'</small></div>'}).join('');
+    var mx=Math.max(n,1),bar=function(l,v,c){return '<div><span class="l">'+l+'</span><div class="bar" style="width:'+Math.max(2,Math.round(v*100/mx*6))+'px;max-width:62%;background:'+c+'"></div><span class="n">'+v+' ('+pc(v,n)+')</span></div>'};
+    $('fn').innerHTML=bar('Recibieron el mensaje',n,'#1f4e79')+bar('Cotizaron',cz,'#d6a417')+bar('Aceptaron',ac,'#1f9d55')+bar('Cotizaron y no responden',fr,'#d97706')+bar('No aceptaron',no,'#c0392b')+bar('Sin cotizar',sc,'#94a3b8')+(ve?bar('Venció sin responder',ve,'#7c6bb0'):'');
+    $('fnSub').textContent='Valor contratado por los que aceptaron: '+cop(vf)+' · sin filtro de fechas: cuenta todos los mensajes de renovación enviados.';
+    var cls={'Aceptó':'a','Cotizó · falta respuesta':'p','No aceptó':'r','Sin cotizar':'n','Venció sin responder':'g'};
+    var ord={'Cotizó · falta respuesta':0,'Sin cotizar':1,'Aceptó':2,'No aceptó':3,'Venció sin responder':4};
+    F=F.slice().sort(function(a,b){return (ord[a.res]-ord[b.res])||String(a.cliente).localeCompare(String(b.cliente))});
+    $('tSub').textContent=F.length+' clientes · primero los que hay que llamar (cotizaron sin responder y los que no han cotizado).';
+    $('t').innerHTML='<thead><tr><th>Cliente</th><th>Resultado</th><th>Cédula</th><th>Placa</th><th>Contrato</th><th>Celular</th><th>Asesor</th><th>Mensaje enviado</th><th>Respuesta</th><th>Cotizó</th><th>Cotización</th><th>Contado</th><th>Financiado</th></tr></thead><tbody>'+
+      (F.map(function(f){return '<tr><td><b>'+esc(f.cliente)+'</b></td><td><span class="tg '+cls[f.res]+'">'+esc(f.res)+'</span></td><td>'+esc(f.cedula)+'</td><td>'+esc(f.placa)+'</td><td>'+esc(f.contrato)+'</td><td>'+esc(f.celular)+'</td><td>'+esc(nc(f.asesor))+'</td><td>'+esc(fechaTxt(f.envio))+'</td><td>'+esc(f.resp)+'</td><td>'+(f.nCot?f.nCot+(f.nCot>1?' cotizaciones':' cotización'):'—')+'</td><td>'+esc(f.cotId)+(f.cotFecha?' · '+esc(fechaTxt(f.cotFecha)):'')+'</td><td>'+(f.cotContado?cop(f.cotContado):'—')+'</td><td>'+(f.cotFin?cop(f.cotFin):'—')+'</td></tr>'}).join('')||'<tr><td colspan="13">No hay clientes con ese filtro.</td></tr>')+'</tbody>';
+    $('pSin').style.display=SIN.length?'':'none';
+    $('tSin').innerHTML='<thead><tr><th>Cliente</th><th>Cédula</th><th>Placa</th><th>Cotización</th><th>Hoja</th><th>Estado</th><th>Contado</th><th>Financiado</th></tr></thead><tbody>'+SIN.map(function(s){return '<tr><td>'+esc(s.nombre)+'</td><td>'+esc(s.cedula)+'</td><td>'+esc(s.placa)+'</td><td>'+esc(s.id)+' · '+esc(s.fecha)+'</td><td>'+esc(s.hoja)+'</td><td>'+esc(s.estado)+'</td><td>'+cop(s.contado)+'</td><td>'+cop(s.financiado)+'</td></tr>'}).join('')+'</tbody>';
+  }
+  function cargar(){
+    est('Leyendo las hojas… puede tardar hasta 30 segundos');
+    llamar({action:'datos'},function(r){
+      if(!r||!r.ok){est((r&&r.error)||'No se pudo leer Protect.','er');return}
+      D.contratos=r.contratos||[];
+      llamar({action:'renov_gestiones'},function(g){
+        if(!g||!g.ok){est((g&&g.error)||'No se pudieron leer las gestiones de renovación.','er');return}
+        D.gest=g.gestiones||[];
+        llamar({action:'cotRen_listar'},function(a){
+          D.cotR=(a&&a.ok)?a.cotizaciones:[];
+          llamar({action:'cotRen_listar',tipo:'nueva'},function(b){
+            D.cotN=(b&&b.ok)?b.cotizaciones:[];
+            armar();pintar();est('Conectado · '+FILAS.length+' clientes con mensaje de renovación · '+(D.cotR.length+D.cotN.length)+' cotizaciones guardadas','ok')})})})});
+  }
+  /* ---------- Excel (CSV) y PDF ---------- */
+  function csv(f){return '﻿'+f.map(function(r){return r.map(function(v){v=v==null?'':String(v);return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')}).join('\r\n')}
+  $('bXls').addEventListener('click',function(){
+    var F=filtradas(),f=[['EMBUDO DE RENOVACIÓN'],[],['Cliente','Cédula','Placa','Contrato','Celular','Asesor','Mensaje enviado','Respuesta','N° cotizaciones','Última cotización','Fecha cotización','Contado','Financiado','Valor final','Resultado']];
+    F.forEach(function(x){f.push([x.cliente,x.cedula,x.placa,x.contrato,x.celular,nc(x.asesor),fechaTxt(x.envio),x.resp,x.nCot,x.cotId,fechaTxt(x.cotFecha),x.cotContado,x.cotFin,x.valorFinal,x.res])});
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv(f)],{type:'text/csv;charset=utf-8'}));a.download='embudo_de_renovacion.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)});
+  $('bPdf').addEventListener('click',function(){window.print()});
+  ['fRes','fAs'].forEach(function(i){$(i).addEventListener('change',pintar)});$('fBus').addEventListener('input',pintar);$('bRec').addEventListener('click',cargar);
+  cargar();
+})();
+</script>
+<script src="../assets/asesores.js"></script>
+<script src="../assets/tema_modulo.js"></script>
+<script src="../assets/corporativo.js"></script>
+</body>
+</html>
