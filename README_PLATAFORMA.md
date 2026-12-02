@@ -210,3 +210,4 @@ Cada cliente que no concuerda o hay que revisar tiene el botón **🛠 Arreglar*
 - Archivo de Protect Motos: solo es problema (⚠ NO CONCUERDA) si el ERP tiene **menos** de lo que corresponde (más allá de $1.000). Si tiene de más, sale ✔ CONCUERDA con una nota (y la pista de si parece incluir RC/AP).
 - Seguros Mundial: solo se avisa si el RC o el AP pactado/pagado es **menor** a $152.857 / $47.000.
 - **CANCELADO** en Protect ya no avisa; solo **ANULADO** sale 🔎 REVISAR.
+- Tolerancia del cruce ERP subida a **$3.000** (constante `TOL` en `modulos/erp.html`).

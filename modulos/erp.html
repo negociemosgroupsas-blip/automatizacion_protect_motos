@@ -81,7 +81,7 @@
   'use strict';
   var $=function(i){return document.getElementById(i)};
   var ST={C:'CONSOLIDADO',P:'PENDIENTE POR CONSOLIDAR',V:'VALOR POR VERIFICAR'};
-  var TOL=1000;                                   // diferencias de hasta $1.000 se dan por buenas
+  var TOL=3000;                                   // diferencias de hasta $3.000 se dan por buenas
   var RCV=152857,APV=47000;                       // lo que debe estar pagado a Seguros Mundial por RC y por AP
   var AJ={},ITEMS={P:[],M:[]},PROT=null,ENC_P='',ARCH={P:null,M:null},RES={P:null,M:null},filtroEstado={P:'',M:''},filtroHall={P:'',M:''};
   function LS(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
