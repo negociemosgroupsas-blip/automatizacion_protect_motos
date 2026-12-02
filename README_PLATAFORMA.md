@@ -186,3 +186,6 @@ El Excel ahora es **una sola hoja «Cliente por cliente»** con 7 columnas: Situ
 
 ### Cruce ERP · RC/AP vacío = no lo lleva
 En la hoja Protect, si la columna del RC o del AP está vacía (o dice NO) se entiende que el contrato **no lo lleva**. Si el ERP (Seguros Mundial) trae ese RC o AP, el cruce avisa: «En el ERP está con AP ($47.000) pero en Protect NO lo tiene… Revise Protect», en pantalla y en el Excel.
+
+### Cruce ERP · Excel en dos hojas (versión final sencilla)
+El Excel trae solo dos hojas, en el mismo orden del archivo del ERP: **«Protect»** y **«RC y AP»** (Seguros Mundial). Columnas: Cliente · Cédula · Valor en Protect · Valor en ERP · Resultado (✔ CONCUERDA / ⚠ NO CONCUERDA / 🔎 REVISAR) · Qué revisar (una frase). Al final de cada hoja van los clientes que están en Protect y no aparecen en el ERP. La pantalla sigue mostrando el detalle completo.
