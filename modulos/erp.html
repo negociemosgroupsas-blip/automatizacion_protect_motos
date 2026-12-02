@@ -333,10 +333,10 @@
     if(r.revisar)return {t:'🔎 REVISAR',s:'eNaranja',m:(r.obs||[])[0]||'Revise a mano'};
     return {t:'✔ CONCUERDA',s:'eVerde',m:''}}
   function hojaSimple(tp){
-    var R=RES[tp],lista=R.slice(),enc=['Cliente','Cédula','Valor en Protect','Valor en ERP','Resultado','Qué revisar'],filas=[enc.map(function(t){return {v:t,s:'enc'}})];
+    var R=RES[tp],lista=R.slice(),enc=['Cliente','Cédula','Valor en Protect','Valor en ERP','¿Consolidado en Protect?','Resultado','Qué revisar'],filas=[enc.map(function(t){return {v:t,s:'enc'}})];
     lista.forEach(function(r){var x=resultado(r,tp),vp=r.esperadoVal,ve=r.archivoVal,ced=r.p&&r.p.cedula?String(r.p.cedula):'';
-      filas.push([{v:r.cliente||'',s:'etq'},{v:ced,s:'centro'},{v:vp!=null?vp:'—',s:vp!=null?'dinero':'centro'},{v:ve!=null?ve:'—',s:ve!=null?'dinero':'centro'},{v:x.t,s:x.s},x.m])});
-    return {nombre:tp==='P'?'Protect':'RC y AP',anchos:[36,16,20,20,22,60],filas:filas,congelar:1,filtro:'A1:F'+filas.length,zoom:110}}
+      filas.push([{v:r.cliente||'',s:'etq'},{v:ced,s:'centro'},{v:vp!=null?vp:'—',s:vp!=null?'dinero':'centro'},{v:ve!=null?ve:'—',s:ve!=null?'dinero':'centro'},{v:(r.p||r.cons)?'SÍ':'NO',s:(r.p||r.cons)?'eVerde':'eRojo'},{v:x.t,s:x.s},x.m])});
+    return {nombre:tp==='P'?'Protect':'RC y AP',anchos:[36,16,20,20,18,22,60],filas:filas,congelar:1,filtro:'A1:G'+filas.length,zoom:110}}
   $('bXlsx').addEventListener('click',function(){
     var hoy=new Date(),f=hoy.getFullYear()+'-'+('0'+(hoy.getMonth()+1)).slice(-2)+'-'+('0'+hoy.getDate()).slice(-2),hs=[];
     ['P','M'].forEach(function(tp){if(RES[tp])hs.push(hojaSimple(tp))});

@@ -194,3 +194,4 @@ El Excel trae solo dos hojas, en el mismo orden del archivo del ERP: **«Protect
 - Si en el archivo del ERP el negocio dice **CONSOLIDADO** (columna Estado o cualquier celda de la fila que lo diga), el cliente sale ✔ CONCUERDA y no se verifica nada más.
 - Si el RC o el AP está en Protect y no en el ERP (o al revés), **ya no se avisa**: solo se revisan los que lo tienen en los dos lados.
 - El Excel ya no lista los contratos que están en Protect pero no en el archivo (en pantalla siguen en la sección 4).
+- El Excel del cruce trae la columna **«¿Consolidado en Protect?»** (SÍ si el cliente está en la hoja Protect o el ERP ya lo marca Consolidado; NO si no está) y la columna **«Resultado»** (✔ CONCUERDA / ⚠ NO CONCUERDA / 🔎 REVISAR).
