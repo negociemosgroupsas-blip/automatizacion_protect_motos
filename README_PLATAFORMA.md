@@ -230,3 +230,6 @@ Se agregó una barra azul arriba de cada tabla (queda fija al bajar) para desliz
 Actualización: la barra de lado a lado ahora es un control propio (botones Izquierda/Derecha y deslizador dorado) porque la barra nativa no se veía en algunos navegadores.
 
 Diseño de la barra de desplazamiento: ahora es una barra delgada, blanca, con flechas circulares y deslizador navy (más sobria).
+
+## Revisión de ortografía
+Se revisaron tildes, mayúsculas y minúsculas de los textos visibles de todo el CRM. Corregido: «(sin descripción)» en Inicio y Verificación bancaria. Los nombres de hojas de Google (p. ej. «Historico polizas») y los encabezados que vienen en los archivos del proveedor no se cambian para no romper la lectura.

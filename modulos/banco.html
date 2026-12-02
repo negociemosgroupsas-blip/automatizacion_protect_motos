@@ -215,7 +215,7 @@
     RS.key=key;return RS.datos;
   }
   var MESES_R=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-  function claveDesc(t){return norm(String(t||'')).replace(/[0-9]+/g,' ').replace(/\s+/g,' ').trim()||'(sin descripcion)'}
+  function claveDesc(t){return norm(String(t||'')).replace(/[0-9]+/g,' ').replace(/\s+/g,' ').trim()||'(sin descripción)'}
   function exclGet(){try{return JSON.parse(localStorage.getItem('pm_banco_excl')||'[]')}catch(e){return[]}}
   function exclSet(){var o={};exclGet().forEach(function(k){o[k]=1});return o}
   function exclGuardar(L){try{localStorage.setItem('pm_banco_excl',JSON.stringify(L))}catch(e){}}

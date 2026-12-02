@@ -1589,7 +1589,7 @@
     for(var i=0;i<Math.min(A.length,60)&&hi<0;i++){var H=(A[i]||[]).map(bkNorm),f=-1,v=-1;H.forEach(function(h,j){if(sc<0&&/^saldo/.test(h))sc=j;if(f<0&&/^fecha|date/.test(h))f=j;if(v<0&&/^valor|^monto|^importe|^cr[eé]dito|^abono|^ingres|^deposito/.test(h))v=j});if(f>=0&&v>=0){hi=i;fc=f;vc=v;H.forEach(function(h,j){if(dc<0&&/descrip|detalle|concepto|transacci|movimiento|observ/.test(h)&&j!==f)dc=j})}}
     if(hi<0)return null;var ex={};try{(JSON.parse(localStorage.getItem('pm_banco_excl')||'[]')).forEach(function(k){ex[k]=1})}catch(e){}
     var out=[];BK.saldo=null;var mejor='';for(var k=hi+1;k<A.length;k++){var w=A[k]||[],f=bkFecha(w[fc]),sv=sc>=0?bkNum(w[sc]):null;if(f&&sv!==null){var fk=f.y*10000+f.m*100+f.d;if(fk>=mejor){mejor=fk;BK.saldo=Math.round(sv);BK.saldoFecha=f}}var v=bkNum(w[vc]);if(!f||v===null||v<1000)continue;
-      var d=dc>=0?String(w[dc]||''):'',kk=bkNorm(d).replace(/[0-9]+/g,' ').replace(/\s+/g,' ').trim()||'(sin descripcion)';if(/interes/.test(bkNorm(d))||ex[kk])continue;out.push({y:f.y,m:f.m,d:f.d,v:Math.round(v)})}
+      var d=dc>=0?String(w[dc]||''):'',kk=bkNorm(d).replace(/[0-9]+/g,' ').replace(/\s+/g,' ').trim()||'(sin descripción)';if(/interes/.test(bkNorm(d))||ex[kk])continue;out.push({y:f.y,m:f.m,d:f.d,v:Math.round(v)})}
     return out;
   }
   function pintarBanco(){
