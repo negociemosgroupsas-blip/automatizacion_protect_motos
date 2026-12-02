@@ -46,16 +46,18 @@
   /* Tabla del cruce: franja de color por fila, nombres en una línea, valores alineados */
   .tabA{border-collapse:separate;border-spacing:0;font-size:.9rem;table-layout:auto}
   .tabA .tag{padding:3px 9px;font-size:.8rem}
-  .tabA th{background:#13223f!important;color:#fff!important;font-size:.74rem;letter-spacing:.3px;padding:10px 9px;white-space:normal;vertical-align:middle}
+  .tabA th{background:#13223f!important;color:#fff!important;font-size:.72rem;letter-spacing:.2px;padding:10px 7px;white-space:normal;vertical-align:middle}
   .tabA th:first-child{border-top-left-radius:10px} .tabA th:last-child{border-top-right-radius:10px}
-  .tabA td{padding:8px 9px;border-bottom:1px solid #eef0f4;vertical-align:middle;white-space:nowrap}
-  .tabA td:first-child{white-space:normal;min-width:190px;max-width:280px}
+  .tabA td{padding:8px 7px;border-bottom:1px solid #eef0f4;vertical-align:middle;white-space:nowrap}
+  .tabA td:first-child{white-space:normal;min-width:150px;max-width:210px}
   .tabA td:first-child{border-left:6px solid var(--c,#9aa5b8)}
   .tabA td:nth-child(3){min-width:0}
-  .tabA td.obs{white-space:normal;min-width:230px;font-size:.88rem;color:#374151}
+  .tabA td.obs{white-space:normal;min-width:170px;font-size:.88rem;color:#374151}
   .tabA tbody tr:nth-child(even) td{background:#fafbfd}
   .tabA td.num{font-variant-numeric:tabular-nums} .tabA td.vero{font-weight:800}
   .tabA .clic{cursor:pointer;user-select:none;box-shadow:0 0 0 1px rgba(0,0,0,.08)} .tabA .clic:hover{filter:brightness(.95);box-shadow:0 0 0 2px rgba(31,78,121,.35)}
+  .tabA td.notaC{min-width:170px;cursor:pointer;background:#fffdf3!important} .tabA td.notaC.tiene{font-weight:600;color:#1f4e79}
+  .tabA td.notaC:not([data-aj]){background:transparent!important;cursor:default}
   .tabA .bact{padding:5px 10px;font-size:.78rem;white-space:nowrap}
   .tabA .sub2{font-size:.8rem;color:#6b7280;font-weight:400}
   .drop.ok{border-color:#1f9d55;background:#f1fbf5}
@@ -282,10 +284,10 @@
   function resultado(r,tp){
     var x=resultadoBase(r,tp);x.clave=kAj(r,tp);var a=AJ[tp+'|'+x.clave];if(!a||codigo(x)==='C')return x;
     var cambio=(a.valorProtect!=null&&r.esperadoVal!=null&&Math.round(a.valorProtect)!==Math.round(r.esperadoVal))||(a.valorErp!=null&&r.archivoVal!=null&&Math.round(a.valorErp)!==Math.round(r.archivoVal));
-    var cuando=a.fecha?' el '+a.fecha:'';
-    if(cambio&&a.decision!=='EN GESTIÓN')return {t:'🔎 REVISAR',s:'eNaranja',m:'Había quedado '+String(a.decision).toLowerCase().replace('arreglado','resuelto')+cuando+', pero los valores cambiaron. '+x.m,aj:a,clave:x.clave};
+    var cuando=a.fecha?' el '+a.fecha:'',nt=(a.nota||'')+((a.por||a.fecha)?' ['+[a.por,a.fecha].filter(Boolean).join(' · ')+']':'');
+    if(cambio&&a.decision!=='EN GESTIÓN')return {t:'🔎 REVISAR',s:'eNaranja',m:'Había quedado '+String(a.decision).toLowerCase().replace('arreglado','resuelto')+cuando+', pero los valores cambiaron. '+x.m,nota:nt,aj:a,clave:x.clave};
     var ti=a.decision==='EN GESTIÓN'?{t:'🕒 EN GESTIÓN',s:'eNaranja'}:a.decision==='ACEPTADO'?{t:'👍 ACEPTADO',s:'eAzul'}:{t:'✔ RESUELTO',s:'eAzul'};
-    return {t:ti.t,s:ti.s,m:(a.nota||'')+(a.por?' · '+a.por:'')+(a.fecha?' · '+a.fecha:'')+' (antes: '+x.m+')',aj:a,clave:x.clave,antes:x.m}}
+    return {t:ti.t,s:ti.s,m:x.m?'Antes: '+x.m:'',nota:nt,aj:a,clave:x.clave,antes:x.m}}
   function dinero(v){return v===null||v===undefined?'—':cop(v)}
   function bloque(tipo){
     var A=ARCH[tipo],R=RES[tipo];if(!A||!R)return '';
@@ -296,8 +298,8 @@
     h+='<div class="tiles">'+T('','#13223f',['Clientes del archivo',items.length,'todos'])+T('C','#1f9d55',['Concuerda',n('C'),'está bien'])+T('N','#dc2626',['No concuerda',n('N'),'el valor es distinto o falta pagar'])+T('R','#d97706',['Revisar',n('R'),'no está en Protect o hay que mirar'])+T('A','#1f4e79',['Resueltos',n('A'),'ya gestionados o aceptados'])+T('G','#b45309',['En gestión',n('G'),'los está gestionando'])+'</div></section>';ITEMS[tipo]=items;
     var b=norm($('busca').value),L=items.filter(function(i){var r=i.r;
       return (!filtroEstado[tipo]||i.k===filtroEstado[tipo])&&(!$('soloRev').checked||(i.k!=='C'&&i.k!=='A'))&&(!b||norm(r.cliente+' '+r.placa+' '+(r.p&&r.p.cedula||'')+' '+i.x.m).indexOf(b)>=0)});
-    h+='<section class="panel"><div class="scroll">'+(L.length?'<table class="tabA"><thead><tr><th>Cliente</th><th>Cédula</th><th>Fecha del ERP</th><th>Mes</th><th>Año</th><th class="num">Valor en Protect</th><th class="num">Valor en ERP</th><th>¿Consolidado en Protect?</th><th>Resultado</th><th>Qué revisar</th></tr></thead><tbody>'+L.map(function(i){var r=i.r,x=i.x,si=!!(r.p||r.cons),cl=i.k==='C'?'sc':i.k==='N'?'sv':i.k==='A'?'sa':'sp',ix=items.indexOf(i);
-      return '<tr style="--c:'+({C:'#1f9d55',N:'#dc2626',R:'#d97706',A:'#1f4e79',G:'#b45309'}[i.k]||'#9aa5b8')+'"><td><b>'+esc(r.cliente)+'</b><div class="sub2">'+esc(r.asesor||'')+(r.placa?' · '+esc(r.placa):'')+'</div></td><td>'+esc(r.p&&r.p.cedula||'')+'</td><td style="white-space:nowrap">'+esc(fFecha(r.fecha))+'</td><td>'+esc(mesDe(r.fecha))+'</td><td>'+esc(anioDe(r.fecha))+'</td><td class="num">'+dinero(r.esperadoVal)+'</td><td class="num vero">'+dinero(r.archivoVal)+'</td><td><span class="tag '+(si?'sc':'sv')+'">'+(si?'SÍ':'NO')+'</span></td><td><span class="tag '+cl+(i.k==='C'?'':' clic')+'"'+(i.k==='C'?'':' data-aj="'+ix+'" data-t="'+tipo+'" title="Clic para registrar cómo quedó este cliente" role="button" tabindex="0"')+'>'+esc(x.t)+(i.k==='C'?'':' ▾')+'</span>'+(i.k==='C'?'':'<div class="nop" style="margin-top:5px"><button class="btn g bact" type="button" data-aj="'+ix+'" data-t="'+tipo+'">'+(i.k==='A'||i.k==='G'?'✏ Cambiar estado / nota':'📝 Actualizar estado y nota')+'</button></div>')+'</td><td class="obs">'+esc(x.m)+'</td></tr>'}).join('')+'</tbody></table>':'<div class="vacio">Ningún cliente coincide con el filtro.</div>')+'</div></section></div>';
+    h+='<section class="panel"><div class="scroll">'+(L.length?'<table class="tabA"><thead><tr><th>Cliente</th><th>Cédula</th><th>Fecha del ERP</th><th>Mes</th><th>Año</th><th class="num">Valor en Protect</th><th class="num">Valor en ERP</th><th>¿Consolidado en Protect?</th><th>Resultado</th><th>Qué revisar</th><th>Nota</th></tr></thead><tbody>'+L.map(function(i){var r=i.r,x=i.x,si=!!(r.p||r.cons),cl=i.k==='C'?'sc':i.k==='N'?'sv':i.k==='A'?'sa':'sp',ix=items.indexOf(i);
+      return '<tr style="--c:'+({C:'#1f9d55',N:'#dc2626',R:'#d97706',A:'#1f4e79',G:'#b45309'}[i.k]||'#9aa5b8')+'"><td><b>'+esc(r.cliente)+'</b><div class="sub2">'+esc(r.asesor||'')+(r.placa?' · '+esc(r.placa):'')+'</div></td><td>'+esc(r.p&&r.p.cedula||'')+'</td><td style="white-space:nowrap">'+esc(fFecha(r.fecha))+'</td><td>'+esc(mesDe(r.fecha))+'</td><td>'+esc(anioDe(r.fecha))+'</td><td class="num">'+dinero(r.esperadoVal)+'</td><td class="num vero">'+dinero(r.archivoVal)+'</td><td><span class="tag '+(si?'sc':'sv')+'">'+(si?'SÍ':'NO')+'</span></td><td><span class="tag '+cl+(i.k==='C'?'':' clic')+'"'+(i.k==='C'?'':' data-aj="'+ix+'" data-t="'+tipo+'" title="Clic para registrar cómo quedó este cliente" role="button" tabindex="0"')+'>'+esc(x.t)+(i.k==='C'?'':' ▾')+'</span>'+(i.k==='C'?'':'<div class="nop" style="margin-top:5px"><button class="btn g bact" type="button" data-aj="'+ix+'" data-t="'+tipo+'">'+(i.k==='A'||i.k==='G'?'✏ Cambiar estado / nota':'📝 Actualizar estado y nota')+'</button></div>')+'</td><td class="obs">'+esc(x.m)+'</td><td class="obs notaC'+(x.nota?' tiene':'')+'"'+(i.k==='C'?'':' data-aj="'+ix+'" data-t="'+tipo+'" title="Clic para escribir o cambiar la nota"')+'>'+(x.nota?esc(x.nota):(i.k==='C'?'':'<span style="color:#9aa5b8">✏ escribir nota…</span>'))+'</td></tr>'}).join('')+'</tbody></table>':'<div class="vacio">Ningún cliente coincide con el filtro.</div>')+'</div></section></div>';
     return h}
   function llenarFecha(){
     var ms={},an={};['P','M'].forEach(function(tp){(RES[tp]||[]).forEach(function(r){var m=mesDe(r.fecha),a=anioDe(r.fecha);if(m)ms[m]=1;if(a)an[a]=1})});
@@ -396,10 +398,10 @@
   function pasaFecha(r){return (!fMes||mesDe(r.fecha)===fMes)&&(!fAnio||String(anioDe(r.fecha))===String(fAnio))}
   function fFecha(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');return m?m[3]+'/'+m[2]+'/'+m[1]:(iso||'')}
   function hojaSimple(tp){
-    var R=RES[tp],lista=R.filter(pasaFecha),enc=['Cliente','Cédula','Fecha del ERP','Mes','Año','Valor en Protect','Valor en ERP','¿Consolidado en Protect?','Resultado','Qué revisar'],filas=[enc.map(function(t){return {v:t,s:'enc'}})];
+    var R=RES[tp],lista=R.filter(pasaFecha),enc=['Cliente','Cédula','Fecha del ERP','Mes','Año','Valor en Protect','Valor en ERP','¿Consolidado en Protect?','Resultado','Qué revisar','Nota'],filas=[enc.map(function(t){return {v:t,s:'enc'}})];
     lista.forEach(function(r){var x=resultado(r,tp),vp=r.esperadoVal,ve=r.archivoVal,ced=r.p&&r.p.cedula?String(r.p.cedula):'';
-      filas.push([{v:r.cliente||'',s:'etq'},{v:ced,s:'centro'},{v:fFecha(r.fecha),s:'centro'},{v:mesDe(r.fecha),s:'centro'},{v:anioDe(r.fecha),s:'centro'},{v:vp!=null?vp:'—',s:vp!=null?'dinero':'centro'},{v:ve!=null?ve:'—',s:ve!=null?'dinero':'centro'},{v:(r.p||r.cons)?'SÍ':'NO',s:(r.p||r.cons)?'eVerde':'eRojo'},{v:x.t,s:x.s},x.m])});
-    return {nombre:tp==='P'?'Protect':'RC y AP',anchos:[36,16,14,13,8,20,20,18,22,60],filas:filas,congelar:1,filtro:'A1:J'+filas.length,zoom:110}}
+      filas.push([{v:r.cliente||'',s:'etq'},{v:ced,s:'centro'},{v:fFecha(r.fecha),s:'centro'},{v:mesDe(r.fecha),s:'centro'},{v:anioDe(r.fecha),s:'centro'},{v:vp!=null?vp:'—',s:vp!=null?'dinero':'centro'},{v:ve!=null?ve:'—',s:ve!=null?'dinero':'centro'},{v:(r.p||r.cons)?'SÍ':'NO',s:(r.p||r.cons)?'eVerde':'eRojo'},{v:x.t,s:x.s},x.m,{v:x.nota||'',s:'gestion'}])});
+    return {nombre:tp==='P'?'Protect':'RC y AP',anchos:[36,16,14,13,8,20,20,18,22,55,45],filas:filas,congelar:1,filtro:'A1:K'+filas.length,zoom:110}}
   $('bXlsx').addEventListener('click',function(){
     var hoy=new Date(),f=hoy.getFullYear()+'-'+('0'+(hoy.getMonth()+1)).slice(-2)+'-'+('0'+hoy.getDate()).slice(-2),hs=[];
     ['P','M'].forEach(function(tp){if(RES[tp])hs.push(hojaSimple(tp))});
