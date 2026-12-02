@@ -348,6 +348,11 @@
     L.forEach(function(x){filas.push(x.f)});
     return {nombre:'Cliente por cliente',anchos:[26,34,10,20,44,48,30],filas:filas,congelar:1,filtro:'A1:G'+filas.length,zoom:100}}
   /* Excel sencillo: una hoja «Protect» y una hoja «RC y AP», en el orden del archivo del ERP */
+  /* ¿El sobrante del ERP es justo el RC, el AP o los dos? Entonces miro si el cliente de verdad los lleva en Protect */
+  function excesoRCAP(r){var v=valoresDe(r.p);
+    var C=[[RCV+APV,'el RC y el AP',[['RC',v.rcSi],['AP',v.apSi]]],[RCV,'el RC',[['RC',v.rcSi]]],[APV,'el AP',[['AP',v.apSi]]]];
+    for(var i=0;i<C.length;i++){if(Math.abs(r.dif-C[i][0])<=TOL)return {txt:C[i][1],val:C[i][0],falta:C[i][2].filter(function(z){return !z[1]}).map(function(z){return z[0]})}}
+    return null}
   function resultadoBase(r,tp){
     if(r.dup)return {t:'🔎 REVISAR',s:'eNaranja',m:'Repetido en el archivo del ERP'};
     if(r.estado==='FALTA')return {t:'🔎 REVISAR',s:'eNaranja',m:'Está en Protect pero no aparece en el ERP'};
@@ -356,9 +361,11 @@
     if(r.estado===ST.V){
       if(tp==='P'&&r.dif!==null&&r.dif!==undefined&&r.dif<0)return {t:'⚠ NO CONCUERDA',s:'eRojo',m:'El cliente paga menos: en el ERP faltan '+cop(Math.abs(r.dif))+'.'};
       return {t:'⚠ NO CONCUERDA',s:'eRojo',m:(o[0]||'Revise los valores')}}
+    var ex=(tp==='P'&&r.p&&r.dif>TOL)?excesoRCAP(r):null;
+    if(ex&&ex.falta.length)return {t:'🔎 REVISAR',s:'eNaranja',m:'El ERP parece sumar '+ex.txt+' ('+cop(ex.val)+'), pero en Protect este cliente NO lleva '+ex.falta.join(' ni ')+'. Revise la hoja Protect.'};
     if(r.revisar)return {t:'🔎 REVISAR',s:'eNaranja',m:(r.obs||[])[0]||'Revise a mano'};
     var nota=[];if(tp==='P'&&r.dif&&Math.abs(r.dif)<=TOL)nota.push('Diferencia de '+cop(Math.abs(r.dif))+' (se da por buena: tolerancia de '+cop(TOL)+').');
-    if(tp==='P'&&r.dif>TOL){var pista='';[[RCV+APV,'el RC y el AP'],[RCV,'el RC'],[APV,'el AP']].some(function(c){if(Math.abs(r.dif-c[0])<=TOL){pista=' Parece que incluye '+c[1]+' ('+cop(c[0])+').';return true}});nota.push('El ERP tiene '+cop(r.dif)+' de más (no es problema: el cliente no paga menos).'+pista)}if(r.nombreNota)nota.push(r.nombreNota);
+    if(tp==='P'&&r.dif>TOL)nota.push(ex?'El ERP suma '+ex.txt+' ('+cop(ex.val)+') y en Protect el cliente sí '+(/ y /.test(ex.txt)?'los lleva':'lo lleva')+': está bien.':'El ERP tiene '+cop(r.dif)+' de más (no es problema: el cliente no paga menos).');
     return {t:'✔ CONCUERDA',s:'eVerde',m:nota.join(' ')}}
   function hojaSimple(tp){
     var R=RES[tp],lista=R.slice(),enc=['Cliente','Cédula','Valor en Protect','Valor en ERP','¿Consolidado en Protect?','Resultado','Qué revisar'],filas=[enc.map(function(t){return {v:t,s:'enc'}})];

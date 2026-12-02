@@ -211,3 +211,4 @@ Cada cliente que no concuerda o hay que revisar tiene el botón **🛠 Arreglar*
 - Seguros Mundial: solo se avisa si el RC o el AP pactado/pagado es **menor** a $152.857 / $47.000.
 - **CANCELADO** en Protect ya no avisa; solo **ANULADO** sale 🔎 REVISAR.
 - Tolerancia del cruce ERP subida a **$3.000** (constante `TOL` en `modulos/erp.html`).
+- **Cruce ERP · sobrante = RC/AP**: si el ERP tiene de más casi justo el RC y el AP ($199.857 o $200.000), solo el RC ($152.857) o solo el AP ($47.000), el sistema mira la hoja Protect: si el cliente **sí lleva** ese RC/AP → ✔ CONCUERDA (nota «está bien»); si **no lo lleva** → 🔎 REVISAR («el ERP parece sumar el RC y el AP, pero en Protect no los lleva»).
