@@ -68,7 +68,8 @@
       '.pmcr-st{font-size:.85rem;margin-top:8px;min-height:1.2em}.pmcr-st.mal{color:#b3261e}.pmcr-st.bien{color:#0b6b2b}'+
       '.pmcr-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:12px}'+
       '.pmcr-t{background:#f4f7fc;border:1px solid #dbe3f1;border-radius:10px;padding:10px}.pmcr-t b{display:block;font-size:1.3rem}.pmcr-t span{font-size:.85rem;color:#556}'+
-      '.pmcr-tw{overflow:auto}.pmcr-tw table{border-collapse:collapse;width:100%;font-size:.85rem}.pmcr-tw th,.pmcr-tw td{border-bottom:1px solid #e4e9f2;padding:6px 8px;text-align:left;white-space:nowrap}.pmcr-tw th{background:#13223f;color:#fff}'+
+      '.pmcr-tw{overflow:auto}.pmcr-tw td:last-child,.pmcr-tw th:last-child{position:sticky;right:0;background:#fff;box-shadow:-6px 0 8px -6px rgba(0,0,0,.18)}.pmcr-tw th:last-child{background:#13223f}'+
+      '.pmcr-tw table{border-collapse:collapse;width:100%;font-size:.85rem}.pmcr-tw th,.pmcr-tw td{border-bottom:1px solid #e4e9f2;padding:6px 8px;text-align:left;white-space:nowrap}.pmcr-tw th{background:#13223f;color:#fff}'+
       '.pmcr-e{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.85rem;font-weight:700}.pmcr-e.p{background:#fff3c4;color:#7a5b00}.pmcr-e.a{background:#d7f5df;color:#0b6b2b}.pmcr-e.n{background:#fad4d4;color:#9b1c1c}';
     d.head.appendChild(s);
   }
@@ -329,12 +330,12 @@
       var cl = x.estado==='Pendiente'?'p':x.estado==='Aceptó renovación'?'a':'n';
       h += '<tr><td>'+esc(x.id)+'</td><td>'+esc(x.fecha)+'</td><td>'+esc(x.nombre)+'</td><td>'+esc(x.placa)+'</td><td>'+esc(x.moto)+'</td><td>'+cop(x.contado)+'</td><td>'+cop(x.financiado)+'</td><td>'+(x.plazo||'')+'</td>'+
         '<td><span class="pmcr-e '+cl+'">'+esc(TIPO?x.estado.replace(' renovación',''):x.estado)+'</span></td><td>'+esc(x.aseguradora)+'</td><td>'+(x.valorFinal?cop(x.valorFinal):'')+'</td><td>'+
-        (x.estado==='Pendiente' ? '<button class="pmcr-b v" data-a="ace" data-id="'+esc(x.id)+'">Aceptó</button> <button class="pmcr-b r" data-a="no" data-id="'+esc(x.id)+'">No aceptó</button>' : '')+'</td></tr>';
+        (TIPO ? '<button class="pmcr-b g" data-a="abrir" data-id="'+esc(x.id)+'">Abrir</button> <button class="pmcr-b" data-a="con" data-id="'+esc(x.id)+'">📝 Crear contrato</button> ' : '')+(x.estado==='Pendiente' ? '<button class="pmcr-b v" data-a="ace" data-id="'+esc(x.id)+'">Aceptó</button> <button class="pmcr-b r" data-a="no" data-id="'+esc(x.id)+'">No aceptó</button>' : '')+'</td></tr>';
     });
     h += '</tbody></table></div>'; if(!lista.length) h += '<p class="pmcr-sub">No hay cotizaciones en esta vista.</p>';
     cont.querySelector('.pmcr-cuerpo').innerHTML = h;
     Array.prototype.forEach.call(cont.querySelectorAll('button[data-a]'), function(bt){
-      bt.onclick = function(){ var x = DATOS.filter(function(y){ return y.id===bt.getAttribute('data-id'); })[0]; if(x) (bt.getAttribute('data-a')==='ace' ? formAcepto : formNoAcepto)(x); };
+      bt.onclick = function(){ var x = DATOS.filter(function(y){ return y.id===bt.getAttribute('data-id'); })[0]; if(!x) return; var a = bt.getAttribute('data-a'); if(a==='abrir'){ if(w.PMCotNueva&&w.PMCotNueva.cargar) w.PMCotNueva.cargar(x); } else if(a==='con') formContrato(x); else (a==='ace' ? formAcepto : formNoAcepto)(x); };
     });
   }
   function iniciarPanel(cont){
@@ -389,6 +390,38 @@
       llamar({action:'cotRen_estado', id:x.id, estado:'No aceptó renovación', obs:$('pn_obs').value})
         .then(function(){ cerrar('pmcr_fno'); return panelRefrescar(); })
         .catch(function(e){ $('pn_st').textContent=e.message; $('pn_st').className='pmcr-st mal'; $('pn_ok').disabled=false; });
+    };
+  }
+
+  // ---------- Crear el contrato desde una cotización guardada (módulo Cotizador) ----------
+  function formContrato(x){
+    var ob = String(x.obs||''), ref = (ob.match(/precio especial ([^·]+?)(?:\s·|$)/)||[])[1]||'', usada = /Moto USADA/.test(ob), ace = x.estado==='Aceptó renovación';
+    ventana('pmcr_fcon',
+      '<h3>Crear contrato desde la cotización</h3><p class="pmcr-sub">'+esc(x.nombre)+' · '+esc(x.placa)+' · '+esc(x.id)+' · valor de la moto '+cop(x.factura)+'</p>'+
+      '<div class="pmcr-g"><label>Opción del contrato<select id="pc_op"><option value="2">Opción 2 · hurto/pérdida total + RC + asistencias</option><option value="1">Opción 1 · solo hurto o pérdida total</option></select></label>'+
+      '<label>Forma de pago<select id="pc_for"><option value="FINANCIADO">Financiado</option><option value="CONTADO">De contado</option></select></label>'+
+      '<label id="pc_plzl">Plazo (meses)<select id="pc_plz"><option>3</option><option>6</option><option selected>12</option></select></label></div>'+
+      (x.estado==='Pendiente' ? '<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:400"><input type="checkbox" id="pc_mark" checked style="width:auto"> Marcar esta cotización como «Aceptó»</label>' : '')+
+      '<div class="pmcr-st" id="pc_st"></div><div class="pmcr-bar"><button class="pmcr-b v" id="pc_ok">Abrir en Contratos</button><button class="pmcr-b g" id="pc_x">Cancelar</button></div>');
+    if(ace){ $('pc_for').value = x.forma==='Contado'?'CONTADO':'FINANCIADO'; $('pc_op').value = (x.rc==='Sí'||x.ap==='Sí')?'2':'1'; }
+    else $('pc_for').value = (x.financiado>0)?'FINANCIADO':'CONTADO';
+    if(x.plazo) $('pc_plz').value = String(x.plazo);
+    var pl = function(){ $('pc_plzl').style.display = $('pc_for').value==='FINANCIADO' ? '' : 'none'; }; $('pc_for').onchange = pl; pl();
+    $('pc_x').onclick = function(){ cerrar('pmcr_fcon'); };
+    $('pc_ok').onclick = function(){
+      var op = $('pc_op').value==='2', forma = $('pc_for').value, plazo = Number($('pc_plz').value)||12, st = $('pc_st');
+      var seguir = function(){
+        try{ localStorage.setItem('pm_renovar', JSON.stringify({ fila:'', anterior:'', nombre:x.nombre, cedula:x.cedula, celular:x.contrato, placa:x.placa, moto:x.moto, forma:forma, plazo:plazo, rc:op, ap:op, valorMoto:x.factura, metodo:'val', ref:ref, estadoMoto:usada?'USADA':'NUEVA', ts:Date.now() })); }catch(e){ st.textContent='El navegador no dejó guardar el traspaso de datos.'; st.className='pmcr-st mal'; return; }
+        cerrar('pmcr_fcon');
+        try{ w.parent.postMessage({pmAbrir:'contratos', accion:'renovar'}, '*'); }catch(e){ w.alert('Abra el botón «Contratos» del menú: allí queda el contrato listo.'); }
+      };
+      var mk = $('pc_mark');
+      if(!(mk && mk.checked)){ seguir(); return; }
+      var O = null; try{ var rr = (w.PMCot&&w.PMCot.refs?w.PMCot.refs():[]).filter(function(r){ return r.nombre===ref; })[0]; O = w.PMCot.opcionesNueva(x.factura, plazo, {esp:(usada?null:rr||null), usada:usada}); }catch(e){}
+      var vf = O ? (op ? (forma==='CONTADO'?O.op2.contado:O.op2.total) : (forma==='CONTADO'?O.op1.contado:O.op1.total)) : (forma==='CONTADO'?x.contado:x.financiado);
+      $('pc_ok').disabled = true; st.textContent='Marcando la cotización como aceptada…'; st.className='pmcr-st';
+      llamar({action:'cotRen_estado', id:x.id, estado:'Aceptó renovación', aseguradora:'Protect Motos', forma:forma==='CONTADO'?'Contado':'Financiado', plazo:forma==='FINANCIADO'?plazo:'', rc:op?'Sí':'No', ap:op?'Sí':'No', valorFinal:vf, obs:'Pasó a contrato desde el Cotizador'})
+        .then(function(){ panelRefrescar(); seguir(); }).catch(function(e){ st.textContent=e.message+' (puede desmarcar la casilla y continuar)'; st.className='pmcr-st mal'; $('pc_ok').disabled=false; });
     };
   }
 

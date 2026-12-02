@@ -169,3 +169,8 @@ Al abrir «Registrar pago», el número de cuota se llena solo: la cuota pendien
 
 ## Cotizador: «Llenar cotización» y «Usar para renovar» son independientes
 Al recuperar un contrato, cada fila tiene dos botones que no dependen uno del otro: **⬇ Llenar cotización** pasa al cotizador los datos del cliente y de la moto (nombre, celular, cédula, placa, moto, estado y valor; el mensaje avisa qué falta, p. ej. placa, plazo o Fasecolda) sin crear ningún contrato; **Usar para renovar** solo prepara el contrato nuevo (valor de la moto, plazo, opción y forma de pago) y **Crear contrato nuevo** abre Contratos. Si ya se calculó en el cotizador (con cualquiera de los dos), el contrato usa esos valores; si no, calcula con el valor de la moto del panel.
+
+## Cotizador: las cotizaciones quedan guardadas y se convierten en contrato
+- **Se guardan solas:** al descargar el PDF, la imagen, copiar el mensaje o abrir WhatsApp, la cotización se guarda como «Pendiente» en la hoja «Cotizaciones Clientes Nuevos» (no se duplica si no cambió nada; si falta la URL del conector lo avisa). El botón «Guardar cotización» sigue ahí.
+- **Se encuentran después:** el panel «Cotizaciones guardadas · busque al cliente» busca por nombre, cédula, placa o ID. Cada fila tiene **Abrir** (vuelve a llenar el cotizador con lo cotizado: datos, valor, plazo, referencia, aseguradora) y **📝 Crear contrato** (elige opción, forma de pago y plazo, marca la cotización como «Aceptó» si se deja la casilla, y abre Contratos con el cliente, la moto y los precios).
+- No cambia el conector (usa las acciones `cotRen_guardar/listar/estado` que ya existen); las cotizaciones guardadas antes de este cambio también se pueden abrir.

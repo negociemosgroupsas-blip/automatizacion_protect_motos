@@ -93,6 +93,7 @@
   }
   function hacerDoc(tipo){
     var q = leer(); if(!validar(q,false)) return; var dd = datosDoc(q);
+    autoGuardar();
     if(tipo==='pdf'){ if(!PMCotDoc.imprimir(dd)) setSt('El navegador bloqueó la ventana. Permite las ventanas emergentes de este sistema y vuelve a pulsar.','mal'); else setSt('Se abrió la cotización: elige «Guardar como PDF» como impresora y guarda el archivo.','bien'); return; }
     setSt('Creando la imagen…');
     PMCotDoc.png(dd).then(function(blob){ var a=d.createElement('a'); a.href=URL.createObjectURL(blob); a.download='Cotizacion_'+(q.placa||q.nombre.split(' ')[0])+'.png'; d.body.appendChild(a); a.click(); a.remove(); setSt('Imagen descargada. Adjúntala en el chat de WhatsApp.','bien'); })
@@ -102,14 +103,21 @@
     var q = leer(); if(!validar(q,false)) return Promise.reject();
     if(guardada){ setSt('Esta cotización ya quedó guardada ('+guardada+').','bien'); return Promise.resolve(guardada); }
     setSt('Guardando…'); $('cn_gua').disabled = true;
-    var obs = 'Cotizado con '+q.aseguradora+(q.ref?' · precio especial '+q.ref.nombre:'')+' · Op.1 hurto/pérdida total: contado '+cop(q.op1.contado)+' / '+q.plazo+' cuotas, total '+cop(q.op1.total)+' · Op.2 (+RC +asistencias): contado '+cop(q.op2.contado)+' / '+q.plazo+' cuotas, total '+cop(q.op2.total);
+    var obs = 'Cotizado con '+q.aseguradora+(q.ref?' · precio especial '+q.ref.nombre:'')+(q.usada?' · Moto USADA':'')+' · Op.1 hurto/pérdida total: contado '+cop(q.op1.contado)+' / '+q.plazo+' cuotas, total '+cop(q.op1.total)+' · Op.2 (+RC +asistencias): contado '+cop(q.op2.contado)+' / '+q.plazo+' cuotas, total '+cop(q.op2.total);
     return llamar({action:'cotRen_guardar', tipo:'nueva', nombre:q.nombre, cedula:q.cedula, placa:q.placa, moto:q.moto, factura:q.valor, estadoMoto:q.usada?'USADA':'NUEVA',
       contado:q.op1.contado, financiado:q.op1.total, plazo:q.plazo, contrato:q.celular, obs:obs}).then(function(r){
       guardada = r.id; setSt('Cotización guardada: '+r.id+' (estado Pendiente).','bien'); $('cn_gua').disabled = false;
       if(w.PMCotRen && w.PMCotRen.panelRefrescar) w.PMCotRen.panelRefrescar(); return r.id;
     }).catch(function(e){ setSt(e.message,'mal'); $('cn_gua').disabled=false; throw e; });
   }
+  /* Guarda sola la cotización al generar el PDF, la imagen o el mensaje (si no estaba guardada), para poder encontrarla cuando el cliente acepte */
+  function autoGuardar(){
+    var q = leer(); if(guardada || !q.nombre || !q.listo) return;
+    if(!LS('pm_crm_url')){ setSt('Ojo: no se guardó el registro de la cotización porque falta la URL del conector (pestaña Conexiones).','mal'); return; }
+    guardar().catch(function(){});
+  }
   function copiar(){
+    autoGuardar();
     var t = $('cn_txt').value; function ok(){ setSt('Mensaje copiado. Pégalo en WhatsApp.','bien'); }
     if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok, function(){ $('cn_txt').select(); d.execCommand('copy'); ok(); }); } else { $('cn_txt').select(); d.execCommand('copy'); ok(); }
   }
@@ -170,5 +178,18 @@
     $('cn_plan').value = PMCotDoc.planSalud().join('\n'); $('cn_plan').addEventListener('change', function(){ PMCotDoc.guardarPlanSalud(lineasCob('cn_plan')); }); $('cn_plan').addEventListener('input', recalcular);
     cargarCob();
   }
-  w.PMCotNueva = { iniciar:iniciar, leer:leer, _mensaje:mensaje };
+    /* Vuelve a llenar el cotizador con una cotización guardada (para consultarla, reenviarla o seguir desde ahí) */
+  function cargar(x){
+    var ob = String(x.obs||''), ase = (ob.match(/^Cotizado con ([^·]+?)(?:\s·|$)/)||[])[1]||'Protect Motos', ref = (ob.match(/precio especial ([^·]+?)(?:\s·|$)/)||[])[1]||'', usada = /Moto USADA/.test(ob);
+    function pon(id,v){ var e=$(id); if(!e) return; e.value = v==null?'':String(v); e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true})); }
+    pon('cn_met','val'); pon('cn_nom',x.nombre); pon('cn_cel',x.contrato); pon('cn_ced',x.cedula); pon('cn_pla',x.placa); pon('cn_moto',x.moto);
+    pon('cn_estado',usada?'USADA':'NUEVA');
+    var okAse = ['Protect Motos','Sura'].indexOf(ase)>=0; pon('cn_ase', okAse?ase:'Otra'); if(!okAse) pon('cn_otra',ase);
+    pon('cn_ref',ref); pon('cn_valor',x.factura||''); if(x.plazo) pon('cn_plz',x.plazo);
+    if(ase!=='Protect Motos'){ pon('cn_m1c',x.contado); pon('cn_m1q',x.plazo?Math.round(x.financiado/x.plazo):0); }
+    editado = false; recalcular(); guardada = x.id;
+    setSt('Cotización '+x.id+' abierta: así la dejó el '+(x.fecha||'')+'. Puede reenviarla o crear el contrato.','bien');
+    var f=$('cn_nom'); if(f&&f.scrollIntoView) f.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  w.PMCotNueva = { iniciar:iniciar, leer:leer, cargar:cargar, _mensaje:mensaje };
 })(window);

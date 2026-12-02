@@ -1303,19 +1303,23 @@ applyForma();
       if(renov.forma==="FINANCIADO"){set("plazo",String(renov.plazo));set("plazoSel",String(renov.plazo));}
       if($("cotRef"))$("cotRef").value=renov.ref||"";
       if(window.recalcProtect)window.recalcProtect();
+      /* lo que la persona escribió a mano en el cotizador manda sobre lo que dice la hoja */
+      if(renov.nombre)set("titular",renov.nombre);if(renov.cedula)set("cedula",renov.cedula);if(renov.celular)set("celular",renov.celular);if(renov.placa)set("placa",renov.placa);
+      if(renov.moto&&!$("marca").value)set("marca",renov.moto);
       falt.unshift("el N° del contrato nuevo");
     }
     if(typeof render==="function")render();
     salir();
     var tab=document.querySelector('.tabs [data-tab="caratula"]');if(tab)tab.click();window.scrollTo(0,0);
     var ban=$("recBanner");ban.style.display="";
-    ban.innerHTML='<h3>'+(renov?'Renovación · datos tomados del contrato anterior N° '+esc(renov.anterior||R[13])+' (fila '+r.fila+')':'Contrato recuperado · fila '+r.fila+' de la hoja Protect')+'</h3><div class="hint">'+(renov?'Los valores (Protect, cuota, caja) salen del cotizador con las reglas nuevas. Escriba el N° de contrato nuevo y revise ':'Se llenó con lo que dicen las hojas. Revisa')+' en el formulario lo que <b>no se guarda en las hojas</b> y escríbelo a mano si lo necesitas en el PDF: '+falt.map(esc).join("; ")+'.'+((r.avisos&&r.avisos.length)?' <span style="color:#b23a3a">('+r.avisos.map(esc).join(" ")+')</span>':'')+'</div><div class="os-row"><button type="button" class="btn gold big" onclick="printDoc(\'cliente\')">Descargar PDF completo</button><button type="button" class="btn" data-copiar="sheetRow">Copiar fila de Protect</button>'+(conRC?'<button type="button" class="btn" data-copiar="rcRowTxt">Copiar fila de RC</button>':'')+(ap?'<button type="button" class="btn" data-copiar="apRowTxt">Copiar fila de AP</button>':'')+'<span class="ok-msg" id="recCopiada" style="display:none">¡Copiada! Pega con Ctrl+V en la columna A del archivo.</span><button type="button" class="btn" onclick="document.getElementById(\'recBanner\').style.display=\'none\'">Cerrar aviso</button></div>';
+    ban.innerHTML='<h3>'+(renov?(r.fila?'Renovación · datos tomados del contrato anterior N° '+esc(renov.anterior||R[13])+' (fila '+r.fila+')':'Contrato nuevo · datos de la cotización'):'Contrato recuperado · fila '+r.fila+' de la hoja Protect')+'</h3><div class="hint">'+(renov?'Los valores (Protect, cuota, caja) salen del cotizador con las reglas nuevas. Escriba el N° de contrato nuevo y revise ':'Se llenó con lo que dicen las hojas. Revisa')+' en el formulario lo que <b>no se guarda en las hojas</b> y escríbelo a mano si lo necesitas en el PDF: '+falt.map(esc).join("; ")+'.'+((r.avisos&&r.avisos.length)?' <span style="color:#b23a3a">('+r.avisos.map(esc).join(" ")+')</span>':'')+'</div><div class="os-row"><button type="button" class="btn gold big" onclick="printDoc(\'cliente\')">Descargar PDF completo</button><button type="button" class="btn" data-copiar="sheetRow">Copiar fila de Protect</button>'+(conRC?'<button type="button" class="btn" data-copiar="rcRowTxt">Copiar fila de RC</button>':'')+(ap?'<button type="button" class="btn" data-copiar="apRowTxt">Copiar fila de AP</button>':'')+'<span class="ok-msg" id="recCopiada" style="display:none">¡Copiada! Pega con Ctrl+V en la columna A del archivo.</span><button type="button" class="btn" onclick="document.getElementById(\'recBanner\').style.display=\'none\'">Cerrar aviso</button></div>';
   }
   /* ===== Renovación: el módulo Cotizador deja un traspaso (pm_renovar) y aquí se arma el contrato nuevo ===== */
   function renovarDesdeCot(){
     var h=null;try{h=JSON.parse(localStorage.getItem("pm_renovar")||"null");}catch(e){}
-    if(!h||!h.fila||Date.now()-(h.ts||0)>600000)return;
+    if(!h||(!h.fila&&!h.nombre)||Date.now()-(h.ts||0)>600000)return;
     try{localStorage.removeItem("pm_renovar");}catch(e){}
+    if(!h.fila){try{llenar({row:new Array(50).fill(""),rc:null,ap:null,fila:""},h);}catch(e){alert("No se pudo armar el contrato: "+e.message);}return;}
     llamar({action:"contrato_traer",fila:h.fila},function(r,err){
       if(err||!r||!r.ok){alert("No se pudo leer el contrato anterior: "+(err||(r&&r.error)||"error del conector"));return;}
       try{llenar(r,h);}catch(e){alert("No se pudo armar la renovación: "+e.message);}});
