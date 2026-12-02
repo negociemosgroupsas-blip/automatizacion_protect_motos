@@ -199,3 +199,9 @@ El Excel trae solo dos hojas, en el mismo orden del archivo del ERP: **«Protect
 
 ### Cruce ERP · guardar arreglos (conector crm-18)
 Cada cliente que no concuerda o hay que revisar tiene el botón **🛠 Arreglar**: se elige qué pasó (**Ya lo arreglé** / **Se deja así (aprobado)** / **Lo estoy gestionando**), un **motivo** de la lista (corregí Protect, corregí el ERP, diferencia aprobada, el cliente ya pagó, sin RC/AP, no estaba en Protect…), una nota opcional y quién lo registra. Se guarda en la hoja nueva **«Cruce_ERP_Ajustes»** (la crea el conector sola). Cuando se vuelve a subir el informe de otra semana, los clientes ya arreglados salen **🛠 ARREGLADO / 👍 ACEPTADO / 🕒 EN GESTIÓN** con su nota, fecha y quién; solo se revisan los que faltan. Si los valores del ERP o de Protect cambiaron después del arreglo, vuelve a salir en **🔎 REVISAR** explicando que cambió. Tarjetas nuevas «Arreglados» y «En gestión»; el Excel trae el arreglo en la columna Resultado. Se puede cambiar o **quitar el arreglo**. **Requiere publicar `Codigo_UNICO.gs` (nueva versión).**
+
+### Cruce ERP · menos avisos innecesarios
+- **Tolerancia de $1.000** en el archivo de Protect Motos: diferencias de $1, $450, etc. salen ✔ CONCUERDA (con una nota de cuánto fue).
+- Si el ERP tiene de más justo el RC, el AP o los dos, el aviso lo dice: «Parece que el ERP incluye el RC y el AP ($199.857)…».
+- **Encontrado por nombre** ya no pide revisión por sí solo: si el valor coincide queda ✔ CONCUERDA con la nota de la fila y placa de Protect; si el valor no coincide, sale NO CONCUERDA.
+- **CANCELADO/ANULADO en Protect** sigue saliendo 🔎 REVISAR, con el texto «revise si debe seguir en el ERP».

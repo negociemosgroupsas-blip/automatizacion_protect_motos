@@ -81,6 +81,7 @@
   'use strict';
   var $=function(i){return document.getElementById(i)};
   var ST={C:'CONSOLIDADO',P:'PENDIENTE POR CONSOLIDAR',V:'VALOR POR VERIFICAR'};
+  var TOL=1000;                                   // diferencias de hasta $1.000 se dan por buenas
   var RCV=152857,APV=47000;                       // lo que debe estar pagado a Seguros Mundial por RC y por AP
   var AJ={},ITEMS={P:[],M:[]},PROT=null,ENC_P='',ARCH={P:null,M:null},RES={P:null,M:null},filtroEstado={P:'',M:''},filtroHall={P:'',M:''};
   function LS(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
@@ -169,10 +170,10 @@
       r.estado=ST.P;r.obs.push('No aparece en la hoja Protect (ni por placa'+(f.placa?' '+f.placa:'')+' ni por nombre).');if(mejor){r.revisar=true;r.obs.push('Hay un cliente parecido: '+mejor.p.cliente+' (placa '+(mejor.p.placa||'—')+', fila '+mejor.p.fila+' de Protect). Revise el nombre o la placa.')}
       return false}
     r.p=p;r.prow=p.fila;
-    if(b.porNombre){r.revisar=true;r.obs.push('Se encontró por nombre (el archivo no trae placa o no coincide): Protect fila '+p.fila+', placa '+(p.placa||'—')+'.')}
+    if(b.porNombre){r.nombreNota='Encontrado por nombre (el ERP no trae placa o no coincide): Protect fila '+p.fila+', placa '+(p.placa||'—')+'.';r.obs.push(r.nombreNota)}
     else if(f.cliente&&p.cliente&&similitud(f.cliente,p.cliente).s<0.5){r.revisar=true;r.obs.push('El nombre no coincide: archivo «'+f.cliente+'» y Protect «'+p.cliente+'». Revise que sea la misma persona.')}
     if(b.n>1){r.obs.push('Esta placa o nombre tiene '+b.n+' contratos en Protect; se tomó el de fecha más cercana ('+(p.fechaFirmaISO||'sin fecha')+', fila '+p.fila+').')}
-    if(esAnulado(p)){r.revisar=true;r.obs.push('En Protect este cliente figura como '+(p.estado||'ANULADO')+'.')}
+    if(esAnulado(p)){r.revisar=true;r.obs.push('En Protect este cliente figura como '+(p.estado||'ANULADO')+': revise si debe seguir en el ERP.')}
     return true}
 
   /* Archivo de Protect Motos: el valor debe ser lo que se debe a Protect Motos SOLAMENTE = columna P − RC − AP */
@@ -188,7 +189,7 @@
       r.archivo='Pactado '+cop(f.pactado);
       if(f.pactado==null){r.estado=ST.V;r.obs.push('El valor «Pactado» del archivo está vacío.');r.revisar=true}
       else{r.dif=Math.round(f.pactado)-Math.round(v.soloProtect);
-        if(r.dif===0)r.estado=ST.C;
+        if(Math.abs(r.dif)<=TOL)r.estado=ST.C;
         else{r.estado=ST.V;r.obs.push('El archivo tiene '+cop(f.pactado)+' y a Protect Motos le corresponde '+cop(v.soloProtect)+' (columna P − RC − AP): diferencia de '+cop(Math.abs(r.dif))+' ('+(r.dif>0?'el archivo tiene más':'el archivo tiene menos')+').');
           if(Math.round(f.pactado)===Math.round(p.valorP)&&(v.vrc||v.vap)){r.revisar=true;r.obs.push('Ojo: el archivo coincide con la columna P completa, o sea que incluye el RC/AP que va para Seguros Mundial.')}}}
       if(f.falta>0)r.obs.push('El cliente todavía no ha pagado todo: ya pagó '+cop(f.ya)+' y falta '+cop(f.falta)+'.');
@@ -333,7 +334,7 @@
     if(e===ST.P)return {t:'⏳ Falta: no está en la hoja Protect',s:'eNaranja',k:2};
     if(e==='FALTA')return {t:'⏳ Falta: no está en el archivo',s:'eNaranja',k:2};
     var d=r.dif;if(tp==='P'&&d!==null&&d!==undefined&&r.archivoVal!=null)return {t:'⚠ No concuerda: archivo '+cop(r.archivoVal)+' · debe ser '+cop(r.esperadoVal)+' ('+(d>0?'+':'−')+cop(Math.abs(d))+')',s:'eRojo',k:3};
-    var o=(r.obs||[]).filter(function(x){return !/^(Se encontró por nombre|El nombre no coincide|Esta placa o nombre|En Protect este cliente figura|En Protect no está marcado)/.test(x)});
+    var o=(r.obs||[]).filter(function(x){return !/^(Se encontró por nombre|Encontrado por nombre|El nombre no coincide|Esta placa o nombre|En Protect este cliente figura|En Protect no está marcado)/.test(x)});
     return {t:'⚠ No concuerda: '+(o[0]||'revise los valores'),s:'eRojo',k:3}}
   function hojaClientes(){
     var G={},orden=[];
@@ -351,12 +352,16 @@
     if(r.dup)return {t:'🔎 REVISAR',s:'eNaranja',m:'Repetido en el archivo del ERP'};
     if(r.estado==='FALTA')return {t:'🔎 REVISAR',s:'eNaranja',m:'Está en Protect pero no aparece en el ERP'};
     if(r.estado===ST.P)return {t:'🔎 REVISAR',s:'eNaranja',m:'No está en la hoja Protect'+((r.obs||[]).some(function(o){return /parecido/.test(o)})?' (hay un cliente parecido)':'')};
-    var o=(r.obs||[]).filter(function(x){return !/^(Se encontró por nombre|El nombre no coincide|Esta placa o nombre|En Protect este cliente figura)/.test(x)});
+    var o=(r.obs||[]).filter(function(x){return !/^(Se encontró por nombre|Encontrado por nombre|El nombre no coincide|Esta placa o nombre|En Protect este cliente figura)/.test(x)});
     if(r.estado===ST.V){
-      if(tp==='P'&&r.dif!==null&&r.dif!==undefined)return {t:'⚠ NO CONCUERDA',s:'eRojo',m:'En el ERP '+(r.dif>0?'tiene $'+cop(Math.abs(r.dif)).replace('$','')+' de más':'faltan $'+cop(Math.abs(r.dif)).replace('$',''))};
+      if(tp==='P'&&r.dif!==null&&r.dif!==undefined){
+        var gr=Math.abs(r.dif),pista='';
+        if(r.dif>0){[[RCV+APV,'el RC y el AP'],[RCV,'el RC'],[APV,'el AP']].some(function(c){if(Math.abs(r.dif-c[0])<=TOL){pista=' Parece que el ERP incluye '+c[1]+' ('+cop(c[0])+') en el valor de Protect Motos.';return true}})}
+        return {t:'⚠ NO CONCUERDA',s:'eRojo',m:(r.dif>0?'En el ERP hay '+cop(gr)+' de más.':'En el ERP faltan '+cop(gr)+'.')+pista}}
       return {t:'⚠ NO CONCUERDA',s:'eRojo',m:(o[0]||'Revise los valores')}}
     if(r.revisar)return {t:'🔎 REVISAR',s:'eNaranja',m:(r.obs||[])[0]||'Revise a mano'};
-    return {t:'✔ CONCUERDA',s:'eVerde',m:''}}
+    var nota=[];if(tp==='P'&&r.dif&&Math.abs(r.dif)<=TOL)nota.push('Diferencia de '+cop(Math.abs(r.dif))+' (se da por buena: tolerancia de '+cop(TOL)+').');if(r.nombreNota)nota.push(r.nombreNota);
+    return {t:'✔ CONCUERDA',s:'eVerde',m:nota.join(' ')}}
   function hojaSimple(tp){
     var R=RES[tp],lista=R.slice(),enc=['Cliente','Cédula','Valor en Protect','Valor en ERP','¿Consolidado en Protect?','Resultado','Qué revisar'],filas=[enc.map(function(t){return {v:t,s:'enc'}})];
     lista.forEach(function(r){var x=resultado(r,tp),vp=r.esperadoVal,ve=r.archivoVal,ced=r.p&&r.p.cedula?String(r.p.cedula):'';
