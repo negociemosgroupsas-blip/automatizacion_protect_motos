@@ -43,6 +43,19 @@
     details.sec{break-inside:auto} details.sec[open]>*{display:block} th,td{padding:4px 6px;font-size:.85rem} *{-webkit-print-color-adjust:exact;print-color-adjust:exact} thead{display:table-header-group} tr{page-break-inside:avoid}
     .panel,.t{box-shadow:none}
   }
+  /* Tabla del cruce: franja de color por fila, nombres en una línea, valores alineados */
+  .tabA{border-collapse:separate;border-spacing:0;font-size:.9rem;table-layout:auto}
+  .tabA .tag{padding:3px 9px;font-size:.8rem}
+  .tabA th{background:#13223f!important;color:#fff!important;font-size:.74rem;letter-spacing:.3px;padding:10px 9px;white-space:normal;vertical-align:middle}
+  .tabA th:first-child{border-top-left-radius:10px} .tabA th:last-child{border-top-right-radius:10px}
+  .tabA td{padding:8px 9px;border-bottom:1px solid #eef0f4;vertical-align:middle;white-space:nowrap}
+  .tabA td:first-child{white-space:normal;min-width:190px;max-width:280px}
+  .tabA td:first-child{border-left:6px solid var(--c,#9aa5b8)}
+  .tabA td:nth-child(3){min-width:0}
+  .tabA td.obs{white-space:normal;min-width:230px;font-size:.88rem;color:#374151}
+  .tabA tbody tr:nth-child(even) td{background:#fafbfd}
+  .tabA td.num{font-variant-numeric:tabular-nums} .tabA td.vero{font-weight:800}
+  .tabA .sub2{font-size:.8rem;color:#6b7280;font-weight:400}
   .drop.ok{border-color:#1f9d55;background:#f1fbf5}
   .pz{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px} .pz>div{border:1px solid var(--borde);border-radius:12px;padding:10px 14px;font-size:.92rem;color:var(--suave)} .pz>div.ok{border-color:#1f9d55;background:#f1fbf5;color:#166534}
   .bloque{margin-bottom:26px} .bloque>h2.tit{font-size:1.25rem;color:var(--azul);margin:0 0 10px;padding:8px 14px;border-radius:10px;background:#eaf1fb;border-left:8px solid var(--azul2)}
@@ -281,8 +294,8 @@
     h+='<div class="tiles">'+T('','#13223f',['Clientes del archivo',items.length,'todos'])+T('C','#1f9d55',['Concuerda',n('C'),'está bien'])+T('N','#dc2626',['No concuerda',n('N'),'el valor es distinto o falta pagar'])+T('R','#d97706',['Revisar',n('R'),'no está en Protect o hay que mirar'])+T('A','#1f4e79',['Arreglados',n('A'),'ya corregidos o aceptados'])+T('G','#b45309',['En gestión',n('G'),'los está gestionando'])+'</div></section>';ITEMS[tipo]=items;
     var b=norm($('busca').value),L=items.filter(function(i){var r=i.r;
       return (!filtroEstado[tipo]||i.k===filtroEstado[tipo])&&(!$('soloRev').checked||(i.k!=='C'&&i.k!=='A'))&&(!b||norm(r.cliente+' '+r.placa+' '+(r.p&&r.p.cedula||'')+' '+i.x.m).indexOf(b)>=0)});
-    h+='<section class="panel"><div class="scroll">'+(L.length?'<table><thead><tr><th>Cliente</th><th>Cédula</th><th>Fecha del ERP</th><th class="num">Valor en Protect</th><th class="num">Valor en ERP</th><th>¿Consolidado en Protect?</th><th>Resultado</th><th>Qué revisar</th><th class="nop">Acción</th></tr></thead><tbody>'+L.map(function(i){var r=i.r,x=i.x,si=!!(r.p||r.cons),cl=i.k==='C'?'sc':i.k==='N'?'sv':i.k==='A'?'sa':'sp',ix=items.indexOf(i);
-      return '<tr><td><b>'+esc(r.cliente)+'</b><div style="font-size:.85rem;color:#6b7280">'+esc(r.asesor||'')+(r.placa?' · '+esc(r.placa):'')+'</div></td><td>'+esc(r.p&&r.p.cedula||'')+'</td><td style="white-space:nowrap">'+esc(fFecha(r.fecha))+'</td><td class="num">'+dinero(r.esperadoVal)+'</td><td class="num">'+dinero(r.archivoVal)+'</td><td><span class="tag '+(si?'sc':'sv')+'">'+(si?'SÍ':'NO')+'</span></td><td><span class="tag '+cl+'">'+esc(x.t)+'</span></td><td class="obs">'+esc(x.m)+'</td><td class="nop">'+(i.k==='C'?'':'<button class="btn g" type="button" data-aj="'+ix+'" data-t="'+tipo+'">'+(i.k==='A'||i.k==='G'?'✏ Cambiar':'🛠 Arreglar')+'</button>')+'</td></tr>'}).join('')+'</tbody></table>':'<div class="vacio">Ningún cliente coincide con el filtro.</div>')+'</div></section></div>';
+    h+='<section class="panel"><div class="scroll">'+(L.length?'<table class="tabA"><thead><tr><th>Cliente</th><th>Cédula</th><th>Fecha del ERP</th><th class="num">Valor en Protect</th><th class="num">Valor en ERP</th><th>¿Consolidado en Protect?</th><th>Resultado</th><th>Qué revisar</th><th class="nop">Acción</th></tr></thead><tbody>'+L.map(function(i){var r=i.r,x=i.x,si=!!(r.p||r.cons),cl=i.k==='C'?'sc':i.k==='N'?'sv':i.k==='A'?'sa':'sp',ix=items.indexOf(i);
+      return '<tr style="--c:'+({C:'#1f9d55',N:'#dc2626',R:'#d97706',A:'#1f4e79',G:'#b45309'}[i.k]||'#9aa5b8')+'"><td><b>'+esc(r.cliente)+'</b><div class="sub2">'+esc(r.asesor||'')+(r.placa?' · '+esc(r.placa):'')+'</div></td><td>'+esc(r.p&&r.p.cedula||'')+'</td><td style="white-space:nowrap">'+esc(fFecha(r.fecha))+'</td><td class="num">'+dinero(r.esperadoVal)+'</td><td class="num vero">'+dinero(r.archivoVal)+'</td><td><span class="tag '+(si?'sc':'sv')+'">'+(si?'SÍ':'NO')+'</span></td><td><span class="tag '+cl+'">'+esc(x.t)+'</span></td><td class="obs">'+esc(x.m)+'</td><td class="nop">'+(i.k==='C'?'':'<button class="btn g" type="button" data-aj="'+ix+'" data-t="'+tipo+'">'+(i.k==='A'||i.k==='G'?'✏ Cambiar':'🛠 Arreglar')+'</button>')+'</td></tr>'}).join('')+'</tbody></table>':'<div class="vacio">Ningún cliente coincide con el filtro.</div>')+'</div></section></div>';
     return h}
   function pintar(){
     $('resultado').style.display=(RES.P||RES.M)?'block':'none';
