@@ -320,7 +320,7 @@
     var G={},orden=[];
     function clave(r){return r.prow?'p'+r.prow:'n'+(r.negocio||norm(r.cliente))}
     ['P','M'].forEach(function(tp){if(!RES[tp])return;RES[tp].filter(function(r){return !r.dup}).concat(RES[tp].falta||[]).forEach(function(r){var k=clave(r);if(!G[k]){G[k]={P:null,M:null,r:r};orden.push(k)}if(!G[k][tp])G[k][tp]=r})});
-    var L=orden.map(function(k){var g=G[k],eP=corto(g.P,'P'),eM=corto(g.M,'M'),peor=Math.max(eP.k,eM.k),base=g.P||g.M,
+    var L=orden.map(function(k){var g=G[k],eP=corto(g.P,'P'),eM=corto(g.M,'M');if(!g.M&&g.P&&g.P.p){var vv=valoresDe(g.P.p);if(!vv.rcSi&&!vv.apSi)eM={t:'— no lleva RC ni AP',s:'centro',k:0}}var peor=Math.max(eP.k,eM.k),base=g.P||g.M,
       sit=peor>=3?{t:'⚠ EL VALOR NO CONCUERDA',s:'eRojo',o:0}:peor===2?{t:'⏳ FALTA',s:'eNaranja',o:1}:{t:'✔ CONSOLIDADO',s:'eVerde',o:2};
       return {o:sit.o,nom:norm(base.cliente),f:[{v:sit.t,s:sit.s},{v:base.cliente||'',s:'etq'},{v:base.placa||'',s:'centro'},base.asesor||'',{v:eP.t,s:eP.s},{v:eM.t,s:eM.s},{v:'',s:'gestion'}]}});
     L.sort(function(a,b){return a.o-b.o||(a.nom<b.nom?-1:1)});
