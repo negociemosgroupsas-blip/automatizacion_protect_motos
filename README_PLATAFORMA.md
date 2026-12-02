@@ -180,3 +180,6 @@ Al recuperar un contrato, cada fila tiene dos botones que no dependen uno del ot
 
 ## Cruce semanal ERP · Excel igual a la pantalla
 El botón «⬇ Descargar informe (Excel)» ahora entrega un Excel con colores, como se ve en pantalla: una hoja por archivo (Protect Motos / Seguros Mundial) con resumen y las 4 secciones (verde consolidados, naranja pendientes, rojo valores por verificar, morado en Protect pero no en el archivo), con las mismas columnas de la pantalla (# · Negocio · Cliente · En el archivo · Lo que debe ser · Diferencia · Fila Protect · Estado · Observaciones). Además trae la hoja **«Para gestionar»** (primera): con filtros y dos columnas amarillas vacías, «Gestión / responsable» y «Resultado de la gestión», para ir anotando. Generador propio: `assets/xlsx_estilos.js` (sin internet).
+
+### Cruce ERP · Excel simplificado
+El Excel ahora es **una sola hoja «Cliente por cliente»** con 7 columnas: Situación (✔ CONSOLIDADO / ⏳ FALTA / ⚠ EL VALOR NO CONCUERDA), Cliente, Placa, Asesor, Protect Motos (estado en una frase), Seguros Mundial RC y AP (estado en una frase) y Anotaciones (vacía para gestionar). Con filtros y primero lo que hay que resolver. El detalle completo sigue en la pantalla.

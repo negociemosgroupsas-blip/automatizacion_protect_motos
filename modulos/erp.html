@@ -307,27 +307,28 @@
     return {nombre:tp==='P'?'Protect Motos':'Seguros Mundial',anchos:C.an,filas:filas,uniones:un,zoom:90}}
   /* Hoja «Cliente por cliente»: una fila por cliente con su situación en Protect Motos y en Seguros Mundial */
   function estCorto(r){if(!r)return {t:'— no aplica',s:'centro',k:0};var e=r.estado;return e===ST.C?{t:'✔ CONSOLIDADO',s:'eVerde',k:1}:e===ST.P?{t:'⏳ FALTA: no está en la hoja Protect',s:'eNaranja',k:2}:e==='FALTA'?{t:'⏳ FALTA: no está en el archivo',s:'eNaranja',k:2}:{t:'⚠ EL VALOR NO CONCUERDA',s:'eRojo',k:3}}
+  function corto(r,tp){
+    if(!r)return {t:'— no vino en el archivo',s:'centro',k:0};
+    var e=r.estado;if(e===ST.C)return {t:'✔ Consolidado',s:'eVerde',k:1};
+    if(e===ST.P)return {t:'⏳ Falta: no está en la hoja Protect',s:'eNaranja',k:2};
+    if(e==='FALTA')return {t:'⏳ Falta: no está en el archivo',s:'eNaranja',k:2};
+    var d=r.dif;if(tp==='P'&&d!==null&&d!==undefined&&r.archivoVal!=null)return {t:'⚠ No concuerda: archivo '+cop(r.archivoVal)+' · debe ser '+cop(r.esperadoVal)+' ('+(d>0?'+':'−')+cop(Math.abs(d))+')',s:'eRojo',k:3};
+    var o=(r.obs||[]).filter(function(x){return !/^(Se encontró por nombre|El nombre no coincide|Esta placa o nombre|En Protect este cliente figura|En Protect no está marcado)/.test(x)});
+    return {t:'⚠ No concuerda: '+(o[0]||'revise los valores'),s:'eRojo',k:3}}
   function hojaClientes(){
     var G={},orden=[];
     function clave(r){return r.prow?'p'+r.prow:'n'+(r.negocio||norm(r.cliente))}
-    ['P','M'].forEach(function(tp){if(!RES[tp])return;RES[tp].filter(function(r){return !r.dup}).concat(RES[tp].falta||[]).forEach(function(r){var k=clave(r);if(!G[k]){G[k]={k:k,P:null,M:null,r:r};orden.push(k)}var g=G[k];if(!g[tp])g[tp]=r;else if(tp==='M'){g.Mx=(g.Mx||[]);g.Mx.push(r)}})});
-    var filas=[],L=orden.map(function(k){var g=G[k],eP=g.P?estCorto(g.P):null,eM=g.M?estCorto(g.M):null,peor=Math.max(eP?eP.k:0,eM?eM.k:0),sit=peor>=3?{t:'⚠ EL VALOR NO CONCUERDA',s:'eRojo',o:0}:peor===2?{t:'⏳ FALTA',s:'eNaranja',o:1}:{t:'✔ CONSOLIDADO',s:'eVerde',o:2},base=g.P||g.M;
-      var det=[];if(g.P&&g.P.estado!==ST.C)det.push('PROTECT MOTOS: '+(g.P.obs||[]).join(' '));if(g.M&&g.M.estado!==ST.C)det.push('SEGUROS MUNDIAL: '+(g.M.obs||[]).join(' '));if(!det.length)det.push('Todo coincide.');
-      var dP=g.P&&g.P.dif!==null&&g.P.dif!==undefined?g.P.dif:'—',dM=g.M&&g.M.dif!==null&&g.M.dif!==undefined?g.M.dif:'—';
-      var revisar=(g.P&&g.P.revisar)||(g.M&&g.M.revisar);
-      return {o:sit.o,nom:norm(base.cliente),f:[{v:sit.t,s:sit.s},{v:base.cliente||'',s:'etq'},{v:base.placa||'',s:'centro'},base.asesor||'',{v:base.fecha||'',s:'centro'},{v:base.prow||'—',s:'centro'},
-        {v:eP?eP.t:'— no vino en el archivo',s:eP?eP.s:'centro'},{v:g.P&&g.P.archivoVal!=null?g.P.archivoVal:'—',s:g.P&&g.P.archivoVal!=null?'dinero':'centro'},{v:g.P&&g.P.esperadoVal!=null?g.P.esperadoVal:'—',s:g.P&&g.P.esperadoVal!=null?'dinero':'centro'},{v:dP,s:dP==='—'?'centro':'dinero'},
-        {v:eM?eM.t:'— no vino en el archivo',s:eM?eM.s:'centro'},{v:g.M&&g.M.archivoVal!=null?g.M.archivoVal:'—',s:g.M&&g.M.archivoVal!=null?'dinero':'centro'},{v:g.M&&g.M.esperadoVal!=null?g.M.esperadoVal:'—',s:g.M&&g.M.esperadoVal!=null?'dinero':'centro'},{v:dM,s:dM==='—'?'centro':'dinero'},
-        g.M?('RC: '+txtRC(g.M).replace(/^$/,'—')+'\nAP: '+txtAP(g.M).replace(/^$/,'—')):'—',det.join('\n')+(revisar?'\n🔎 Revisar a mano.':''),{v:'',s:'gestion'},{v:'',s:'gestion'}]}});
+    ['P','M'].forEach(function(tp){if(!RES[tp])return;RES[tp].filter(function(r){return !r.dup}).concat(RES[tp].falta||[]).forEach(function(r){var k=clave(r);if(!G[k]){G[k]={P:null,M:null,r:r};orden.push(k)}if(!G[k][tp])G[k][tp]=r})});
+    var L=orden.map(function(k){var g=G[k],eP=corto(g.P,'P'),eM=corto(g.M,'M'),peor=Math.max(eP.k,eM.k),base=g.P||g.M,
+      sit=peor>=3?{t:'⚠ EL VALOR NO CONCUERDA',s:'eRojo',o:0}:peor===2?{t:'⏳ FALTA',s:'eNaranja',o:1}:{t:'✔ CONSOLIDADO',s:'eVerde',o:2};
+      return {o:sit.o,nom:norm(base.cliente),f:[{v:sit.t,s:sit.s},{v:base.cliente||'',s:'etq'},{v:base.placa||'',s:'centro'},base.asesor||'',{v:eP.t,s:eP.s},{v:eM.t,s:eM.s},{v:'',s:'gestion'}]}});
     L.sort(function(a,b){return a.o-b.o||(a.nom<b.nom?-1:1)});
-    var enc=['Situación del cliente','Cliente','Placa','Asesor','Fecha','Fila Protect','PROTECT MOTOS · estado','Lo que dice el archivo','Lo que debe ser','Diferencia','SEGUROS MUNDIAL · estado','Pagado en el archivo (RC+AP)','Debe estar pagado (RC+AP)','Diferencia','¿Lleva RC / AP? (archivo vs Protect)','Qué pasa y qué hay que revisar','Gestión / responsable','Resultado de la gestión'],an=[26,34,10,20,12,9,30,16,22,15,30,16,16,15,28,80,24,30];
-    filas.push(enc.map(function(t){return {v:t,s:'enc'}}));filas[0].alto=34;
+    var enc=['Situación','Cliente','Placa','Asesor','Protect Motos','Seguros Mundial (RC y AP)','Anotaciones'],filas=[enc.map(function(t){return {v:t,s:'enc'}})];
     L.forEach(function(x){filas.push(x.f)});
-    return {nombre:'Cliente por cliente',anchos:an,filas:filas,congelar:1,filtro:'A1:'+XLSXE.col(enc.length-1)+filas.length,zoom:90}}
+    return {nombre:'Cliente por cliente',anchos:[26,34,10,20,44,48,30],filas:filas,congelar:1,filtro:'A1:G'+filas.length,zoom:100}}
   $('bXlsx').addEventListener('click',function(){
     var hoy=new Date(),f=hoy.getFullYear()+'-'+('0'+(hoy.getMonth()+1)).slice(-2)+'-'+('0'+hoy.getDate()).slice(-2),hs=[];
     if(RES.P||RES.M)hs.push(hojaClientes());
-    ['P','M'].forEach(function(tp){if(RES[tp])hs.push(hojaTipo(tp))});
     if(!hs.length){alert('Primero suba los archivos para hacer el cruce.');return}
     var a=document.createElement('a');a.href=URL.createObjectURL(XLSXE.libro(hs));a.download='Cruce_ERP_Plata_de_terceros_'+f+'.xlsx';document.body.appendChild(a);a.click();a.remove()});
   $('bImp').addEventListener('click',function(){window.print()});
