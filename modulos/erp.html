@@ -65,9 +65,14 @@
   .scrollTop::-webkit-scrollbar-thumb,.scroll::-webkit-scrollbar-thumb{background:#1f4e79;border-radius:8px;border:3px solid #e3e8f2}
   .scroll{scrollbar-color:#1f4e79 #e3e8f2}.scrollTop{scrollbar-color:#1f4e79 #e3e8f2}
   .scrollTop .ayuda{display:none}
-  .deslizar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:6;background:#13223f;color:#fff;border-radius:10px;padding:8px 12px;margin-bottom:8px;font-weight:700;font-size:.9rem}
-  .deslizar input{flex:1;height:26px;accent-color:#d6a417;cursor:pointer}
-  .deslizar .dz{background:#d6a417;color:#13223f;border:0;border-radius:8px;font-size:1rem;font-weight:900;padding:6px 14px;cursor:pointer}
+  .deslizar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:6;background:#fff;border:1px solid #dde2ea;border-radius:999px;padding:5px 8px;margin-bottom:8px;box-shadow:0 2px 8px rgba(19,34,63,.08);color:#6b7280;font-size:.78rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+  .deslizar span{white-space:nowrap;padding-left:8px}
+  .deslizar .dz{width:30px;height:30px;border-radius:50%;border:1px solid #cfd6e2;background:#f4f6fa;color:#13223f;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none;transition:.15s}
+  .deslizar .dz:hover{background:#13223f;color:#fff;border-color:#13223f}
+  .deslizar .dz svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+  .deslizar input{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;background:#e3e8f2;outline:none;cursor:pointer;margin:0}
+  .deslizar input::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:14px;border-radius:99px;background:#13223f;border:2px solid #fff;box-shadow:0 0 0 1px #13223f}
+  .deslizar input::-moz-range-thumb{width:40px;height:10px;border-radius:99px;background:#13223f;border:2px solid #fff}
   .tabA .bact{padding:5px 10px;font-size:.78rem;white-space:nowrap}
   .tabA .sub2{font-size:.8rem;color:#6b7280;font-weight:400}
   .drop.ok{border-color:#1f9d55;background:#f1fbf5}
@@ -322,7 +327,7 @@
 function barras(){
   BARRAS=[];Array.prototype.forEach.call(document.querySelectorAll('#bloques .scroll'),function(sc){var t=sc.querySelector('table');if(!t)return;
     var top=document.createElement('div');top.className='deslizar nop';
-    top.innerHTML='<button type="button" class="dz">&lt; Izquierda</button><span>Mover la tabla de lado</span><input type="range" min="0" max="100" value="0" step="1"><button type="button" class="dz">Derecha &gt;</button>';
+    top.innerHTML='<button type="button" class="dz" title="Izquierda" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>Desplazar</span><input type="range" min="0" max="100" value="0" step="1"><button type="button" class="dz" title="Derecha" aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>';
     sc.parentNode.insertBefore(top,sc);
     var r=top.querySelector('input'),bs=top.querySelectorAll('button'),ev=false;
     function ajusta(){var m=sc.scrollWidth-sc.clientWidth;top.style.display=m>2?'flex':'none';r.max=Math.max(m,1)}
