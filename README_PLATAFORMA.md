@@ -212,3 +212,4 @@ Cada cliente que no concuerda o hay que revisar tiene el botón **🛠 Arreglar*
 - **CANCELADO** en Protect ya no avisa; solo **ANULADO** sale 🔎 REVISAR.
 - Tolerancia del cruce ERP subida a **$3.000** (constante `TOL` en `modulos/erp.html`).
 - **Cruce ERP · sobrante = RC/AP**: si el ERP tiene de más casi justo el RC y el AP ($199.857 o $200.000), solo el RC ($152.857) o solo el AP ($47.000), el sistema mira la hoja Protect: si el cliente **sí lleva** ese RC/AP → ✔ CONCUERDA (nota «está bien»); si **no lo lleva** → 🔎 REVISAR («el ERP parece sumar el RC y el AP, pero en Protect no los lleva»).
+- **Cruce ERP · tolerancia solo de más**: si el cliente pagó de menos se avisa siempre (aunque sea $1); la tolerancia de $3.000 es solo para lo que el ERP tiene de más. Además, la pantalla y el Excel traen la columna **«Fecha del ERP»** (la fecha del negocio que trae el archivo del cliente).
