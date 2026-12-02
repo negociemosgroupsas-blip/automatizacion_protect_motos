@@ -81,7 +81,7 @@
   <div id="resultado" style="display:none">
     <section class="panel" id="pResumen">
       <div class="fil nop" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">2. Resultado del cruce</h2><div class="fil"><button class="btn v" id="bXlsx" type="button">⬇ Descargar informe (Excel)</button><button class="btn g" id="bImp" type="button">🖨️ Imprimir</button></div></div>
-      <div class="fil nop"><label>Buscar en el informe<input type="search" id="busca" placeholder="cliente, cédula o placa"></label><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="soloRev"> Solo los que no concuerdan o hay que revisar</label></div>
+      <div class="fil nop"><label>Buscar en el informe<input type="search" id="busca" placeholder="cliente, cédula o placa"></label><label>Mes<select id="fMes" style="padding:8px 10px;border:1px solid var(--borde);border-radius:8px;font-family:inherit"><option value="">Todos</option></select></label><label>Año<select id="fAnio" style="padding:8px 10px;border:1px solid var(--borde);border-radius:8px;font-family:inherit"><option value="">Todos</option></select></label><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="soloRev"> Solo los que no concuerdan o hay que revisar</label></div>
     </section>
     <div id="bloques"></div>
   </div>
@@ -96,7 +96,7 @@
   var ST={C:'CONSOLIDADO',P:'PENDIENTE POR CONSOLIDAR',V:'VALOR POR VERIFICAR'};
   var TOL=3000;                                   // diferencias de hasta $3.000 se dan por buenas
   var RCV=152857,APV=47000;                       // lo que debe estar pagado a Seguros Mundial por RC y por AP
-  var AJ={},ITEMS={P:[],M:[]},PROT=null,ENC_P='',ARCH={P:null,M:null},RES={P:null,M:null},filtroEstado={P:'',M:''},filtroHall={P:'',M:''};
+  var AJ={},ITEMS={P:[],M:[]},fMes='',fAnio='',PROT=null,ENC_P='',ARCH={P:null,M:null},RES={P:null,M:null},filtroEstado={P:'',M:''},filtroHall={P:'',M:''};
   function LS(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function cop(n){if(n===null||n===undefined||n==='')return '—';var v=Math.round(Number(n)),s=Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (v<0?'-':'')+'$'+s}
@@ -287,22 +287,29 @@
   function dinero(v){return v===null||v===undefined?'—':cop(v)}
   function bloque(tipo){
     var A=ARCH[tipo],R=RES[tipo];if(!A||!R)return '';
-    var items=R.map(function(r){var x=resultado(r,tipo);return {r:r,x:x,k:codigo(x)}}),n=function(k){return items.filter(function(i){return i.k===k}).length};
+    var items=R.filter(pasaFecha).map(function(r){var x=resultado(r,tipo);return {r:r,x:x,k:codigo(x)}}),n=function(k){return items.filter(function(i){return i.k===k}).length};
     var T=function(e,c,l){return '<div class="t" data-t="'+tipo+'" data-e="'+e+'" style="--c:'+c+'"><span>'+l[0]+'</span><b>'+l[1]+'</b><small>'+l[2]+'</small></div>'};
     var regla=tipo==='P'?'<b>Qué compara:</b> el «Pactado» del ERP contra lo que le corresponde a Protect Motos en la hoja Protect (columna P − RC − AP, cuando el contrato los lleva).':'<b>Qué compara:</b> el RC ('+cop(RCV)+') y el AP ('+cop(APV)+') que debe llevar cada contrato en Protect contra lo que el ERP muestra <b>pagado</b>. Si el RC o el AP está en un solo lado, no se avisa.';
     var h='<div class="bloque"><h2 class="tit">'+(tipo==='P'?'Archivo de Protect Motos':'Archivo de Seguros Mundial · RC y AP')+'</h2><section class="panel"><p class="estado" style="margin:0 0 8px">Archivo: <b>'+esc(A.nombre)+'</b></p><div class="regla">'+regla+' Los que el ERP ya marca como <b>CONSOLIDADO</b> quedan bien sin más revisión.</div>';
     h+='<div class="tiles">'+T('','#13223f',['Clientes del archivo',items.length,'todos'])+T('C','#1f9d55',['Concuerda',n('C'),'está bien'])+T('N','#dc2626',['No concuerda',n('N'),'el valor es distinto o falta pagar'])+T('R','#d97706',['Revisar',n('R'),'no está en Protect o hay que mirar'])+T('A','#1f4e79',['Resueltos',n('A'),'ya gestionados o aceptados'])+T('G','#b45309',['En gestión',n('G'),'los está gestionando'])+'</div></section>';ITEMS[tipo]=items;
     var b=norm($('busca').value),L=items.filter(function(i){var r=i.r;
       return (!filtroEstado[tipo]||i.k===filtroEstado[tipo])&&(!$('soloRev').checked||(i.k!=='C'&&i.k!=='A'))&&(!b||norm(r.cliente+' '+r.placa+' '+(r.p&&r.p.cedula||'')+' '+i.x.m).indexOf(b)>=0)});
-    h+='<section class="panel"><div class="scroll">'+(L.length?'<table class="tabA"><thead><tr><th>Cliente</th><th>Cédula</th><th>Fecha del ERP</th><th class="num">Valor en Protect</th><th class="num">Valor en ERP</th><th>¿Consolidado en Protect?</th><th>Resultado</th><th>Qué revisar</th><th class="nop">Acción</th></tr></thead><tbody>'+L.map(function(i){var r=i.r,x=i.x,si=!!(r.p||r.cons),cl=i.k==='C'?'sc':i.k==='N'?'sv':i.k==='A'?'sa':'sp',ix=items.indexOf(i);
-      return '<tr style="--c:'+({C:'#1f9d55',N:'#dc2626',R:'#d97706',A:'#1f4e79',G:'#b45309'}[i.k]||'#9aa5b8')+'"><td><b>'+esc(r.cliente)+'</b><div class="sub2">'+esc(r.asesor||'')+(r.placa?' · '+esc(r.placa):'')+'</div></td><td>'+esc(r.p&&r.p.cedula||'')+'</td><td style="white-space:nowrap">'+esc(fFecha(r.fecha))+'</td><td class="num">'+dinero(r.esperadoVal)+'</td><td class="num vero">'+dinero(r.archivoVal)+'</td><td><span class="tag '+(si?'sc':'sv')+'">'+(si?'SÍ':'NO')+'</span></td><td><span class="tag '+cl+'">'+esc(x.t)+'</span></td><td class="obs">'+esc(x.m)+'</td><td class="nop">'+(i.k==='C'?'':'<button class="btn g" type="button" data-aj="'+ix+'" data-t="'+tipo+'">'+(i.k==='A'||i.k==='G'?'✏ Ver / cambiar':'📝 Registrar gestión')+'</button>')+'</td></tr>'}).join('')+'</tbody></table>':'<div class="vacio">Ningún cliente coincide con el filtro.</div>')+'</div></section></div>';
+    h+='<section class="panel"><div class="scroll">'+(L.length?'<table class="tabA"><thead><tr><th>Cliente</th><th>Cédula</th><th>Fecha del ERP</th><th>Mes</th><th>Año</th><th class="num">Valor en Protect</th><th class="num">Valor en ERP</th><th>¿Consolidado en Protect?</th><th>Resultado</th><th>Qué revisar</th><th class="nop">Acción</th></tr></thead><tbody>'+L.map(function(i){var r=i.r,x=i.x,si=!!(r.p||r.cons),cl=i.k==='C'?'sc':i.k==='N'?'sv':i.k==='A'?'sa':'sp',ix=items.indexOf(i);
+      return '<tr style="--c:'+({C:'#1f9d55',N:'#dc2626',R:'#d97706',A:'#1f4e79',G:'#b45309'}[i.k]||'#9aa5b8')+'"><td><b>'+esc(r.cliente)+'</b><div class="sub2">'+esc(r.asesor||'')+(r.placa?' · '+esc(r.placa):'')+'</div></td><td>'+esc(r.p&&r.p.cedula||'')+'</td><td style="white-space:nowrap">'+esc(fFecha(r.fecha))+'</td><td>'+esc(mesDe(r.fecha))+'</td><td>'+esc(anioDe(r.fecha))+'</td><td class="num">'+dinero(r.esperadoVal)+'</td><td class="num vero">'+dinero(r.archivoVal)+'</td><td><span class="tag '+(si?'sc':'sv')+'">'+(si?'SÍ':'NO')+'</span></td><td><span class="tag '+cl+'">'+esc(x.t)+'</span></td><td class="obs">'+esc(x.m)+'</td><td class="nop">'+(i.k==='C'?'':'<button class="btn g" type="button" data-aj="'+ix+'" data-t="'+tipo+'">'+(i.k==='A'||i.k==='G'?'✏ Ver / cambiar':'📝 Registrar gestión')+'</button>')+'</td></tr>'}).join('')+'</tbody></table>':'<div class="vacio">Ningún cliente coincide con el filtro.</div>')+'</div></section></div>';
     return h}
+  function llenarFecha(){
+    var ms={},an={};['P','M'].forEach(function(tp){(RES[tp]||[]).forEach(function(r){var m=mesDe(r.fecha),a=anioDe(r.fecha);if(m)ms[m]=1;if(a)an[a]=1})});
+    var sm=$('fMes'),sa=$('fAnio');if(!sm||!sa)return;
+    sm.innerHTML='<option value="">Todos</option>'+MESES.filter(function(m){return ms[m]}).map(function(m){return '<option'+(m===fMes?' selected':'')+'>'+m+'</option>'}).join('');
+    sa.innerHTML='<option value="">Todos</option>'+Object.keys(an).sort().map(function(a){return '<option'+(String(a)===String(fAnio)?' selected':'')+'>'+a+'</option>'}).join('')}
   function pintar(){
+    llenarFecha();
     $('resultado').style.display=(RES.P||RES.M)?'block':'none';
     $('bloques').innerHTML=bloque('P')+bloque('M');
     Array.prototype.forEach.call($('bloques').querySelectorAll('.t'),function(t){t.addEventListener('click',function(){var tp=t.dataset.t,e=t.dataset.e,hh=t.dataset.h;if(hh){filtroHall[tp]=(filtroHall[tp]===hh?'':hh);filtroEstado[tp]=''}else{filtroEstado[tp]=(filtroEstado[tp]===e?'':e);filtroHall[tp]=''}pintar()})});
     $('zP').className=ARCH.P?'ok':'';$('zP').innerHTML=ARCH.P?'✔ Archivo de <b>Protect Motos</b>: '+esc(ARCH.P.nombre)+' ('+ARCH.P.filas.length+' negocios)':'Archivo de <b>Protect Motos</b>: todavía no se ha subido.';
     $('zM').className=ARCH.M?'ok':'';$('zM').innerHTML=ARCH.M?'✔ Archivo de <b>Seguros Mundial</b>: '+esc(ARCH.M.nombre)+' ('+Object.keys(ARCH.M.filas.reduce(function(o,f){o[f.negocio]=1;return o},{})).length+' negocios)':'Archivo de <b>Seguros Mundial</b>: todavía no se ha subido.'}
+  ['fMes','fAnio'].forEach(function(i){$(i).addEventListener('change',function(){fMes=$('fMes').value;fAnio=$('fAnio').value;pintar()})});
   ['busca','soloRev'].forEach(function(i){$(i).addEventListener('input',function(){pintar()});$(i).addEventListener('change',function(){pintar()})});
 
   /* ---------- informe en Excel: igual que la pantalla, con colores, secciones y columnas para gestionar ---------- */
@@ -381,12 +388,16 @@
     if(tp==='P'&&r.dif>TOL)nota.push(ex?'El ERP suma '+ex.txt+' ('+cop(ex.val)+') y en Protect el cliente sí '+(/ y /.test(ex.txt)?'los lleva':'lo lleva')+': está bien.':'El ERP tiene '+cop(r.dif)+' de más (no es problema: el cliente no paga menos).');
     if(r.nombreNota)nota.push(r.nombreNota);
     return {t:'✔ CONCUERDA',s:'eVerde',m:nota.join(' ')}}
+  var MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  function mesDe(iso){var m=/^(\d{4})-(\d{2})/.exec(iso||'');return m?MESES[Number(m[2])-1]:''}
+  function anioDe(iso){var m=/^(\d{4})-/.exec(iso||'');return m?Number(m[1]):''}
+  function pasaFecha(r){return (!fMes||mesDe(r.fecha)===fMes)&&(!fAnio||String(anioDe(r.fecha))===String(fAnio))}
   function fFecha(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');return m?m[3]+'/'+m[2]+'/'+m[1]:(iso||'')}
   function hojaSimple(tp){
-    var R=RES[tp],lista=R.slice(),enc=['Cliente','Cédula','Fecha del ERP','Valor en Protect','Valor en ERP','¿Consolidado en Protect?','Resultado','Qué revisar'],filas=[enc.map(function(t){return {v:t,s:'enc'}})];
+    var R=RES[tp],lista=R.filter(pasaFecha),enc=['Cliente','Cédula','Fecha del ERP','Mes','Año','Valor en Protect','Valor en ERP','¿Consolidado en Protect?','Resultado','Qué revisar'],filas=[enc.map(function(t){return {v:t,s:'enc'}})];
     lista.forEach(function(r){var x=resultado(r,tp),vp=r.esperadoVal,ve=r.archivoVal,ced=r.p&&r.p.cedula?String(r.p.cedula):'';
-      filas.push([{v:r.cliente||'',s:'etq'},{v:ced,s:'centro'},{v:fFecha(r.fecha),s:'centro'},{v:vp!=null?vp:'—',s:vp!=null?'dinero':'centro'},{v:ve!=null?ve:'—',s:ve!=null?'dinero':'centro'},{v:(r.p||r.cons)?'SÍ':'NO',s:(r.p||r.cons)?'eVerde':'eRojo'},{v:x.t,s:x.s},x.m])});
-    return {nombre:tp==='P'?'Protect':'RC y AP',anchos:[36,16,14,20,20,18,22,60],filas:filas,congelar:1,filtro:'A1:H'+filas.length,zoom:110}}
+      filas.push([{v:r.cliente||'',s:'etq'},{v:ced,s:'centro'},{v:fFecha(r.fecha),s:'centro'},{v:mesDe(r.fecha),s:'centro'},{v:anioDe(r.fecha),s:'centro'},{v:vp!=null?vp:'—',s:vp!=null?'dinero':'centro'},{v:ve!=null?ve:'—',s:ve!=null?'dinero':'centro'},{v:(r.p||r.cons)?'SÍ':'NO',s:(r.p||r.cons)?'eVerde':'eRojo'},{v:x.t,s:x.s},x.m])});
+    return {nombre:tp==='P'?'Protect':'RC y AP',anchos:[36,16,14,13,8,20,20,18,22,60],filas:filas,congelar:1,filtro:'A1:J'+filas.length,zoom:110}}
   $('bXlsx').addEventListener('click',function(){
     var hoy=new Date(),f=hoy.getFullYear()+'-'+('0'+(hoy.getMonth()+1)).slice(-2)+'-'+('0'+hoy.getDate()).slice(-2),hs=[];
     ['P','M'].forEach(function(tp){if(RES[tp])hs.push(hojaSimple(tp))});
