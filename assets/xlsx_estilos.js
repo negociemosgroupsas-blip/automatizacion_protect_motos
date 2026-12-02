@@ -3,7 +3,7 @@
    XLSXE.libro([{nombre, anchos:[..], filas:[[celda,..],..], uniones:['A1:F1'], congelar:2, filtro:'A2:K50'}]) -> Blob
    celda = valor | {v:valor, s:'estilo'}   estilos: ver ESTILOS abajo */
 (function () {
-  var ESTILOS = ['norm', 'titulo', 'sub', 'bVerde', 'bNaranja', 'bRojo', 'bMorado', 'enc', 'dinero', 'eVerde', 'eNaranja', 'eRojo', 'eMorado', 'etq', 'centro', 'gestion', 'bAzul', 'num'];
+  var ESTILOS = ['norm', 'titulo', 'sub', 'bVerde', 'bNaranja', 'bRojo', 'bMorado', 'enc', 'dinero', 'eVerde', 'eNaranja', 'eRojo', 'eMorado', 'etq', 'centro', 'gestion', 'bAzul', 'num', 'eAzul'];
   function id(s) { var i = ESTILOS.indexOf(s || 'norm'); return i < 0 ? 0 : i; }
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ''); }
   function col(n) { var s = ''; n++; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
@@ -14,7 +14,7 @@
     function fill(rgb) { fills.push('<fill><patternFill patternType="solid"><fgColor rgb="FF' + rgb + '"/><bgColor indexed="64"/></patternFill></fill>'); return fills.length - 1; }
     var f = {
       verde: fill('1F9D55'), naranja: fill('D97706'), rojo: fill('DC2626'), morado: fill('7C6BB0'), azul: fill('13223F'),
-      vClaro: fill('E3F5EA'), nClaro: fill('FDF0DC'), rClaro: fill('FDE8E8'), mClaro: fill('EFEAF8'), amar: fill('FFF8DC'), gris: fill('F3F5F9')
+      vClaro: fill('E3F5EA'), nClaro: fill('FDF0DC'), rClaro: fill('FDE8E8'), mClaro: fill('EFEAF8'), amar: fill('FFF8DC'), gris: fill('F3F5F9'), aClaro: fill('E0ECFB')
     };
     var fonts = [
       '<font><sz val="11"/><color rgb="FF1F2937"/><name val="Calibri"/></font>',
@@ -26,7 +26,8 @@
       '<font><b/><sz val="11"/><color rgb="FF166534"/><name val="Calibri"/></font>',
       '<font><b/><sz val="11"/><color rgb="FF9A5B00"/><name val="Calibri"/></font>',
       '<font><b/><sz val="11"/><color rgb="FFB42318"/><name val="Calibri"/></font>',
-      '<font><b/><sz val="11"/><color rgb="FF5B4A99"/><name val="Calibri"/></font>'
+      '<font><b/><sz val="11"/><color rgb="FF5B4A99"/><name val="Calibri"/></font>',
+      '<font><b/><sz val="11"/><color rgb="FF1F4E79"/><name val="Calibri"/></font>'
     ];
     var borde = '<border><left style="thin"><color rgb="FFD5DAE5"/></left><right style="thin"><color rgb="FFD5DAE5"/></right><top style="thin"><color rgb="FFD5DAE5"/></top><bottom style="thin"><color rgb="FFD5DAE5"/></bottom><diagonal/></border>';
     var borders = ['<border><left/><right/><top/><bottom/><diagonal/></border>', borde];
@@ -51,6 +52,7 @@
     x.push(xf(0, f.amar, 1, 0, 'left'));           // gestion
     x.push(xf(3, f.azul, 0, 0, 'left', false));    // bAzul
     x.push(xf(5, 0, 1, 3, 'center'));              // num
+    x.push(xf(10, f.aClaro, 1, 0, 'center'));      // eAzul
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + numFmts +
       '<fonts count="' + fonts.length + '">' + fonts.join('') + '</fonts><fills count="' + fills.length + '">' + fills.join('') + '</fills><borders count="' + borders.length + '">' + borders.join('') + '</borders>' +
       '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="' + x.length + '">' + x.join('') + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';

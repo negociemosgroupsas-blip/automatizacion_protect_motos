@@ -26,6 +26,7 @@
   table{width:100%;border-collapse:collapse;font-size:.9rem} th,td{padding:8px 10px;border-bottom:1px solid var(--borde);text-align:left;vertical-align:top}
   th{font-size:.85rem;text-transform:uppercase;letter-spacing:.3px;color:var(--suave);background:#fafbfc;white-space:nowrap} .num{text-align:right;white-space:nowrap}
   .tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.85rem;font-weight:800;white-space:nowrap}
+  .sa{background:#e0ecfb;color:#1f4e79}
   .sc{background:#e7f8ee;color:#166534} .sp{background:#fff3e0;color:#b45309} .sv{background:#fdeaea;color:#b42318}
   .rev{display:inline-block;background:#fff3cd;color:#7a5b00;border-radius:6px;padding:1px 7px;font-size:.85rem;font-weight:700;margin-left:6px}
   .dpos{color:#b42318;font-weight:800} .dneg{color:#b45309;font-weight:800} .dok{color:#166534;font-weight:700}
@@ -81,7 +82,7 @@
   var $=function(i){return document.getElementById(i)};
   var ST={C:'CONSOLIDADO',P:'PENDIENTE POR CONSOLIDAR',V:'VALOR POR VERIFICAR'};
   var RCV=152857,APV=47000;                       // lo que debe estar pagado a Seguros Mundial por RC y por AP
-  var PROT=null,ENC_P='',ARCH={P:null,M:null},RES={P:null,M:null},filtroEstado={P:'',M:''},filtroHall={P:'',M:''};
+  var AJ={},ITEMS={P:[],M:[]},PROT=null,ENC_P='',ARCH={P:null,M:null},RES={P:null,M:null},filtroEstado={P:'',M:''},filtroHall={P:'',M:''};
   function LS(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function cop(n){if(n===null||n===undefined||n==='')return '—';var v=Math.round(Number(n)),s=Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (v<0?'-':'')+'$'+s}
@@ -99,7 +100,7 @@
 
   /* ---------- conexión con Protect (conector del CRM, solo lectura) ---------- */
   var cnt=0;
-  function llamar(ac){
+  function llamar(ac,ex){
     return new Promise(function(ok,mal){
       var url=LS('pm_crm_url'),tok=LS('pm_crm_token')||'PM-CRM-2026';
       if(!url){mal(new Error('Falta la URL del conector (pestaña Conexiones → Conector único).'));return}
@@ -108,7 +109,7 @@
       function limpiar(){clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}if(s.parentNode)s.parentNode.removeChild(s)}
       window[cb]=function(r){if(fin)return;fin=true;limpiar();ok(r)};
       s.onerror=function(){if(fin)return;fin=true;limpiar();mal(new Error('No se pudo contactar el conector.'))};
-      s.src=url+(url.indexOf('?')<0?'?':'&')+'action='+ac+'&token='+encodeURIComponent(tok)+'&callback='+cb+'&_='+Date.now();
+      s.src=url+(url.indexOf('?')<0?'?':'&')+'action='+ac+(ex?'&'+ex:'')+'&token='+encodeURIComponent(tok)+'&callback='+cb+'&_='+Date.now();
       document.body.appendChild(s);
     }).then(function(r){
       if(!r||r.ok===false){var m=(r&&r.error)||'Respuesta inválida.';if(/Acción no disponible/.test(m))m='El conector todavía no tiene la lectura para este cruce: pegue el código nuevo (Codigo_UNICO.gs) y publique «Nueva versión».';throw new Error(m)}
@@ -117,7 +118,7 @@
   function est(t,c){var e=$('est');e.textContent=t;e.className='estado '+(c||'')}
   function cargar(){
     est('Leyendo la hoja Protect…');$('bRec').disabled=true;
-    return llamar('erp_protect').then(function(r){
+    return llamar('erp_ajustes_leer').then(function(a){AJ={};(a.ajustes||[]).forEach(function(x){AJ[x.tipo+'|'+x.clave]=x})},function(){}).then(function(){return llamar('erp_protect')}).then(function(r){
       PROT=(r.filas||[]).map(function(x){x.ced=cedula(x.cedula);x.pl=placa(x.placa);return x});ENC_P=r.encabezadoP||'';
       var conV=PROT.some(function(x){return x.rc!==undefined});
       est('Conectado · '+PROT.length+' filas de Protect leídas'+(conV?'':' — el conector es una versión vieja (no trae RC ni AP): pegue el código nuevo y publique «Nueva versión»'),conV?'ok':'er');
@@ -259,7 +260,16 @@
         (L.length?'<div class="scroll"><table><thead><tr><th>#</th><th>Negocio</th><th>Cliente</th><th>En el archivo</th>'+(tipo==='M'?'<th>¿Lleva RC?</th><th>¿Lleva AP?</th>':'')+'<th>Lo que debe ser (Protect)</th><th class="num">Diferencia</th><th class="num">Fila Protect</th><th>Estado</th><th>Observaciones</th></tr></thead><tbody>'+L.map(function(r){return fila(r,tipo)}).join('')+'</tbody></table></div>':'<div class="vacio">'+(tot?'Ningún negocio coincide con el filtro.':'Ninguno.')+'</div>')+'</details>'});
     return h+'</div>'}
   /* Pantalla sencilla: el listado en el orden del archivo del ERP, igual que el Excel */
-  function codigo(x){return x.t.indexOf('NO CONCUERDA')>=0?'N':x.t.indexOf('CONCUERDA')>=0?'C':'R'}
+  function codigo(x){return /ARREGLADO|ACEPTADO/.test(x.t)?'A':x.t.indexOf('EN GESTIÓN')>=0?'G':x.t.indexOf('NO CONCUERDA')>=0?'N':x.t.indexOf('CONCUERDA')>=0?'C':'R'}
+  /* Arreglos guardados: si el cliente ya se arregló/aceptó en una semana anterior, sale con su arreglo definido */
+  function kAj(r,tp){return (r.negocio||norm(r.cliente))}
+  function resultado(r,tp){
+    var x=resultadoBase(r,tp);x.clave=kAj(r,tp);var a=AJ[tp+'|'+x.clave];if(!a||codigo(x)==='C')return x;
+    var cambio=(a.valorProtect!=null&&r.esperadoVal!=null&&Math.round(a.valorProtect)!==Math.round(r.esperadoVal))||(a.valorErp!=null&&r.archivoVal!=null&&Math.round(a.valorErp)!==Math.round(r.archivoVal));
+    var cuando=a.fecha?' el '+a.fecha:'';
+    if(cambio&&a.decision!=='EN GESTIÓN')return {t:'🔎 REVISAR',s:'eNaranja',m:'Había quedado '+String(a.decision).toLowerCase()+cuando+', pero los valores cambiaron. '+x.m,aj:a,clave:x.clave};
+    var ti=a.decision==='EN GESTIÓN'?{t:'🕒 EN GESTIÓN',s:'eNaranja'}:a.decision==='ACEPTADO'?{t:'👍 ACEPTADO',s:'eAzul'}:{t:'🛠 ARREGLADO',s:'eAzul'};
+    return {t:ti.t,s:ti.s,m:(a.nota||'')+(a.por?' · '+a.por:'')+(a.fecha?' · '+a.fecha:'')+' (antes: '+x.m+')',aj:a,clave:x.clave,antes:x.m}}
   function dinero(v){return v===null||v===undefined?'—':cop(v)}
   function bloque(tipo){
     var A=ARCH[tipo],R=RES[tipo];if(!A||!R)return '';
@@ -267,11 +277,11 @@
     var T=function(e,c,l){return '<div class="t" data-t="'+tipo+'" data-e="'+e+'" style="--c:'+c+'"><span>'+l[0]+'</span><b>'+l[1]+'</b><small>'+l[2]+'</small></div>'};
     var regla=tipo==='P'?'<b>Qué compara:</b> el «Pactado» del ERP contra lo que le corresponde a Protect Motos en la hoja Protect (columna P − RC − AP, cuando el contrato los lleva).':'<b>Qué compara:</b> el RC ('+cop(RCV)+') y el AP ('+cop(APV)+') que debe llevar cada contrato en Protect contra lo que el ERP muestra <b>pagado</b>. Si el RC o el AP está en un solo lado, no se avisa.';
     var h='<div class="bloque"><h2 class="tit">'+(tipo==='P'?'Archivo de Protect Motos':'Archivo de Seguros Mundial · RC y AP')+'</h2><section class="panel"><p class="estado" style="margin:0 0 8px">Archivo: <b>'+esc(A.nombre)+'</b></p><div class="regla">'+regla+' Los que el ERP ya marca como <b>CONSOLIDADO</b> quedan bien sin más revisión.</div>';
-    h+='<div class="tiles">'+T('','#13223f',['Clientes del archivo',items.length,'todos'])+T('C','#1f9d55',['Concuerda',n('C'),'está bien'])+T('N','#dc2626',['No concuerda',n('N'),'el valor es distinto o falta pagar'])+T('R','#d97706',['Revisar',n('R'),'no está en Protect o hay que mirar'])+'</div></section>';
+    h+='<div class="tiles">'+T('','#13223f',['Clientes del archivo',items.length,'todos'])+T('C','#1f9d55',['Concuerda',n('C'),'está bien'])+T('N','#dc2626',['No concuerda',n('N'),'el valor es distinto o falta pagar'])+T('R','#d97706',['Revisar',n('R'),'no está en Protect o hay que mirar'])+T('A','#1f4e79',['Arreglados',n('A'),'ya corregidos o aceptados'])+T('G','#b45309',['En gestión',n('G'),'los está gestionando'])+'</div></section>';ITEMS[tipo]=items;
     var b=norm($('busca').value),L=items.filter(function(i){var r=i.r;
-      return (!filtroEstado[tipo]||i.k===filtroEstado[tipo])&&(!$('soloRev').checked||i.k!=='C')&&(!b||norm(r.cliente+' '+r.placa+' '+(r.p&&r.p.cedula||'')+' '+i.x.m).indexOf(b)>=0)});
-    h+='<section class="panel"><div class="scroll">'+(L.length?'<table><thead><tr><th>Cliente</th><th>Cédula</th><th class="num">Valor en Protect</th><th class="num">Valor en ERP</th><th>¿Consolidado en Protect?</th><th>Resultado</th><th>Qué revisar</th></tr></thead><tbody>'+L.map(function(i){var r=i.r,x=i.x,si=!!(r.p||r.cons),cl=i.k==='C'?'sc':i.k==='N'?'sv':'sp';
-      return '<tr><td><b>'+esc(r.cliente)+'</b><div style="font-size:.85rem;color:#6b7280">'+esc(r.asesor||'')+(r.placa?' · '+esc(r.placa):'')+'</div></td><td>'+esc(r.p&&r.p.cedula||'')+'</td><td class="num">'+dinero(r.esperadoVal)+'</td><td class="num">'+dinero(r.archivoVal)+'</td><td><span class="tag '+(si?'sc':'sv')+'">'+(si?'SÍ':'NO')+'</span></td><td><span class="tag '+cl+'">'+esc(x.t)+'</span></td><td class="obs">'+esc(x.m)+'</td></tr>'}).join('')+'</tbody></table>':'<div class="vacio">Ningún cliente coincide con el filtro.</div>')+'</div></section></div>';
+      return (!filtroEstado[tipo]||i.k===filtroEstado[tipo])&&(!$('soloRev').checked||(i.k!=='C'&&i.k!=='A'))&&(!b||norm(r.cliente+' '+r.placa+' '+(r.p&&r.p.cedula||'')+' '+i.x.m).indexOf(b)>=0)});
+    h+='<section class="panel"><div class="scroll">'+(L.length?'<table><thead><tr><th>Cliente</th><th>Cédula</th><th class="num">Valor en Protect</th><th class="num">Valor en ERP</th><th>¿Consolidado en Protect?</th><th>Resultado</th><th>Qué revisar</th><th class="nop">Acción</th></tr></thead><tbody>'+L.map(function(i){var r=i.r,x=i.x,si=!!(r.p||r.cons),cl=i.k==='C'?'sc':i.k==='N'?'sv':i.k==='A'?'sa':'sp',ix=items.indexOf(i);
+      return '<tr><td><b>'+esc(r.cliente)+'</b><div style="font-size:.85rem;color:#6b7280">'+esc(r.asesor||'')+(r.placa?' · '+esc(r.placa):'')+'</div></td><td>'+esc(r.p&&r.p.cedula||'')+'</td><td class="num">'+dinero(r.esperadoVal)+'</td><td class="num">'+dinero(r.archivoVal)+'</td><td><span class="tag '+(si?'sc':'sv')+'">'+(si?'SÍ':'NO')+'</span></td><td><span class="tag '+cl+'">'+esc(x.t)+'</span></td><td class="obs">'+esc(x.m)+'</td><td class="nop">'+(i.k==='C'?'':'<button class="btn g" type="button" data-aj="'+ix+'" data-t="'+tipo+'">'+(i.k==='A'||i.k==='G'?'✏ Cambiar':'🛠 Arreglar')+'</button>')+'</td></tr>'}).join('')+'</tbody></table>':'<div class="vacio">Ningún cliente coincide con el filtro.</div>')+'</div></section></div>';
     return h}
   function pintar(){
     $('resultado').style.display=(RES.P||RES.M)?'block':'none';
@@ -337,7 +347,7 @@
     L.forEach(function(x){filas.push(x.f)});
     return {nombre:'Cliente por cliente',anchos:[26,34,10,20,44,48,30],filas:filas,congelar:1,filtro:'A1:G'+filas.length,zoom:100}}
   /* Excel sencillo: una hoja «Protect» y una hoja «RC y AP», en el orden del archivo del ERP */
-  function resultado(r,tp){
+  function resultadoBase(r,tp){
     if(r.dup)return {t:'🔎 REVISAR',s:'eNaranja',m:'Repetido en el archivo del ERP'};
     if(r.estado==='FALTA')return {t:'🔎 REVISAR',s:'eNaranja',m:'Está en Protect pero no aparece en el ERP'};
     if(r.estado===ST.P)return {t:'🔎 REVISAR',s:'eNaranja',m:'No está en la hoja Protect'+((r.obs||[]).some(function(o){return /parecido/.test(o)})?' (hay un cliente parecido)':'')};
@@ -357,6 +367,35 @@
     ['P','M'].forEach(function(tp){if(RES[tp])hs.push(hojaSimple(tp))});
     if(!hs.length){alert('Primero suba los archivos para hacer el cruce.');return}
     var a=document.createElement('a');a.href=URL.createObjectURL(XLSXE.libro(hs));a.download='Cruce_ERP_Plata_de_terceros_'+f+'.xlsx';document.body.appendChild(a);a.click();a.remove()});
+  /* ---------- guardar el arreglo de un cliente ---------- */
+  var MOTIVOS=['Corregí el valor en la hoja Protect','Corregí el valor en el ERP','Diferencia aprobada','El cliente ya pagó (falta que se refleje)','Cliente sin RC/AP: se deja así','Cliente no estaba en Protect: ya se creó','Otro (escribo la nota)'];
+  function hoyISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+  function abrirAj(tipo,ix){
+    var it=(ITEMS[tipo]||[])[ix];if(!it)return;var r=it.r,x=it.x,a=AJ[tipo+'|'+x.clave]||null,old=document.getElementById('ajFondo');if(old)old.remove();
+    var f=document.createElement('div');f.id='ajFondo';f.style.cssText='position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+    var por=LS('pm_cobros_registrado_por');
+    f.innerHTML='<div style="background:#fff;color:#1f2430;border-radius:14px;max-width:520px;width:100%;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.35)"><h3 style="margin:0 0 4px;color:#13223f">🛠 '+esc(r.cliente)+'</h3><p style="margin:0 0 12px;font-size:.9rem;color:#6b7280">Ahora dice: <b>'+esc(x.t)+'</b>'+(x.m?' · '+esc(x.antes||x.m):'')+'</p>'+
+      '<label style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px">¿Qué pasó con este cliente?<select id="ajDec" style="padding:8px;border:1px solid #cfd6e2;border-radius:8px"><option value="ARREGLADO">🛠 Ya lo arreglé</option><option value="ACEPTADO">👍 Se deja así (aprobado)</option><option value="EN GESTIÓN">🕒 Lo estoy gestionando</option></select></label>'+
+      '<label style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px">Motivo<select id="ajMot" style="padding:8px;border:1px solid #cfd6e2;border-radius:8px">'+MOTIVOS.map(function(m){return '<option>'+esc(m)+'</option>'}).join('')+'</select></label>'+
+      '<label style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px">Nota (opcional)<textarea id="ajNota" rows="2" style="padding:8px;border:1px solid #cfd6e2;border-radius:8px;font-family:inherit"></textarea></label>'+
+      '<label style="display:flex;flex-direction:column;gap:4px;margin-bottom:14px">Quién lo registra<input type="text" id="ajPor" style="padding:8px;border:1px solid #cfd6e2;border-radius:8px;min-width:0"></label>'+
+      '<div class="fil" style="justify-content:flex-end"><button class="btn g" id="ajCan" type="button">Cancelar</button>'+(a?'<button class="btn g" id="ajQui" type="button" style="color:#b42318">Quitar arreglo</button>':'')+'<button class="btn v" id="ajGua" type="button">Guardar</button></div><div id="ajMsg" class="estado" style="margin-top:8px"></div></div>';
+    document.body.appendChild(f);
+    var q=function(i){return document.getElementById(i)};
+    if(a){q('ajDec').value=a.decision||'ARREGLADO';var nt=String(a.nota||''),m=MOTIVOS.filter(function(z){return nt.indexOf(z)===0})[0];if(m){q('ajMot').value=m;nt=nt.slice(m.length).replace(/^\s*—\s*/,'')}else q('ajMot').value=MOTIVOS[MOTIVOS.length-1];q('ajNota').value=nt}
+    q('ajPor').value=a&&a.por?a.por:por;
+    q('ajCan').onclick=function(){f.remove()};f.addEventListener('click',function(e){if(e.target===f)f.remove()});
+    function enviar(modo){
+      var msg=q('ajMsg'),mot=q('ajMot').value,nota=(mot===MOTIVOS[MOTIVOS.length-1]?'':mot)+(q('ajNota').value.trim()?((mot===MOTIVOS[MOTIVOS.length-1]?'':' — ')+q('ajNota').value.trim()):''),pr=q('ajPor').value.trim();
+      if(modo==='guardar'&&!pr){msg.textContent='Escriba quién lo registra.';msg.className='estado er';return}
+      try{localStorage.setItem('pm_cobros_registrado_por',pr)}catch(e){}
+      var pr_={tipo:tipo,clave:x.clave,modo:modo,cliente:r.cliente,cedula:r.p&&r.p.cedula||'',negocio:r.negocio||'',decision:q('ajDec').value,nota:nota,valorProtect:r.esperadoVal==null?'':r.esperadoVal,valorErp:r.archivoVal==null?'':r.archivoVal,antes:(x.antes||x.t+' '+x.m).slice(0,300),por:pr};
+      msg.textContent='Guardando en el sistema…';msg.className='estado';
+      llamar('erp_ajuste',Object.keys(pr_).map(function(k){return k+'='+encodeURIComponent(pr_[k])}).join('&')).then(function(){
+        if(modo==='quitar')delete AJ[tipo+'|'+x.clave];else AJ[tipo+'|'+x.clave]={tipo:tipo,clave:x.clave,decision:pr_.decision,nota:nota,por:pr,fecha:hoyISO(),valorProtect:r.esperadoVal==null?null:r.esperadoVal,valorErp:r.archivoVal==null?null:r.archivoVal};
+        f.remove();pintar()}).catch(function(e){msg.textContent='No se pudo guardar: '+e.message;msg.className='estado er'})}
+    q('ajGua').onclick=function(){enviar('guardar')};if(q('ajQui'))q('ajQui').onclick=function(){enviar('quitar')}}
+  $('bloques').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-aj]');if(b)abrirAj(b.dataset.t,Number(b.dataset.aj))});
   $('bImp').addEventListener('click',function(){window.print()});
 
   /* ---------- subir archivos ---------- */

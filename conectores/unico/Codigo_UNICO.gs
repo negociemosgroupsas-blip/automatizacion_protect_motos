@@ -758,6 +758,10 @@ function doGet(e) {
         salida = accionBancoAnotar(params);
       } else if (accion === 'erp_protect') {
         salida = accionErpProtect();
+      } else if (accion === 'erp_ajustes_leer') {
+        salida = accionErpAjustesLeer();
+      } else if (accion === 'erp_ajuste') {
+        salida = accionErpAjuste(params);
       } else if (accion === 'renov_gestiones') {
         salida = accionRenovGestiones();
       } else if (accion === 'cotRen_moto') {
@@ -783,7 +787,7 @@ function doGet(e) {
       } else if (accion === 'mora_guardar') {
         salida = accionMoraGuardar(params);
       } else if (accion === 'ping') {
-        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-17' };
+        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-18' };
       } else {
         salida = { ok: false, error: 'Acción no disponible: ' + accion };
       }
@@ -1609,6 +1613,58 @@ function accionMoraGuardar(p) {
   } finally {
     lock.releaseLock();
   }
+}
+
+
+// ==================== CRUCE SEMANAL ERP: arreglos guardados (nuevo) ====================
+// Hoja «Cruce_ERP_Ajustes»: cada vez que se marca un cliente como arreglado/aceptado queda aquí, para que al volver a subir el informe
+// de la semana siguiente ese cliente salga con su arreglo definido. No toca ninguna otra hoja.
+var ERP_AJ_ENC = ['Tipo', 'Clave', 'Cliente', 'Cédula', 'Negocio', 'Decisión', 'Nota', 'Valor Protect', 'Valor ERP', 'Resultado antes', 'Registrado por', 'Fecha', 'Estado'];
+
+function erpAjHoja_(crear) {
+  var ss = SpreadsheetApp.openById(SHEET_ID), h = ss.getSheetByName('Cruce_ERP_Ajustes');
+  if (!h && crear) {
+    h = ss.insertSheet('Cruce_ERP_Ajustes');
+    h.getRange(1, 1, 1, ERP_AJ_ENC.length).setValues([ERP_AJ_ENC]).setFontWeight('bold').setBackground('#13223f').setFontColor('#ffffff');
+    h.setFrozenRows(1);
+  }
+  return h;
+}
+
+function accionErpAjustesLeer() {
+  var h = erpAjHoja_(false), out = [];
+  if (!h || h.getLastRow() < 2) return { ok: true, ajustes: out };
+  var d = h.getRange(2, 1, h.getLastRow() - 1, ERP_AJ_ENC.length).getValues();
+  for (var i = 0; i < d.length; i++) {
+    if (String(d[i][12]) !== 'ACTIVO') continue;
+    out.push({ tipo: String(d[i][0]), clave: String(d[i][1]), cliente: String(d[i][2]), cedula: String(d[i][3]), negocio: String(d[i][4]),
+      decision: String(d[i][5]), nota: String(d[i][6]), valorProtect: d[i][7] === '' ? null : Number(d[i][7]), valorErp: d[i][8] === '' ? null : Number(d[i][8]),
+      antes: String(d[i][9]), por: String(d[i][10]), fecha: d[i][11] instanceof Date ? formatoISO(d[i][11]) : String(d[i][11]) });
+  }
+  return { ok: true, ajustes: out };
+}
+
+function accionErpAjuste(p) {
+  var tipo = String(p.tipo || '').trim(), clave = String(p.clave || '').trim(), modo = String(p.modo || 'guardar');
+  if (!tipo || !clave) return { ok: false, error: 'Falta el cliente o el tipo de archivo.' };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var h = erpAjHoja_(true), ult = h.getLastRow(), fila = 0;
+    if (ult >= 2) {
+      var k = h.getRange(2, 1, ult - 1, 2).getValues();
+      for (var i = 0; i < k.length; i++) { if (String(k[i][0]) === tipo && String(k[i][1]) === clave) { fila = i + 2; } }
+    }
+    if (modo === 'quitar') {
+      if (fila) h.getRange(fila, 13).setValue('QUITADO');
+      return { ok: true, quitado: true };
+    }
+    var num = function (v) { var n = Number(v); return (v === '' || v === undefined || v === null || isNaN(n)) ? '' : n; };
+    var reg = [tipo, clave, String(p.cliente || ''), "'" + String(p.cedula || ''), String(p.negocio || ''), String(p.decision || 'ARREGLADO'), String(p.nota || ''),
+      num(p.valorProtect), num(p.valorErp), String(p.antes || ''), String(p.por || ''), new Date(), 'ACTIVO'];
+    if (!fila) fila = h.getLastRow() + 1;
+    h.getRange(fila, 1, 1, reg.length).setValues([reg]);
+    return { ok: true, fila: fila };
+  } finally { lock.releaseLock(); }
 }
 
   return { doGet:doGet, doPost:doPost };
