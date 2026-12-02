@@ -35,27 +35,34 @@
       if(!L.length){ msg('No encontré contratos con «'+q+'». Prueba con la cédula sin puntos, la placa o el apellido.','mal'); return; }
       msg(L.length+' contrato(s) encontrado(s). Elige el que va a renovar:','bien');
       $('rcRes').innerHTML = '<div style="overflow-x:auto"><table class="rc-t"><thead><tr><th>Contrato</th><th>Cliente</th><th>Cédula</th><th>Placa</th><th>Fecha</th><th>Tipo</th><th>Estado</th><th></th></tr></thead><tbody>'+
-        L.map(function(x){ return '<tr><td>'+esc(x.contrato||'—')+'</td><td><b>'+esc(x.titular)+'</b></td><td>'+esc(x.cedula)+'</td><td>'+esc(x.placa)+'</td><td>'+esc(fechaTxt(x.fecha))+'</td><td>'+esc(x.forma)+(x.rc==='SI'?' · RC':'')+(x.ap==='SI'?' · AP':'')+'</td><td>'+esc(x.estado)+'</td><td><button type="button" class="cn-b" data-fila="'+esc(x.fila)+'">Usar para renovar</button></td></tr>'; }).join('')+'</tbody></table></div>';
+        L.map(function(x){ return '<tr><td>'+esc(x.contrato||'—')+'</td><td><b>'+esc(x.titular)+'</b></td><td>'+esc(x.cedula)+'</td><td>'+esc(x.placa)+'</td><td>'+esc(fechaTxt(x.fecha))+'</td><td>'+esc(x.forma)+(x.rc==='SI'?' · RC':'')+(x.ap==='SI'?' · AP':'')+'</td><td>'+esc(x.estado)+'</td><td><button type="button" class="cn-b" data-fila="'+esc(x.fila)+'">Elegir este contrato</button></td></tr>'; }).join('')+'</tbody></table></div>';
     }).catch(function(e){ msg(e.message,'mal'); });
   }
+  var recR = null, recC = null;
+  /* Paso 1: se elige el contrato y se muestra un resumen. Los datos NO se pasan al cotizador hasta pulsar el botón. */
   function usar(fila, btn){
     btn.disabled = true; msg('Leyendo el contrato de las hojas…');
     llamar({action:'contrato_traer', fila:fila}).then(function(r){
-      btn.disabled = false; var R = r.row, C = r.rc; actual = { fila:r.fila, contrato:R[13] };
-      poner('cn_nom', R[7]); poner('cn_cel', R[30] || (C && C[11]) || ''); poner('cn_ced', R[4]); poner('cn_pla', R[12]);
-      var pr = String(R[28]||'').split('-'), mo = (pr.length>=3 && pr[0]==='Moto') ? pr.slice(1).join(' ') : [R[27], R[28]].filter(Boolean).join(' ');
-      poner('cn_moto', mo.trim());
-      var est = String(R[29]||'').toUpperCase().indexOf('USAD')>=0 ? 'USADA' : 'NUEVA'; poner('cn_estado', est);
-      var vm = dig(R[26]); if(vm){ poner('cn_valor', vm); poner('cn_fac', vm); }   /* sirve para los dos cotizadores; en el de renovación falta escribir el valor de Fasecolda */
+      btn.disabled = false; var R = r.row; recR = R; recC = r.rc; actual = { fila:r.fila, contrato:R[13] };
       var forma = String(R[19]||'').toUpperCase().indexOf('FINANC')===0 ? 'financiado' : 'de contado';
       var ban = $('rcBan'); ban.style.display = '';
-      ban.innerHTML = '<b>Contrato anterior N° '+esc(R[13]||'—')+'</b> · '+esc(R[7])+' · placa '+esc(R[12])+' · firmado '+esc(fechaTxt(String(R[10]||'').slice(0,10)))+' · '+forma+(String(R[20]).toUpperCase()==='SI'?' · RC':'')+(String(R[22]).toUpperCase()==='SI'?' · AP':'')+' · valor Protect de entonces '+cop(dig(R[14]))+
-        '<div class="cn-nota" style="margin:6px 0 0">Ya se llenaron los datos del cliente y de la moto en el cotizador de abajo; puede corregirlos o completarlos a mano. Escoja con cuál cotizador calcular (en el cotizador de abajo), y revise el valor, el plazo y la referencia: los precios que salgan son los <b>nuevos</b>. Cuando esté listo, elija la opción y cree el contrato.</div>';
-
+      ban.innerHTML = '<b>Contrato anterior N° '+esc(R[13]||'—')+'</b> · '+esc(R[7])+' · placa '+esc(R[12]||'—')+' · firmado '+esc(fechaTxt(String(R[10]||'').slice(0,10)))+' · '+forma+(String(R[20]).toUpperCase()==='SI'?' · RC':'')+(String(R[22]).toUpperCase()==='SI'?' · AP':'')+' · valor Protect de entonces '+cop(dig(R[14]))+
+        '<div class="cn-bar"><button type="button" class="cn-b" id="rcLlenar">⬇ Llenar el cotizador con los datos del cliente</button></div>';
+      $('rcLlenar').onclick = llenarCot;
       $('rcPago').value = forma==='financiado' ? 'FINANCIADO' : 'CONTADO';
-            msg('Contrato leído. Revise el cotizador de abajo.','bien');
-      var f = $('cnForm'); if(f && f.scrollIntoView) f.scrollIntoView({behavior:'smooth', block:'start'});
+      msg('Contrato elegido. Pulse «Llenar el cotizador con los datos del cliente» para pasar sus datos.','bien');
     }).catch(function(e){ btn.disabled = false; msg(e.message,'mal'); });
+  }
+  /* Paso 2: pasa al cotizador los datos del cliente y de la moto del contrato elegido */
+  function llenarCot(){
+    var R = recR, C = recC; if(!R) return;
+    poner('cn_nom', R[7]); poner('cn_cel', R[30] || (C && C[11]) || ''); poner('cn_ced', R[4]); poner('cn_pla', R[12]);
+    var pr = String(R[28]||'').split('-'), mo = (pr.length>=3 && pr[0]==='Moto') ? pr.slice(1).join(' ') : [R[27], R[28]].filter(Boolean).join(' ');
+    poner('cn_moto', mo.trim());
+    var est = String(R[29]||'').toUpperCase().indexOf('USAD')>=0 ? 'USADA' : 'NUEVA'; poner('cn_estado', est);
+    var vm = dig(R[26]); if(vm){ poner('cn_valor', vm); poner('cn_fac', vm); }   /* sirve para los dos cotizadores; en el de renovación falta escribir el valor de Fasecolda */
+    msg('Listo: el cotizador quedó con los datos del cliente. Revise el valor de la moto, el plazo y la referencia: los precios que salgan son los nuevos.','bien');
+    var f = $('cnForm'); if(f && f.scrollIntoView) f.scrollIntoView({behavior:'smooth', block:'start'});
   }
   function crear(){
     var q = w.PMCotNueva && w.PMCotNueva.leer ? w.PMCotNueva.leer() : null;
