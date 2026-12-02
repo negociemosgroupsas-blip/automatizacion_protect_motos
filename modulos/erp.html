@@ -159,7 +159,7 @@
     return {p:el,n:c.length,porNombre:porNombre}}
   function valoresDe(p){
     var yn=function(x){var t=norm(x).replace(/[^a-z0-9]/g,'');return /^(si|s|x|1|yes|true|ok)$/.test(t)?'SI':/^(no|n|0|false)$/.test(t)?'NO':''};   // acepta SI, Sí, S, X, 1...
-    var rcF=yn(p.rc),apF=yn(p.ap),rcSi=rcF==='SI',apSi=apF==='SI',sinFlags=!rcF||!apF;
+    var rcF=yn(p.rc),apF=yn(p.ap),rcSi=rcF==='SI',apSi=apF==='SI',sinFlags=false;   // vacío = no lo lleva
     var vrc=rcSi?(p.valorRC>0?p.valorRC:RCV):0,vap=apSi?(p.valorAP>0?p.valorAP:APV):0;
     return {rcSi:rcSi,apSi:apSi,sinFlags:sinFlags,vrc:vrc,vap:vap,soloProtect:p.valorP==null?null:p.valorP-vrc-vap}}
   function nuevaFila(f){return {n:f.n,negocio:f.negocio,cliente:f.cliente,asesor:f.asesor,placa:f.placa,moto:f.moto,fecha:f.fecha,obs:[],hall:[],revisar:false,dup:false,p:null,dif:null,estado:null,archivo:'',esperado:'',archivoVal:null,esperadoVal:null,rcA:null,rcP:null,apA:null,apP:null}}
@@ -213,12 +213,12 @@
       else r.hall.push('SIN_MARCA');
       if(v.sinFlags){r.revisar=true;r.obs.push('En Protect no está marcado si lleva RC o AP (columnas U y W): no se puede verificar con certeza.')}
       r.esperado=(v.rcSi?'RC '+cop(RCV)+' pagado':'sin RC')+' · '+(v.apSi?'AP '+cop(APV)+' pagado':'sin AP');
-      if(v.rcSi){if(!rc.length)prob.push('En Protect este contrato SÍ lleva RC, pero el archivo NO trae RC para este negocio'+(ot.length?' (hay «Otro seguro» por '+cop(otP)+')':'')+'.');
+      if(v.rcSi){if(!rc.length)prob.push('En Protect está con RC, pero en el ERP NO aparece el RC de este negocio'+(ot.length?' (hay «Otro seguro» por '+cop(otP)+')':'')+'.');
         else{if(Math.round(rcP)!==RCV)prob.push('El RC del archivo es '+cop(rcP)+' y debe ser '+cop(RCV)+'.');if(Math.round(rcY)!==RCV)prob.push('El RC no está pagado completo: pagó '+cop(rcY)+' de '+cop(RCV)+(rcY===0?' (no ha pagado nada)':'')+'.')}}
-      else if(rc.length&&!v.sinFlags)prob.push('El archivo marca RC ('+cop(rcP)+') y en la hoja Protect este contrato NO tiene RC.');
-      if(v.apSi){if(!ap.length)prob.push('En Protect este contrato SÍ lleva AP, pero el archivo NO trae AP para este negocio.');
+      else if(rc.length&&!v.sinFlags)prob.push('En el ERP está con RC ('+cop(rcP)+') pero en Protect NO lo tiene (la columna del RC está vacía o dice NO). Revise Protect.');
+      if(v.apSi){if(!ap.length)prob.push('En Protect está con AP, pero en el ERP NO aparece el AP de este negocio.');
         else{if(Math.round(apP)!==APV)prob.push('El AP del archivo es '+cop(apP)+' y debe ser '+cop(APV)+'.');if(Math.round(apY)!==APV)prob.push('El AP no está pagado completo: pagó '+cop(apY)+' de '+cop(APV)+'.')}}
-      else if(ap.length&&!v.sinFlags)prob.push('El archivo marca AP ('+cop(apP)+') y en la hoja Protect este contrato NO tiene AP.');
+      else if(ap.length&&!v.sinFlags)prob.push('En el ERP está con AP ('+cop(apP)+') pero en Protect NO lo tiene (la columna del AP está vacía o dice NO). Revise Protect.');
       if(ot.length){r.revisar=true;prob.push('Aparece «'+ot.map(function(x){return x.concepto}).filter(function(x,i,a_){return a_.indexOf(x)===i}).join(' / ')+'» por '+cop(otP)+(otP===RCV+APV?' (es justo RC + AP: revise por qué no viene separado)':'')+'.')}
       r.esperadoVal=(v.rcSi?RCV:0)+(v.apSi?APV:0);r.archivoVal=rcY+apY+otY;r.dif=Math.round(r.archivoVal)-Math.round(r.esperadoVal);   // lo realmente pagado frente a lo que debe estar pagado
       if(prob.length){r.estado=ST.V;prob.forEach(function(t){r.obs.push(t)})}else r.estado=ST.C;

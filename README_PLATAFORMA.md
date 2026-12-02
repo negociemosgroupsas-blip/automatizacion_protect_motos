@@ -183,3 +183,6 @@ El botón «⬇ Descargar informe (Excel)» ahora entrega un Excel con colores, 
 
 ### Cruce ERP · Excel simplificado
 El Excel ahora es **una sola hoja «Cliente por cliente»** con 7 columnas: Situación (✔ CONSOLIDADO / ⏳ FALTA / ⚠ EL VALOR NO CONCUERDA), Cliente, Placa, Asesor, Protect Motos (estado en una frase), Seguros Mundial RC y AP (estado en una frase) y Anotaciones (vacía para gestionar). Con filtros y primero lo que hay que resolver. El detalle completo sigue en la pantalla.
+
+### Cruce ERP · RC/AP vacío = no lo lleva
+En la hoja Protect, si la columna del RC o del AP está vacía (o dice NO) se entiende que el contrato **no lo lleva**. Si el ERP (Seguros Mundial) trae ese RC o AP, el cruce avisa: «En el ERP está con AP ($47.000) pero en Protect NO lo tiene… Revise Protect», en pantalla y en el Excel.
