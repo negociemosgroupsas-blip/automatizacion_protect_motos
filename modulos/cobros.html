@@ -2046,7 +2046,13 @@
     document.getElementById('pagoContrato').value = c.contrato;
     document.getElementById('pagoCedula').value = c.cedula;
     document.getElementById('pagoCliente').value = c.cliente;
-    document.getElementById('pagoCuota').value = info && info.cuotaPendiente ? info.cuotaPendiente.numero : '';
+    /* La cuota pendiente si ya venció; si no (cliente al día), la siguiente cuota sin pagar, para que el pago se registre adelantado */
+    document.getElementById('pagoCuota').value = (function(){
+      if(info && info.cuotaPendiente) return info.cuotaPendiente.numero;
+      var ps = obtenerCuotasPagadas(c), tope = c.plazo>0 ? c.plazo : 99;
+      for(var n=1; n<=tope; n++){ if(!ps[n]) return n; }
+      return '';
+    })();
     document.getElementById('pagoValor').value = (function(){ var r=(contratoEnPago=c,valorCuotaRef()); return r ? r.v : ''; })();
     document.getElementById('pagoValorAyuda').textContent = '';
     pagoValorEscrito = false;

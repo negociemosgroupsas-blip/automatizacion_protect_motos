@@ -158,3 +158,6 @@ En Inicio → «Informe para Don Camilo»: además de «Dinero en banco (saldo)�
 
 ## Aviso «pagó de más / de menos» sin valor de cuota en la hoja
 Al registrar un pago, el aviso compara con el valor de la cuota del contrato. Si el contrato no lo trae (hoja Protect vacía en «valor cuota», plazo 0), ahora compara con lo que el cliente pagó antes (último pago ÷ cuotas que cubría) y lo dice en el aviso; si tampoco hay pagos, avisa que no puede comparar en vez de quedarse mudo. También sugiere ese valor al abrir el pago.
+
+## Registrar pago: cuota sugerida para clientes al día
+Al abrir «Registrar pago», el número de cuota se llena solo: la cuota pendiente si ya venció y, si el cliente está al día, la **siguiente cuota sin pagar** (antes quedaba vacío porque la próxima aún no vencía).
