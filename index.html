@@ -1675,8 +1675,10 @@
   /* Si la persona corrigió el texto a mano, la imagen y el PDF toman esos valores (banco, saldo y Dugo Motos) */
   function rpDesdeTexto(){
     var t=document.getElementById('rpdTxt').value,d=RP.d;if(!d)return;
-    function v(re){var m=t.match(re);if(!m)return null;var n=Number(m[1].replace(/\D/g,''));return isNaN(n)?null:n}
-    var b=v(/consignaciones[^:\n]*:\s*\$?\s*([\d.]+)/i),s=v(/saldo del d[ií]a\)?:\s*\$?\s*([\d.]+)/i),g=v(/Dugo Motos[^:\n]*:\s*\$?\s*([\d.]+)/i);
+    function v(re){var m=t.match(re);if(!m)return null;var n=Number(m[1].replace(/\D/g,''));return isNaN(n)||!m[1].replace(/\D/g,'')?null:n}
+    /* tolera lo que se escribe a mano: «[15000000», «$ 15.000.000», «15,000,000», etc. */
+    var N='[\\s\\[\\]\\$]*([\\d][\\d.,]*)';
+    var b=v(new RegExp('consignaciones[^:\\n]*:'+N,'i')),s=v(new RegExp('saldo del d[ií]a\\)?:'+N,'i')),g=v(new RegExp('Dugo Motos[^:\\n]*:'+N,'i'));
     if(b!==null)d.banco=b;if(s!==null)d.saldo=s;if(g!==null)d.dugo=g}
   function rpArmar(){
     var K=document.getElementById('rpdFecha').value;if(!K)return;var d=rpDatos(K),MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
