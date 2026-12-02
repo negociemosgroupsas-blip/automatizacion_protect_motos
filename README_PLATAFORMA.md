@@ -226,3 +226,5 @@ Cada cliente que no concuerda o hay que revisar tiene el botón **🛠 Arreglar*
 
 ## Cruce ERP: barra para mover la tabla de lado
 Se agregó una barra azul arriba de cada tabla (queda fija al bajar) para deslizar a la derecha y ver la columna Nota. Se sincroniza con la barra de abajo.
+
+Actualización: la barra de lado a lado ahora es un control propio (botones Izquierda/Derecha y deslizador dorado) porque la barra nativa no se veía en algunos navegadores.

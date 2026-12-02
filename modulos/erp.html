@@ -65,6 +65,9 @@
   .scrollTop::-webkit-scrollbar-thumb,.scroll::-webkit-scrollbar-thumb{background:#1f4e79;border-radius:8px;border:3px solid #e3e8f2}
   .scroll{scrollbar-color:#1f4e79 #e3e8f2}.scrollTop{scrollbar-color:#1f4e79 #e3e8f2}
   .scrollTop .ayuda{display:none}
+  .deslizar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:6;background:#13223f;color:#fff;border-radius:10px;padding:8px 12px;margin-bottom:8px;font-weight:700;font-size:.9rem}
+  .deslizar input{flex:1;height:26px;accent-color:#d6a417;cursor:pointer}
+  .deslizar .dz{background:#d6a417;color:#13223f;border:0;border-radius:8px;font-size:1rem;font-weight:900;padding:6px 14px;cursor:pointer}
   .tabA .bact{padding:5px 10px;font-size:.78rem;white-space:nowrap}
   .tabA .sub2{font-size:.8rem;color:#6b7280;font-weight:400}
   .drop.ok{border-color:#1f9d55;background:#f1fbf5}
@@ -316,14 +319,19 @@
     sm.innerHTML='<option value="">Todos</option>'+MESES.filter(function(m){return ms[m]}).map(function(m){return '<option'+(m===fMes?' selected':'')+'>'+m+'</option>'}).join('');
     sa.innerHTML='<option value="">Todos</option>'+Object.keys(an).sort().map(function(a){return '<option'+(String(a)===String(fAnio)?' selected':'')+'>'+a+'</option>'}).join('')}
   var BARRAS=[];
-  function barras(){
-    BARRAS=[];Array.prototype.forEach.call(document.querySelectorAll('#bloques .scroll'),function(sc){var t=sc.querySelector('table');if(!t)return;
-      var top=document.createElement('div'),in_=document.createElement('div'),bloqueo=false;top.className='scrollTop nop';top.title='Mueva esta barra para ver las columnas de la derecha (Nota)';in_.style.height='1px';top.appendChild(in_);sc.parentNode.insertBefore(top,sc);
-      function ajusta(){in_.style.width=t.scrollWidth+'px';top.style.display=t.scrollWidth>sc.clientWidth+2?'block':'none'}
-      top.addEventListener('scroll',function(){if(bloqueo){bloqueo=false;return}bloqueo=true;sc.scrollLeft=top.scrollLeft});
-      sc.addEventListener('scroll',function(){if(bloqueo){bloqueo=false;return}bloqueo=true;top.scrollLeft=sc.scrollLeft});
-      ajusta();BARRAS.push(ajusta)})}
-  window.addEventListener('resize',function(){BARRAS.forEach(function(f){f()})});
+function barras(){
+  BARRAS=[];Array.prototype.forEach.call(document.querySelectorAll('#bloques .scroll'),function(sc){var t=sc.querySelector('table');if(!t)return;
+    var top=document.createElement('div');top.className='deslizar nop';
+    top.innerHTML='<button type="button" class="dz">&lt; Izquierda</button><span>Mover la tabla de lado</span><input type="range" min="0" max="100" value="0" step="1"><button type="button" class="dz">Derecha &gt;</button>';
+    sc.parentNode.insertBefore(top,sc);
+    var r=top.querySelector('input'),bs=top.querySelectorAll('button'),ev=false;
+    function ajusta(){var m=sc.scrollWidth-sc.clientWidth;top.style.display=m>2?'flex':'none';r.max=Math.max(m,1)}
+    r.addEventListener('input',function(){sc.scrollLeft=+r.value});
+    sc.addEventListener('scroll',function(){r.value=sc.scrollLeft});
+    bs[0].onclick=function(){sc.scrollBy({left:-300,behavior:'smooth'})};
+    bs[1].onclick=function(){sc.scrollBy({left:300,behavior:'smooth'})};
+    ajusta();BARRAS.push(ajusta)})}
+window.addEventListener('resize',function(){BARRAS.forEach(function(f){f()})});
   function pintar(){
     llenarFecha();
     $('resultado').style.display=(RES.P||RES.M)?'block':'none';
