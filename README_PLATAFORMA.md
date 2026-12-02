@@ -166,3 +166,6 @@ Al abrir «Registrar pago», el número de cuota se llena solo: la cuota pendien
 - **Cobros:** al abrir el historial desde la lista se busca por **cédula**, así salen todos los contratos del cliente (primero los ACTIVOS y después los demás; en cada grupo, el más reciente primero), cada uno en su ventana con su color, bajo un aviso «Este cliente tiene N contratos».
 - **Inicio (buscador):** la ficha muestra arriba una franja «Este cliente tiene N contratos» con un botón por cada otro contrato (N° · placa · estado · fecha) para pasar de uno a otro.
 
+
+## Cotizador: «Llenar cotización» y «Usar para renovar» son independientes
+Al recuperar un contrato, cada fila tiene dos botones que no dependen uno del otro: **⬇ Llenar cotización** pasa al cotizador los datos del cliente y de la moto (nombre, celular, cédula, placa, moto, estado y valor; el mensaje avisa qué falta, p. ej. placa, plazo o Fasecolda) sin crear ningún contrato; **Usar para renovar** solo prepara el contrato nuevo (valor de la moto, plazo, opción y forma de pago) y **Crear contrato nuevo** abre Contratos. Si ya se calculó en el cotizador (con cualquiera de los dos), el contrato usa esos valores; si no, calcula con el valor de la moto del panel.
