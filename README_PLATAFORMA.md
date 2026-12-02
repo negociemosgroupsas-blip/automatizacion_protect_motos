@@ -165,3 +165,6 @@ Al abrir «Registrar pago», el número de cuota se llena solo: la cuota pendien
 ## Cliente con varios contratos
 - **Cobros:** al abrir el historial desde la lista se busca por **cédula**, así salen todos los contratos del cliente (primero los ACTIVOS y después los demás; en cada grupo, el más reciente primero), cada uno en su ventana con su color, bajo un aviso «Este cliente tiene N contratos».
 - **Inicio (buscador):** la ficha muestra arriba una franja «Este cliente tiene N contratos» con un botón por cada otro contrato (N° · placa · estado · fecha) para pasar de uno a otro.
+
+## Cotizador: llenar los datos a mano y crear contrato
+Además de recuperar un contrato, en el Cotizador se pueden **escribir a mano** los datos del cliente y de la moto (nombre, cédula, celular, placa, moto) y pulsar **Crear contrato nuevo con estos valores** sin recuperar nada: Contratos se abre con esos datos y los precios del cotizador. Si sí se recuperó un contrato, lo que se corrija en el cotizador (nombre, cédula, celular, placa) manda sobre lo que dice la hoja.
