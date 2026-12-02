@@ -2028,6 +2028,18 @@
     return set;
   }
 
+  /* Valor de una cuota para comparar el pago: el del contrato; si el contrato no lo trae (hoja sin «valor cuota»),
+     el de los pagos anteriores del mismo cliente (el último, dividido entre las cuotas que cubría). */
+  function valorCuotaRef(){
+    if(!contratoEnPago) return null;
+    if(contratoEnPago.valorCuota) return {v:contratoEnPago.valorCuota, origen:'contrato'};
+    var L=(estado.pagos||[]).filter(function(p){ return p.contrato===contratoEnPago.contrato && Number(p.valorPagado)>0; });
+    if(!L.length) return null;
+    L.sort(function(a,b){ return (a.fechaPagoISO||'').localeCompare(b.fechaPagoISO||''); });
+    var u=L[L.length-1], n=extraerNumerosCuota(u.cuota).length||1;
+    return {v:Math.round(Number(u.valorPagado)/n), origen:'pagos'};
+  }
+
   function abrirModalPago(c, info){
     contratoEnPago = c;
     document.getElementById('pagoContexto').textContent = c.cliente+' · Contrato '+c.contrato+' · Placa '+c.placa;
@@ -2035,7 +2047,7 @@
     document.getElementById('pagoCedula').value = c.cedula;
     document.getElementById('pagoCliente').value = c.cliente;
     document.getElementById('pagoCuota').value = info && info.cuotaPendiente ? info.cuotaPendiente.numero : '';
-    document.getElementById('pagoValor').value = c.valorCuota || '';
+    document.getElementById('pagoValor').value = (function(){ var r=(contratoEnPago=c,valorCuotaRef()); return r ? r.v : ''; })();
     document.getElementById('pagoValorAyuda').textContent = '';
     pagoValorEscrito = false;
     actualizarAvisoPago();
@@ -2091,10 +2103,11 @@
 
   function actualizarValorSugeridoPago(){
     var ayuda = document.getElementById('pagoValorAyuda');
-    if(!contratoEnPago || !contratoEnPago.valorCuota){ ayuda.textContent=''; return; }
+    var ref0 = valorCuotaRef();
+    if(!ref0){ ayuda.textContent=''; return; }
     var numeros = extraerNumerosCuota(document.getElementById('pagoCuota').value.trim());
     if(numeros.length===0){ ayuda.textContent=''; return; }
-    var total = numeros.length * contratoEnPago.valorCuota;
+    var total = numeros.length * ref0.v;
     document.getElementById('pagoValor').value = total;
 
     var textoMeses = textoMesesDeCuotas(numeros);
@@ -2105,7 +2118,7 @@
     }
 
     ayuda.textContent = numeros.length>1
-      ? 'Calculado para '+numeros.length+' cuotas ('+formatoDinero(contratoEnPago.valorCuota)+' c/u = '+formatoDinero(total)+'). Ajústalo si el valor real fue distinto.'
+      ? 'Calculado para '+numeros.length+' cuotas ('+formatoDinero(ref0.v)+' c/u = '+formatoDinero(total)+'). Ajústalo si el valor real fue distinto.'
       : '';
   }
   document.getElementById('pagoCuota').addEventListener('input', actualizarValorSugeridoPago);
@@ -2116,9 +2129,15 @@
   function actualizarAvisoPago(){
     var caja = document.getElementById('pagoAviso');
     if(!caja) return;
-    if(!contratoEnPago || !contratoEnPago.valorCuota){ caja.style.display='none'; return; }
+    var ref = valorCuotaRef();
+    if(!ref){
+      caja.style.display='block'; caja.style.background='#fff3c4'; caja.style.color='#7a5b00';
+      caja.textContent='ℹ️ Este contrato no tiene el valor de la cuota en la hoja Protect ni pagos anteriores, así que no puedo decirle si pagó de más o de menos. Corrija el valor de la cuota en la hoja.';
+      return;
+    }
     var n = extraerNumerosCuota(document.getElementById('pagoCuota').value.trim()).length || 1;
-    var esperado = n * contratoEnPago.valorCuota;
+    var esperado = n * ref.v;
+    var origenTxt = ref.origen==='pagos' ? ' (el contrato no tiene valor de cuota en la hoja; se compara con lo que pagó antes: '+formatoDinero(ref.v)+' por cuota)' : '';
     var texto = document.getElementById('pagoValor').value;
     var pagado = Number(texto);
     var cuotaTxt = formatoDinero(esperado) + (n>1 ? ' ('+n+' cuotas)' : '');
@@ -2134,7 +2153,7 @@
     } else {
       bg='#fff3c4'; color='#7a5b00'; msg='Pagó de más: consignó '+formatoDinero(pagado)+' y debía pagar '+cuotaTxt+'. Sobran '+formatoDinero(pagado-esperado)+'.';
     }
-    caja.style.display='block'; caja.style.background=bg; caja.style.color=color; caja.textContent=msg;
+    caja.style.display='block'; caja.style.background=bg; caja.style.color=color; caja.textContent=msg+origenTxt;
   }
   document.getElementById('pagoCuota').addEventListener('input', actualizarAvisoPago);
   document.getElementById('pagoValor').addEventListener('input', function(){ pagoValorEscrito = true; actualizarAvisoPago(); });

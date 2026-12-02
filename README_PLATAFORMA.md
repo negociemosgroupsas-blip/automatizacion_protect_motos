@@ -155,3 +155,6 @@ En el módulo **Cotizador**, arriba, el panel **Renovar a un cliente: recuperar 
 
 ## Informe para Don Camilo: valores del banco en la imagen
 En Inicio → «Informe para Don Camilo»: además de «Dinero en banco (saldo)» hay una casilla **«Consignaciones del mes (si no sale solo)»**; lo que se escriba ahí reemplaza al dato automático. Si la persona corrige a mano el texto del informe, la **imagen y el PDF toman esos valores** (consignaciones, saldo y Dugo Motos) en vez de rehacerse con los datos del sistema.
+
+## Aviso «pagó de más / de menos» sin valor de cuota en la hoja
+Al registrar un pago, el aviso compara con el valor de la cuota del contrato. Si el contrato no lo trae (hoja Protect vacía en «valor cuota», plazo 0), ahora compara con lo que el cliente pagó antes (último pago ÷ cuotas que cubría) y lo dice en el aviso; si tampoco hay pagos, avisa que no puede comparar en vez de quedarse mudo. También sugiere ese valor al abrir el pago.
