@@ -59,6 +59,12 @@
   .tabA .clic{cursor:pointer;user-select:none;box-shadow:0 0 0 1px rgba(0,0,0,.08)} .tabA .clic:hover{filter:brightness(.95);box-shadow:0 0 0 2px rgba(31,78,121,.35)}
   .tabA td.notaC{min-width:170px;cursor:pointer;background:#fffdf3!important} .tabA td.notaC.tiene{font-weight:600;color:#1f4e79}
   .tabA td.notaC:not([data-aj]){background:transparent!important;cursor:default}
+  /* barra para mover la tabla de lado: siempre visible y pegada arriba mientras se baja por la lista */
+  .scrollTop{overflow-x:scroll;overflow-y:hidden;height:20px;position:sticky;top:0;z-index:6;background:#eef2f9;border-radius:8px;margin-bottom:6px;border:1px solid #d5dbe8}
+  .scrollTop::-webkit-scrollbar,.scroll::-webkit-scrollbar{height:16px} .scrollTop::-webkit-scrollbar-track,.scroll::-webkit-scrollbar-track{background:#e3e8f2;border-radius:8px}
+  .scrollTop::-webkit-scrollbar-thumb,.scroll::-webkit-scrollbar-thumb{background:#1f4e79;border-radius:8px;border:3px solid #e3e8f2}
+  .scroll{scrollbar-color:#1f4e79 #e3e8f2}.scrollTop{scrollbar-color:#1f4e79 #e3e8f2}
+  .scrollTop .ayuda{display:none}
   .tabA .bact{padding:5px 10px;font-size:.78rem;white-space:nowrap}
   .tabA .sub2{font-size:.8rem;color:#6b7280;font-weight:400}
   .drop.ok{border-color:#1f9d55;background:#f1fbf5}
@@ -309,10 +315,19 @@
     var sm=$('fMes'),sa=$('fAnio');if(!sm||!sa)return;
     sm.innerHTML='<option value="">Todos</option>'+MESES.filter(function(m){return ms[m]}).map(function(m){return '<option'+(m===fMes?' selected':'')+'>'+m+'</option>'}).join('');
     sa.innerHTML='<option value="">Todos</option>'+Object.keys(an).sort().map(function(a){return '<option'+(String(a)===String(fAnio)?' selected':'')+'>'+a+'</option>'}).join('')}
+  var BARRAS=[];
+  function barras(){
+    BARRAS=[];Array.prototype.forEach.call(document.querySelectorAll('#bloques .scroll'),function(sc){var t=sc.querySelector('table');if(!t)return;
+      var top=document.createElement('div'),in_=document.createElement('div'),bloqueo=false;top.className='scrollTop nop';top.title='Mueva esta barra para ver las columnas de la derecha (Nota)';in_.style.height='1px';top.appendChild(in_);sc.parentNode.insertBefore(top,sc);
+      function ajusta(){in_.style.width=t.scrollWidth+'px';top.style.display=t.scrollWidth>sc.clientWidth+2?'block':'none'}
+      top.addEventListener('scroll',function(){if(bloqueo){bloqueo=false;return}bloqueo=true;sc.scrollLeft=top.scrollLeft});
+      sc.addEventListener('scroll',function(){if(bloqueo){bloqueo=false;return}bloqueo=true;top.scrollLeft=sc.scrollLeft});
+      ajusta();BARRAS.push(ajusta)})}
+  window.addEventListener('resize',function(){BARRAS.forEach(function(f){f()})});
   function pintar(){
     llenarFecha();
     $('resultado').style.display=(RES.P||RES.M)?'block':'none';
-    $('bloques').innerHTML=bloque('P')+bloque('M');
+    $('bloques').innerHTML=bloque('P')+bloque('M');barras();
     Array.prototype.forEach.call($('bloques').querySelectorAll('.t'),function(t){t.addEventListener('click',function(){var tp=t.dataset.t,e=t.dataset.e,hh=t.dataset.h;if(hh){filtroHall[tp]=(filtroHall[tp]===hh?'':hh);filtroEstado[tp]=''}else{filtroEstado[tp]=(filtroEstado[tp]===e?'':e);filtroHall[tp]=''}pintar()})});
     $('zP').className=ARCH.P?'ok':'';$('zP').innerHTML=ARCH.P?'✔ Archivo de <b>Protect Motos</b>: '+esc(ARCH.P.nombre)+' ('+ARCH.P.filas.length+' negocios)':'Archivo de <b>Protect Motos</b>: todavía no se ha subido.';
     $('zM').className=ARCH.M?'ok':'';$('zM').innerHTML=ARCH.M?'✔ Archivo de <b>Seguros Mundial</b>: '+esc(ARCH.M.nombre)+' ('+Object.keys(ARCH.M.filas.reduce(function(o,f){o[f.negocio]=1;return o},{})).length+' negocios)':'Archivo de <b>Seguros Mundial</b>: todavía no se ha subido.'}

@@ -223,3 +223,6 @@ Cada cliente que no concuerda o hay que revisar tiene el botón **🛠 Arreglar*
 - **Cruce ERP · nota para cualquier cliente**: todos los clientes tienen su botón/celda de nota, también los que ya concuerdan (**📝 Agregar nota** / ✏ Editar nota). En esos casos solo se guarda la nota (decisión «NOTA»), sin cambiar el estado. Para los que no concuerdan hay además la opción «Solo dejar una nota (no cambia el estado)». La nota sale en pantalla y en el Excel.
 - **Cruce ERP**: la columna «¿Consolidado en Protect?» ahora se llama **«¿Ya lo pagó Dugo Motos?»** (pantalla y Excel; misma regla: SÍ si el cliente está en la hoja Protect o el ERP ya lo marca CONSOLIDADO). La tabla usa todo el ancho de la pantalla y es más compacta para que la columna **Nota** se vea completa.
 - **Cruce ERP**: la columna ahora se llama **«Pago de Dugo Motos»** y dice **✔ Ya lo pagó** / **Aún no** (en el Excel «Aún no lo ha pagado»). Misma regla de antes.
+
+## Cruce ERP: barra para mover la tabla de lado
+Se agregó una barra azul arriba de cada tabla (queda fija al bajar) para deslizar a la derecha y ver la columna Nota. Se sincroniza con la barra de abajo.
