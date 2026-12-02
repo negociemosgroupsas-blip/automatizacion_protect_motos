@@ -189,3 +189,8 @@ En la hoja Protect, si la columna del RC o del AP está vacía (o dice NO) se en
 
 ### Cruce ERP · Excel en dos hojas (versión final sencilla)
 El Excel trae solo dos hojas, en el mismo orden del archivo del ERP: **«Protect»** y **«RC y AP»** (Seguros Mundial). Columnas: Cliente · Cédula · Valor en Protect · Valor en ERP · Resultado (✔ CONCUERDA / ⚠ NO CONCUERDA / 🔎 REVISAR) · Qué revisar (una frase). Al final de cada hoja van los clientes que están en Protect y no aparecen en el ERP. La pantalla sigue mostrando el detalle completo.
+
+### Cruce ERP · «Consolidado» manda y no se avisa por RC/AP de un solo lado
+- Si en el archivo del ERP el negocio dice **CONSOLIDADO** (columna Estado o cualquier celda de la fila que lo diga), el cliente sale ✔ CONCUERDA y no se verifica nada más.
+- Si el RC o el AP está en Protect y no en el ERP (o al revés), **ya no se avisa**: solo se revisan los que lo tienen en los dos lados.
+- El Excel ya no lista los contratos que están en Protect pero no en el archivo (en pantalla siguen en la sección 4).

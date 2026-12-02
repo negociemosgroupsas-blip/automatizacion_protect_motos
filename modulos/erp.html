@@ -139,8 +139,8 @@
     if(C.neg<0||C.cli<0||C.pac<0)throw new Error('Faltan columnas en la hoja «'+res.hoja+'».');
     var filas=[];
     for(var k=res.hi+1;k<A.length;k++){var w=A[k],neg=String(w[C.neg]==null?'':w[C.neg]).trim(),cli=String(w[C.cli]==null?'':w[C.cli]).trim();if(!neg||!cli||/^total$/i.test(neg))continue;
-      var f=function(i){return i>=0&&w[i]!=null?String(w[i]).trim():''};
-      filas.push({n:k+1,fecha:isoDe(w[C.fec]),negocio:neg,cliente:cli.replace(/\s+/g,' '),asesor:f(C.ase),moto:f(C.moto),placa:f(C.pla),tercero:f(C.ter),concepto:f(C.con),pactado:num(w[C.pac]),ya:num(w[C.ya]),falta:num(w[C.fal]),estado:f(C.est)})}
+      var f=function(i){return i>=0&&w[i]!=null?String(w[i]).trim():''};var estA=f(C.est);if(!/consolidad/i.test(estA))w.forEach(function(c_){if(typeof c_==='string'&&/^\s*consolidad/i.test(c_))estA=c_.trim()});
+      filas.push({n:k+1,fecha:isoDe(w[C.fec]),negocio:neg,cliente:cli.replace(/\s+/g,' '),asesor:f(C.ase),moto:f(C.moto),placa:f(C.pla),tercero:f(C.ter),concepto:f(C.con),pactado:num(w[C.pac]),ya:num(w[C.ya]),falta:num(w[C.fal]),estado:estA})}
     if(!filas.length)throw new Error('La hoja no tiene negocios.');
     var tipo=/mundial/i.test(titulo+' '+nombre+' '+(filas[0].tercero||''))?'M':(/protect/i.test(titulo+' '+nombre+' '+(filas[0].tercero||''))?'P':'');
     if(!tipo)throw new Error('No pude saber si es el archivo de Protect Motos o el de Seguros Mundial.');
@@ -162,7 +162,7 @@
     var rcF=yn(p.rc),apF=yn(p.ap),rcSi=rcF==='SI',apSi=apF==='SI',sinFlags=false;   // vacío = no lo lleva
     var vrc=rcSi?(p.valorRC>0?p.valorRC:RCV):0,vap=apSi?(p.valorAP>0?p.valorAP:APV):0;
     return {rcSi:rcSi,apSi:apSi,sinFlags:sinFlags,vrc:vrc,vap:vap,soloProtect:p.valorP==null?null:p.valorP-vrc-vap}}
-  function nuevaFila(f){return {n:f.n,negocio:f.negocio,cliente:f.cliente,asesor:f.asesor,placa:f.placa,moto:f.moto,fecha:f.fecha,obs:[],hall:[],revisar:false,dup:false,p:null,dif:null,estado:null,archivo:'',esperado:'',archivoVal:null,esperadoVal:null,rcA:null,rcP:null,apA:null,apP:null}}
+  function nuevaFila(f){return {cons:/consolidad/i.test(f.estado||''),n:f.n,negocio:f.negocio,cliente:f.cliente,asesor:f.asesor,placa:f.placa,moto:f.moto,fecha:f.fecha,obs:[],hall:[],revisar:false,dup:false,p:null,dif:null,estado:null,archivo:'',esperado:'',archivoVal:null,esperadoVal:null,rcA:null,rcP:null,apA:null,apP:null}}
   function comunes(r,f,b,p){
     if(!b.p){r.hall.push('NOPROT');var mejor=null;PROT.forEach(function(q){var s=similitud(f.cliente,q.cliente);if(s.c>=1&&s.s>=0.5&&(!mejor||s.s>mejor.s))mejor={p:q,s:s.s}});
       r.estado=ST.P;r.obs.push('No aparece en la hoja Protect (ni por placa'+(f.placa?' '+f.placa:'')+' ni por nombre).');if(mejor){r.revisar=true;r.obs.push('Hay un cliente parecido: '+mejor.p.cliente+' (placa '+(mejor.p.placa||'—')+', fila '+mejor.p.fila+' de Protect). Revise el nombre o la placa.')}
@@ -199,7 +199,7 @@
     var G={},orden=[];
     a.filas.forEach(function(f){if(!G[f.negocio]){G[f.negocio]={f:f,rows:[]};orden.push(f.negocio)}G[f.negocio].rows.push(f)});
     var out=[];
-    orden.forEach(function(k){var g=G[k],f=g.f,r=nuevaFila(f);
+    orden.forEach(function(k){var g=G[k],f=g.f,r=nuevaFila(f);r.cons=g.rows.every(function(x){return /consolidad/i.test(x.estado||'')});
       var rc=g.rows.filter(function(x){return /responsabilidad civil/i.test(x.concepto)}),ap=g.rows.filter(function(x){return /accidentes personales/i.test(x.concepto)}),ot=g.rows.filter(function(x){return !/responsabilidad civil|accidentes personales/i.test(x.concepto)});
       var S=function(L,key){return L.reduce(function(s_,x){return s_+(x[key]||0)},0)},rcP=S(rc,'pactado'),rcY=S(rc,'ya'),apP=S(ap,'pactado'),apY=S(ap,'ya'),otP=S(ot,'pactado'),otY=S(ot,'ya');
       r.n=g.rows.map(function(x){return x.n}).join(', ');r.archivoVal=rcY+apY+otY;
@@ -207,20 +207,13 @@
       var b=buscar(f,IX);if(!comunes(r,f,b,b.p)){r.rcA=rc.length>0;r.apA=ap.length>0;r.obs.push('El archivo trae '+(rc.length?'RC':'')+(rc.length&&ap.length?' y ':'')+(ap.length?'AP':'')+(!rc.length&&!ap.length?'otros seguros':'')+' para este negocio, pero el contrato no está en Protect.');out.push(r);return}
       var p=b.p,v=valoresDe(p),prob=[];
       r.rcA=rc.length>0;r.apA=ap.length>0;r.rcP=v.sinFlags?null:v.rcSi;r.apP=v.sinFlags?null:v.apSi;
-      if(!v.sinFlags){
-        if(r.rcA&&!v.rcSi)r.hall.push('RC_ARCH_NO_PROT');if(r.apA&&!v.apSi)r.hall.push('AP_ARCH_NO_PROT');
-        if(v.rcSi&&!r.rcA)r.hall.push('RC_PROT_NO_ARCH');if(v.apSi&&!r.apA)r.hall.push('AP_PROT_NO_ARCH')}
-      else r.hall.push('SIN_MARCA');
       if(v.sinFlags){r.revisar=true;r.obs.push('En Protect no está marcado si lleva RC o AP (columnas U y W): no se puede verificar con certeza.')}
       r.esperado=(v.rcSi?'RC '+cop(RCV)+' pagado':'sin RC')+' · '+(v.apSi?'AP '+cop(APV)+' pagado':'sin AP');
-      if(v.rcSi){if(!rc.length)prob.push('En Protect está con RC, pero en el ERP NO aparece el RC de este negocio'+(ot.length?' (hay «Otro seguro» por '+cop(otP)+')':'')+'.');
-        else{if(Math.round(rcP)!==RCV)prob.push('El RC del archivo es '+cop(rcP)+' y debe ser '+cop(RCV)+'.');if(Math.round(rcY)!==RCV)prob.push('El RC no está pagado completo: pagó '+cop(rcY)+' de '+cop(RCV)+(rcY===0?' (no ha pagado nada)':'')+'.')}}
-      else if(rc.length&&!v.sinFlags)prob.push('En el ERP está con RC ('+cop(rcP)+') pero en Protect NO lo tiene (la columna del RC está vacía o dice NO). Revise Protect.');
-      if(v.apSi){if(!ap.length)prob.push('En Protect está con AP, pero en el ERP NO aparece el AP de este negocio.');
-        else{if(Math.round(apP)!==APV)prob.push('El AP del archivo es '+cop(apP)+' y debe ser '+cop(APV)+'.');if(Math.round(apY)!==APV)prob.push('El AP no está pagado completo: pagó '+cop(apY)+' de '+cop(APV)+'.')}}
-      else if(ap.length&&!v.sinFlags)prob.push('En el ERP está con AP ('+cop(apP)+') pero en Protect NO lo tiene (la columna del AP está vacía o dice NO). Revise Protect.');
+      // Si el RC o el AP está en un lado y no en el otro NO se avisa: solo se revisan los que tienen los dos.
+      if(v.rcSi&&rc.length){if(Math.round(rcP)!==RCV)prob.push('El RC del archivo es '+cop(rcP)+' y debe ser '+cop(RCV)+'.');if(Math.round(rcY)!==RCV)prob.push('El RC no está pagado completo: pagó '+cop(rcY)+' de '+cop(RCV)+(rcY===0?' (no ha pagado nada)':'')+'.')}
+      if(v.apSi&&ap.length){if(Math.round(apP)!==APV)prob.push('El AP del archivo es '+cop(apP)+' y debe ser '+cop(APV)+'.');if(Math.round(apY)!==APV)prob.push('El AP no está pagado completo: pagó '+cop(apY)+' de '+cop(APV)+'.')}
       if(ot.length){r.revisar=true;prob.push('Aparece «'+ot.map(function(x){return x.concepto}).filter(function(x,i,a_){return a_.indexOf(x)===i}).join(' / ')+'» por '+cop(otP)+(otP===RCV+APV?' (es justo RC + AP: revise por qué no viene separado)':'')+'.')}
-      r.esperadoVal=(v.rcSi?RCV:0)+(v.apSi?APV:0);r.archivoVal=rcY+apY+otY;r.dif=Math.round(r.archivoVal)-Math.round(r.esperadoVal);   // lo realmente pagado frente a lo que debe estar pagado
+      r.esperadoVal=(v.rcSi?RCV:0)+(v.apSi?APV:0);r.archivoVal=(v.rcSi?rcY:0)+(v.apSi?apY:0)+otY;r.dif=Math.round(r.archivoVal)-Math.round(r.esperadoVal);   // lo realmente pagado frente a lo que debe estar pagado
       if(prob.length){r.estado=ST.V;prob.forEach(function(t){r.obs.push(t)})}else r.estado=ST.C;
       out.push(r)});
     return out}
@@ -235,6 +228,7 @@
     if(!PROT)return;var IX=indices();
     if(ARCH.P){RES.P=cruzarP(ARCH.P,IX);RES.P.falta=faltantes(ARCH.P,RES.P,'P',IX)}
     if(ARCH.M){RES.M=cruzarM(ARCH.M,IX);RES.M.falta=faltantes(ARCH.M,RES.M,'M',IX)}
+    ['P','M'].forEach(function(tp){(RES[tp]||[]).forEach(function(r){if(r.cons&&!r.dup){r.estado=ST.C;r.obs=['Ya figura como CONSOLIDADO en el archivo del ERP: no hay nada más que verificar.'];r.hall=[];r.revisar=false}})});
     pintar()}
 
   /* ---------- pantalla ---------- */
@@ -339,7 +333,7 @@
     if(r.revisar)return {t:'🔎 REVISAR',s:'eNaranja',m:(r.obs||[])[0]||'Revise a mano'};
     return {t:'✔ CONCUERDA',s:'eVerde',m:''}}
   function hojaSimple(tp){
-    var R=RES[tp],lista=R.concat(R.falta||[]),enc=['Cliente','Cédula','Valor en Protect','Valor en ERP','Resultado','Qué revisar'],filas=[enc.map(function(t){return {v:t,s:'enc'}})];
+    var R=RES[tp],lista=R.slice(),enc=['Cliente','Cédula','Valor en Protect','Valor en ERP','Resultado','Qué revisar'],filas=[enc.map(function(t){return {v:t,s:'enc'}})];
     lista.forEach(function(r){var x=resultado(r,tp),vp=r.esperadoVal,ve=r.archivoVal,ced=r.p&&r.p.cedula?String(r.p.cedula):'';
       filas.push([{v:r.cliente||'',s:'etq'},{v:ced,s:'centro'},{v:vp!=null?vp:'—',s:vp!=null?'dinero':'centro'},{v:ve!=null?ve:'—',s:ve!=null?'dinero':'centro'},{v:x.t,s:x.s},x.m])});
     return {nombre:tp==='P'?'Protect':'RC y AP',anchos:[36,16,20,20,22,60],filas:filas,congelar:1,filtro:'A1:F'+filas.length,zoom:110}}
