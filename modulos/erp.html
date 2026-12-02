@@ -158,7 +158,8 @@
     var el=c[0];if(c.length>1&&f.fecha){var d0=1e9;c.forEach(function(p){var d=p.fechaFirmaISO?dias(p.fechaFirmaISO,f.fecha):1e8;if(d<d0){d0=d;el=p}})}
     return {p:el,n:c.length,porNombre:porNombre}}
   function valoresDe(p){
-    var rcSi=p.rc==='SI',apSi=p.ap==='SI',sinFlags=(p.rc!=='SI'&&p.rc!=='NO')||(p.ap!=='SI'&&p.ap!=='NO');
+    var yn=function(x){var t=norm(x).replace(/[^a-z0-9]/g,'');return /^(si|s|x|1|yes|true|ok)$/.test(t)?'SI':/^(no|n|0|false)$/.test(t)?'NO':''};   // acepta SI, Sí, S, X, 1...
+    var rcF=yn(p.rc),apF=yn(p.ap),rcSi=rcF==='SI',apSi=apF==='SI',sinFlags=!rcF||!apF;
     var vrc=rcSi?(p.valorRC>0?p.valorRC:RCV):0,vap=apSi?(p.valorAP>0?p.valorAP:APV):0;
     return {rcSi:rcSi,apSi:apSi,sinFlags:sinFlags,vrc:vrc,vap:vap,soloProtect:p.valorP==null?null:p.valorP-vrc-vap}}
   function nuevaFila(f){return {n:f.n,negocio:f.negocio,cliente:f.cliente,asesor:f.asesor,placa:f.placa,moto:f.moto,fecha:f.fecha,obs:[],hall:[],revisar:false,dup:false,p:null,dif:null,estado:null,archivo:'',esperado:'',archivoVal:null,esperadoVal:null,rcA:null,rcP:null,apA:null,apP:null}}
