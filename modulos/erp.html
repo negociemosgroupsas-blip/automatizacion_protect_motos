@@ -67,7 +67,7 @@
   <div id="resultado" style="display:none">
     <section class="panel" id="pResumen">
       <div class="fil nop" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">2. Resultado del cruce</h2><div class="fil"><button class="btn v" id="bXlsx" type="button">⬇ Descargar informe (Excel)</button><button class="btn g" id="bImp" type="button">🖨️ Imprimir</button></div></div>
-      <div class="fil nop"><label>Buscar en el informe<input type="search" id="busca" placeholder="cliente, placa, negocio u observación"></label><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="soloRev"> Solo los que piden revisión manual</label></div>
+      <div class="fil nop"><label>Buscar en el informe<input type="search" id="busca" placeholder="cliente, cédula o placa"></label><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="soloRev"> Solo los que no concuerdan o hay que revisar</label></div>
     </section>
     <div id="bloques"></div>
   </div>
@@ -242,7 +242,7 @@
   function si(v,otro){if(v===null||v===undefined)return '<span style="color:#9ca3af">?</span>';var t=v?'SÍ':'NO',mal=otro!==null&&otro!==undefined&&otro!==v;return '<b style="color:'+(mal?'#b42318':(v?'#166534':'#6b7280'))+'">'+t+'</b>'}
   function celdasRC(r){return '<td>'+(r.rcA===null?'—':'Archivo '+si(r.rcA,r.rcP)+' · Protect '+si(r.rcP,r.rcA))+'</td><td>'+(r.apA===null?'—':'Archivo '+si(r.apA,r.apP)+' · Protect '+si(r.apP,r.apA))+'</td>'}
   var HALL={NOPROT:'El negocio no está en la hoja Protect',RC_ARCH_NO_PROT:'El archivo marca RC y Protect no lo tiene',AP_ARCH_NO_PROT:'El archivo marca AP y Protect no lo tiene',RC_PROT_NO_ARCH:'Protect tiene RC y el archivo no lo trae',AP_PROT_NO_ARCH:'Protect tiene AP y el archivo no lo trae',SIN_MARCA:'Protect no tiene marcado RC/AP'};
-  function bloque(tipo){
+  function bloqueDetallado(tipo){
     var A=ARCH[tipo],R=RES[tipo];if(!A||!R)return '';
     var cnt=function(cs){return R.concat(R.falta||[]).filter(function(r){return !r.dup&&cs.split(',').some(function(h){return (r.hall||[]).indexOf(h)>=0})}).length};
     var base=R.filter(function(r){return !r.dup}),dups=R.filter(function(r){return r.dup}),n=function(e){return base.filter(function(r){return r.estado===e}).length},rev=base.filter(function(r){return r.revisar}).length,F=R.falta||[];
@@ -258,6 +258,21 @@
       h+='<details class="sec" '+(S[0]===ST.C?'':'open')+' style="--c:'+S[3]+'"><summary>'+S[1]+' <span class="tag" style="background:'+S[3]+';color:#fff">'+tot+'</span><small>'+S[2]+(L.length!==tot?' · mostrando '+L.length:'')+'</small></summary>'+
         (L.length?'<div class="scroll"><table><thead><tr><th>#</th><th>Negocio</th><th>Cliente</th><th>En el archivo</th>'+(tipo==='M'?'<th>¿Lleva RC?</th><th>¿Lleva AP?</th>':'')+'<th>Lo que debe ser (Protect)</th><th class="num">Diferencia</th><th class="num">Fila Protect</th><th>Estado</th><th>Observaciones</th></tr></thead><tbody>'+L.map(function(r){return fila(r,tipo)}).join('')+'</tbody></table></div>':'<div class="vacio">'+(tot?'Ningún negocio coincide con el filtro.':'Ninguno.')+'</div>')+'</details>'});
     return h+'</div>'}
+  /* Pantalla sencilla: el listado en el orden del archivo del ERP, igual que el Excel */
+  function codigo(x){return x.t.indexOf('NO CONCUERDA')>=0?'N':x.t.indexOf('CONCUERDA')>=0?'C':'R'}
+  function dinero(v){return v===null||v===undefined?'—':cop(v)}
+  function bloque(tipo){
+    var A=ARCH[tipo],R=RES[tipo];if(!A||!R)return '';
+    var items=R.map(function(r){var x=resultado(r,tipo);return {r:r,x:x,k:codigo(x)}}),n=function(k){return items.filter(function(i){return i.k===k}).length};
+    var T=function(e,c,l){return '<div class="t" data-t="'+tipo+'" data-e="'+e+'" style="--c:'+c+'"><span>'+l[0]+'</span><b>'+l[1]+'</b><small>'+l[2]+'</small></div>'};
+    var regla=tipo==='P'?'<b>Qué compara:</b> el «Pactado» del ERP contra lo que le corresponde a Protect Motos en la hoja Protect (columna P − RC − AP, cuando el contrato los lleva).':'<b>Qué compara:</b> el RC ('+cop(RCV)+') y el AP ('+cop(APV)+') que debe llevar cada contrato en Protect contra lo que el ERP muestra <b>pagado</b>. Si el RC o el AP está en un solo lado, no se avisa.';
+    var h='<div class="bloque"><h2 class="tit">'+(tipo==='P'?'Archivo de Protect Motos':'Archivo de Seguros Mundial · RC y AP')+'</h2><section class="panel"><p class="estado" style="margin:0 0 8px">Archivo: <b>'+esc(A.nombre)+'</b></p><div class="regla">'+regla+' Los que el ERP ya marca como <b>CONSOLIDADO</b> quedan bien sin más revisión.</div>';
+    h+='<div class="tiles">'+T('','#13223f',['Clientes del archivo',items.length,'todos'])+T('C','#1f9d55',['Concuerda',n('C'),'está bien'])+T('N','#dc2626',['No concuerda',n('N'),'el valor es distinto o falta pagar'])+T('R','#d97706',['Revisar',n('R'),'no está en Protect o hay que mirar'])+'</div></section>';
+    var b=norm($('busca').value),L=items.filter(function(i){var r=i.r;
+      return (!filtroEstado[tipo]||i.k===filtroEstado[tipo])&&(!$('soloRev').checked||i.k!=='C')&&(!b||norm(r.cliente+' '+r.placa+' '+(r.p&&r.p.cedula||'')+' '+i.x.m).indexOf(b)>=0)});
+    h+='<section class="panel"><div class="scroll">'+(L.length?'<table><thead><tr><th>Cliente</th><th>Cédula</th><th class="num">Valor en Protect</th><th class="num">Valor en ERP</th><th>¿Consolidado en Protect?</th><th>Resultado</th><th>Qué revisar</th></tr></thead><tbody>'+L.map(function(i){var r=i.r,x=i.x,si=!!(r.p||r.cons),cl=i.k==='C'?'sc':i.k==='N'?'sv':'sp';
+      return '<tr><td><b>'+esc(r.cliente)+'</b><div style="font-size:.85rem;color:#6b7280">'+esc(r.asesor||'')+(r.placa?' · '+esc(r.placa):'')+'</div></td><td>'+esc(r.p&&r.p.cedula||'')+'</td><td class="num">'+dinero(r.esperadoVal)+'</td><td class="num">'+dinero(r.archivoVal)+'</td><td><span class="tag '+(si?'sc':'sv')+'">'+(si?'SÍ':'NO')+'</span></td><td><span class="tag '+cl+'">'+esc(x.t)+'</span></td><td class="obs">'+esc(x.m)+'</td></tr>'}).join('')+'</tbody></table>':'<div class="vacio">Ningún cliente coincide con el filtro.</div>')+'</div></section></div>';
+    return h}
   function pintar(){
     $('resultado').style.display=(RES.P||RES.M)?'block':'none';
     $('bloques').innerHTML=bloque('P')+bloque('M');
