@@ -1980,7 +1980,7 @@
     var L=listaBusqueda();
     var lista=L.filter(function(c){
       var h=norm([c.cliente,c.cedula,c.placa,c.contrato].join(' '));
-      return palabras.every(function(w){return h.indexOf(w)>-1})}).slice(0,12);
+      return palabras.every(function(w){return h.indexOf(w)>-1})}).sort(function(a,b){return (String(a.estado).toUpperCase()==='ACTIVO'?0:1)-(String(b.estado).toUpperCase()==='ACTIVO'?0:1)}).slice(0,12);   /* activos primero */
     res.innerHTML=lista.length?lista.map(function(c,i){
       var om=c.origen==='OMS';
       return '<button class="r-item" type="button" data-i="'+L.indexOf(c)+'"><b>'+esc(c.cliente||'(sin nombre)')+'</b><small>CC '+esc(c.cedula)+' · '+(om?'Vehículo ':'Placa ')+esc(c.placa||'—')+(om?'':' · Contrato '+esc(c.contrato||'—'))+'</small><div>'+(om?'<span class="bd a">OMS</span>':'')+badgeEstado(c.estado)+'<span class="bd">'+esc(c.forma||'')+'</span>'+(om?'':badgeConc(concDe(c)))+'</div></button>'}).join('')
@@ -2011,7 +2011,7 @@
     var ced=String(c.cedula||'').replace(/\D/g,'');if(!ced)return '';
     var L=listaBusqueda(),O=L.filter(function(x){return x!==c&&String(x.cedula||'').replace(/\D/g,'')===ced});
     if(!O.length)return '';
-    O.sort(function(a,b){return String(b.fechaFirmaISO||'').localeCompare(String(a.fechaFirmaISO||''))});
+    O.sort(function(a,b){var x=String(a.estado).toUpperCase()==='ACTIVO'?0:1,y=String(b.estado).toUpperCase()==='ACTIVO'?0:1;return x!==y?x-y:String(b.fechaFirmaISO||'').localeCompare(String(a.fechaFirmaISO||''))});
     return '<div class="fx-otros"><b>Este cliente tiene '+(O.length+1)+' contratos.</b> Ver otro:'+O.map(function(x){var om=x.origen==='OMS';
       return '<button type="button" data-otro="'+L.indexOf(x)+'">'+(om?'OMS · ':'')+esc(x.contrato||'—')+' · '+esc(x.placa||'—')+' · '+esc(x.estado||'')+(x.fechaFirma?' · '+esc(x.fechaFirma):'')+'</button>'}).join('')+'</div>'}
   function ficha(c){

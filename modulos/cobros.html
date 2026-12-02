@@ -2693,7 +2693,10 @@
     }
 
     // Más reciente primero, por si el cliente tiene varias pólizas (renovaciones de años distintos)
+    // Primero los ACTIVOS y después los demás (finalizados, cancelados…); dentro de cada grupo, el más reciente primero
     encontrados.sort(function(a,b){
+      var aa = String(a.estado).toUpperCase()==='ACTIVO' ? 0 : 1, bb = String(b.estado).toUpperCase()==='ACTIVO' ? 0 : 1;
+      if(aa!==bb) return aa-bb;
       return (b.fechaFirmaISO||'').localeCompare(a.fechaFirmaISO||'');
     });
 
@@ -2702,7 +2705,7 @@
     if(encontrados.length>1){
       var aviso = document.createElement('div');
       aviso.className = 'fx-multi';
-      aviso.textContent = 'Este cliente tiene '+encontrados.length+' contratos. Se muestran todos, el más reciente primero:';
+      aviso.textContent = 'Este cliente tiene '+encontrados.length+' contratos. Primero los activos y después los demás:';
       contenedor.appendChild(aviso);
     }
 
