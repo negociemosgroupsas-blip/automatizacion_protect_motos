@@ -2006,10 +2006,18 @@
         if(v.getTime()<=h0.getTime()){var dias=Math.round((h0.getTime()-v.getTime())/86400000);return dias>=5?['fx-rojo','Atrasado ('+dias+' días)']:dias===0?['fx-naranja','Cobrar hoy']:['fx-naranja','Atraso leve ('+dias+' d)']}
         break}}
     return ['fx-verde',c.estado==='ACTIVO'?'Al día':(c.estado||'Vigente')]}
+  /* Otros contratos del MISMO cliente (misma cédula): se ven como botones para pasar de uno a otro */
+  function otrosContratos(c){
+    var ced=String(c.cedula||'').replace(/\D/g,'');if(!ced)return '';
+    var L=listaBusqueda(),O=L.filter(function(x){return x!==c&&String(x.cedula||'').replace(/\D/g,'')===ced});
+    if(!O.length)return '';
+    O.sort(function(a,b){return String(b.fechaFirmaISO||'').localeCompare(String(a.fechaFirmaISO||''))});
+    return '<div class="fx-otros"><b>Este cliente tiene '+(O.length+1)+' contratos.</b> Ver otro:'+O.map(function(x){var om=x.origen==='OMS';
+      return '<button type="button" data-otro="'+L.indexOf(x)+'">'+(om?'OMS · ':'')+esc(x.contrato||'—')+' · '+esc(x.placa||'—')+' · '+esc(x.estado||'')+(x.fechaFirma?' · '+esc(x.fechaFirma):'')+'</button>'}).join('')+'</div>'}
   function ficha(c){
     var om=c.origen==='OMS',pagos=pagosDe(c),f=concDe(c),fin=c.forma==='FINANCIADO'&&c.plazo>0,pag=fin?cuotasPagadas(c,pagos):0,stv=estadoVentana(c,pagos,fin);
     var h='<div class="f-caja fx-win '+stv[0]+'"><button class="f-cerrar" id="fx" type="button" aria-label="Cerrar">✕</button>'+
-      '<div class="fx-band"><div><h3>'+esc(c.cliente||'(sin nombre)')+'</h3><small>CC '+esc(c.cedula||'—')+' · '+(om?'Vehículo ':'Placa ')+esc(c.placa||'—')+' · '+(om?'Referencia ':'Contrato ')+esc(c.contrato||'—')+'</small></div><span class="fx-sello"><i></i>'+esc(stv[1])+'</span></div><div class="fx-cuerpo">'+
+      '<div class="fx-band"><div><h3>'+esc(c.cliente||'(sin nombre)')+'</h3><small>CC '+esc(c.cedula||'—')+' · '+(om?'Vehículo ':'Placa ')+esc(c.placa||'—')+' · '+(om?'Referencia ':'Contrato ')+esc(c.contrato||'—')+'</small></div><span class="fx-sello"><i></i>'+esc(stv[1])+'</span></div><div class="fx-cuerpo">'+otrosContratos(c)+
       '<div>'+(om?'<span class="bd a">Cliente OMS</span>':'')+badgeEstado(c.estado)+'<span class="bd">'+esc(c.forma||'')+'</span>'+(!om&&c.rc!==undefined?(c.rc==='SI'?'<span class="bd a">Lleva RC</span>':'<span class="bd">Sin RC</span>')+(c.ap==='SI'?'<span class="bd a">Lleva AP</span>':'<span class="bd">Sin AP</span>'):'')+badgeConc(f)+'</div>'+
       '<h4>Contrato</h4><div class="f-dat">'+d('Cédula',c.cedula)+d(om?'Vehículo':'Placa',c.placa)+(!om&&c.rc!==undefined?d('Lleva RC',c.rc==='SI'?'Sí':'No')+d('Lleva AP',c.ap==='SI'?'Sí':'No'):'')+d(om?'Referencia':'N° contrato',c.contrato)+d('Asesor',c.asesor)+d('Celular',c.celular)+d('Correo',c.correo||'—')+d(om?'Fecha de inicio':'Fecha de firma',c.fechaFirma)+d('Vence póliza',c.fin)+(om?'':d('Mes / año',[c.mes,c.anio].filter(Boolean).join(' / ')))+
       (om?d('Compra',c.forma==='FINANCIADO'?'Financiado':c.forma==='CONTADO'?'Contado':c.forma)+d('Valor',c.valorProtect?pesos(c.valorProtect):'')+d('Cumple su año',c.fin):fin?d('Valor cuota',c.valorCuota?pesos(c.valorCuota):'No registrado')+d('Plazo',c.plazo+' cuotas')+d('Cuotas pagadas',pag+' / '+c.plazo)+d('Saldo estimado',c.valorCuota?pesos(Math.max(0,c.plazo-pag)*c.valorCuota):'No registrado'):d('Valor Protect',c.valorProtect?pesos(c.valorProtect):''))+'</div>';
@@ -2022,7 +2030,7 @@
     var wa=String(c.celular||'').replace(/\D/g,'');if(wa&&wa.length===10)wa='57'+wa;
     h+='<div class="f-acc">'+(om?'<a href="#oms">Ir a Clientes OMS</a>':'<a href="#cobros">Ir a Cobros</a><a href="#conciliacion">Ir a Valor cobrado a Dugo Motos</a>')+''+(wa?'<a class="sec" target="_blank" rel="noopener" href="https://wa.me/'+wa+'">WhatsApp</a>':'')+'</div></div></div>';
     var box=$('ficha');box.innerHTML=h;box.className='abierto';
-    $('fx').onclick=cerrar;box.onclick=function(e){if(e.target===box)cerrar()};
+    $('fx').onclick=cerrar;box.onclick=function(e){var o=e.target.closest&&e.target.closest('[data-otro]');if(o){ficha(listaBusqueda()[+o.dataset.otro]);return}if(e.target===box)cerrar()};
     box.querySelectorAll('.f-acc a[href^="#"]').forEach(function(a){a.addEventListener('click',cerrar)})}
   function cerrar(){$('ficha').className=''}
   document.addEventListener('keydown',function(e){if(e.key==='Escape')cerrar()});

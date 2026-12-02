@@ -161,3 +161,7 @@ Al registrar un pago, el aviso compara con el valor de la cuota del contrato. Si
 
 ## Registrar pago: cuota sugerida para clientes al día
 Al abrir «Registrar pago», el número de cuota se llena solo: la cuota pendiente si ya venció y, si el cliente está al día, la **siguiente cuota sin pagar** (antes quedaba vacío porque la próxima aún no vencía).
+
+## Cliente con varios contratos
+- **Cobros:** al abrir el historial desde la lista se busca por **cédula**, así salen todos los contratos del cliente (el más reciente primero), cada uno en su ventana con su color, bajo un aviso «Este cliente tiene N contratos».
+- **Inicio (buscador):** la ficha muestra arriba una franja «Este cliente tiene N contratos» con un botón por cada otro contrato (N° · placa · estado · fecha) para pasar de uno a otro.
