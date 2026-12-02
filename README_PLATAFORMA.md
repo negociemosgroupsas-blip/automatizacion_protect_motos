@@ -205,3 +205,8 @@ Cada cliente que no concuerda o hay que revisar tiene el botón **🛠 Arreglar*
 - Si el ERP tiene de más justo el RC, el AP o los dos, el aviso lo dice: «Parece que el ERP incluye el RC y el AP ($199.857)…».
 - **Encontrado por nombre** ya no pide revisión por sí solo: si el valor coincide queda ✔ CONCUERDA con la nota de la fila y placa de Protect; si el valor no coincide, sale NO CONCUERDA.
 - **CANCELADO/ANULADO en Protect** sigue saliendo 🔎 REVISAR, con el texto «revise si debe seguir en el ERP».
+
+### Cruce ERP · lo importante: que el cliente no pague menos
+- Archivo de Protect Motos: solo es problema (⚠ NO CONCUERDA) si el ERP tiene **menos** de lo que corresponde (más allá de $1.000). Si tiene de más, sale ✔ CONCUERDA con una nota (y la pista de si parece incluir RC/AP).
+- Seguros Mundial: solo se avisa si el RC o el AP pactado/pagado es **menor** a $152.857 / $47.000.
+- **CANCELADO** en Protect ya no avisa; solo **ANULADO** sale 🔎 REVISAR.
