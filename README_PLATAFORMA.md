@@ -243,3 +243,6 @@ Actualización renovar: en «Recuperar contrato» hay un botón **📋 Traer cot
 
 ## Cobro a clientes: pagos partidos
 Una cuota queda pagada cuando la suma de las consignaciones con ese mismo N° de cuota llega al valor de la cuota (tolerancia $1.000). Al registrar el segundo pago, el sistema propone solo lo que falta y avisa «queda completa la cuota». Mientras no se complete, la cuota sigue pendiente y la ficha muestra «Pago partido: cuota 4, abonó $X, faltan $Y». Un pago de varias cuotas se reparte en partes iguales. Los pagos históricos cuentan completos.
+
+## Comisiones · informe de Kelli: nombre del cliente y ajuste de la comisión
+El informe (PDF, Excel e histórico) ahora trae una segunda hoja «Detalle de las ventas» con cliente, placa/vehículo, tipo y comisión de cada venta. En «Detalle de las ventas de Kelli» (pantalla) cada comisión se puede cambiar a mano con motivo opcional; se guarda en la hoja de configuración por mes (clave ajuste:AAAA-MM:id), suma en una línea «Ajustes manuales» y se puede quitar para volver a la tarifa. Usa la acción guardarClave que ya existe: no requiere código nuevo de Apps Script.
