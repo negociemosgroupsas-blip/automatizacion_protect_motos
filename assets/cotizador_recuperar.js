@@ -65,8 +65,28 @@
       '<label>Forma de pago<select id="rcPago"><option value="FINANCIADO">Financiado</option><option value="CONTADO">De contado</option></select></label></div>'+
       '<div class="cn-bar"><button type="button" class="cn-b v" id="rcCrear">📝 Crear contrato nuevo</button></div>';
     $('rcPago').value = forma==='financiado' ? 'FINANCIADO' : 'CONTADO';
-    $('rcCrear').onclick = crear; msg('Contrato elegido. Complete las condiciones y pulse «Crear contrato nuevo».','bien');
+    $('rcCrear').onclick = crear; msg('Contrato elegido. Buscando su última cotización guardada…','bien');
+    traerCotizacion(R);
     ban.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+  /* Trae la última cotización guardada de este cliente (historial) y llena el valor de la moto, el plazo y la forma de pago. */
+  function nrm(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,''); }
+  function traerCotizacion(R){
+    var ced = dig(R[4]), nom = nrm(R[7]), mio = actual;
+    llamar({action:'cotRen_listar'}).then(function(r){
+      if(actual !== mio || !$('rcVal')) return;
+      var L = (r.cotizaciones||[]).filter(function(x){ return (ced && dig(x.cedula)===ced) || (nom && nrm(x.nombre)===nom); })
+        .filter(function(x){ return x.factura > 0 && x.estado !== 'No aceptó renovación'; });
+      if(!L.length){ msg('Contrato elegido. No hay una cotización guardada de este cliente: escriba el valor de la moto y pulse «Crear contrato nuevo».','bien'); return; }
+      var x = L[L.length-1];
+      $('rcVal').value = String(Math.round(x.factura));
+      if(x.plazo) $('rcPlz').value = String(x.plazo);
+      $('rcPago').value = (x.forma==='Contado' || (!x.forma && !(x.financiado>0))) ? 'CONTADO' : 'FINANCIADO';
+      if(x.estado==='Aceptó renovación') $('rcOp').value = (x.rc==='Sí'||x.ap==='Sí') ? '2' : '1';
+      var n = $('rcBan').querySelector('.cn-nota');
+      if(n) n.innerHTML = '✔ Se trajo la cotización guardada del '+esc(x.fecha||'')+' ('+esc(x.id)+'): valor de la moto '+cop(x.factura)+(x.plazo?' · plazo '+x.plazo+' meses':'')+'. Revise y, si todo está bien, pulse «Crear contrato nuevo».';
+      msg('Listo: se trajeron los valores de su última cotización guardada.','bien');
+    }).catch(function(){ if(actual===mio) msg('Contrato elegido. No pude leer el historial de cotizaciones: escriba el valor de la moto.','bien'); });
   }
   function crear(){
     var q = w.PMCotNueva && w.PMCotNueva.leer ? w.PMCotNueva.leer() : null, usaCot = !!(q && q.listo && q.propia !== false && q.valor);

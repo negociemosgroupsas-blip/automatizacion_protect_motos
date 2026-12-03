@@ -233,3 +233,6 @@ Diseño de la barra de desplazamiento: ahora es una barra delgada, blanca, con f
 
 ## Revisión de ortografía
 Se revisaron tildes, mayúsculas y minúsculas de los textos visibles de todo el CRM. Corregido: «(sin descripción)» en Inicio y Verificación bancaria. Los nombres de hojas de Google (p. ej. «Historico polizas») y los encabezados que vienen en los archivos del proveedor no se cambian para no romper la lectura.
+
+## Renovar: «Usar para renovar» trae la última cotización guardada
+Al pulsar «Usar para renovar», el sistema busca en el historial de cotizaciones (por cédula o nombre) la más reciente del cliente y llena valor de la moto, plazo y forma de pago (y RC/AP si ya aceptó). Si no hay cotización, deja el valor del contrato anterior. No requiere código nuevo de Apps Script.
