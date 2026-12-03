@@ -950,6 +950,27 @@
     return set;
   }
 
+  /* Pagos partidos: una cuota queda «pagada» cuando la suma de TODAS las consignaciones que dicen esa cuota llega al valor de la cuota
+     (se toleran $1.000 por redondeos). Un pago que cubre varias cuotas se reparte en partes iguales. Sin valor de cuota conocido, cualquier pago cuenta. */
+  var TOL_CUOTA = 1000;
+  function abonosPorCuota(c, pagos){
+    var ab = {};
+    (pagos||[]).forEach(function(p){
+      var N = extraerNumerosCuota(p.cuota); if(!N.length) return;
+      var v = Number(p.valorPagado)||0, historico = /hist[oó]rico/i.test(String(p.nota||''));
+      N.forEach(function(n){ ab[n] = (ab[n]||0) + ((v>0 && !historico) ? v/N.length : 1e12); });
+    });
+    return ab;
+  }
+  function cuotasCubiertas(c, pagos){
+    var ab = abonosPorCuota(c, pagos), vc = Number(c && c.valorCuota)||0, set = {}, parciales = [];
+    Object.keys(ab).forEach(function(k){
+      var n = Number(k);
+      if(!vc || ab[k] >= vc - TOL_CUOTA) set[n] = true;
+      else parciales.push({numero:n, abonado:Math.round(ab[k]), falta:Math.round(vc-ab[k])});
+    });
+    return {set:set, parciales:parciales, abonos:ab};
+  }
   function construirMapaPagos(){
     var mapa = {}; // contrato -> {cuotasPagadas:Set, totalPagado:number, pagos:[]}
     estado.pagos.forEach(function(p){
@@ -968,7 +989,7 @@
     var registro = mapaPagos[contrato.contrato] || {cuotasPagadas:{}, totalPagado:0, pagos:[]};
     // La cuota 1 se paga al firmar (fuera del panel): se da por pagada
     // aunque no tenga fila en "Pagos", para que nunca aparezca como pendiente.
-    var pagadasSet = registro.cuotasPagadas;
+    var cc = cuotasCubiertas(contrato, registro.pagos), pagadasSet = cc.set;
     if(contrato.forma==='FINANCIADO' && (contrato.plazo||0)>0){
       pagadasSet = Object.assign({}, pagadasSet, {1:true});
     }
@@ -995,6 +1016,7 @@
 
     return {
       cuotasPagadas: numPagadas,
+      parciales: cc.parciales,
       faltantes: faltantes,
       saldo: saldo,
       totalPagado: registro.totalPagado,
@@ -2021,11 +2043,16 @@
   function obtenerCuotasPagadas(c){
     var set = {};
     if(c.forma==='FINANCIADO' && (c.plazo||0)>0) set[1] = true;
-    estado.pagos.forEach(function(p){
-      if(p.contrato !== c.contrato) return;
-      extraerNumerosCuota(p.cuota).forEach(function(n){ set[n] = true; });
-    });
+    var cc = cuotasCubiertas(c, estado.pagos.filter(function(p){ return p.contrato === c.contrato; }));
+    Object.keys(cc.set).forEach(function(n){ set[n] = true; });
     return set;
+  }
+  /* Lo que el cliente ya abonó a las cuotas escritas (consignaciones anteriores de la misma cuota) */
+  function abonadoPrevio(numeros){
+    if(!contratoEnPago) return 0;
+    var ab = abonosPorCuota(contratoEnPago, estado.pagos.filter(function(p){ return p.contrato === contratoEnPago.contrato; })), t = 0;
+    numeros.forEach(function(n){ if(ab[n] && ab[n] < 1e11) t += ab[n]; });
+    return Math.round(t);
   }
 
   /* Valor de una cuota para comparar el pago: el del contrato; si el contrato no lo trae (hoja sin «valor cuota»),
@@ -2053,7 +2080,7 @@
       for(var n=1; n<=tope; n++){ if(!ps[n]) return n; }
       return '';
     })();
-    document.getElementById('pagoValor').value = (function(){ var r=(contratoEnPago=c,valorCuotaRef()); return r ? r.v : ''; })();
+    document.getElementById('pagoValor').value = (function(){ var r=(contratoEnPago=c,valorCuotaRef()); if(!r) return ''; var nn=extraerNumerosCuota(String(document.getElementById('pagoCuota').value)); return Math.max(0, r.v*(nn.length||1)-abonadoPrevio(nn)); })();
     document.getElementById('pagoValorAyuda').textContent = '';
     pagoValorEscrito = false;
     actualizarAvisoPago();
@@ -2113,7 +2140,7 @@
     if(!ref0){ ayuda.textContent=''; return; }
     var numeros = extraerNumerosCuota(document.getElementById('pagoCuota').value.trim());
     if(numeros.length===0){ ayuda.textContent=''; return; }
-    var total = numeros.length * ref0.v;
+    var total = Math.max(0, numeros.length * ref0.v - abonadoPrevio(numeros));
     document.getElementById('pagoValor').value = total;
 
     var textoMeses = textoMesesDeCuotas(numeros);
@@ -2142,20 +2169,21 @@
       return;
     }
     var n = extraerNumerosCuota(document.getElementById('pagoCuota').value.trim()).length || 1;
-    var esperado = n * ref.v;
+    var numsA = extraerNumerosCuota(document.getElementById('pagoCuota').value.trim()), previo = abonadoPrevio(numsA);
+    var esperado = Math.max(0, n * ref.v - previo);
     var origenTxt = ref.origen==='pagos' ? ' (el contrato no tiene valor de cuota en la hoja; se compara con lo que pagó antes: '+formatoDinero(ref.v)+' por cuota)' : '';
     var texto = document.getElementById('pagoValor').value;
     var pagado = Number(texto);
-    var cuotaTxt = formatoDinero(esperado) + (n>1 ? ' ('+n+' cuotas)' : '');
+    var cuotaTxt = formatoDinero(esperado) + (n>1 ? ' ('+n+' cuotas)' : '') + (previo>0 ? ' (la cuota completa es '+formatoDinero(n*ref.v)+' y ya abonó '+formatoDinero(previo)+' antes)' : '');
     var bg, color, msg;
     if(texto==='' || !(pagado>0)){
       bg='#eaf1fd'; color='#2563eb'; msg='ℹ️ Debe pagar '+cuotaTxt+'. Escribe el valor consignado para compararlo.';
     } else if(!pagoValorEscrito){
       bg='#eaf1fd'; color='#2563eb'; msg='ℹ️ Debe pagar '+cuotaTxt+' (ya está puesto como sugerencia). Si el cliente consignó otro valor, escríbelo arriba y te aviso si pagó de más o de menos.';
     } else if(Math.abs(pagado-esperado) <= TOLERANCIA_PAGO){
-      bg='#e3f6ea'; color='#0b6b2b'; msg='✅ Pagó bien: '+formatoDinero(pagado)+' = lo que debía pagar ('+cuotaTxt+').';
+      bg='#e3f6ea'; color='#0b6b2b'; msg=(previo>0 ? '✅ Con este pago queda completa la cuota: abonó '+formatoDinero(previo)+' antes y ahora '+formatoDinero(pagado)+'.' : '✅ Pagó bien: '+formatoDinero(pagado)+' = lo que debía pagar ('+cuotaTxt+').');
     } else if(pagado < esperado){
-      bg='#fad4d4'; color='#9b1c1c'; msg='Pagó de menos: consignó '+formatoDinero(pagado)+' y debía pagar '+cuotaTxt+'. Le faltan '+formatoDinero(esperado-pagado)+'.';
+      bg='#fad4d4'; color='#9b1c1c'; msg='Pagó de menos: consignó '+formatoDinero(pagado)+' y debía pagar '+cuotaTxt+'. Le faltan '+formatoDinero(esperado-pagado)+'. Puede guardarlo igual: queda como abono y la cuota se completa cuando consigne el resto (use el mismo N° de cuota).';
     } else {
       bg='#fff3c4'; color='#7a5b00'; msg='Pagó de más: consignó '+formatoDinero(pagado)+' y debía pagar '+cuotaTxt+'. Sobran '+formatoDinero(pagado-esperado)+'.';
     }
@@ -2792,7 +2820,8 @@
       campoFicha('Valor cuota', formatoDineroOTexto(encontrado.valorCuota, 'No registrado'))+
       campoFicha('Plazo', encontrado.plazo+' cuotas')+
       campoFicha('Cuotas pagadas', info.cuotasPagadas+' / '+encontrado.plazo)+
-      campoFicha('Saldo pendiente', formatoDinero(info.saldo))+
+      campoFicha('Saldo pendiente', formatoDinero(info.saldo - (info.parciales||[]).reduce(function(t,x){return t+x.abonado},0)))+
+      ((info.parciales&&info.parciales.length)?campoFicha('Pago partido', info.parciales.map(function(x){return 'Cuota '+x.numero+': abonó '+formatoDinero(x.abonado)+', faltan '+formatoDinero(x.falta)}).join(' · ')):'')+
       campoFicha('Celular', encontrado.celular)+
       campoFicha('Correo', encontrado.correo || ((extrasCRM[encontrado.contrato]||{}).correo) || '—')+
     '</div>';

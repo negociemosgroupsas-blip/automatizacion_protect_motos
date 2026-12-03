@@ -240,3 +240,6 @@ Al pulsar «Usar para renovar», el sistema busca en el historial de cotizacione
 Actualización renovar: en «Usar para renovar» los campos ahora son **Valor factura** y **Valor Fasecolda** (traídos de la última cotización guardada); el valor a garantizar se calcula con ambos (el menor entre factura/1,1 y Fasecolda/1,1), igual que el cotizador de renovación.
 
 Actualización renovar: en «Recuperar contrato» hay un botón **📋 Traer cotización guardada** que lista todas las cotizaciones del cliente (hoja de renovaciones y hoja de clientes nuevos) y permite traer la elegida al cotizador. Además, «Usar para renovar» deja un selector para cambiar de cotización.
+
+## Cobro a clientes: pagos partidos
+Una cuota queda pagada cuando la suma de las consignaciones con ese mismo N° de cuota llega al valor de la cuota (tolerancia $1.000). Al registrar el segundo pago, el sistema propone solo lo que falta y avisa «queda completa la cuota». Mientras no se complete, la cuota sigue pendiente y la ficha muestra «Pago partido: cuota 4, abonó $X, faltan $Y». Un pago de varias cuotas se reparte en partes iguales. Los pagos históricos cuentan completos.
