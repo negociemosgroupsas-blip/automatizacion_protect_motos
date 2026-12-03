@@ -238,3 +238,5 @@ Se revisaron tildes, mayúsculas y minúsculas de los textos visibles de todo el
 Al pulsar «Usar para renovar», el sistema busca en el historial de cotizaciones (por cédula o nombre) la más reciente del cliente y llena valor de la moto, plazo y forma de pago (y RC/AP si ya aceptó). Si no hay cotización, deja el valor del contrato anterior. No requiere código nuevo de Apps Script.
 
 Actualización renovar: en «Usar para renovar» los campos ahora son **Valor factura** y **Valor Fasecolda** (traídos de la última cotización guardada); el valor a garantizar se calcula con ambos (el menor entre factura/1,1 y Fasecolda/1,1), igual que el cotizador de renovación.
+
+Actualización renovar: en «Recuperar contrato» hay un botón **📋 Traer cotización guardada** que lista todas las cotizaciones del cliente (hoja de renovaciones y hoja de clientes nuevos) y permite traer la elegida al cotizador. Además, «Usar para renovar» deja un selector para cambiar de cotización.

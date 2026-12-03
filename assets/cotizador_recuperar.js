@@ -35,7 +35,7 @@
       if(!L.length){ msg('No encontré contratos con «'+q+'». Prueba con la cédula sin puntos, la placa o el apellido.','mal'); return; }
       msg(L.length+' contrato(s) encontrado(s). «Llenar cotización» pasa sus datos al cotizador; «Usar para renovar» prepara el contrato nuevo. Cada botón es independiente.','bien');
       $('rcRes').innerHTML = '<div style="overflow-x:auto"><table class="rc-t"><thead><tr><th>Contrato</th><th>Cliente</th><th>Cédula</th><th>Placa</th><th>Fecha</th><th>Tipo</th><th>Estado</th><th></th></tr></thead><tbody>'+
-        L.map(function(x){ return '<tr><td>'+esc(x.contrato||'—')+'</td><td><b>'+esc(x.titular)+'</b></td><td>'+esc(x.cedula)+'</td><td>'+esc(x.placa)+'</td><td>'+esc(fechaTxt(x.fecha))+'</td><td>'+esc(x.forma)+(x.rc==='SI'?' · RC':'')+(x.ap==='SI'?' · AP':'')+'</td><td>'+esc(x.estado)+'</td><td style="white-space:nowrap"><button type="button" class="cn-b o" data-fila="'+esc(x.fila)+'" data-acc="cot">⬇ Llenar cotización</button> <button type="button" class="cn-b" data-fila="'+esc(x.fila)+'" data-acc="ren">Usar para renovar</button></td></tr>'; }).join('')+'</tbody></table></div>';
+        L.map(function(x){ return '<tr><td>'+esc(x.contrato||'—')+'</td><td><b>'+esc(x.titular)+'</b></td><td>'+esc(x.cedula)+'</td><td>'+esc(x.placa)+'</td><td>'+esc(fechaTxt(x.fecha))+'</td><td>'+esc(x.forma)+(x.rc==='SI'?' · RC':'')+(x.ap==='SI'?' · AP':'')+'</td><td>'+esc(x.estado)+'</td><td style="white-space:nowrap"><button type="button" class="cn-b o" data-fila="'+esc(x.fila)+'" data-acc="cot">⬇ Llenar cotización</button> <button type="button" class="cn-b o" data-fila="'+esc(x.fila)+'" data-acc="cots" data-ced="'+esc(x.cedula)+'" data-nom="'+esc(x.titular)+'">📋 Traer cotización guardada</button> <button type="button" class="cn-b" data-fila="'+esc(x.fila)+'" data-acc="ren">Usar para renovar</button></td></tr>'; }).join('')+'</tbody></table></div>';
     }).catch(function(e){ msg(e.message,'mal'); });
   }
   /* Cada botón es independiente: «Llenar cotización» solo llena el cotizador; «Usar para renovar» solo prepara el contrato nuevo. */
@@ -71,20 +71,51 @@
   }
   /* Trae la última cotización guardada de este cliente (historial) y llena el valor de la moto, el plazo y la forma de pago. */
   function nrm(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,''); }
+  /* Cotizaciones guardadas del cliente: hoja de renovaciones (factura + Fasecolda) y hoja de clientes nuevos (valor de la moto) */
+  function cotizacionesDe(ced, nombre){
+    ced = dig(ced); var nom = nrm(nombre);
+    function filtra(r, hoja){ return (r.cotizaciones||[]).filter(function(x){ return (ced && dig(x.cedula)===ced) || (nom && nrm(x.nombre)===nom); }).map(function(x){ x.hoja = hoja; return x; }); }
+    return Promise.all([ llamar({action:'cotRen_listar'}).then(function(r){ return filtra(r,'ren'); }).catch(function(){ return []; }),
+                         llamar({action:'cotRen_listar', tipo:'nueva'}).then(function(r){ return filtra(r,'nueva'); }).catch(function(){ return []; }) ])
+      .then(function(a){ return a[0].concat(a[1]).filter(function(x){ return x.estado !== 'No aceptó renovación'; }).sort(function(p,q){ return fKey(p) < fKey(q) ? -1 : 1; }); });
+  }
+  function fKey(x){ var m = String(x.fecha||'').match(/(\d{2})\/(\d{2})\/(\d{4})/); return (m ? m[3]+m[2]+m[1] : '00000000') + String(x.id||''); }
+  var COTS = [];
+  function lineaCot(x){ return esc(x.fecha||'—')+' · '+esc(x.id)+' · '+(x.hoja==='ren'?'factura '+cop(x.factura)+(x.fasecolda>0?' · Fasecolda '+cop(x.fasecolda):''):'valor de la moto '+cop(x.factura))+(x.plazo?' · '+x.plazo+' meses':'')+' · '+esc(x.estado||''); }
+  function cargarEnCotizador(x){
+    if(x.hoja==='nueva' && w.PMCotNueva && w.PMCotNueva.cargar){ w.PMCotNueva.cargar(x); msg('Se trajo la cotización '+x.id+' al cotizador de abajo.','bien'); return; }
+    poner('cn_met', x.fasecolda>0 ? 'fas' : 'val'); poner('cn_nom', x.nombre); poner('cn_ced', x.cedula); poner('cn_pla', x.placa); poner('cn_moto', x.moto);
+    if(x.fasecolda>0){ poner('cn_fac', Math.round(x.factura)); poner('cn_fas', Math.round(x.fasecolda)); } else { poner('cn_valor', Math.round(x.factura)); }
+    if(x.plazo) poner('cn_plz', x.plazo);
+    msg('Se trajo la cotización '+x.id+' al cotizador de abajo.','bien');
+    var f = $('cnForm'); if(f && f.scrollIntoView) f.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  function mostrarCotizaciones(ced, nombre, btn){
+    btn.disabled = true; msg('Buscando las cotizaciones guardadas de este cliente…');
+    cotizacionesDe(ced, nombre).then(function(L){
+      btn.disabled = false; COTS = L.slice().reverse();
+      var cont = $('rcCots'); if(!cont) return;
+      if(!COTS.length){ cont.innerHTML = ''; msg('Este cliente no tiene cotizaciones guardadas todavía.','mal'); return; }
+      msg(COTS.length+' cotización(es) guardada(s) de este cliente. Elija cuál traer al cotizador.','bien');
+      cont.innerHTML = '<table class="rc-t"><thead><tr><th>Cotización guardada</th><th></th></tr></thead><tbody>'+COTS.map(function(x,i){ return '<tr><td>'+lineaCot(x)+'</td><td><button type="button" class="cn-b" data-cot="'+i+'">Traer al cotizador</button></td></tr>'; }).join('')+'</tbody></table>';
+    }).catch(function(e){ btn.disabled = false; msg(e.message,'mal'); });
+  }
+  function aplicarCot(x){
+    $('rcFac').value = String(Math.round(x.factura)); $('rcFas').value = x.fasecolda>0 ? String(Math.round(x.fasecolda)) : '';
+    if(x.plazo) $('rcPlz').value = String(x.plazo);
+    $('rcPago').value = (x.forma==='Contado' || (!x.forma && !(x.financiado>0))) ? 'CONTADO' : 'FINANCIADO';
+    if(x.estado==='Aceptó renovación') $('rcOp').value = (x.rc==='Sí'||x.ap==='Sí') ? '2' : '1';
+  }
   function traerCotizacion(R){
-    var ced = dig(R[4]), nom = nrm(R[7]), mio = actual;
-    llamar({action:'cotRen_listar'}).then(function(r){
+    var mio = actual;
+    cotizacionesDe(R[4], R[7]).then(function(L){
       if(actual !== mio || !$('rcFac')) return;
-      var L = (r.cotizaciones||[]).filter(function(x){ return (ced && dig(x.cedula)===ced) || (nom && nrm(x.nombre)===nom); })
-        .filter(function(x){ return x.factura > 0 && x.estado !== 'No aceptó renovación'; });
-      if(!L.length){ msg('Contrato elegido. No hay una cotización guardada de este cliente: escriba la factura y el valor Fasecolda y pulse «Crear contrato nuevo».','bien'); return; }
-      var x = L[L.length-1];
-      $('rcFac').value = String(Math.round(x.factura)); if(x.fasecolda>0) $('rcFas').value = String(Math.round(x.fasecolda));
-      if(x.plazo) $('rcPlz').value = String(x.plazo);
-      $('rcPago').value = (x.forma==='Contado' || (!x.forma && !(x.financiado>0))) ? 'CONTADO' : 'FINANCIADO';
-      if(x.estado==='Aceptó renovación') $('rcOp').value = (x.rc==='Sí'||x.ap==='Sí') ? '2' : '1';
+      L = L.filter(function(x){ return x.factura > 0; });
       var n = $('rcBan').querySelector('.cn-nota');
-      if(n) n.innerHTML = '✔ Se trajo la cotización guardada del '+esc(x.fecha||'')+' ('+esc(x.id)+'): valor factura '+cop(x.factura)+(x.fasecolda>0?' · valor Fasecolda '+cop(x.fasecolda):'')+(x.plazo?' · plazo '+x.plazo+' meses':'')+'. Revise y, si todo está bien, pulse «Crear contrato nuevo».';
+      if(!L.length){ msg('Contrato elegido. No hay una cotización guardada de este cliente: escriba la factura y el valor Fasecolda y pulse «Crear contrato nuevo».','bien'); return; }
+      COTS = L.slice().reverse(); aplicarCot(COTS[0]);
+      if(n) n.innerHTML = '✔ Se trajo la cotización guardada más reciente. Si quiere otra, elíjala aquí: <select id="rcCotSel" style="max-width:100%">'+COTS.map(function(x,i){ return '<option value="'+i+'">'+lineaCot(x).replace(/<[^>]*>/g,'')+'</option>'; }).join('')+'</select> <button type="button" class="cn-b o" id="rcCotBtn">Traer esta cotización</button><br>Revise y, si todo está bien, pulse «Crear contrato nuevo».';
+      var bt = $('rcCotBtn'); if(bt) bt.onclick = function(){ aplicarCot(COTS[Number($('rcCotSel').value)]); msg('Listo: se trajeron los valores de la cotización elegida.','bien'); };
       msg('Listo: se trajeron los valores de su última cotización guardada.','bien');
     }).catch(function(){ if(actual===mio) msg('Contrato elegido. No pude leer el historial de cotizaciones: escriba la factura y el valor Fasecolda.','bien'); });
   }
@@ -102,9 +133,10 @@
     st.textContent = '.rc-t{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px}.rc-t th,.rc-t td{text-align:left;padding:7px 8px;border-bottom:1px solid #e3e8f2}.rc-t th{font-size:.75rem;text-transform:uppercase;color:#52617f}'+
       '#rcBan{background:#f4f7fc;border:1px solid #dbe3f1;border-radius:10px;padding:11px 14px;margin-top:12px;font-size:.92rem;line-height:1.5}#rcBan,#rcBan b{color:#13223f}#rcBan select{max-width:100%}';
     d.head.appendChild(st);
-    cont.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="rcQ" autocomplete="off" placeholder="Cédula, nombre o placa del cliente que va a renovar" style="flex:1 1 280px;border:1px solid #cfd6e4;border-radius:8px;padding:9px 11px;font:inherit;background:#fff;color:#1f2430"><button type="button" class="cn-b" id="rcBuscar">🔎 Recuperar contrato</button></div><div class="cn-st" id="rcMsg"></div><div id="rcRes"></div><div id="rcBan" style="display:none"></div>';
+    cont.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="rcQ" autocomplete="off" placeholder="Cédula, nombre o placa del cliente que va a renovar" style="flex:1 1 280px;border:1px solid #cfd6e4;border-radius:8px;padding:9px 11px;font:inherit;background:#fff;color:#1f2430"><button type="button" class="cn-b" id="rcBuscar">🔎 Recuperar contrato</button></div><div class="cn-st" id="rcMsg"></div><div id="rcRes"></div><div id="rcCots"></div><div id="rcBan" style="display:none"></div>';
     $('rcBuscar').onclick = buscar; $('rcQ').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); buscar(); } });
-    $('rcRes').addEventListener('click', function(e){ var b = e.target.closest('[data-fila]'); if(!b) return; var acc = b.getAttribute('data-acc'); traer(b.getAttribute('data-fila'), b, acc==='cot' ? llenarCot : prepararContrato); });
+    $('rcCots').addEventListener('click', function(e){ var b = e.target.closest('[data-cot]'); if(b) cargarEnCotizador(COTS[Number(b.getAttribute('data-cot'))]); });
+    $('rcRes').addEventListener('click', function(e){ var b = e.target.closest('[data-fila]'); if(!b) return; var acc = b.getAttribute('data-acc'); if(acc==='cots'){ mostrarCotizaciones(b.getAttribute('data-ced'), b.getAttribute('data-nom'), b); return; } traer(b.getAttribute('data-fila'), b, acc==='cot' ? llenarCot : prepararContrato); });
   }
   w.PMCotRecuperar = { iniciar:iniciar };
 })(window);
