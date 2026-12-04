@@ -156,7 +156,7 @@ body:not(:has(#v-inicio)) .tarjeta-contador.alerta .valor,body:not(:has(#v-inici
 body:not(:has(#v-inicio)) .tarjeta-contador.activo{border-color:#13223f!important;border-top-color:#d6a417!important;background:#f3f6fc!important}
 body:not(:has(#v-inicio)) .od-kpis .od-k::before,body:not(:has(#v-inicio)) .od-kpis .od-k::after{display:none!important}
 /* tablas: mismo encabezado en todas */
-body:not(:has(#v-inicio)) table th{background:#f4f7fb!important;color:#52617f!important}
+body:not(:has(#v-inicio)) table th:not(.sheet th){background:#f4f7fb!important;color:#52617f!important}
 
 /* encabezado: sin íconos en el título, igual en todos */
 body:not(:has(#v-inicio))>header h1 .pmi-w,body:not(:has(#v-inicio)) header.app h1 .pmi-w{display:none}
