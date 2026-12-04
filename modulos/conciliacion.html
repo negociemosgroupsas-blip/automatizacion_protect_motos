@@ -130,9 +130,22 @@
   .acciones{display:flex;gap:8px;flex-wrap:wrap} .ajuste-actual{font-size:.85rem;font-weight:700;color:#7c3aed;margin:6px 0}
   .obs{font-size:.85rem;color:var(--suave);margin:8px 0}
   @media(max-width:640px){.valores{grid-template-columns:1fr} header .logo{height:46px}}
+
+  /* diseño sobrio: tarjetas blancas con una línea de color fina, botones azul marino, sin degradados */
+  .tab{background:#fff!important;color:var(--azul)!important;border:1px solid #d5dcea;border-top:4px solid #8a97b5;border-radius:12px;box-shadow:0 1px 3px rgba(19,34,63,.06);outline:0!important}
+  .tab .sub{color:#5b6985;opacity:1} .tab .num{color:var(--azul)}
+  .tab.verde{border-top-color:#2f7d57} .tab.rojo{border-top-color:#9b2c3f} .tab.azul{border-top-color:#1e3a8a} .tab.gris{border-top-color:#8a97b5}
+  .tab:hover{transform:none;background:#f6f8fc!important} .tab.activa{background:#eef2fb!important;border-color:var(--azul);border-top-color:var(--azul)}
+  .tab.verde.activa{border-top-color:#2f7d57} .tab.rojo.activa{border-top-color:#9b2c3f}
+  .mm-k div,.mk1,.mk2,.mk3,.mk4{background:#fff!important;color:var(--azul)!important;border:1px solid #d5dcea;border-top:4px solid var(--dorado);border-radius:12px}
+  .mm-k span{color:#5b6985;opacity:1} .mm-k small{color:#5b6985}
+  .btn-oro,.btn-azul,.btn-verde,.btn-info,.btn-morado{background:var(--azul);color:#fff}
+  .btn-rojo{background:#9b2c3f;color:#fff} .btn-gris{background:#e3e8f2;color:var(--azul)}
+  header .btn-oro{background:#fdc33e;color:#14224f}
+  .busqueda input{border:1px solid #b9c6e4} .busqueda input:focus{outline:2px solid #d6a417}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261204e">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261204e">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261204f">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261204f">
 </head>
 <body>
 <header>
@@ -158,7 +171,7 @@
   <div class="estado error" id="avisoVersion" style="display:none;font-weight:700">El código de Apps Script publicado es una versión vieja: los botones de corregir, asignar y notas no van a funcionar. Pega los códigos <b>PASO_1</b> y <b>PASO_2</b> en Apps Script y haz <b>Implementar → Administrar implementaciones → lápiz → Nueva versión → Implementar</b>.</div>
 
   <div class="busqueda">
-    <input type="search" id="buscar" placeholder="🔍 Buscar un cliente: nombre, cédula, # contrato o placa…" autocomplete="off">
+    <input type="search" id="buscar" placeholder="Buscar un cliente: nombre, cédula, # contrato o placa…" autocomplete="off">
     <button class="btn btn-gris" id="btnLimpiar" type="button">✕ Limpiar</button>
   </div>
 
@@ -958,7 +971,7 @@
   pintar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261204e"></script>
-<script src="../assets/corporativo.js?v=20261204e"></script>
+<script src="../assets/tema_modulo.js?v=20261204f"></script>
+<script src="../assets/corporativo.js?v=20261204f"></script>
 </body>
 </html>

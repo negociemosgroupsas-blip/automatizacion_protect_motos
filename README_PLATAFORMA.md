@@ -277,3 +277,4 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Solo cambia la presentación (HTML/CSS/JS); el conector de Apps Script no cambió.
 - Ajuste general: los emojis se cambian por íconos de línea en TODO el texto de TODAS las pantallas (menú, tablas, avisos, ventanas), no solo en botones y títulos. Solo HTML/JS; el conector no cambió.
 - Contratos: botones más sobrios (acción principal en azul marino, las demás con borde; «Nuevo contrato» ya no es rojo sólido). Solo HTML.
+- Valor cobrado a Dugo Motos: tarjetas blancas con línea fina de color (sin degradados verdes, rojos y azules) y botones sobrios. Solo HTML.
