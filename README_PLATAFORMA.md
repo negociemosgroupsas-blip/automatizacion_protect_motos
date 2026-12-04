@@ -255,3 +255,5 @@ Actualización Cruce ERP: selector «¿Qué va a subir?» con tres botones (Los 
 Cruce ERP: archivo «todo junto». Se reconoce solo el archivo «Plata de terceros · Protect Motos, RC y AP» (hoja «Reporte por cliente», con columnas Protect Motos, RC y AP y su «cómo va»). Se separa en una parte Protect Motos y una parte RC y AP y se cruzan con las mismas reglas de siempre; «No lleva» no cuenta, «Pendiente por recaudar» cuenta como no pagado. Opción nueva «Un archivo con todo junto» en el selector.
 
 Corrección Cruce ERP «todo junto»: se lee la columna **Ya pagó** (todo lo que el cliente ha pagado) y se compara con la columna P de Protect (Protect + RC + AP). Una sola tabla, una fila por cliente; solo se avisa si pagó menos. Columna Archivo = «Protect + RC + AP».
+
+Cruce ERP: botón «✖ Quitar este archivo» en cada caja de archivo cargado, para dejar de leerlo (el resultado de ese archivo desaparece; se puede volver a subir).
