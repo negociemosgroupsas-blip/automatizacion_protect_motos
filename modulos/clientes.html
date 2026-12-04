@@ -41,6 +41,10 @@
 body.modo-modal:not(#x)>header,body.modo-modal #pmTemaBtn,body.modo-modal #bRec,body.modo-modal #est,body.modo-modal main>.panel:nth-child(2),body.modo-modal main>.panel:nth-child(4){display:none!important}
 body.modo-modal main{padding-top:10px}
 #bCerrarM{display:none}body.modo-modal #bCerrarM{display:inline-flex}
+  .info{display:block}
+  .rg{background:#f4f7fb;border:1px solid var(--borde);border-left:4px solid var(--azul);border-radius:8px;padding:8px 12px;margin-bottom:8px}
+  .rg h5{margin:0 0 6px;font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;color:#52617f}
+  .rr{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed #d5dded;font-size:.88rem}.rr:last-child{border:0}.rr span{color:var(--suave)}.rr b{color:var(--azul)}
   .hojas{margin-top:18px;display:grid;gap:14px}
   .hoja{border:1px solid var(--borde);border-radius:12px;overflow:hidden;border-top:3px solid var(--verde)}
   .hoja>h3{margin:0;padding:9px 14px;background:#f4f7fb;border-bottom:1px solid var(--borde);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--azul);display:flex;justify-content:space-between;gap:8px}
@@ -52,8 +56,8 @@ body.modo-modal main{padding-top:10px}
   .hfila details{margin-top:10px} .hfila summary{cursor:pointer;font-size:.8rem;color:var(--suave)}
   .hfila .acc{margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205c">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205c">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205d">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205d">
 </head>
 <body>
 <header><h1>Maestro de clientes</h1><p>Busque un cliente y corrija sus datos aquí mismo: se actualizan en la hoja Protect y quedan anotados en «Cambios_Clientes».</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Maestro de clientes · versión de la pantalla: <b>MC-04dic-A</b></p></header>
@@ -239,7 +243,9 @@ body.modo-modal main{padding-top:10px}
     $('fEstado').textContent=x.estado||'';$('fEstado').className='tag '+(x.estado==='ACTIVO'?'ac':x.estado==='CANCELADO'?'ca':'fi');
     $('fSub').textContent=x.cliente+' · contrato '+(x.contrato||'—');
     function f(n){return n?'$'+Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'):'—'}
-    $('info').innerHTML=[['Contrato',x.contrato||'—'],['Forma de pago',x.forma||'—'],['RC / AP',(x.rc||'—')+' / '+(x.ap||'—')],['Fecha de firma',x.fechaFirma||'—'],['Vence',x.fin||'—'],['Valor Protect',f(x.valorProtect)],['Cuota',f(x.valorCuota)],['Plazo',x.plazo?x.plazo+' meses':'—'],['Edad',x.edad||'—']].map(function(p){return '<b>'+p[0]+'</b><span>'+esc(p[1])+'</span>'}).join('');
+    var cubre=['Protect'];if(String(x.rc).toUpperCase()==='SI')cubre.push('RC');if(String(x.ap).toUpperCase()==='SI')cubre.push('AP');
+    function gr(t,L){return '<div class="rg"><h5>'+t+'</h5>'+L.map(function(p){return '<div class="rr"><span>'+p[0]+'</span><b>'+esc(p[1])+'</b></div>'}).join('')+'</div>'}
+    $('info').innerHTML=gr('Contrato',[['N.° contrato',x.contrato||'—'],['Forma de pago',x.forma||'—'],['Cubre',cubre.join(' + ')]])+gr('Dinero',[['Valor Protect',f(x.valorProtect)],['Cuota'+(x.plazo?' ('+x.plazo+')':''),f(x.valorCuota)]])+gr('Fechas y cliente',[['Firma',x.fechaFirma||'—'],['Vence',x.fin||'—'],['Edad',x.edad?x.edad+' años':'—']]);
     $('ficha').style.display='block';$('fMsg').textContent='';marcar();if(!mantener||!otrasDe||otrasDe!==x.cedula)cargarOtras(x);
     if(!mantener)$('ficha').scrollIntoView({behavior:'smooth',block:'start'});buscar();
   }
@@ -287,8 +293,8 @@ body.modo-modal main{padding-top:10px}
   cargar();
 })();
 </script>
-<script src="../assets/asesores.js?v=20261205c"></script>
-<script src="../assets/tema_modulo.js?v=20261205c"></script>
-<script src="../assets/corporativo.js?v=20261205c"></script>
+<script src="../assets/asesores.js?v=20261205d"></script>
+<script src="../assets/tema_modulo.js?v=20261205d"></script>
+<script src="../assets/corporativo.js?v=20261205d"></script>
 </body>
 </html>
