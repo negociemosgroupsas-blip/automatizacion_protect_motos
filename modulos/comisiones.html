@@ -68,6 +68,7 @@
   body.medir .inf table th{font-size:.7rem;padding:2px 3px} body.medir .inf table td{padding:2px 6px;font-size:.8rem}
   body.medir .inf .obs textarea{display:none} body.medir .inf .obsp{display:block;font-size:.68rem;margin:0} body.medir .inf .auto{font-size:.68rem;margin:0} body.medir .inf .firmas{padding:22px 20px 2px;font-size:.75rem} body.medir .inf{padding-bottom:6px}
   body.medir .nop{display:none!important}
+  #ccPanel label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--suave)} #ccPanel input,#ccPanel textarea{padding:8px 10px;border:1px solid #c5cfe3;border-radius:7px;background:#fff;color:var(--texto)} #ccPanel input:focus,#ccPanel textarea:focus{outline:2px solid #2f6f57;border-color:#2f6f57}
   @media print{
     @page{size:A4 landscape;margin:10mm}
     .inf,.infk,.infa{page-break-inside:avoid;break-inside:avoid;width:auto}
@@ -89,11 +90,11 @@
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261204m">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261204m">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261204n">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261204n">
 </head>
 <body>
-<header><h1>💵 Comisiones de asesores</h1><p>Informe de bonificaciones del mes, calculado con la hoja Protect · los anulados y cancelados no generan comisión</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Comisiones · versión del sistema: <b>SC-04dic-E</b></p></header>
+<header><h1>💵 Comisiones de asesores</h1><p>Informe de bonificaciones del mes, calculado con la hoja Protect · los anulados y cancelados no generan comisión</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Comisiones · versión del sistema: <b>SC-04dic-F</b></p></header>
 <main>
   <div class="panel" style="padding:12px 18px"><div class="fil" style="align-items:center"><button class="btn g" id="bRec" type="button">🔄 Volver a leer la hoja</button><span class="estado" id="est" style="margin:0;flex:1">Cargando…</span></div></div>
 
@@ -157,9 +158,23 @@
     <div class="nop" id="bannerK"></div>
     <div class="nop fil" style="margin-bottom:12px">
       <button class="btn d" id="kPdf" type="button">🖨️ Descargar PDF (imprimir)</button>
-      <button class="btn" id="kGuarda" type="button" style="background:#1f9d55">💾 Guardar en el histórico</button>
+      <button class="btn" id="kGuarda" type="button" style="background:#2f6f57">💾 Guardar en el histórico</button>
       <button class="btn" id="kRes" type="button">⬇ Excel resumen</button>
       <button class="btn" id="kDet" type="button">⬇ Excel detalle por venta</button>
+      <button class="btn" id="kCC" type="button">📄 Cuenta de cobro (Word)</button>
+    </div>
+    <div class="nop" id="ccPanel" style="display:none;background:#f4f7fb;border:1px solid #d5dcea;border-left:4px solid #2f6f57;border-radius:10px;padding:14px 16px;margin-bottom:12px">
+      <b style="color:var(--azul)">Cuenta de cobro de Kelli</b> <span class="sub" style="margin:0">· el valor es el total a pagar del informe; puede cambiarlo. Lo que escriba se recuerda en este equipo.</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px">
+        <label>Valor a cobrar ($) <input id="ccValor" inputmode="numeric" style="width:100%"></label>
+        <label>Cédula (C.C.) <input id="ccCed" style="width:100%"></label>
+        <label>Celular <input id="ccCel" style="width:100%"></label>
+        <label>Ciudad <input id="ccCiu" value="Medellín" style="width:100%"></label>
+        <label>N.° de cuenta de cobro (opcional) <input id="ccNum" style="width:100%"></label>
+        <label style="grid-column:1/-1">Datos para el pago (banco, tipo y número de cuenta) <input id="ccBanco" placeholder="Ej.: Bancolombia · cuenta de ahorros N° 000-000000-00" style="width:100%"></label>
+        <label style="grid-column:1/-1">Por concepto de <textarea id="ccConc" rows="2" style="width:100%;font:inherit"></textarea></label>
+      </div>
+      <div style="margin-top:10px"><button class="btn v" id="ccBaja" type="button">⬇ Descargar Word</button> <span class="sub" id="ccMsg" style="margin-left:8px"></span></div>
     </div>
     <div id="informeK" class="infk"></div>
     <div id="informeKd" class="infk" style="margin-top:14px"></div>
@@ -519,6 +534,37 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
       .catch(function(e){btn.disabled=false;btn.textContent=t0;est('No se pudo guardar: '+e.message,'er');window.alert('No se pudo guardar:\n\n'+e.message)});
   }
   $('bGuarda').addEventListener('click',function(){guardarInforme('general',this)});
+
+  /* ===== Cuenta de cobro en Word (Kelli) ===== */
+  (function(){
+    var LS='pm_cc_kelli',ids=['ccCed','ccCel','ccCiu','ccNum','ccBanco'];
+    function ls(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return {}}}
+    function guarda(){var o={};ids.forEach(function(i){o[i]=$(i).value});try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
+    function abrir(){
+      var K=calc&&calc.K;if(!K){window.alert('Primero cargue el informe de Kelli.');return}
+      var o=ls();ids.forEach(function(i){if(o[i]!=null&&o[i]!=='')$(i).value=o[i]});
+      $('ccValor').value=String(Math.max(0,Math.round(K.total)));
+      $('ccConc').value='Comisiones por ventas de Protect Motos y Clientes OMS correspondientes al mes de '+MESES[mes-1]+' de '+anio+', según el informe de bonificaciones.';
+      $('ccPanel').style.display='block';$('ccMsg').textContent='';
+    }
+    function filas(K){var f=[],P=function(n){return pesos(n)},add=function(c,n,u,s){if(n)f.push([c,String(n),u===''?'':P(u),P(s)])};
+      add('Protect: PM + RC contado',K.prot.CRC,40000,K.prot.CRC*40000);add('Protect: PM contado',K.prot.C,25000,K.prot.C*25000);add('Protect: PM + RC financiado',K.prot.FRC,15000,K.prot.FRC*15000);add('Protect: PM financiado',K.prot.F,10000,K.prot.F*10000);
+      if(K.prot.esp)f.push(['Protect: casos especiales','—','',P(K.prot.esp)]);
+      add('Clientes OMS de contado',K.oms.C,40000,K.oms.C*40000);add('Clientes OMS financiadas',K.oms.F,15000,K.oms.F*15000);
+      if(K.rec.n)f.push(['Recuperación de clientes',String(K.rec.n),'',P(K.rec.tot)]);
+      if(K.ajN)f.push(['Comisiones ajustadas a mano',String(K.ajN),'',P(K.ajuste)]);
+      return f}
+    $('kCC').addEventListener('click',abrir);
+    $('ccBaja').addEventListener('click',function(){
+      var K=calc&&calc.K;if(!K)return;var v=parseInt(String($('ccValor').value).replace(/\D/g,''),10)||0;
+      if(v<=0){window.alert('Escriba el valor a cobrar (mayor que cero).');return}
+      guarda();var hoy=new Date(),f=hoy.getDate()+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][hoy.getMonth()]+' de '+hoy.getFullYear();
+      var nombre=(window.PM_ASESORES&&window.PM_ASESORES.KELLI)||'Kelli Restrepo';
+      var blob=PMCuenta.docx({ciudad:$('ccCiu').value||'Medellín',fecha:f,numero:$('ccNum').value,nombre:nombre.toUpperCase(),cedula:$('ccCed').value,celular:$('ccCel').value,valor:v,concepto:$('ccConc').value,filas:filas(K),banco:$('ccBanco').value,
+        nota:v!==Math.round(K.total)?'El valor cobrado ('+pesos(v)+') es distinto al total del informe ('+pesos(K.total)+').':''});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Cuenta_de_cobro_Kelli_'+MESES[mes-1]+'_'+anio+'.docx';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);
+      $('ccMsg').textContent='Listo: se descargó el Word.'});
+  })();
   $('kGuarda').addEventListener('click',function(){guardarInforme('kelli',this)});
   function listarHist(){
     $('hEst').textContent='Leyendo el histórico…';
@@ -705,9 +751,11 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
   cargar();
 })();
 </script>
-<script src="../assets/asesores.js?v=20261204m"></script>
-<script src="../assets/recup_core.js?v=20261204m"></script>
-<script src="../assets/tema_modulo.js?v=20261204m"></script>
-<script src="../assets/corporativo.js?v=20261204m"></script>
+<script src="../assets/zip_simple.js?v=20261204n"></script>
+<script src="../assets/docx_cuenta.js?v=20261204n"></script>
+<script src="../assets/asesores.js?v=20261204n"></script>
+<script src="../assets/recup_core.js?v=20261204n"></script>
+<script src="../assets/tema_modulo.js?v=20261204n"></script>
+<script src="../assets/corporativo.js?v=20261204n"></script>
 </body>
 </html>
