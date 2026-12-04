@@ -83,11 +83,11 @@
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261204i">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261204i">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261204j">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261204j">
 </head>
 <body>
-<header><h1>💵 Comisiones de asesores</h1><p>Informe de bonificaciones del mes, calculado con la hoja Protect · los anulados y cancelados no generan comisión</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Comisiones · versión del sistema: <b>SC-04dic-B</b></p></header>
+<header><h1>💵 Comisiones de asesores</h1><p>Informe de bonificaciones del mes, calculado con la hoja Protect · los anulados y cancelados no generan comisión</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Comisiones · versión del sistema: <b>SC-04dic-C</b></p></header>
 <main>
   <div class="panel" style="padding:12px 18px"><div class="fil" style="align-items:center"><button class="btn g" id="bRec" type="button">🔄 Volver a leer la hoja</button><span class="estado" id="est" style="margin:0;flex:1">Cargando…</span></div></div>
 
@@ -437,14 +437,14 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
     var K={prot:{CRC:0,C:0,FRC:0,F:0,esp:0,tot:0},oms:{C:0,F:0,tot:0},canc:calc.cancK||0,det:[],warn:[],total:0,ajuste:0,ajN:0};
     calc.filasK.forEach(function(f){var x=f.x;
       if(f.cat){K.prot[f.cat]++;K.prot.tot+=f.pagar}else if(f.dec&&f.dec.d==='pagar'){K.prot.esp+=f.pagar;K.prot.tot+=f.pagar}
-      K.det.push({id:'p:'+f.k,o:'Protect',cli:x.cliente,veh:x.placa,tipo:f.cat?NOM[f.cat]:'Caso especial',est:x.estado||'',v:(f.cat||f.dec)?f.pagar:null,nota:f.nota||(f.cat&&f.raro?'Solo RC o solo AP: '+f.motivo:'')||(!f.cat&&!f.dec?f.motivo:'')})});
+      K.det.push({id:'p:'+f.k,o:'Protect',cli:x.cliente,veh:x.placa,tipo:f.cat?NOM[f.cat]:'Caso especial',est:x.estado||'',qt:function(){if(f.cat){K.prot[f.cat]--;K.prot.tot-=f.pagar}else if(f.dec&&f.dec.d==='pagar'){K.prot.esp-=f.pagar;K.prot.tot-=f.pagar}},v:(f.cat||f.dec)?f.pagar:null,nota:f.nota||(f.cat&&f.raro?'Solo RC o solo AP: '+f.motivo:'')||(!f.cat&&!f.dec?f.motivo:'')})});
     (EXTRA.oms.lista||[]).forEach(function(x){
       if(!esKelli(x.asesor)||!String(x.cliente||'').trim())return;var r=mesAnio({mes:'',anio:'',fechaFirmaISO:x.fechaFirmaISO});if(r.m!==mes||r.a!==anio)return;
       if(/cancel|anulad/i.test(x.estado||'')){K.canc++;return}
       if(x.forma!=='CONTADO'&&x.forma!=='FINANCIADO'){K.warn.push('OMS: '+x.cliente+' sin forma de pago reconocida (no se cuenta).');K.det.push({o:'Clientes OMS',cli:x.cliente,veh:x.placa,tipo:x.forma||'—',est:x.estado,v:null,nota:'Sin forma de pago: no se cuenta'});return}
-      var v=T_OMS[x.forma];K.oms[x.forma==='CONTADO'?'C':'F']++;K.oms.tot+=v;K.det.push({id:'o:'+(x.contrato||(x.cliente+'|'+x.placa)),o:'Clientes OMS',cli:x.cliente,veh:x.placa,tipo:x.forma==='CONTADO'?'Contado':'Financiado',est:x.estado,v:v,nota:''})});
-    K.rec={n:0,tot:0};(calc.filasR||[]).forEach(function(v){if(v.as!=='KELLI')return;K.rec.n++;K.rec.tot+=v.pay;K.det.push({id:'r:'+v.cli+'|'+v.prod,o:'Recuperación',cli:v.cli,veh:'',tipo:v.prod,est:'Recuperado',v:v.pay,nota:'Venta de Recuperación de clientes'})});
-    K.det.forEach(function(d){d.orig=d.v;var a=d.id?ajGet(d.id):null;if(a&&d.v!==null){d.aj=a;d.nt=a.n||'';if(isFinite(a.v)&&a.v!==d.orig){d.v=a.v;d.cambio=true;K.ajuste+=a.v-d.orig;K.ajN++}}});
+      var v=T_OMS[x.forma];K.oms[x.forma==='CONTADO'?'C':'F']++;K.oms.tot+=v;K.det.push({id:'o:'+(x.contrato||(x.cliente+'|'+x.placa)),o:'Clientes OMS',cli:x.cliente,veh:x.placa,tipo:x.forma==='CONTADO'?'Contado':'Financiado',est:x.estado,qt:function(){K.oms[x.forma==='CONTADO'?'C':'F']--;K.oms.tot-=v},v:v,nota:''})});
+    K.rec={n:0,tot:0};(calc.filasR||[]).forEach(function(v){if(v.as!=='KELLI')return;K.rec.n++;K.rec.tot+=v.pay;K.det.push({id:'r:'+v.cli+'|'+v.prod,o:'Recuperación',cli:v.cli,veh:'',tipo:v.prod,est:'Recuperado',qt:function(){K.rec.n--;K.rec.tot-=v.pay},v:v.pay,nota:'Venta de Recuperación de clientes'})});
+    K.det.forEach(function(d){d.orig=d.v;var a=d.id?ajGet(d.id):null;if(a&&d.v!==null){d.aj=a;d.nt=a.n||'';if(isFinite(a.v)&&a.v!==d.orig){d.v=a.v;d.cambio=true;if(d.qt)d.qt();K.ajuste+=a.v;K.ajN++}}});
     K.total=K.prot.tot+K.oms.tot+K.rec.tot+K.ajuste;return K}
   /* Ajuste manual de la comisión de una venta (se guarda en la hoja, por mes) */
   function ajKey(id){return 'ajuste:'+mk()+':'+id}
@@ -466,7 +466,7 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
       (K.prot.esp?'<tr><td>Casos especiales pagados</td>'+cant('—')+'<td></td><td class="num"><b>'+pesos(K.prot.esp)+'</b></td></tr>':'')+
       '<tr class="sec"><td colspan="4">CLIENTES OMS</td></tr>'+fila('Pólizas OMS de contado',K.oms.C,40000,K.oms.C*40000)+fila('Pólizas OMS financiadas',K.oms.F,15000,K.oms.F*15000)+
       (K.rec.n?'<tr class="sec"><td colspan="4">RECUPERACIÓN DE CLIENTES</td></tr><tr><td>Ventas de recuperación (RC + AP $20.000 · solo RC o solo AP $10.000)</td>'+cant(K.rec.n)+'<td></td><td class="num"><b>'+pesos(K.rec.tot)+'</b></td></tr>':'')+
-      (K.ajN?'<tr class="sec"><td colspan="4">AJUSTES MANUALES</td></tr><tr><td>Comisiones modificadas a mano (ver detalle)</td>'+cant(K.ajN)+'<td></td><td class="num"><b>'+pesos(K.ajuste)+'</b></td></tr>':'')+
+      (K.ajN?'<tr class="sec"><td colspan="4">AJUSTES MANUALES</td></tr><tr><td>Comisiones modificadas a mano (su valor real, ver detalle)</td>'+cant(K.ajN)+'<td></td><td class="num"><b>'+pesos(K.ajuste)+'</b></td></tr>':'')+
       '<tr class="tot"><td colspan="3">TOTAL A PAGAR</td><td class="num">'+pesos(K.total)+'</td></tr></tbody></table>'+
       '<div class="firmas"><div>Elaboró<br><b>'+esc($('elab').value)+'</b></div><div>Aprobó (Gerencia)</div><div>Recibido – Contabilidad</div></div>';
     $('informeKd').innerHTML='<div class="tt">DETALLE DE LAS VENTAS – KELLI – '+MESES[mes-1]+' '+anio+'</div><table><thead><tr><th style="width:36px">#</th><th>ORIGEN</th><th>CLIENTE</th><th>PLACA / VEHÍCULO</th><th>TIPO</th><th>COMISIÓN ($COP)</th><th>OBSERVACIÓN</th></tr></thead><tbody>'+
@@ -698,9 +698,9 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
   cargar();
 })();
 </script>
-<script src="../assets/asesores.js?v=20261204i"></script>
-<script src="../assets/recup_core.js?v=20261204i"></script>
-<script src="../assets/tema_modulo.js?v=20261204i"></script>
-<script src="../assets/corporativo.js?v=20261204i"></script>
+<script src="../assets/asesores.js?v=20261204j"></script>
+<script src="../assets/recup_core.js?v=20261204j"></script>
+<script src="../assets/tema_modulo.js?v=20261204j"></script>
+<script src="../assets/corporativo.js?v=20261204j"></script>
 </body>
 </html>

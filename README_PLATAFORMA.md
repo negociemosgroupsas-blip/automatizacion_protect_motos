@@ -281,3 +281,4 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Diseño sobrio en todas las pantallas: botones principales en azul marino, tarjetas de indicadores en un solo azul con línea dorada, Dashboard y Recuperación con un solo acento. Solo HTML/CSS.
 - Contratos: encabezados de tarjeta claros con marca verde, botones de confirmar (Descargar PDF, Guardar) en verde sobrio. Verde sobrio (#2f6f57) para confirmar/guardar en todas las pantallas. Solo HTML/CSS.
 - Asesora Angie: nombre completo «Angi Beth de los Ángeles Durán» (assets/asesores.js; sirve para Angie, Angi, Angi Beth o Angibeth). Solo HTML/JS.
+- Comisiones Kelli: la venta modificada a mano sale de su grupo (ya no se cuenta dos veces) y el ajuste muestra su valor real (antes mostraba la diferencia, p. ej. -30.000 en vez de -15.000). El total no cambia. Solo HTML.
