@@ -53,10 +53,9 @@
   var SEL = 'b,span,label,.zona-pegar,.drop,div.ok,h1,h2,h3,h4,h5,header span,header p,button,summary,.ico,.ic,.in-ki,.in-sec,.tag,.btn,.tab,label.sw,a.btn,.pmcr-b,.cn-b,.chip,.rep-m b,.in-rep button';
   function procesar(root){
     var host = root || d.body; if(!host) return;
-    var els = host.querySelectorAll ? [].slice.call(host.querySelectorAll(SEL)) : [];
-    if(host.matches && host.matches(SEL)) els.push(host);
+    var els = [host];
     els.forEach(function(el){
-      if(el.closest('svg,textarea,option,select,script,style')) return;
+      if(el.closest && el.closest('svg,textarea,option,select,script,style,[contenteditable]')) return;
       var tw = d.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), nodos = [], n;
       while((n = tw.nextNode())){ if(n.parentNode && n.parentNode.closest && n.parentNode.closest('svg,textarea,option,script,style')) continue; RE.lastIndex = 0; if(RE.test(n.nodeValue)) nodos.push(n); }
       nodos.forEach(function(nodo){

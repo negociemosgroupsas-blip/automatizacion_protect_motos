@@ -275,3 +275,4 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Botón «Cambiar por otro archivo» en gris (el dorado queda solo para la acción principal).
 - El subtítulo del encabezado (Comisiones, Cotizador) vuelve a ir debajo del título, no pegado.
 - Solo cambia la presentación (HTML/CSS/JS); el conector de Apps Script no cambió.
+- Ajuste general: los emojis se cambian por íconos de línea en TODO el texto de TODAS las pantallas (menú, tablas, avisos, ventanas), no solo en botones y títulos. Solo HTML/JS; el conector no cambió.
