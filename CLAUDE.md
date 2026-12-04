@@ -23,14 +23,14 @@ Todo vive en `assets/corporativo.css` (bloque «UN SOLO CRM» y siguientes) y `a
 - **Pendiente de decidir:** las tarjetas azul marino de arriba del Inicio siguen oscuras (pantalla principal); ofrecer pasarlas a blanco.
 
 ## Reglas técnicas de CSS
-- Los documentos que se imprimen o descargan en PDF (contrato en Contratos, cartas de Reclamaciones, cotizaciones) NO deben tomar el estilo de la pantalla: al crear reglas globales como `.k`, `.card`, `.panel` revisar que no les lleguen (el contrato usa `.fld > .k`).
+- Los documentos que se imprimen o descargan en PDF (contrato en Contratos, cartas de Reclamaciones, cotizaciones) NO deben tomar el estilo de la pantalla: al crear reglas globales como `.k`, `.card`, `.panel` revisar que no les lleguen (el contrato usa `.sheet .k`).
 - Las reglas del diseño oficial llevan el prefijo `body:not(:has(#v-inicio))` para no afectar el Inicio; Inicio y Dashboard tienen reglas propias con `#v-inicio` / `#v-dashboard`.
 - Estilos propios de un módulo van al FINAL de su `<style>` (los posteriores ganan) y, si chocan con el diseño oficial, usar `!important` o más especificidad.
 - Cada módulo debe cargar `assets/tipografia.css` y `assets/corporativo.css` (y `corporativo.js`).
 
 ## Rutina de entrega (siempre)
 1. Anotar el cambio en `README_PLATAFORMA.md`.
-2. Subir el `?v=` de los HTML (hoy `20261205f`; usar la siguiente letra).
+2. Subir el `?v=` de los HTML (hoy `20261205g`; usar la siguiente letra).
 3. Reconstruir el zip COMPLETO: `rm -f CRM_Protect_Motos.zip && zip -qr CRM_Protect_Motos.zip . -x ".git/*" "*.zip"`.
 4. Commit con los dos renglones finales (`Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` y `Claude-Session: …`), push a la rama indicada para la sesión. NUNCA abrir Pull Request salvo que lo pidan.
 5. Enviar archivos con SendUserFile y decir claramente si cambió el código de Apps Script o solo HTML/CSS.
