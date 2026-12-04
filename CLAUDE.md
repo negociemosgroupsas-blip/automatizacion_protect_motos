@@ -1,0 +1,44 @@
+# CRM Protect Motos — reglas para quien trabaje en este proyecto
+
+## Con quién se trabaja
+- La dueña/dueño del CRM no es técnica: responder SIEMPRE en español sencillo, sin jerga.
+- Antes de un cambio visual, mostrar imágenes de muestra y dejar que elija. No aplicar hasta que decida.
+- Probar con Playwright y datos de ejemplo, y decir siempre que las hojas y archivos reales NO se probaron.
+
+## Qué es
+CRM en HTML/JS puro. Módulos en `modulos/*.html` (iframes de `index.html`, lista `MODULOS`). Apps Script unificado: `conectores/unico/Codigo_UNICO.gs`, generado con `python3 conectores/unico/construir.py` a partir de `conectores/crm/Codigo_crm.gs` y otros. Datos en Google Sheets.
+
+## DISEÑO OFICIAL (aprobado, conservar siempre)
+Todo vive en `assets/corporativo.css` (bloque «UN SOLO CRM» y siguientes) y `assets/tipografia.css`. Un cambio nuevo debe hacerse ahí, no pantalla por pantalla, para que todo el CRM siga viéndose como UN solo sistema.
+
+- **Letra:** solo Lato (incluye títulos). NO usar Montserrat (la dueña dijo que no se ve profesional). Las cartas PDF de Reclamaciones conservan su letra de marca.
+- **Colores:** azul marino `#13223f`/`#1b2c4d`, dorado `#d6a417`/`#fdc33e` (solo acento y líneas), verde sobrio `#2f6f57` (confirmar/guardar), azul `#1e3a8a` (descargas), vino `#9b2c3f` (alertas), fondo `#f4f5f7`, bordes `#e1e7f2`. Rojo/verde fuertes solo para estados.
+- **Íconos:** de línea (SVG), nunca emojis. `assets/corporativo.js` convierte los emojis solos.
+- **Encabezado de pantalla:** banda azul marino `#0f1d45→#18295f` con línea dorada de 4 px, logo en píldora blanca, título de 1.25rem sin ícono, subtítulo de .85rem debajo. Igual en TODAS las pantallas (incluye Inicio, Dashboard y Reclamaciones). Sin «Protect Motos ·» al inicio del título.
+- **Títulos de panel/tarjeta:** MAYÚSCULAS, .95rem, azul marino, dentro de una franja gris clara `#f4f7fb` con filete inferior (estilo informe). Sin barrita dorada.
+- **Indicadores (KPI):** tarjeta blanca, borde fino, línea dorada de 3 px arriba, cifra azul marino 1.7rem en negrilla, etiqueta en mayúsculas pequeña gris. Vino solo para alertas. Dentro de grupos (Cobros: Cartera / Cobro / Renovaciones) llevan barra izquierda en vez de línea dorada.
+- **Tarjetas:** blancas, borde `#e1e7f2`, radio 14 px, sin sombra. **Tablas:** encabezado `#f4f7fb` en mayúsculas pequeñas, filas alternas suaves.
+- **Botones:** principal azul marino; confirmar/guardar verde sobrio; dorado solo en el encabezado; «Cancelar» vino; secundario gris claro. Radio 8 px.
+- **Rechazado por la dueña:** banda azul marino grande para los indicadores de Cobros; títulos en Montserrat; quitar colores sin rediseñar.
+- **Pendiente de decidir:** las tarjetas azul marino de arriba del Inicio siguen oscuras (pantalla principal); ofrecer pasarlas a blanco.
+
+## Reglas técnicas de CSS
+- Las reglas del diseño oficial llevan el prefijo `body:not(:has(#v-inicio))` para no afectar el Inicio; Inicio y Dashboard tienen reglas propias con `#v-inicio` / `#v-dashboard`.
+- Estilos propios de un módulo van al FINAL de su `<style>` (los posteriores ganan) y, si chocan con el diseño oficial, usar `!important` o más especificidad.
+- Cada módulo debe cargar `assets/tipografia.css` y `assets/corporativo.css` (y `corporativo.js`).
+
+## Rutina de entrega (siempre)
+1. Anotar el cambio en `README_PLATAFORMA.md`.
+2. Subir el `?v=` de los HTML (hoy `20261204x`; usar la siguiente letra).
+3. Reconstruir el zip COMPLETO: `rm -f CRM_Protect_Motos.zip && zip -qr CRM_Protect_Motos.zip . -x ".git/*" "*.zip"`.
+4. Commit con los dos renglones finales (`Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` y `Claude-Session: …`), push a la rama indicada para la sesión. NUNCA abrir Pull Request salvo que lo pidan.
+5. Enviar archivos con SendUserFile y decir claramente si cambió el código de Apps Script o solo HTML/CSS.
+
+## Pendientes del lado de la dueña
+- Publicar `Codigo_UNICO.gs` (versión crm-20) como «Nueva versión» en Apps Script: sin eso no se guardan los valores «menos» de Kelli ni el Maestro de clientes puede guardar. Probar primero con un cliente sin importancia.
+- Reemplazar archivos con el zip y recargar con Ctrl + Shift + R.
+
+## Lógica de negocio a conservar
+- Comisiones de Kelli: un valor negativo en el ajuste significa «esa venta NO cuenta» (ni suma ni resta). Total = Protect + OMS + Recuperación + ajustes positivos.
+- Cuenta de cobro en Word de Kelli: sin datos bancarios ni celular.
+- Maestro de clientes escribe solo en columnas permitidas de la hoja Protect y deja registro en «Cambios_Clientes».
