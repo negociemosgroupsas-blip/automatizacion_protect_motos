@@ -265,3 +265,5 @@ Comisiones · Kelli: cada venta tiene casilla de nota (se puede guardar sola, si
 Comisiones · Kelli: el valor de una venta admite negativos (descuento, ej. -20000, que resta del total) y operaciones simples (40000-10000, 25.000+5.000). Los negativos se muestran como «-$20.000» y «Descuento (tarifa …)» en el informe.
 
 Comisiones · Kelli: los valores negativos se muestran en rojo en el detalle del informe.
+
+Versiones: cada pantalla muestra «versión de la pantalla» (ej. ER-04dic-B en Cruce ERP, CB-04dic-A en Cobros, SC-04dic-A en Comisiones, CZ-04dic-A, BK-04dic-A) y el pie del menú muestra «Sistema v2026.12.04 · conector crm-18». Los archivos de assets y las pantallas se piden con ?v=20261204b para que el navegador no use copias viejas (caché). En cada entrega se sube ese número.
