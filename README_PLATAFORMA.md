@@ -288,3 +288,10 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Cuenta de cobro de Kelli: cédula 1.017.236.213 ya viene escrita (se puede cambiar). Solo HTML.
 - Cuenta de cobro de Kelli: sin datos del banco. Solo HTML/JS.
 - Cuenta de cobro de Kelli: sin celular. Solo HTML/JS.
+
+## Maestro de clientes (04-dic-2026)
+- Nuevo botón «Maestro de clientes» en el menú (Operación): busca un cliente y permite corregir nombre, cédula, fecha de nacimiento, celular, correo, dirección, placa y asesor, sin entrar a Google Sheets.
+- Pide confirmación mostrando el dato de antes y el de después. Valida celular (10 números), correo y que la cédula/nombre no queden vacíos.
+- **Cambia el código de Apps Script (versión crm-20):** es lo único que escribe en la hoja Protect, solo esas columnas y solo en la fila del N° de contrato. Si otra persona cambió el dato mientras tanto, no lo pisa. Si el contrato está repetido en la hoja, no deja guardar.
+- Cada cambio queda en la pestaña nueva «Cambios_Clientes» (fecha, contrato, cliente, dato, antes, después, quién) y se ve al final de la pantalla.
+- No se edita desde aquí: valores, fechas de contrato, estado/cancelación (eso sigue en Contratos y Cobro a clientes).

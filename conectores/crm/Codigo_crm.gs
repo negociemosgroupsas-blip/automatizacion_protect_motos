@@ -96,8 +96,12 @@ function doGet(e) {
         salida = accionMoraLeer();
       } else if (accion === 'mora_guardar') {
         salida = accionMoraGuardar(params);
+      } else if (accion === 'cliente_actualizar') {
+        salida = accionClienteActualizar(params);
+      } else if (accion === 'cliente_cambios') {
+        salida = accionClienteCambios(params);
       } else if (accion === 'ping') {
-        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-19' };
+        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-20' };
       } else {
         salida = { ok: false, error: 'Acción no disponible: ' + accion };
       }
@@ -311,6 +315,92 @@ function accionGuardarClave(params) {
   }
 }
 
+
+
+// ==================== MAESTRO DE CLIENTES (editar datos de un cliente desde el CRM) ====================
+// ÚNICA parte que escribe en la hoja Protect. Solo cambia estos datos del cliente, en la fila de su N° de contrato.
+// Cada cambio queda anotado en la pestaña «Cambios_Clientes» (antes y después) para poder revisarlo o devolverlo.
+var HOJA_CAMBIOS = 'Cambios_Clientes';
+var CAMPOS_EDITABLES = {
+  cliente:   { col: 8,  nombre: 'Nombre del cliente' },
+  cedula:    { col: 5,  nombre: 'Cédula' },
+  fechaNac:  { col: 6,  nombre: 'Fecha de nacimiento', fecha: true },
+  celular:   { col: 31, nombre: 'Celular' },
+  correo:    { col: 32, nombre: 'Correo' },
+  direccion: { col: 33, nombre: 'Dirección' },
+  placa:     { col: 13, nombre: 'Placa' },
+  asesor:    { col: 2,  nombre: 'Asesor' }
+};
+function hojaCambios(ss) {
+  var h = ss.getSheetByName(HOJA_CAMBIOS);
+  if (!h) {
+    h = ss.insertSheet(HOJA_CAMBIOS);
+    h.getRange(1, 1, 1, 7).setValues([['Fecha', 'Contrato', 'Cliente', 'Dato', 'Antes', 'Después', 'Hecho por']]).setFontWeight('bold');
+    h.setFrozenRows(1);
+  }
+  return h;
+}
+function textoCelda_(v, esFecha) {
+  if (esFecha) return (v instanceof Date) ? formatoISO(v) : String(v || '').trim();
+  return String(v === null || v === undefined ? '' : v).trim();
+}
+function accionClienteActualizar(p) {
+  var contrato = String(p.contrato || '').trim();
+  if (!contrato) return { ok: false, error: 'Falta el N° de contrato.' };
+  var nuevos, antes;
+  try { nuevos = JSON.parse(p.cambios || '{}'); antes = JSON.parse(p.antes || '{}'); } catch (e) { return { ok: false, error: 'Datos no válidos.' }; }
+  var claves = Object.keys(nuevos);
+  if (!claves.length) return { ok: false, error: 'No hay nada que cambiar.' };
+  for (var i = 0; i < claves.length; i++) { if (!CAMPOS_EDITABLES[claves[i]]) return { ok: false, error: 'Ese dato no se puede editar aquí: ' + claves[i] }; }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var ss = SpreadsheetApp.openById(SHEET_ID);
+    var hoja = hojaSeguimiento(ss);
+    var ult = hoja.getLastRow();
+    if (ult < FILA_INICIO_DATOS) return { ok: false, error: 'La hoja Protect está vacía.' };
+    var cont = hoja.getRange(FILA_INICIO_DATOS, COL.CONTRATO, ult - FILA_INICIO_DATOS + 1, 1).getValues();
+    var fila = 0, repetidos = 0;
+    for (var r = 0; r < cont.length; r++) { if (String(cont[r][0]).trim() === contrato) { if (!fila) fila = r + FILA_INICIO_DATOS; repetidos++; } }
+    if (!fila) return { ok: false, error: 'No encontré el contrato ' + contrato + ' en la hoja Protect.' };
+    if (repetidos > 1) return { ok: false, error: 'El contrato ' + contrato + ' está repetido en la hoja (' + repetidos + ' filas): corríjalo primero en la hoja.' };
+    // Verifica que nadie haya cambiado el dato mientras tanto
+    var cambiosHechos = [];
+    for (var j = 0; j < claves.length; j++) {
+      var k = claves[j], cf = CAMPOS_EDITABLES[k];
+      var actual = textoCelda_(hoja.getRange(fila, cf.col).getValue(), cf.fecha);
+      var esperado = String(antes[k] === undefined ? '' : antes[k]).trim();
+      if (actual !== esperado) return { ok: false, error: 'El dato «' + cf.nombre + '» ya cambió en la hoja (ahora dice «' + actual + '»). Actualice la pantalla y vuelva a intentarlo.' };
+      var nuevo = String(nuevos[k] === undefined ? '' : nuevos[k]).trim();
+      if (nuevo.length > 200) return { ok: false, error: 'El dato «' + cf.nombre + '» es demasiado largo.' };
+      if (cf.fecha && nuevo && !/^\d{4}-\d{2}-\d{2}$/.test(nuevo)) return { ok: false, error: 'La fecha de nacimiento debe ser año-mes-día.' };
+      if (nuevo !== actual) cambiosHechos.push({ k: k, cf: cf, antes: actual, nuevo: nuevo });
+    }
+    if (!cambiosHechos.length) return { ok: true, sinCambios: true };
+    var cliente = String(hoja.getRange(fila, COL.CLIENTE).getValue() || '').trim();
+    var log = hojaCambios(ss), por = String(p.por || '').slice(0, 60), ahora = new Date();
+    cambiosHechos.forEach(function (c) {
+      var celda = hoja.getRange(fila, c.cf.col);
+      if (c.cf.fecha) { var m = c.nuevo.split('-'); celda.setValue(c.nuevo ? new Date(Number(m[0]), Number(m[1]) - 1, Number(m[2])) : ''); }
+      else celda.setValue(c.nuevo);
+      log.appendRow([ahora, contrato, cliente, c.cf.nombre, c.antes, c.nuevo, por]);
+    });
+    SpreadsheetApp.flush();
+    return { ok: true, cambios: cambiosHechos.length, fila: fila };
+  } finally {
+    lock.releaseLock();
+  }
+}
+function accionClienteCambios(p) {
+  var ss = SpreadsheetApp.openById(SHEET_ID), h = ss.getSheetByName(HOJA_CAMBIOS);
+  if (!h || h.getLastRow() < 2) return { ok: true, cambios: [] };
+  var n = Math.min(Number(p.max) || 60, 200), ult = h.getLastRow(), desde = Math.max(2, ult - n + 1);
+  var f = h.getRange(desde, 1, ult - desde + 1, 7).getValues(), out = [];
+  for (var i = f.length - 1; i >= 0; i--) {
+    out.push({ fecha: (f[i][0] instanceof Date) ? Utilities.formatDate(f[i][0], Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm") : String(f[i][0]), contrato: String(f[i][1]), cliente: String(f[i][2]), dato: String(f[i][3]), antes: String(f[i][4]), despues: String(f[i][5]), por: String(f[i][6]) });
+  }
+  return { ok: true, cambios: out };
+}
 
 // ==================== HISTÓRICO DE INFORMES DE COMISIONES ====================
 // Pestaña «Comisiones_Historico» (se crea sola). Cada guardado agrega una fila nueva (versión 1, 2, 3…): nada se borra.

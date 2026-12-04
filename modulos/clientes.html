@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protect Motos · Maestro de clientes</title>
+<link rel="icon" type="image/png" href="../assets/logo_menu.png">
+<style>
+  :root{--azul:#13223f;--azul2:#1f4e79;--dorado:#d6a417;--fondo:#f4f5f7;--tarjeta:#fff;--texto:#1f2430;--suave:#6b7280;--borde:#e3e6eb;--verde:#2f6f57;--rojo:#9b2c3f}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--texto)}
+  header{background:linear-gradient(135deg,#13223f,#1c3050);color:#fff;padding:18px 24px}
+  header h1{margin:0;font-size:1.25rem} header p{margin:4px 0 0;font-size:.85rem;opacity:.8}
+  main{max-width:1280px;margin:0 auto;padding:18px}
+  .panel{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+  .panel h2{margin:0 0 4px;font-size:1.02rem;color:var(--azul)} .sub{font-size:.85rem;color:var(--suave);margin:0 0 12px}
+  .fil{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  label{font-size:.82rem;color:var(--suave);display:flex;flex-direction:column;gap:4px}
+  input,select{border:1px solid #c5cfe3;border-radius:8px;padding:9px 11px;font-size:.92rem;background:#fff;font-family:inherit;color:var(--texto);width:100%}
+  input:focus,select:focus{outline:2px solid var(--verde);border-color:var(--verde)}
+  input[readonly]{background:#eef1f6;color:var(--suave)}
+  .btn{border:0;border-radius:9px;padding:10px 16px;font-size:.88rem;font-weight:600;cursor:pointer;background:var(--azul);color:#fff;font-family:inherit}
+  .btn.v{background:var(--verde)} .btn.g{background:#e3e8f2;color:var(--azul)} .btn:disabled{opacity:.45;cursor:not-allowed}
+  .estado{font-size:.85rem;color:var(--suave)} .estado.ok{color:#1f6b46} .estado.er{color:var(--rojo)}
+  table{width:100%;border-collapse:collapse;font-size:.86rem} th,td{padding:8px 10px;border-bottom:1px solid var(--borde);text-align:left} th{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:#52617f;background:#f4f7fb}
+  tbody tr.sel{cursor:pointer} tbody tr.sel:hover td{background:#eef2fb} tr.act td{background:#eaf4ef!important}
+  .tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:.74rem;font-weight:700;background:#e3e8f2;color:var(--azul)}
+  .tag.ac{background:#e4f1ea;color:#1f6b46} .tag.ca{background:#fbe9ec;color:var(--rojo)} .tag.fi{background:#eef1f6;color:#52617f}
+  .cols{display:grid;grid-template-columns:1.5fr 1fr;gap:18px} @media(max-width:900px){.cols{grid-template-columns:1fr}}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .grid .full{grid-column:1/-1}
+  .cambio input,.cambio select{border-color:var(--dorado);background:#fffbee}
+  .info{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.86rem} .info b{color:var(--azul);font-weight:600} .info span{color:var(--texto)}
+  .sec{font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:#52617f;font-weight:700;margin:14px 0 8px;border-bottom:1px solid var(--borde);padding-bottom:4px}
+  .modal{position:fixed;inset:0;background:rgba(19,34,63,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal.on{display:flex} .modal .caja{background:#fff;border-radius:14px;max-width:560px;width:100%;padding:20px 22px;max-height:90vh;overflow:auto}
+  .modal h3{margin:0 0 8px;color:var(--azul)} .modal .dif{width:100%;margin:10px 0 14px}
+  .antes{color:var(--rojo);text-decoration:line-through} .despues{color:#1f6b46;font-weight:700}
+  .aviso{background:#fffbee;border:1px solid #ecd58a;border-left:4px solid var(--dorado);border-radius:8px;padding:9px 12px;font-size:.84rem;margin:0 0 12px}
+  .vacio{color:var(--suave);font-size:.88rem;padding:14px 0;text-align:center}
+</style>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261204r">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261204r">
+</head>
+<body>
+<header><h1>Maestro de clientes</h1><p>Busque un cliente y corrija sus datos aquí mismo: se actualizan en la hoja Protect y quedan anotados en «Cambios_Clientes».</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Maestro de clientes · versión de la pantalla: <b>MC-04dic-A</b></p></header>
+<main>
+  <div class="panel"><div class="fil">
+    <button class="btn g" id="bRec" type="button">🔄 Volver a leer la hoja</button>
+    <span class="estado" id="est" style="flex:1">Cargando…</span>
+    <label style="flex:0 0 220px">Su nombre (queda en el registro de cambios)<input id="por" autocomplete="off" placeholder="Ej.: Natalia"></label>
+  </div></div>
+
+  <div class="panel">
+    <h2>1. Busque al cliente</h2>
+    <p class="sub">Escriba el nombre, la cédula, la placa o el N° de contrato.</p>
+    <input id="q" type="search" autocomplete="off" placeholder="Buscar cliente…">
+    <div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Cliente</th><th>Cédula</th><th>Placa</th><th>Contrato</th><th>Asesor</th><th>Estado</th></tr></thead><tbody id="res"></tbody></table></div>
+    <div class="estado" id="resN" style="margin-top:8px"></div>
+  </div>
+
+  <div class="panel" id="ficha" style="display:none">
+    <h2>2. Datos del cliente <span class="tag" id="fEstado"></span></h2>
+    <p class="sub" id="fSub"></p>
+    <div class="cols">
+      <div>
+        <div class="sec">Datos que puede corregir</div>
+        <div class="grid" id="campos"></div>
+        <div class="fil" style="margin-top:16px">
+          <button class="btn v" id="bGuardar" type="button" disabled>💾 Guardar cambios</button>
+          <button class="btn g" id="bDescartar" type="button">Descartar</button>
+          <span class="estado" id="fMsg"></span>
+        </div>
+      </div>
+      <div>
+        <div class="sec">Datos del contrato (solo se ven)</div>
+        <div class="info" id="info"></div>
+        <p class="sub" style="margin-top:12px">El valor, las fechas, el estado y la cancelación se manejan en Contratos y en Cobro a clientes.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Últimos cambios hechos desde aquí</h2>
+    <p class="sub">Cada cambio guarda el dato de antes y el de después, por si necesita devolverlo.</p>
+    <div style="overflow:auto"><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Contrato</th><th>Dato</th><th>Antes</th><th>Después</th><th>Hecho por</th></tr></thead><tbody id="hist"></tbody></table></div>
+  </div>
+</main>
+
+<div class="modal" id="modal"><div class="caja">
+  <h3>¿Confirma estos cambios?</h3>
+  <p class="sub" id="mCli" style="margin:0"></p>
+  <table class="dif"><thead><tr><th>Dato</th><th>Antes</th><th>Después</th></tr></thead><tbody id="mDif"></tbody></table>
+  <p class="sub">Se escribirá en la hoja Protect (fila de este contrato).</p>
+  <div class="fil" style="justify-content:flex-end"><button class="btn g" id="mNo" type="button">Volver</button><button class="btn v" id="mSi" type="button">Sí, guardar en la hoja</button></div>
+</div></div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  function lsg(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+  function lss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function norm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim()}
+  var CAMPOS=[
+    {k:'cliente',t:'Nombre del cliente',full:true},
+    {k:'cedula',t:'Cédula',num:true},
+    {k:'fechaNac',t:'Fecha de nacimiento',tipo:'date',dato:'fechaNacISO'},
+    {k:'celular',t:'Celular',num:true},
+    {k:'correo',t:'Correo',tipo:'email'},
+    {k:'direccion',t:'Dirección',full:true},
+    {k:'placa',t:'Placa',mayus:true},
+    {k:'asesor',t:'Asesor',lista:true}
+  ];
+  var C=[],act=null,orig={};
+
+  function llamar(params,cb){
+    var url=lsg('pm_crm_url'),tok=lsg('pm_crm_token')||'PM-CRM-2026';
+    if(!url){cb({ok:false,error:'Falta la URL del conector del CRM. Pégala en «Conexiones».'});return}
+    var n='pmCl'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script'),t;
+    function fin(){clearTimeout(t);delete window[n];s.remove()}
+    window[n]=function(r){fin();cb(r)};
+    t=setTimeout(function(){if(window[n]){fin();cb({ok:false,error:'El conector tardó demasiado en responder.'})}},45000);
+    s.onerror=function(){if(window[n]){fin();cb({ok:false,error:'No se pudo conectar. Revise la URL en «Conexiones».'})}};
+    s.onload=function(){if(window[n]){fin();cb({ok:false,error:'El conector no devolvió datos (revise la nueva versión publicada).'})}};
+    var q='?';for(var k in params){q+=encodeURIComponent(k)+'='+encodeURIComponent(params[k])+'&'}
+    s.src=url+(url.indexOf('?')<0?q:'&'+q.slice(1))+'token='+encodeURIComponent(tok)+'&callback='+n+'&_='+Date.now();
+    document.head.appendChild(s);
+  }
+  function est(t,c){var e=$('est');e.textContent=t;e.className='estado'+(c?' '+c:'')}
+  function valor(r,c){return String(c.dato?r[c.dato]:r[c.k]||'')}
+
+  function cargar(){
+    est('Leyendo la hoja Protect…');
+    llamar({action:'datos'},function(r){
+      if(!r||!r.ok){est((r&&r.error)||'No se pudo leer.','er');return}
+      C=(r.contratos||[]);est('Conectado · '+C.length+' contratos leídos','ok');buscar();
+      if(act){var nuevo=C.filter(function(x){return x.contrato===act.contrato})[0];if(nuevo)abrir(nuevo,true)}
+    });
+    historial();
+  }
+  function historial(){
+    llamar({action:'cliente_cambios',max:40},function(r){
+      var b=$('hist');
+      if(!r||!r.ok){b.innerHTML='<tr><td colspan="7" class="vacio">'+(r&&/no disponible/i.test(r.error||'')?'Falta publicar la versión nueva del código (crm-20) para ver los cambios.':esc((r&&r.error)||''))+'</td></tr>';return}
+      b.innerHTML=r.cambios.length?r.cambios.map(function(c){return '<tr><td>'+esc(c.fecha)+'</td><td>'+esc(c.cliente)+'</td><td>'+esc(c.contrato)+'</td><td>'+esc(c.dato)+'</td><td><span class="antes">'+esc(c.antes||'—')+'</span></td><td><span class="despues">'+esc(c.despues||'—')+'</span></td><td>'+esc(c.por)+'</td></tr>'}).join(''):'<tr><td colspan="7" class="vacio">Todavía no se ha cambiado nada desde aquí.</td></tr>';
+    });
+  }
+  function buscar(){
+    var q=norm($('q').value),L;
+    if(q.length<2){L=[];$('resN').textContent=C.length?'Escriba al menos 2 letras o números para buscar.':''}
+    else{L=C.filter(function(x){return norm([x.cliente,x.cedula,x.placa,x.contrato].join(' ')).indexOf(q)>=0});$('resN').textContent=L.length>40?'Hay '+L.length+' coincidencias: se muestran 40. Escriba más para afinar.':L.length+' coincidencia(s)'}
+    $('res').innerHTML=L.slice(0,40).map(function(x,i){var e=x.estado;return '<tr class="sel'+(act&&act.contrato===x.contrato?' act':'')+'" data-i="'+C.indexOf(x)+'"><td><b>'+esc(x.cliente)+'</b></td><td>'+esc(x.cedula)+'</td><td>'+esc(x.placa)+'</td><td>'+esc(x.contrato||'—')+'</td><td>'+esc(window.pmNombreAsesor?window.pmNombreAsesor(x.asesor):x.asesor)+'</td><td><span class="tag '+(e==='ACTIVO'?'ac':e==='CANCELADO'?'ca':'fi')+'">'+esc(e||'—')+'</span></td></tr>'}).join('');
+  }
+  function abrir(x,mantener){
+    act=x;orig={};CAMPOS.forEach(function(c){orig[c.k]=valor(x,c)});
+    var sinContrato=!x.contrato;
+    var asesores=[];C.forEach(function(r){var a=String(r.asesor||'').trim();if(a&&asesores.indexOf(a)<0)asesores.push(a)});asesores.sort();
+    $('campos').innerHTML=(sinContrato?'<div class="aviso full">Este cliente no tiene N.° de contrato en la hoja: no se puede editar desde aquí. Escriba el contrato en la hoja primero.</div>':'')+CAMPOS.map(function(c){
+      var v=orig[c.k],id='f_'+c.k;
+      return '<label class="'+(c.full?'full':'')+'" id="l_'+c.k+'">'+c.t+(c.lista?'<input id="'+id+'" list="dlAs" autocomplete="off" value="'+esc(v)+'"><datalist id="dlAs">'+asesores.map(function(a){return '<option value="'+esc(a)+'">'}).join('')+'</datalist>':'<input id="'+id+'" type="'+(c.tipo||'text')+'" autocomplete="off" value="'+esc(v)+'">')+'</label>'}).join('');
+    if(sinContrato)CAMPOS.forEach(function(c){$('f_'+c.k).readOnly=true});
+    $('fEstado').textContent=x.estado||'';$('fEstado').className='tag '+(x.estado==='ACTIVO'?'ac':x.estado==='CANCELADO'?'ca':'fi');
+    $('fSub').textContent=x.cliente+' · contrato '+(x.contrato||'—');
+    function f(n){return n?'$'+Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'):'—'}
+    $('info').innerHTML=[['Contrato',x.contrato||'—'],['Forma de pago',x.forma||'—'],['RC / AP',(x.rc||'—')+' / '+(x.ap||'—')],['Fecha de firma',x.fechaFirma||'—'],['Vence',x.fin||'—'],['Valor Protect',f(x.valorProtect)],['Cuota',f(x.valorCuota)],['Plazo',x.plazo?x.plazo+' meses':'—'],['Edad',x.edad||'—']].map(function(p){return '<b>'+p[0]+'</b><span>'+esc(p[1])+'</span>'}).join('');
+    $('ficha').style.display='block';$('fMsg').textContent='';marcar();
+    if(!mantener)$('ficha').scrollIntoView({behavior:'smooth',block:'start'});buscar();
+  }
+  function actuales(){var o={};CAMPOS.forEach(function(c){var el=$('f_'+c.k);var v=el?el.value.trim():'';if(c.num)v=v.replace(/[^\d]/g,'');if(c.mayus)v=v.toUpperCase().replace(/\s+/g,'');o[c.k]=v});return o}
+  function normO(c){var v=String(orig[c.k]||'').trim();if(c.num)v=v.replace(/[^\d]/g,'');if(c.mayus)v=v.toUpperCase().replace(/\s+/g,'');return v}
+  function cambios(){var a=actuales(),o={};CAMPOS.forEach(function(c){if(a[c.k]!==normO(c))o[c.k]=a[c.k]});return o}
+  function marcar(){var c=cambios(),n=Object.keys(c).length;CAMPOS.forEach(function(x){var l=$('l_'+x.k);if(l)l.className=(x.full?'full':'')+(c[x.k]!==undefined?' cambio':'')});$('bGuardar').disabled=!n||!act||!act.contrato;$('fMsg').textContent=n?n+' dato(s) cambiado(s) sin guardar':''}
+  function validar(c){
+    if(c.cliente!==undefined&&!c.cliente)return 'El nombre del cliente no puede quedar vacío.';
+    if(c.correo&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.correo))return 'El correo no parece válido.';
+    if(c.celular&&c.celular.length!==10)return 'El celular debe tener 10 números (sin espacios ni signos).';
+    if(c.cedula!==undefined&&!c.cedula)return 'La cédula no puede quedar vacía.';
+    return '';
+  }
+  function guardar(){
+    var c=cambios(),err=validar(c);if(err){$('fMsg').textContent=err;$('fMsg').className='estado er';return}
+    $('fMsg').className='estado';
+    var nom={};CAMPOS.forEach(function(x){nom[x.k]=x.t});
+    $('mCli').textContent=act.cliente+' · contrato '+act.contrato;
+    $('mDif').innerHTML=Object.keys(c).map(function(k){return '<tr><td>'+nom[k]+'</td><td><span class="antes">'+esc(orig[k]||'(vacío)')+'</span></td><td><span class="despues">'+esc(c[k]||'(vacío)')+'</span></td></tr>'}).join('');
+    $('modal').classList.add('on');
+  }
+  function confirmar(){
+    var c=cambios(),antes={};Object.keys(c).forEach(function(k){antes[k]=orig[k]||''});
+    var por=$('por').value.trim();lss('pm_cl_por',por);
+    $('mSi').disabled=true;$('mSi').textContent='Guardando…';
+    llamar({action:'cliente_actualizar',contrato:act.contrato,cambios:JSON.stringify(c),antes:JSON.stringify(antes),por:por},function(r){
+      $('mSi').disabled=false;$('mSi').textContent='Sí, guardar en la hoja';$('modal').classList.remove('on');
+      if(!r||!r.ok){var m=(r&&r.error)||'No se pudo guardar.';if(/no disponible/i.test(m))m='El conector es una versión vieja: publique el código nuevo (crm-20) como «Nueva versión».';$('fMsg').textContent=m;$('fMsg').className='estado er';return}
+      Object.keys(c).forEach(function(k){var cc=CAMPOS.filter(function(z){return z.k===k})[0];act[cc.dato||k]=c[k]});
+      $('fMsg').textContent='Guardado en la hoja Protect ('+r.cambios+' dato(s)).';$('fMsg').className='estado ok';
+      abrir(act,true);$('fMsg').textContent='Guardado en la hoja Protect.';$('fMsg').className='estado ok';historial();
+    });
+  }
+  $('q').addEventListener('input',buscar);
+  $('res').addEventListener('click',function(e){var tr=e.target.closest('tr.sel');if(!tr)return;abrir(C[+tr.dataset.i])});
+  $('campos').addEventListener('input',marcar);
+  $('bGuardar').addEventListener('click',guardar);
+  $('bDescartar').addEventListener('click',function(){abrir(act,true)});
+  $('mNo').addEventListener('click',function(){$('modal').classList.remove('on')});
+  $('mSi').addEventListener('click',confirmar);
+  $('bRec').addEventListener('click',cargar);
+  $('por').value=lsg('pm_cl_por')||lsg('pm_cobros_registrado_por');
+  cargar();
+})();
+</script>
+<script src="../assets/asesores.js?v=20261204r"></script>
+<script src="../assets/tema_modulo.js?v=20261204r"></script>
+<script src="../assets/corporativo.js?v=20261204r"></script>
+</body>
+</html>
