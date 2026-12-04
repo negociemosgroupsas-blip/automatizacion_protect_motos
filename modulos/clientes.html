@@ -39,8 +39,8 @@
   .aviso{background:#fffbee;border:1px solid #ecd58a;border-left:4px solid var(--dorado);border-radius:8px;padding:9px 12px;font-size:.84rem;margin:0 0 12px}
   .vacio{color:var(--suave);font-size:.88rem;padding:14px 0;text-align:center}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261204z">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261204z">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205a">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205a">
 </head>
 <body>
 <header><h1>Maestro de clientes</h1><p>Busque un cliente y corrija sus datos aquí mismo: se actualizan en la hoja Protect y quedan anotados en «Cambios_Clientes».</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Maestro de clientes · versión de la pantalla: <b>MC-04dic-A</b></p></header>
@@ -143,7 +143,7 @@
     llamar({action:'cliente_cambios',max:40},function(r){
       var b=$('hist');
       if(!r||!r.ok){b.innerHTML='<tr><td colspan="7" class="vacio">'+(r&&/no disponible/i.test(r.error||'')?'Falta publicar la versión nueva del código (crm-20) para ver los cambios.':esc((r&&r.error)||''))+'</td></tr>';return}
-      b.innerHTML=r.cambios.length?r.cambios.map(function(c){return '<tr><td>'+esc(c.fecha)+'</td><td>'+esc(c.cliente)+'</td><td>'+esc(c.contrato)+'</td><td>'+esc(c.dato)+'</td><td><span class="antes">'+esc(c.antes||'—')+'</span></td><td><span class="despues">'+esc(c.despues||'—')+'</span></td><td>'+esc(c.por)+'</td></tr>'}).join(''):'<tr><td colspan="7" class="vacio">Todavía no se ha cambiado nada desde aquí.</td></tr>';
+      var CB=r.cambios||[];b.innerHTML=CB.length?CB.map(function(c){return '<tr><td>'+esc(c.fecha)+'</td><td>'+esc(c.cliente)+'</td><td>'+esc(c.contrato)+'</td><td>'+esc(c.dato)+'</td><td><span class="antes">'+esc(c.antes||'—')+'</span></td><td><span class="despues">'+esc(c.despues||'—')+'</span></td><td>'+esc(c.por)+'</td></tr>'}).join(''):'<tr><td colspan="7" class="vacio">Todavía no se ha cambiado nada desde aquí.</td></tr>';
     });
   }
   function buscar(){
@@ -210,8 +210,8 @@
   cargar();
 })();
 </script>
-<script src="../assets/asesores.js?v=20261204z"></script>
-<script src="../assets/tema_modulo.js?v=20261204z"></script>
-<script src="../assets/corporativo.js?v=20261204z"></script>
+<script src="../assets/asesores.js?v=20261205a"></script>
+<script src="../assets/tema_modulo.js?v=20261205a"></script>
+<script src="../assets/corporativo.js?v=20261205a"></script>
 </body>
 </html>
