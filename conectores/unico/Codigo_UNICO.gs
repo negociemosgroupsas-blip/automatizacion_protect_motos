@@ -787,7 +787,7 @@ function doGet(e) {
       } else if (accion === 'mora_guardar') {
         salida = accionMoraGuardar(params);
       } else if (accion === 'ping') {
-        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-18' };
+        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-19' };
       } else {
         salida = { ok: false, error: 'Acción no disponible: ' + accion };
       }
@@ -980,7 +980,7 @@ function leerConfigComisiones(ss) {
 
 function accionGuardarClave(params) {
   var clave = String(params.clave || '').trim();
-  if (!/^(caso|obs|cfg):/.test(clave)) return { ok: false, error: 'Clave no válida.' };
+  if (!/^(caso|obs|cfg|ajuste):/.test(clave)) return { ok: false, error: 'Clave no válida.' };
   var valor = String(params.valor === undefined ? '' : params.valor);
   if (valor.length > 2000) return { ok: false, error: 'El texto es demasiado largo.' };
   var lock = LockService.getScriptLock();

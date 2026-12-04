@@ -267,3 +267,5 @@ Comisiones · Kelli: el valor de una venta admite negativos (descuento, ej. -200
 Comisiones · Kelli: los valores negativos se muestran en rojo en el detalle del informe.
 
 Versiones: cada pantalla muestra «versión de la pantalla» (ej. ER-04dic-B en Cruce ERP, CB-04dic-A en Cobros, SC-04dic-A en Comisiones, CZ-04dic-A, BK-04dic-A) y el pie del menú muestra «Sistema v2026.12.04 · conector crm-18». Los archivos de assets y las pantallas se piden con ?v=20261204b para que el navegador no use copias viejas (caché). En cada entrega se sube ese número.
+
+Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisión de Kelli). Antes daba «Clave no válida». Versión del conector: crm-19 (hay que pegar el código nuevo y publicar «Nueva versión»).
