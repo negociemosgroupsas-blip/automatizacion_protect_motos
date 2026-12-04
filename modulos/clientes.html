@@ -17,13 +17,13 @@
   .fil{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
   label{font-size:.82rem;color:var(--suave);display:flex;flex-direction:column;gap:4px}
   input,select{border:1px solid #c5cfe3;border-radius:8px;padding:9px 11px;font-size:.92rem;background:#fff;font-family:inherit;color:var(--texto);width:100%}
-  input:focus,select:focus{outline:2px solid var(--verde);border-color:var(--verde)}
+  input:focus,select:focus{outline:2px solid #1e3a8a;border-color:#1e3a8a}
   input[readonly]{background:#eef1f6;color:var(--suave)}
   .btn{border:0;border-radius:9px;padding:10px 16px;font-size:.88rem;font-weight:600;cursor:pointer;background:var(--azul);color:#fff;font-family:inherit}
   .btn.v{background:var(--verde)} .btn.g{background:#e3e8f2;color:var(--azul)} .btn:disabled{opacity:.45;cursor:not-allowed}
   .estado{font-size:.85rem;color:var(--suave)} .estado.ok{color:#1f6b46} .estado.er{color:var(--rojo)}
   table{width:100%;border-collapse:collapse;font-size:.86rem} th,td{padding:8px 10px;border-bottom:1px solid var(--borde);text-align:left} th{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:#52617f;background:#f4f7fb}
-  tbody tr.sel{cursor:pointer} tbody tr.sel:hover td{background:#eef2fb} tr.act td{background:#eaf4ef!important}
+  tbody tr.sel{cursor:pointer} tbody tr.sel:hover td{background:#eef2fb} tr.act td{background:#e8edf8!important}
   .tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:.74rem;font-weight:700;background:#e3e8f2;color:var(--azul)}
   .tag.ac{background:#e4f1ea;color:#1f6b46} .tag.ca{background:#fbe9ec;color:var(--rojo)} .tag.fi{background:#eef1f6;color:#52617f}
   .cols{display:grid;grid-template-columns:1.5fr 1fr;gap:18px} @media(max-width:900px){.cols{grid-template-columns:1fr}}
@@ -46,18 +46,21 @@ body.modo-modal main{padding-top:10px}
   .rg h5{margin:0 0 6px;font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;color:#52617f}
   .rr{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed #d5dded;font-size:.88rem}.rr:last-child{border:0}.rr span{color:var(--suave)}.rr b{color:var(--azul)}
   .hojas{margin-top:18px;display:grid;gap:14px}
-  .hoja{border:1px solid var(--borde);border-radius:12px;overflow:hidden;border-top:3px solid var(--verde)}
+  .hoja{border:1px solid var(--borde);border-radius:12px;overflow:hidden;border-top:3px solid var(--azul)}
   .hoja>h3{margin:0;padding:9px 14px;background:#f4f7fb;border-bottom:1px solid var(--borde);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--azul);display:flex;justify-content:space-between;gap:8px}
-  .hoja>h3 span{font-size:.7rem;text-transform:none;letter-spacing:0;font-weight:700;padding:2px 9px;border-radius:999px;background:#e3f1ea;color:var(--verde)}
+  .hoja>h3 span{font-size:.7rem;text-transform:none;letter-spacing:0;font-weight:700;padding:2px 9px;border-radius:999px;background:#e8edf8;color:#1e3a8a}
   .hoja .cuerpo{padding:12px 14px}
   .hfila{border:1px solid var(--borde);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff}
   .hfila>b{display:block;font-size:.78rem;color:var(--suave);margin-bottom:8px}
   .hfila .lk{border:1px solid #d5dbe8;background:#eef0f5;color:#6b7690;border-radius:8px;padding:8px 10px;font-size:.88rem;min-height:36px}
   .hfila details{margin-top:10px} .hfila summary{cursor:pointer;font-size:.8rem;color:var(--suave)}
   .hfila .acc{margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  body:not(:has(#v-inicio)) #bGuardar,body:not(:has(#v-inicio)) .hoja .btn.v{background:#13223f!important;color:#fff!important}
+  body:not(:has(#v-inicio)) .hoja{border-top-color:#13223f!important}
+  body:not(:has(#v-inicio)) .hoja>h3 span{background:#e8edf8!important;color:#1e3a8a!important}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205d">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205d">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205e">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205e">
 </head>
 <body>
 <header><h1>Maestro de clientes</h1><p>Busque un cliente y corrija sus datos aquí mismo: se actualizan en la hoja Protect y quedan anotados en «Cambios_Clientes».</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Maestro de clientes · versión de la pantalla: <b>MC-04dic-A</b></p></header>
@@ -293,8 +296,8 @@ body.modo-modal main{padding-top:10px}
   cargar();
 })();
 </script>
-<script src="../assets/asesores.js?v=20261205d"></script>
-<script src="../assets/tema_modulo.js?v=20261205d"></script>
-<script src="../assets/corporativo.js?v=20261205d"></script>
+<script src="../assets/asesores.js?v=20261205e"></script>
+<script src="../assets/tema_modulo.js?v=20261205e"></script>
+<script src="../assets/corporativo.js?v=20261205e"></script>
 </body>
 </html>
