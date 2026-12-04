@@ -193,3 +193,25 @@ body:not(:has(#v-inicio))>header .presets button:hover{background:rgba(255,255,2
 body:not(:has(#v-inicio)) .dcard>h3,body:not(:has(#v-inicio)) .dash-top h2{border-left:0!important;padding-left:0;text-transform:uppercase;letter-spacing:.03em;font-size:.95rem!important;color:#13223f;font-weight:700}
 body:not(:has(#v-inicio)) .dcard>h3:first-child{margin:-14px -16px 12px!important;padding:11px 16px!important;background:#f4f7fb;border-bottom:1px solid #e1e7f2;border-radius:13px 13px 0 0}
 body:not(:has(#v-inicio)) .od-card>h3:first-child{margin:-16px -18px 12px!important;padding:11px 18px!important;background:#f4f7fb;border-bottom:1px solid #e1e7f2;border-radius:15px 15px 0 0}
+
+/* Valor cobrado a Dugo Motos: mismos títulos e indicadores que el resto */
+body:not(:has(#v-inicio)) .mm-w>h2:first-child{margin:-16px -20px 12px!important;padding:11px 20px!important;background:#f4f7fb;border-bottom:1px solid #e1e7f2;border-radius:15px 15px 0 0;text-transform:uppercase;letter-spacing:.03em;font-size:.95rem!important;color:#13223f}
+body:not(:has(#v-inicio)) .titulo-lista{text-transform:uppercase;letter-spacing:.03em;font-size:.95rem!important;color:#13223f;background:#f4f7fb!important}
+body:not(:has(#v-inicio)) .tabs .tab{background:#fff!important;border:1px solid #e1e7f2!important;border-top:3px solid #d6a417!important;border-radius:14px!important;box-shadow:none!important}
+body:not(:has(#v-inicio)) .tabs .tab .num{color:#13223f!important;font-weight:800;font-size:1.7rem}
+body:not(:has(#v-inicio)) .tabs .tab.rojo .num{color:#9b2c3f!important}
+body:not(:has(#v-inicio)) .tabs .tab .tit{color:#5b6985!important;text-transform:uppercase;letter-spacing:.04em;font-size:.74rem!important;font-weight:600}
+body:not(:has(#v-inicio)) .tabs .tab .sub{color:#5b6985!important}
+body:not(:has(#v-inicio)) .tabs .tab.activa{border-color:#13223f!important;border-top-color:#d6a417!important;background:#f3f6fc!important}
+
+/* Dashboard e Inicio: títulos de tarjeta en franja, como en los demás módulos */
+#v-dashboard .d-c>.hd{margin:-16px -18px 12px;padding:11px 18px;background:rgba(120,145,210,.1);border-bottom:1px solid var(--bd);border-radius:15px 15px 0 0}
+body.inicio-claro #v-dashboard .d-c>.hd{background:#f4f7fb}
+#v-dashboard .hd .bar{display:none!important}
+#v-dashboard .hd h3{font-size:.95rem!important;text-transform:uppercase;letter-spacing:.03em}
+#v-inicio .card>h3:first-child{margin:-14px -16px 10px!important;padding:10px 16px!important;background:rgba(120,145,210,.1);border-left:0!important;border-bottom:1px solid rgba(150,170,220,.22);border-radius:12px 12px 0 0;font-size:.9rem!important;text-transform:uppercase;letter-spacing:.03em;line-height:1.25}
+body.inicio-claro #v-inicio .card>h3:first-child{background:#f4f7fb;border-bottom-color:#e1e7f2;color:#13223f}
+
+/* Informes y Gestión de reclamaciones: misma jerarquía de títulos */
+body:not(:has(#v-inicio)) .it,body:not(:has(#v-inicio)) .it.g,body:not(:has(#v-inicio)) .it.d,body:not(:has(#v-inicio)) .it.s{border-top:3px solid #d6a417!important;box-shadow:none!important}
+body:not(:has(#v-inicio)) fieldset>legend{text-transform:uppercase;letter-spacing:.03em;font-size:.85rem!important;color:#13223f;font-weight:700}
