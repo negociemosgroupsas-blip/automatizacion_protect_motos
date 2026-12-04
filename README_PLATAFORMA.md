@@ -276,3 +276,4 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - El subtítulo del encabezado (Comisiones, Cotizador) vuelve a ir debajo del título, no pegado.
 - Solo cambia la presentación (HTML/CSS/JS); el conector de Apps Script no cambió.
 - Ajuste general: los emojis se cambian por íconos de línea en TODO el texto de TODAS las pantallas (menú, tablas, avisos, ventanas), no solo en botones y títulos. Solo HTML/JS; el conector no cambió.
+- Contratos: botones más sobrios (acción principal en azul marino, las demás con borde; «Nuevo contrato» ya no es rojo sólido). Solo HTML.

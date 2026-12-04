@@ -80,6 +80,14 @@
   .btn:active{transform:translateY(1px);}
   .btn.navy{background:var(--navy);color:#fff;}
   .btn.gold.big{padding:12px 22px;font-size:15px;}
+
+  /* diseño sobrio: la acción principal en azul marino; las demás, con borde y sin relleno */
+  .btn,.btn.gold.big{background:var(--navy);color:#fff;border:1px solid var(--navy);box-shadow:none;}
+  .btn:hover{background:var(--navy-2);}
+  .btn.navy,.btn.sec{background:#fff;color:var(--navy);border:1px solid #b9c6e4;}
+  .btn.navy:hover,.btn.sec:hover{background:#eef2fb;}
+  .btn.sec{border-color:#c9a9ad;color:#7a1f2e;}
+  .btn.sec:hover{background:#fbf1f2;}
   .toolbar{display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap;}
   .ok-msg{color:var(--ok);font-weight:700;font-size:13px;}
   .steps{font-size:12px;color:var(--slate);margin:8px 0 0;padding-left:18px;}
@@ -264,8 +272,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261204d">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261204d">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261204e">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261204e">
 </head>
 <body>
 <header class="app no-print">
@@ -286,7 +294,7 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     <span class="hint" id="rcHint">Incluye coberturas de responsabilidad civil y el pago a la aseguradora aliada.</span>
     <button type="button" class="btn navy" id="btnModoRec" title="Para volver a imprimir un contrato que ya no está en pantalla: se busca por cédula o nombre">🔎 Recuperar contrato</button>
     <button type="button" class="btn navy" id="btnModoOS" title="Para un cliente que ya tiene contrato: solo escribes el número y descargas el Otro Sí">📎 Otro Sí (cliente que ya tiene contrato)</button>
-    <button type="button" class="btn" id="btnNuevoContrato" title="Borra todo lo escrito para empezar un contrato nuevo, sin refrescar la página" style="margin-left:auto;background:#c0392b;color:#fff;border-color:#c0392b">🆕 Nuevo contrato (limpiar todo)</button>
+    <button type="button" class="btn sec" id="btnNuevoContrato" title="Borra todo lo escrito para empezar un contrato nuevo, sin refrescar la página" style="margin-left:auto">🆕 Nuevo contrato (limpiar todo)</button>
   </div>
 
   <div id="recBanner" class="os-card no-print" style="display:none"></div>
@@ -1657,6 +1665,6 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/corporativo.js?v=20261204d"></script>
+<script src="../assets/corporativo.js?v=20261204e"></script>
 </body>
 </html>
