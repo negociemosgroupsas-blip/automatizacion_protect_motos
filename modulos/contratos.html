@@ -285,8 +285,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261204y">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261204y">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261204z">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261204z">
 </head>
 <body>
 <header class="app no-print">
@@ -1652,8 +1652,8 @@ render();
   }
   function verEdad(){
     var box=document.getElementById("edadAviso"),ck=document.getElementById("asistCheck"); if(!box||!ck) return;
-    var nac=(document.getElementById("fechaNac")||{}).value,ini=(document.getElementById("fechaInicio")||{}).value;
-    var y=nac?edadAnos(nac,ini):null;
+    var nac=(document.getElementById("fechaNac")||{}).value;
+    var y=nac?edadAnos(nac,""):null;      /* edad = fecha de nacimiento contra la fecha de HOY */
     if(y===null){ box.style.display="none"; box.textContent=""; ck.disabled=false; return; }
     var previo=!!window.__apPrevio, tope=previo?76:70;            /* ingreso: hasta 69a 364d · permanencia: hasta 75a 364d */
     var bloqueaAP=(y<18||y>=tope);
@@ -1672,7 +1672,7 @@ render();
   window.pmVerEdad=verEdad;
   var _render=window.render;
   if(typeof _render==="function") window.render=render=function(){ var r=_render.apply(this,arguments); try{verEdad();}catch(e){} return r; };
-  ["fechaNac","fechaInicio"].forEach(function(id){ var e=document.getElementById(id); if(e){ e.addEventListener("input",verEdad); e.addEventListener("change",verEdad); } });
+  ["fechaNac"].forEach(function(id){ var e=document.getElementById(id); if(e){ e.addEventListener("input",verEdad); e.addEventListener("change",verEdad); } });
   verEdad();
 })();
 
@@ -1714,6 +1714,6 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/corporativo.js?v=20261204y"></script>
+<script src="../assets/corporativo.js?v=20261204z"></script>
 </body>
 </html>
