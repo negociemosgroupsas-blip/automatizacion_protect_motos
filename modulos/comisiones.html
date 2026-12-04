@@ -157,7 +157,8 @@
     </div>
     <div id="informeK" class="infk"></div>
     <div id="informeKd" class="infk" style="margin-top:14px"></div>
-    <h3 class="nop" style="margin:16px 0 6px;font-size:.92rem;color:var(--azul)">Detalle de las ventas de Kelli</h3>
+    <h3 class="nop" style="margin:16px 0 6px;font-size:.92rem;color:var(--azul)">✏️ Detalle de las ventas de Kelli · escriba una nota o cambie el valor de la comisión</h3>
+    <p class="sub nop" style="margin:0 0 8px">En cada venta puede <b>escribir una nota</b> y/o <b>cambiar el valor</b> de la comisión; luego pulse «Guardar valor y nota». La nota y el cambio salen en la 2.ª hoja del informe (PDF y Excel). Con «Quitar ajuste» vuelve a la tarifa.</p>
     <div class="scroll nop"><table><thead><tr><th>Origen</th><th>Cliente</th><th>Placa / Vehículo</th><th>Tipo</th><th>Estado</th><th class="num">Comisión</th><th>Nota</th></tr></thead><tbody id="detK"></tbody></table></div>
   </section>
 
@@ -441,7 +442,7 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
       if(x.forma!=='CONTADO'&&x.forma!=='FINANCIADO'){K.warn.push('OMS: '+x.cliente+' sin forma de pago reconocida (no se cuenta).');K.det.push({o:'Clientes OMS',cli:x.cliente,veh:x.placa,tipo:x.forma||'—',est:x.estado,v:null,nota:'Sin forma de pago: no se cuenta'});return}
       var v=T_OMS[x.forma];K.oms[x.forma==='CONTADO'?'C':'F']++;K.oms.tot+=v;K.det.push({id:'o:'+(x.contrato||(x.cliente+'|'+x.placa)),o:'Clientes OMS',cli:x.cliente,veh:x.placa,tipo:x.forma==='CONTADO'?'Contado':'Financiado',est:x.estado,v:v,nota:''})});
     K.rec={n:0,tot:0};(calc.filasR||[]).forEach(function(v){if(v.as!=='KELLI')return;K.rec.n++;K.rec.tot+=v.pay;K.det.push({id:'r:'+v.cli+'|'+v.prod,o:'Recuperación',cli:v.cli,veh:'',tipo:v.prod,est:'Recuperado',v:v.pay,nota:'Venta de Recuperación de clientes'})});
-    K.det.forEach(function(d){d.orig=d.v;var a=d.id?ajGet(d.id):null;if(a&&d.v!==null&&isFinite(a.v)){d.aj=a;d.v=a.v;K.ajuste+=a.v-d.orig;K.ajN++}});
+    K.det.forEach(function(d){d.orig=d.v;var a=d.id?ajGet(d.id):null;if(a&&d.v!==null){d.aj=a;d.nt=a.n||'';if(isFinite(a.v)&&a.v!==d.orig){d.v=a.v;d.cambio=true;K.ajuste+=a.v-d.orig;K.ajN++}}});
     K.total=K.prot.tot+K.oms.tot+K.rec.tot+K.ajuste;return K}
   /* Ajuste manual de la comisión de una venta (se guarda en la hoja, por mes) */
   function ajKey(id){return 'ajuste:'+mk()+':'+id}
@@ -467,9 +468,9 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
       '<tr class="tot"><td colspan="3">TOTAL A PAGAR</td><td class="num">'+pesos(K.total)+'</td></tr></tbody></table>'+
       '<div class="firmas"><div>Elaboró<br><b>'+esc($('elab').value)+'</b></div><div>Aprobó (Gerencia)</div><div>Recibido – Contabilidad</div></div>';
     $('informeKd').innerHTML='<div class="tt">DETALLE DE LAS VENTAS – KELLI – '+MESES[mes-1]+' '+anio+'</div><table><thead><tr><th style="width:36px">#</th><th>ORIGEN</th><th>CLIENTE</th><th>PLACA / VEHÍCULO</th><th>TIPO</th><th>COMISIÓN ($COP)</th><th>OBSERVACIÓN</th></tr></thead><tbody>'+
-      K.det.map(function(d,i){return '<tr><td style="text-align:center">'+(i+1)+'</td><td>'+esc(d.o)+'</td><td><b>'+esc(d.cli)+'</b></td><td>'+esc(d.veh)+'</td><td>'+esc(d.tipo)+'</td><td class="num"><b>'+(d.v===null?'—':pesos(d.v))+'</b></td><td style="font-size:.85em">'+(d.aj?'Ajustada a mano (tarifa '+pesos(d.orig)+')'+(d.aj.n?' · '+esc(d.aj.n):''):esc(d.nota))+'</td></tr>'}).join('')+
+      K.det.map(function(d,i){return '<tr><td style="text-align:center">'+(i+1)+'</td><td>'+esc(d.o)+'</td><td><b>'+esc(d.cli)+'</b></td><td>'+esc(d.veh)+'</td><td>'+esc(d.tipo)+'</td><td class="num"><b>'+(d.v===null?'—':pesos(d.v))+'</b></td><td style="font-size:.85em">'+(d.cambio?'Ajustada a mano (tarifa '+pesos(d.orig)+')'+(d.nt?' · '+esc(d.nt):''):(d.nt?'Nota: '+esc(d.nt):esc(d.nota)))+'</td></tr>'}).join('')+
       '<tr class="tot"><td colspan="5">TOTAL A PAGAR</td><td class="num">'+pesos(K.total)+'</td><td></td></tr></tbody></table>';
-    $('detK').innerHTML=K.det.map(function(d,i){var ed=d.v!==null&&d.id;return '<tr data-i="'+i+'"><td>'+d.o+'</td><td><b>'+esc(d.cli)+'</b></td><td>'+esc(d.veh)+'</td><td>'+esc(d.tipo)+'</td><td>'+esc(d.est)+'</td><td class="num">'+(d.v===null?'<span style="color:#dc2626">sin definir</span>':(ed?'<input type="number" class="av" min="0" step="1000" value="'+d.v+'" style="width:110px;text-align:right'+(d.aj?';border-color:#d97706;background:#fff7e6':'')+'"> <button type="button" class="btn ag" style="padding:4px 10px">Guardar</button>'+(d.aj?' <button type="button" class="btn aq" style="padding:4px 10px;background:#6b7280">Quitar ajuste</button>':''):'<b>'+pesos(d.v)+'</b>'))+'</td><td>'+(ed?'<input type="text" class="an" placeholder="Motivo del cambio (opcional)" value="'+esc(d.aj&&d.aj.n||'')+'" style="width:100%;min-width:170px"><div style="font-size:.78rem;color:#6b7280">'+(d.aj?'Tarifa original: '+pesos(d.orig)+' · ':'')+esc(d.nota)+'</div>':esc(d.nota))+'</td></tr>'}).join('')||'<tr><td colspan="7" style="color:#6b7280">Kelli no tiene ventas en este período.</td></tr>';
+    $('detK').innerHTML=K.det.map(function(d,i){var ed=d.v!==null&&d.id;return '<tr data-i="'+i+'"><td>'+d.o+'</td><td><b>'+esc(d.cli)+'</b></td><td>'+esc(d.veh)+'</td><td>'+esc(d.tipo)+'</td><td>'+esc(d.est)+'</td><td class="num">'+(d.v===null?'<span style="color:#dc2626">sin definir</span>':(ed?'<input type="number" class="av" min="0" step="1000" value="'+d.v+'" style="width:110px;text-align:right'+(d.cambio?';border-color:#d97706;background:#fff7e6':'')+'"> <button type="button" class="btn ag" style="padding:4px 10px">Guardar valor y nota</button>'+(d.aj?' <button type="button" class="btn aq" style="padding:4px 10px;background:#6b7280">Quitar ajuste</button>':''):'<b>'+pesos(d.v)+'</b>'))+'</td><td>'+(ed?'<input type="text" class="an" placeholder="Escribir una nota para esta venta…" value="'+esc(d.nt||'')+'" style="width:100%;min-width:200px"><div style="font-size:.78rem;color:#6b7280">'+(d.cambio?'Tarifa original: '+pesos(d.orig)+' · ':'')+esc(d.nota)+'</div>':esc(d.nota))+'</td></tr>'}).join('')||'<tr><td colspan="7" style="color:#6b7280">Kelli no tiene ventas en este período.</td></tr>';
   }
   $('detK').addEventListener('click',function(e){
     var tr=e.target.closest('tr');if(!tr||!tr.dataset.i)return;var d=calc.K.det[+tr.dataset.i],btn=e.target;
@@ -478,15 +479,15 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
     if(!btn.classList.contains('ag'))return;
     var v=Math.round(+tr.querySelector('.av').value),n=tr.querySelector('.an').value.trim();
     if(!(v>=0)){window.alert('Escriba un valor válido.');return}
-    if(v===d.orig&&!d.aj){window.alert('El valor es el mismo de la tarifa: no hay nada que cambiar.');return}
-    if(v===d.orig){guardar(ajKey(d.id),'',function(){cfg[ajKey(d.id)]='';est('Ajuste quitado.','ok');pintar()});return}
+    if(v===d.orig&&!n&&!d.aj){window.alert('No hay nada que guardar: el valor es el de la tarifa y no escribió nota.');return}
+    if(v===d.orig&&!n){guardar(ajKey(d.id),'',function(){cfg[ajKey(d.id)]='';est('Ajuste quitado.','ok');pintar()});return}
     var obj={v:v,n:n,o:d.orig};btn.disabled=true;btn.textContent='Guardando...';
-    guardar(ajKey(d.id),JSON.stringify(obj),function(){cfg[ajKey(d.id)]=JSON.stringify(obj);est('Comisión de '+d.cli+' ajustada a '+pesos(v)+'.','ok');pintar()});
-    setTimeout(function(){btn.disabled=false;btn.textContent='Guardar'},4000)});
+    guardar(ajKey(d.id),JSON.stringify(obj),function(){cfg[ajKey(d.id)]=JSON.stringify(obj);est(v===d.orig?'Nota guardada para '+d.cli+'.':'Comisión de '+d.cli+' ajustada a '+pesos(v)+'.','ok');pintar()});
+    setTimeout(function(){btn.disabled=false;btn.textContent='Guardar valor y nota'},4000)});
   function resK(){var K=calc.K;return [['INFORME DE BONIFICACIONES – KELLI – '+MESES[mes-1]+' '+anio],['Elaborado por',$('elab').value],[],['Origen','Concepto','Cantidad','Valor unitario','Subtotal (COP)'],
     ['Protect','PM + RC contado',K.prot.CRC,40000,K.prot.CRC*40000],['Protect','PM contado',K.prot.C,25000,K.prot.C*25000],['Protect','PM + RC financiado',K.prot.FRC,15000,K.prot.FRC*15000],['Protect','PM financiado',K.prot.F,10000,K.prot.F*10000],['Protect','Casos especiales pagados','','',K.prot.esp],
     ['Clientes OMS','Contado',K.oms.C,40000,K.oms.C*40000],['Clientes OMS','Financiado',K.oms.F,15000,K.oms.F*15000],['Recuperación','Ventas de recuperación',K.rec.n,'',K.rec.tot],['Ajustes','Comisiones modificadas a mano',K.ajN,'',K.ajuste],['','TOTAL A PAGAR','','',K.total]]}
-  function detK(){var f=[['Origen','Cliente','Placa / Vehículo','Tipo','Estado','Comisión','Comisión según tarifa','Nota']];calc.K.det.forEach(function(d){f.push([d.o,d.cli,d.veh,d.tipo,d.est,d.v===null?'':d.v,d.aj?d.orig:'',(d.aj?'Ajustada a mano'+(d.aj.n?': '+d.aj.n:'')+(d.nota?' · ':''):'')+d.nota])});return f}
+  function detK(){var f=[['Origen','Cliente','Placa / Vehículo','Tipo','Estado','Comisión','Comisión según tarifa','Nota']];calc.K.det.forEach(function(d){f.push([d.o,d.cli,d.veh,d.tipo,d.est,d.v===null?'':d.v,d.cambio?d.orig:'',(d.cambio?'Ajustada a mano'+(d.nt?': '+d.nt:'')+(d.nota?' · ':''):(d.nt?'Nota: '+d.nt+(d.nota?' · ':''):''))+d.nota])});return f}
   $('kRes').addEventListener('click',function(){bajar('comisiones_kelli_'+mk()+'_resumen.csv',csv(resK()))});
   $('kDet').addEventListener('click',function(){bajar('comisiones_kelli_'+mk()+'_detalle.csv',csv(detK()))});
   $('kPdf').addEventListener('click',function(){var t='INFORME DE BONIFICACIONES KELLI - '+MESES[mes-1]+' '+anio,antes=document.title;document.title=t;var enM=window.parent!==window;if(enM){try{window.parent.postMessage({pmTitulo:t},'*')}catch(e){}}

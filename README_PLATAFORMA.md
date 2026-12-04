@@ -259,3 +259,5 @@ Corrección Cruce ERP «todo junto»: se lee la columna **Ya pagó** (todo lo qu
 Cruce ERP: botón «✖ Quitar este archivo» en cada caja de archivo cargado, para dejar de leerlo (el resultado de ese archivo desaparece; se puede volver a subir).
 
 Cruce ERP: (1) cada archivo cargado tiene los botones «🔄 Cambiar por otro archivo» y «✖ Quitar este archivo»; (2) casilla «Perdonar faltantes de hasta $» (por defecto $1.000, se recuerda en el navegador, 0 = avisar siempre): si al cliente le faltan solo unos pesos queda CONCUERDA con una nota.
+
+Comisiones · Kelli: cada venta tiene casilla de nota (se puede guardar sola, sin cambiar el valor) y casilla de valor; botón «Guardar valor y nota». La nota sale en la 2.ª hoja del informe y en el Excel de detalle.
