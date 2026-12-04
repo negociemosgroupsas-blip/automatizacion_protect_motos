@@ -90,8 +90,8 @@
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261204o">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261204o">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261204p">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261204p">
 </head>
 <body>
 <header><h1>💵 Comisiones de asesores</h1><p>Informe de bonificaciones del mes, calculado con la hoja Protect · los anulados y cancelados no generan comisión</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Comisiones · versión del sistema: <b>SC-04dic-F</b></p></header>
@@ -171,7 +171,7 @@
         <label>Celular <input id="ccCel" style="width:100%"></label>
         <label>Ciudad <input id="ccCiu" value="Medellín" style="width:100%"></label>
         <label>N.° de cuenta de cobro (opcional) <input id="ccNum" style="width:100%"></label>
-        <label style="grid-column:1/-1">Datos para el pago (banco, tipo y número de cuenta) <input id="ccBanco" placeholder="Ej.: Bancolombia · cuenta de ahorros N° 000-000000-00" style="width:100%"></label>
+        
         <label style="grid-column:1/-1">Por concepto de <textarea id="ccConc" rows="2" style="width:100%;font:inherit"></textarea></label>
       </div>
       <div style="margin-top:10px"><button class="btn v" id="ccBaja" type="button">⬇ Descargar Word</button> <span class="sub" id="ccMsg" style="margin-left:8px"></span></div>
@@ -537,7 +537,7 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
 
   /* ===== Cuenta de cobro en Word (Kelli) ===== */
   (function(){
-    var LS='pm_cc_kelli',ids=['ccCed','ccCel','ccCiu','ccNum','ccBanco'];
+    var LS='pm_cc_kelli',ids=['ccCed','ccCel','ccCiu','ccNum'];
     function ls(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return {}}}
     function guarda(){var o={};ids.forEach(function(i){o[i]=$(i).value});try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
     function abrir(){
@@ -560,7 +560,7 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
       if(v<=0){window.alert('Escriba el valor a cobrar (mayor que cero).');return}
       guarda();var hoy=new Date(),f=hoy.getDate()+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][hoy.getMonth()]+' de '+hoy.getFullYear();
       var nombre=(window.PM_ASESORES&&window.PM_ASESORES.KELLI)||'Kelli Restrepo';
-      var blob=PMCuenta.docx({ciudad:$('ccCiu').value||'Medellín',fecha:f,numero:$('ccNum').value,nombre:nombre.toUpperCase(),cedula:$('ccCed').value,celular:$('ccCel').value,valor:v,concepto:$('ccConc').value,filas:filas(K),banco:$('ccBanco').value,
+      var blob=PMCuenta.docx({ciudad:$('ccCiu').value||'Medellín',fecha:f,numero:$('ccNum').value,nombre:nombre.toUpperCase(),cedula:$('ccCed').value,celular:$('ccCel').value,valor:v,concepto:$('ccConc').value,filas:filas(K),
         nota:v!==Math.round(K.total)?'El valor cobrado ('+pesos(v)+') es distinto al total del informe ('+pesos(K.total)+').':''});
       var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Cuenta_de_cobro_Kelli_'+MESES[mes-1]+'_'+anio+'.docx';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);
       $('ccMsg').textContent='Listo: se descargó el Word.'});
@@ -751,11 +751,11 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
   cargar();
 })();
 </script>
-<script src="../assets/zip_simple.js?v=20261204o"></script>
-<script src="../assets/docx_cuenta.js?v=20261204o"></script>
-<script src="../assets/asesores.js?v=20261204o"></script>
-<script src="../assets/recup_core.js?v=20261204o"></script>
-<script src="../assets/tema_modulo.js?v=20261204o"></script>
-<script src="../assets/corporativo.js?v=20261204o"></script>
+<script src="../assets/zip_simple.js?v=20261204p"></script>
+<script src="../assets/docx_cuenta.js?v=20261204p"></script>
+<script src="../assets/asesores.js?v=20261204p"></script>
+<script src="../assets/recup_core.js?v=20261204p"></script>
+<script src="../assets/tema_modulo.js?v=20261204p"></script>
+<script src="../assets/corporativo.js?v=20261204p"></script>
 </body>
 </html>

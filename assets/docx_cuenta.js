@@ -91,8 +91,6 @@
       cuerpo.push(tabla(A, fila));
     }
 
-    cuerpo.push(etiqueta('DATOS PARA EL PAGO'));
-    cuerpo.push(par(run(d.banco || '________________________________________________', {}), { despues: 40 }));
     if (d.nota) cuerpo.push(par(run(d.nota, { i: true, c: GRIS, s: 10 }), { antes: 120, despues: 40 }));
 
     cuerpo.push(par('', { antes: 700, despues: 0 }));
