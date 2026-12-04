@@ -100,6 +100,7 @@
     <p class="sub">Excel (.xlsx). Puede subir uno solo o los dos al tiempo: el sistema reconoce cuál es cuál y solo cruza el que usted suba. Se leen aquí en su computador; no se envían a ninguna parte.</p>
     <div class="modo" id="modoArch"><b>¿Qué va a subir?</b>
       <label class="op"><input type="radio" name="modo" value="2" checked><span>📂📂 Los dos archivos</span></label>
+      <label class="op"><input type="radio" name="modo" value="T"><span>🗂️ Un archivo con todo junto (Protect + RC + AP)</span></label>
       <label class="op"><input type="radio" name="modo" value="P"><span>📄 Solo Protect Motos</span></label>
       <label class="op"><input type="radio" name="modo" value="M"><span>📄 Solo Seguros Mundial</span></label></div>
     <div class="drop" id="drop" tabindex="0"><b>📂 Arrastre aquí los archivos, o elíjalos con el botón</b><button class="btn d" id="bElegir" type="button" style="margin:6px 0">📎 Elegir archivos</button><br><span>Ejemplo: Plata_de_terceros_-_Protect_Motos_-_2026-12-01.xlsx y Plata_de_terceros_-_Seguros_Mundial_-_2026-12-01.xlsx</span></div>
@@ -171,6 +172,25 @@
   $('bRec').addEventListener('click',cargar);
 
   /* ---------- lectura de un archivo «Plata de terceros» ---------- */
+  /* Archivo «todo junto»: una sola hoja con Protect Motos, RC y AP en columnas (cada una con su «cómo va»). Se separa en dos archivos virtuales
+     (Protect Motos y Seguros Mundial) para usar exactamente las mismas reglas del cruce. */
+  function leerCombinado(buf,nombre){
+    var wb=XLSX.read(buf,{type:'array',cellDates:true}),hit=null,titulo='';
+    wb.SheetNames.forEach(function(nm){if(hit)return;var A=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:true,defval:''});
+      for(var i=0;i<Math.min(A.length,15)&&!hit;i++){var H=A[i].map(norm);if(H.indexOf('negocio')>=0&&H.indexOf('cliente')>=0&&H.indexOf('protect motos')>=0&&H.indexOf('rc')>=0&&H.indexOf('ap')>=0){hit={A:A,hi:i,H:H,hoja:nm};titulo=String(A[0][0]||'')}}});
+    if(!hit)return null;
+    var H=hit.H,c=function(n){return H.indexOf(n)},C={neg:c('negocio'),fec:c('fecha'),cli:c('cliente'),ase:c('asesor'),moto:c('moto'),pla:c('placa'),pm:c('protect motos'),rc:c('rc'),ap:c('ap')};
+    var pagado=function(w,i){var t=norm(w[i+1]);return /^pagado/.test(t)},no=function(w,i){return /no lleva/.test(norm(w[i+1]))};
+    var P=[],M=[],mp=/desde el (\d{4})-(\d{2})-(\d{2})/i.exec(titulo);
+    for(var k=hit.hi+1;k<hit.A.length;k++){var w=hit.A[k],neg=String(w[C.neg]||'').trim(),cli=String(w[C.cli]||'').trim();
+      if(!neg||!cli||!/^NEG/i.test(neg))continue;
+      var base=function(con,val,i){var v=num(val),pg=pagado(w,i);return {n:k-hit.hi,fecha:isoDe(w[C.fec]),negocio:neg,cliente:cli.replace(/\s+/g,' '),asesor:String(w[C.ase]||'').trim(),moto:String(w[C.moto]||'').trim(),placa:String(w[C.pla]||'').trim(),tercero:con==='Protect Motos'?'Protect Motos':'Seguros Mundial',concepto:con,pactado:v,ya:pg?v:0,falta:pg?0:v,estado:''}};
+      if(!no(w,C.pm)&&num(w[C.pm])>0)P.push(base('Protect Motos',w[C.pm],C.pm));
+      if(!no(w,C.rc)&&num(w[C.rc])>0)M.push(base('Responsabilidad civil',w[C.rc],C.rc));
+      if(!no(w,C.ap)&&num(w[C.ap])>0)M.push(base('Accidentes personales',w[C.ap],C.ap))}
+    if(!P.length&&!M.length)throw new Error('El archivo «todo junto» no tiene negocios con valores.');
+    var mk=function(tipo,filas,txt){return filas.length?{tipo:tipo,nombre:nombre+' · '+txt,titulo:titulo,desde:'',hasta:'',filas:filas}:null};
+    return {P:mk('P',P,'parte Protect Motos'),M:mk('M',M,'parte RC y AP')}}
   function leerArchivo(buf,nombre,forzar){
     var wb=XLSX.read(buf,{type:'array',cellDates:true}),res=null,titulo='';
     wb.SheetNames.forEach(function(nm){var A=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:true,defval:''});if(!titulo&&A[0]&&/plata de terceros|negocio por negocio/i.test(String(A[0][0]||'')))titulo=String(A[0][0]);
@@ -486,16 +506,17 @@ window.addEventListener('resize',function(){BARRAS.forEach(function(f){f()})});
   /* ---------- subir archivos ---------- */
   function modoSel(){var r=document.querySelector('input[name="modo"]:checked');return r?r.value:'2'}
   function ajustarModo(){var m=modoSel();$('archivo').multiple=(m==='2');
-    $('drop').querySelector('b').textContent=m==='2'?'📂 Arrastre aquí los dos archivos, o elíjalos con el botón':'📂 Arrastre aquí el archivo de '+(m==='P'?'Protect Motos':'Seguros Mundial')+', o elíjalo con el botón';
+    $('drop').querySelector('b').textContent=m==='2'?'📂 Arrastre aquí los dos archivos, o elíjalos con el botón':m==='T'?'📂 Arrastre aquí el archivo con Protect, RC y AP juntos, o elíjalo con el botón':'📂 Arrastre aquí el archivo de '+(m==='P'?'Protect Motos':'Seguros Mundial')+', o elíjalo con el botón';
     $('bElegir').textContent=m==='2'?'📎 Elegir los dos archivos':'📎 Elegir el archivo'}
   Array.prototype.forEach.call(document.querySelectorAll('input[name="modo"]'),function(r){r.addEventListener('change',ajustarModo)});ajustarModo();
   function procesar(files){
-    var modo=modoSel(),lista=Array.prototype.slice.call(files);
-    if(modo!=='2'&&lista.length>1){window.alert('Eligió «Solo '+(modo==='P'?'Protect Motos':'Seguros Mundial')+'»: se lee únicamente el primer archivo. Si quiere subir los dos, elija «Los dos archivos».');lista=lista.slice(0,1)}
+    var modo=modoSel(),unico=(modo==='P'||modo==='M'),lista=Array.prototype.slice.call(files);
+    if((unico||modo==='T')&&lista.length>1){window.alert('Eligió subir un solo archivo: se lee únicamente el primero. Si quiere subir los dos, elija «Los dos archivos».');lista=lista.slice(0,1)}
     lista.forEach(function(file){var rd=new FileReader();
-      rd.onload=function(){try{var a;
-          try{a=leerArchivo(new Uint8Array(rd.result),file.name,modo!=='2'?modo:undefined)}catch(e0){if(!e0.sinTipo)throw e0;var esP=window.confirm('No pude saber de quién es el archivo «'+file.name+'».\n\n¿Es el archivo de PROTECT MOTOS?\n\nAceptar = sí, es el de Protect Motos\nCancelar = es el de Seguros Mundial (RC y AP)');a=leerArchivo(new Uint8Array(rd.result),file.name,esP?'P':'M')}
-          if(modo!=='2'&&a.tipo!==modo&&!window.confirm('Eligió «Solo '+(modo==='P'?'Protect Motos':'Seguros Mundial')+'», pero este archivo parece ser de '+(a.tipo==='P'?'Protect Motos':'Seguros Mundial')+'.\n\n¿Lo leo como de '+(a.tipo==='P'?'Protect Motos':'Seguros Mundial')+'?'))return;
+      rd.onload=function(){try{var a,cb=leerCombinado(new Uint8Array(rd.result),file.name);
+          if(cb){ARCH.P=cb.P;ARCH.M=cb.M;RES.P=null;RES.M=null;filtroEstado.P='';filtroEstado.M='';if(!PROT){est('Esperando la hoja Protect… pulse «Volver a leer la hoja Protect» si no carga.','er');pintar();return}cruzarTodo();return}
+          try{a=leerArchivo(new Uint8Array(rd.result),file.name,unico?modo:undefined)}catch(e0){if(!e0.sinTipo)throw e0;var esP=window.confirm('No pude saber de quién es el archivo «'+file.name+'».\n\n¿Es el archivo de PROTECT MOTOS?\n\nAceptar = sí, es el de Protect Motos\nCancelar = es el de Seguros Mundial (RC y AP)');a=leerArchivo(new Uint8Array(rd.result),file.name,esP?'P':'M')}
+          if(unico&&a.tipo!==modo&&!window.confirm('Eligió «Solo '+(modo==='P'?'Protect Motos':'Seguros Mundial')+'», pero este archivo parece ser de '+(a.tipo==='P'?'Protect Motos':'Seguros Mundial')+'.\n\n¿Lo leo como de '+(a.tipo==='P'?'Protect Motos':'Seguros Mundial')+'?'))return;
           ARCH[a.tipo]=a;RES[a.tipo]=null;filtroEstado[a.tipo]='';
           if(!PROT){est('Esperando la hoja Protect… pulse «Volver a leer la hoja Protect» si no carga.','er');pintar();return}cruzarTodo()}catch(e){window.alert(file.name+': '+e.message)}};
       rd.readAsArrayBuffer(file)})}
