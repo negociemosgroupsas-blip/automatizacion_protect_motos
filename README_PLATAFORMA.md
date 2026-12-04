@@ -287,3 +287,4 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Comisiones de Kelli: botón «Cuenta de cobro (Word)». Genera un .docx (a nombre de Negociemos Group S.A.S.) con el valor del informe (editable), valor en letras, detalle, datos de pago y firma. Cédula, celular, ciudad y cuenta se recuerdan en el equipo. Solo HTML/JS.
 - Cuenta de cobro de Kelli: cédula 1.017.236.213 ya viene escrita (se puede cambiar). Solo HTML.
 - Cuenta de cobro de Kelli: sin datos del banco. Solo HTML/JS.
+- Cuenta de cobro de Kelli: sin celular. Solo HTML/JS.

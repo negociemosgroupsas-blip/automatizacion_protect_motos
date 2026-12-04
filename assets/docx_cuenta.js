@@ -97,7 +97,6 @@
     cuerpo.push(par(run('______________________________________', { c: GRIS }), { despues: 20 }));
     cuerpo.push(par(run(d.nombre || '', { b: true }), { despues: 10 }));
     cuerpo.push(par(run('C.C. ' + (d.cedula || '________________'), { c: GRIS, s: 10 }), { despues: 10 }));
-    if (d.celular) cuerpo.push(par(run('Cel. ' + d.celular, { c: GRIS, s: 10 }), { despues: 0 }));
 
     var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
       cuerpo.join('') + '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1300" w:right="1500" w:bottom="1200" w:left="1500" w:header="700" w:footer="700" w:gutter="0"/></w:sectPr></w:body></w:document>';
