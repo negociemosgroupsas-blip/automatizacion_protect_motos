@@ -215,3 +215,9 @@ body.inicio-claro #v-inicio .card>h3:first-child{background:#f4f7fb;border-botto
 /* Informes y Gestión de reclamaciones: misma jerarquía de títulos */
 body:not(:has(#v-inicio)) .it,body:not(:has(#v-inicio)) .it.g,body:not(:has(#v-inicio)) .it.d,body:not(:has(#v-inicio)) .it.s{border-top:3px solid #d6a417!important;box-shadow:none!important}
 body:not(:has(#v-inicio)) fieldset>legend{text-transform:uppercase;letter-spacing:.03em;font-size:.85rem!important;color:#13223f;font-weight:700}
+
+/* IMPRESIÓN / PDF: nada del diseño de pantalla (encabezado azul, fondo gris) debe salir en lo que se imprime */
+@media print{
+  body:not(:has(#v-inicio)),body:not(:has(#v-inicio)) main{background:#fff!important}
+  body:not(:has(#v-inicio)) .no-print,body:not(:has(#v-inicio)) header.no-print,body:not(:has(#v-inicio)) header.no-print *{display:none!important}
+}
