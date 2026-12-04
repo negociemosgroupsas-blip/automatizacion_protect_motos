@@ -285,3 +285,4 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Comisiones Kelli: una venta con valor negativo ya NO suma ni resta: queda como «sin comisión» (se ve en rojo en el detalle y en una fila aparte del resumen) y el total solo suma las demás. Solo HTML.
 - Informe de Kelli al imprimir/PDF: el resumen en una hoja completa y el detalle en otra hoja completa (letra compacta para que el detalle quepa). Solo HTML.
 - Comisiones de Kelli: botón «Cuenta de cobro (Word)». Genera un .docx (a nombre de Negociemos Group S.A.S.) con el valor del informe (editable), valor en letras, detalle, datos de pago y firma. Cédula, celular, ciudad y cuenta se recuerdan en el equipo. Solo HTML/JS.
+- Cuenta de cobro de Kelli: cédula 1.017.236.213 ya viene escrita (se puede cambiar). Solo HTML.
