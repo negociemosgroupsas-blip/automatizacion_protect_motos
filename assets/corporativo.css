@@ -117,3 +117,8 @@ body:not(.pm-oscuro) header .btn-oro,body:not(.pm-oscuro) header .btn.o,body:not
 #v-dashboard .hd .tt{color:#4b5a7c!important;background:rgba(120,145,210,.14)!important}
 /* Recuperación y otros: línea superior de las tarjetas en un solo color */
 .k{border-top-color:#d6a417!important}
+
+/* verde sobrio para confirmar o guardar, en todas las pantallas */
+.btn-verde,.btn.v,.cn-b.v,.pmcr-b.v,.bt.v{background:#2f6f57!important;color:#fff!important}
+.btn-verde:hover,.btn.v:hover,.cn-b.v:hover{background:#265c48!important}
+body.pm-oscuro .btn.v,body.pm-oscuro .cn-b.v{background:#2f6f57!important;color:#fff!important}
