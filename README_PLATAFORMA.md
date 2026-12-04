@@ -280,3 +280,4 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Valor cobrado a Dugo Motos: tarjetas blancas con línea fina de color (sin degradados verdes, rojos y azules) y botones sobrios. Solo HTML.
 - Diseño sobrio en todas las pantallas: botones principales en azul marino, tarjetas de indicadores en un solo azul con línea dorada, Dashboard y Recuperación con un solo acento. Solo HTML/CSS.
 - Contratos: encabezados de tarjeta claros con marca verde, botones de confirmar (Descargar PDF, Guardar) en verde sobrio. Verde sobrio (#2f6f57) para confirmar/guardar en todas las pantallas. Solo HTML/CSS.
+- Asesora Angie: nombre completo «Angi Beth de los Ángeles Durán» (assets/asesores.js; sirve para Angie, Angi, Angi Beth o Angibeth). Solo HTML/JS.

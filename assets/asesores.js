@@ -19,7 +19,7 @@
     'BENJAMIN':'Benjamín Cuartas Ortiz',
     'ISAAC':'Isaac Arrieta Bovea',
     'DUVAN':'Duván Francey Castrillón Marín',
-    'ANGIBETH':'Angibeth Durán',
+    'ANGIBETH':'Angi Beth de los Ángeles Durán','ANGIE':'Angi Beth de los Ángeles Durán','ANGI':'Angi Beth de los Ángeles Durán','ANGI BETH':'Angi Beth de los Ángeles Durán',
     'YEILY':'Yeily Jobana Rodríguez Flórez',
     'JULIANA':'Juliana Cortés Cañaveral',
     'JULIAN':'Julián Santiago Varón Pacheco'
