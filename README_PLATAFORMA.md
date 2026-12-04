@@ -246,3 +246,6 @@ Una cuota queda pagada cuando la suma de las consignaciones con ese mismo N° de
 
 ## Comisiones · informe de Kelli: nombre del cliente y ajuste de la comisión
 El informe (PDF, Excel e histórico) ahora trae una segunda hoja «Detalle de las ventas» con cliente, placa/vehículo, tipo y comisión de cada venta. En «Detalle de las ventas de Kelli» (pantalla) cada comisión se puede cambiar a mano con motivo opcional; se guarda en la hoja de configuración por mes (clave ajuste:AAAA-MM:id), suma en una línea «Ajustes manuales» y se puede quitar para volver a la tarifa. Usa la acción guardarClave que ya existe: no requiere código nuevo de Apps Script.
+
+## Cruce ERP: un solo archivo y columna «Archivo»
+Se puede subir solo el archivo de Protect Motos, solo el de Seguros Mundial o los dos: el cruce y el Excel se hacen con lo que se suba. Si el sistema no reconoce de quién es un archivo, pregunta (Aceptar = Protect Motos, Cancelar = Seguros Mundial). Nueva columna «Archivo» (Protect Motos / Seguros Mundial) en la tabla de pantalla y en el Excel.

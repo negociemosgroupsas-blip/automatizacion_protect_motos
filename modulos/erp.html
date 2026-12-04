@@ -44,6 +44,7 @@
     .panel,.t{box-shadow:none}
   }
   /* Tabla del cruce: franja de color por fila, nombres en una línea, valores alineados */
+  .tag.arch{font-size:.78rem;white-space:nowrap}.tag.ap{background:#e0ecfb;color:#1f4e79}.tag.am{background:#efe7fb;color:#6d28d9}
   .tabA{border-collapse:separate;border-spacing:0;font-size:.9rem;table-layout:auto}
   .tabA .tag{padding:3px 9px;font-size:.8rem}
   .tabA th{background:#13223f!important;color:#fff!important;font-size:.72rem;letter-spacing:.2px;padding:10px 7px;white-space:normal;vertical-align:middle}
@@ -85,16 +86,16 @@
 <link rel="stylesheet" href="../assets/corporativo.css">
 </head>
 <body>
-<header><h1>📑 Cruce semanal ERP</h1><p>Suba los <b>dos archivos</b> «Plata de terceros»: el de <b>Protect Motos</b> (su valor debe coincidir con lo que se debe a Protect Motos solamente) y el de <b>Seguros Mundial</b> (debe tener pagado el RC de $152.857 y el AP de $47.000 de cada cliente que los lleve).</p><p class="noimp" style="font-size:.85rem;opacity:.6;margin-top:6px">Solo lee: no modifica la hoja Protect ni los archivos.</p></header>
+<header><h1>📑 Cruce semanal ERP</h1><p>Suba el archivo «Plata de terceros» (uno solo o los dos): el de <b>Protect Motos</b> (su valor debe coincidir con lo que se debe a Protect Motos solamente) y el de <b>Seguros Mundial</b> (debe tener pagado el RC de $152.857 y el AP de $47.000 de cada cliente que los lleve).</p><p class="noimp" style="font-size:.85rem;opacity:.6;margin-top:6px">Solo lee: no modifica la hoja Protect ni los archivos.</p></header>
 <main>
   <div class="panel nop" style="padding:12px 18px"><div class="fil" style="align-items:center"><button class="btn g" id="bRec" type="button">🔄 Volver a leer la hoja Protect</button><span class="estado" id="est" style="flex:1">Cargando…</span></div></div>
 
   <section class="panel nop" id="pSubir">
-    <h2>1. Suba los dos archivos</h2>
-    <p class="sub">Excel (.xlsx). Puede subir los dos al tiempo: el sistema reconoce cuál es cuál. Se leen aquí en su computador; no se envían a ninguna parte.</p>
+    <h2>1. Suba el archivo (o los dos)</h2>
+    <p class="sub">Excel (.xlsx). Puede subir uno solo o los dos al tiempo: el sistema reconoce cuál es cuál y solo cruza el que usted suba. Se leen aquí en su computador; no se envían a ninguna parte.</p>
     <div class="drop" id="drop" tabindex="0"><b>📂 Arrastre aquí los archivos, o elíjalos con el botón</b><button class="btn d" id="bElegir" type="button" style="margin:6px 0">📎 Elegir archivos</button><br><span>Ejemplo: Plata_de_terceros_-_Protect_Motos_-_2026-12-01.xlsx y Plata_de_terceros_-_Seguros_Mundial_-_2026-12-01.xlsx</span></div>
     <input type="file" id="archivo" accept=".xlsx,.xls" multiple style="display:none">
-    <div class="pz"><div id="zP">Archivo de <b>Protect Motos</b>: todavía no se ha subido.</div><div id="zM">Archivo de <b>Seguros Mundial</b>: todavía no se ha subido.</div></div>
+    <div class="pz"><div id="zP">Archivo de <b>Protect Motos</b>: no se ha subido (puede trabajar sin él).</div><div id="zM">Archivo de <b>Seguros Mundial</b>: no se ha subido (puede trabajar sin él).</div></div>
   </section>
 
   <div id="resultado" style="display:none">
@@ -161,7 +162,7 @@
   $('bRec').addEventListener('click',cargar);
 
   /* ---------- lectura de un archivo «Plata de terceros» ---------- */
-  function leerArchivo(buf,nombre){
+  function leerArchivo(buf,nombre,forzar){
     var wb=XLSX.read(buf,{type:'array',cellDates:true}),res=null,titulo='';
     wb.SheetNames.forEach(function(nm){var A=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:true,defval:''});if(!titulo&&A[0]&&/plata de terceros|negocio por negocio/i.test(String(A[0][0]||'')))titulo=String(A[0][0]);
       if(res)return;var hi=-1;
@@ -177,7 +178,8 @@
       filas.push({n:k+1,fecha:isoDe(w[C.fec]),negocio:neg,cliente:cli.replace(/\s+/g,' '),asesor:f(C.ase),moto:f(C.moto),placa:f(C.pla),tercero:f(C.ter),concepto:f(C.con),pactado:num(w[C.pac]),ya:num(w[C.ya]),falta:num(w[C.fal]),estado:estA})}
     if(!filas.length)throw new Error('La hoja no tiene negocios.');
     var tipo=/mundial/i.test(titulo+' '+nombre+' '+(filas[0].tercero||''))?'M':(/protect/i.test(titulo+' '+nombre+' '+(filas[0].tercero||''))?'P':'');
-    if(!tipo)throw new Error('No pude saber si es el archivo de Protect Motos o el de Seguros Mundial.');
+    if(!tipo&&forzar)tipo=forzar;
+    if(!tipo){var e0=new Error('No pude saber si es el archivo de Protect Motos o el de Seguros Mundial.');e0.sinTipo=true;throw e0}
     var mp=/DESDE EL (\d{1,2}) DE (\w+) DE (\d{4}) HASTA EL (\d{1,2}) DE (\w+) DE (\d{4})/i.exec(titulo),desde=mp?estiloFecha(mp[1],mp[2],mp[3]):'',hasta=mp?estiloFecha(mp[4],mp[5],mp[6]):'';
     return {tipo:tipo,nombre:nombre,titulo:titulo,desde:desde,hasta:hasta,filas:filas};
   }
@@ -315,8 +317,8 @@
     h+='<div class="tiles">'+T('','#13223f',['Clientes del archivo',items.length,'todos'])+T('C','#1f9d55',['Concuerda',n('C'),'está bien'])+T('N','#dc2626',['No concuerda',n('N'),'el valor es distinto o falta pagar'])+T('R','#d97706',['Revisar',n('R'),'no está en Protect o hay que mirar'])+T('A','#1f4e79',['Resueltos',n('A'),'ya gestionados o aceptados'])+T('G','#b45309',['En gestión',n('G'),'los está gestionando'])+'</div></section>';ITEMS[tipo]=items;
     var b=norm($('busca').value),L=items.filter(function(i){var r=i.r;
       return (!filtroEstado[tipo]||i.k===filtroEstado[tipo])&&(!$('soloRev').checked||(i.k!=='C'&&i.k!=='A'))&&(!b||norm(r.cliente+' '+r.placa+' '+(r.p&&r.p.cedula||'')+' '+i.x.m).indexOf(b)>=0)});
-    h+='<section class="panel"><div class="scroll">'+(L.length?'<table class="tabA"><thead><tr><th>Cliente</th><th>Cédula</th><th>Fecha del ERP</th><th>Mes</th><th>Año</th><th class="num">Valor en Protect</th><th class="num">Valor en ERP</th><th>Pago de Dugo Motos</th><th>Resultado</th><th>Qué revisar</th><th>Nota</th></tr></thead><tbody>'+L.map(function(i){var r=i.r,x=i.x,si=!!(r.p||r.cons),cl=i.k==='C'?'sc':i.k==='N'?'sv':i.k==='A'?'sa':'sp',ix=items.indexOf(i);
-      return '<tr style="--c:'+({C:'#1f9d55',N:'#dc2626',R:'#d97706',A:'#1f4e79',G:'#b45309'}[i.k]||'#9aa5b8')+'"><td><b>'+esc(r.cliente)+'</b><div class="sub2">'+esc(r.asesor||'')+(r.placa?' · '+esc(r.placa):'')+'</div></td><td>'+esc(r.p&&r.p.cedula||'')+'</td><td style="white-space:nowrap">'+esc(fFecha(r.fecha))+'</td><td>'+esc(mesDe(r.fecha))+'</td><td>'+esc(anioDe(r.fecha))+'</td><td class="num">'+dinero(r.esperadoVal)+'</td><td class="num vero">'+dinero(r.archivoVal)+'</td><td><span class="tag '+(si?'sc':'sv')+'">'+(si?'✔ Ya lo pagó':'Aún no')+'</span></td><td><span class="tag '+cl+(i.k==='C'?'':' clic')+'"'+(i.k==='C'?'':' data-aj="'+ix+'" data-t="'+tipo+'" title="Clic para registrar cómo quedó este cliente" role="button" tabindex="0"')+'>'+esc(x.t)+(i.k==='C'?'':' ▾')+'</span>'+('<div class="nop" style="margin-top:5px"><button class="btn g bact" type="button" data-aj="'+ix+'" data-t="'+tipo+'">'+(i.k==='C'?(x.nota?'✏ Editar nota':'📝 Agregar nota'):(i.k==='A'||i.k==='G'?'✏ Cambiar estado / nota':'📝 Actualizar estado y nota'))+'</button></div>')+'</td><td class="obs">'+esc(x.m)+'</td><td class="obs notaC'+(x.nota?' tiene':'')+'"'+(' data-aj="'+ix+'" data-t="'+tipo+'" title="Clic para escribir o cambiar la nota"')+'>'+(x.nota?esc(x.nota)+' <span style="color:#9aa5b8;font-weight:400">✏</span>':('<span style="color:#9aa5b8">✏ escribir nota…</span>'))+'</td></tr>'}).join('')+'</tbody></table>':'<div class="vacio">Ningún cliente coincide con el filtro.</div>')+'</div></section></div>';
+    h+='<section class="panel"><div class="scroll">'+(L.length?'<table class="tabA"><thead><tr><th>Cliente</th><th>Archivo</th><th>Cédula</th><th>Fecha del ERP</th><th>Mes</th><th>Año</th><th class="num">Valor en Protect</th><th class="num">Valor en ERP</th><th>Pago de Dugo Motos</th><th>Resultado</th><th>Qué revisar</th><th>Nota</th></tr></thead><tbody>'+L.map(function(i){var r=i.r,x=i.x,si=!!(r.p||r.cons),cl=i.k==='C'?'sc':i.k==='N'?'sv':i.k==='A'?'sa':'sp',ix=items.indexOf(i);
+      return '<tr style="--c:'+({C:'#1f9d55',N:'#dc2626',R:'#d97706',A:'#1f4e79',G:'#b45309'}[i.k]||'#9aa5b8')+'"><td><b>'+esc(r.cliente)+'</b><div class="sub2">'+esc(r.asesor||'')+(r.placa?' · '+esc(r.placa):'')+'</div></td><td><span class="tag arch '+(tipo==='P'?'ap':'am')+'">'+(tipo==='P'?'Protect Motos':'Seguros Mundial')+'</span></td><td>'+esc(r.p&&r.p.cedula||'')+'</td><td style="white-space:nowrap">'+esc(fFecha(r.fecha))+'</td><td>'+esc(mesDe(r.fecha))+'</td><td>'+esc(anioDe(r.fecha))+'</td><td class="num">'+dinero(r.esperadoVal)+'</td><td class="num vero">'+dinero(r.archivoVal)+'</td><td><span class="tag '+(si?'sc':'sv')+'">'+(si?'✔ Ya lo pagó':'Aún no')+'</span></td><td><span class="tag '+cl+(i.k==='C'?'':' clic')+'"'+(i.k==='C'?'':' data-aj="'+ix+'" data-t="'+tipo+'" title="Clic para registrar cómo quedó este cliente" role="button" tabindex="0"')+'>'+esc(x.t)+(i.k==='C'?'':' ▾')+'</span>'+('<div class="nop" style="margin-top:5px"><button class="btn g bact" type="button" data-aj="'+ix+'" data-t="'+tipo+'">'+(i.k==='C'?(x.nota?'✏ Editar nota':'📝 Agregar nota'):(i.k==='A'||i.k==='G'?'✏ Cambiar estado / nota':'📝 Actualizar estado y nota'))+'</button></div>')+'</td><td class="obs">'+esc(x.m)+'</td><td class="obs notaC'+(x.nota?' tiene':'')+'"'+(' data-aj="'+ix+'" data-t="'+tipo+'" title="Clic para escribir o cambiar la nota"')+'>'+(x.nota?esc(x.nota)+' <span style="color:#9aa5b8;font-weight:400">✏</span>':('<span style="color:#9aa5b8">✏ escribir nota…</span>'))+'</td></tr>'}).join('')+'</tbody></table>':'<div class="vacio">Ningún cliente coincide con el filtro.</div>')+'</div></section></div>';
     return h}
   function llenarFecha(){
     var ms={},an={};['P','M'].forEach(function(tp){(RES[tp]||[]).forEach(function(r){var m=mesDe(r.fecha),a=anioDe(r.fecha);if(m)ms[m]=1;if(a)an[a]=1})});
@@ -342,8 +344,8 @@ window.addEventListener('resize',function(){BARRAS.forEach(function(f){f()})});
     $('resultado').style.display=(RES.P||RES.M)?'block':'none';
     $('bloques').innerHTML=bloque('P')+bloque('M');barras();
     Array.prototype.forEach.call($('bloques').querySelectorAll('.t'),function(t){t.addEventListener('click',function(){var tp=t.dataset.t,e=t.dataset.e,hh=t.dataset.h;if(hh){filtroHall[tp]=(filtroHall[tp]===hh?'':hh);filtroEstado[tp]=''}else{filtroEstado[tp]=(filtroEstado[tp]===e?'':e);filtroHall[tp]=''}pintar()})});
-    $('zP').className=ARCH.P?'ok':'';$('zP').innerHTML=ARCH.P?'✔ Archivo de <b>Protect Motos</b>: '+esc(ARCH.P.nombre)+' ('+ARCH.P.filas.length+' negocios)':'Archivo de <b>Protect Motos</b>: todavía no se ha subido.';
-    $('zM').className=ARCH.M?'ok':'';$('zM').innerHTML=ARCH.M?'✔ Archivo de <b>Seguros Mundial</b>: '+esc(ARCH.M.nombre)+' ('+Object.keys(ARCH.M.filas.reduce(function(o,f){o[f.negocio]=1;return o},{})).length+' negocios)':'Archivo de <b>Seguros Mundial</b>: todavía no se ha subido.'}
+    $('zP').className=ARCH.P?'ok':'';$('zP').innerHTML=ARCH.P?'✔ Archivo de <b>Protect Motos</b>: '+esc(ARCH.P.nombre)+' ('+ARCH.P.filas.length+' negocios)':'Archivo de <b>Protect Motos</b>: no se ha subido (puede trabajar sin él).';
+    $('zM').className=ARCH.M?'ok':'';$('zM').innerHTML=ARCH.M?'✔ Archivo de <b>Seguros Mundial</b>: '+esc(ARCH.M.nombre)+' ('+Object.keys(ARCH.M.filas.reduce(function(o,f){o[f.negocio]=1;return o},{})).length+' negocios)':'Archivo de <b>Seguros Mundial</b>: no se ha subido (puede trabajar sin él).'}
   ['fMes','fAnio'].forEach(function(i){$(i).addEventListener('change',function(){fMes=$('fMes').value;fAnio=$('fAnio').value;pintar()})});
   ['busca','soloRev'].forEach(function(i){$(i).addEventListener('input',function(){pintar()});$(i).addEventListener('change',function(){pintar()})});
 
@@ -429,10 +431,10 @@ window.addEventListener('resize',function(){BARRAS.forEach(function(f){f()})});
   function pasaFecha(r){return (!fMes||mesDe(r.fecha)===fMes)&&(!fAnio||String(anioDe(r.fecha))===String(fAnio))}
   function fFecha(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');return m?m[3]+'/'+m[2]+'/'+m[1]:(iso||'')}
   function hojaSimple(tp){
-    var R=RES[tp],lista=R.filter(pasaFecha),enc=['Cliente','Cédula','Fecha del ERP','Mes','Año','Valor en Protect','Valor en ERP','Pago de Dugo Motos','Resultado','Qué revisar','Nota'],filas=[enc.map(function(t){return {v:t,s:'enc'}})];
+    var R=RES[tp],lista=R.filter(pasaFecha),enc=['Cliente','Archivo','Cédula','Fecha del ERP','Mes','Año','Valor en Protect','Valor en ERP','Pago de Dugo Motos','Resultado','Qué revisar','Nota'],filas=[enc.map(function(t){return {v:t,s:'enc'}})];
     lista.forEach(function(r){var x=resultado(r,tp),vp=r.esperadoVal,ve=r.archivoVal,ced=r.p&&r.p.cedula?String(r.p.cedula):'';
-      filas.push([{v:r.cliente||'',s:'etq'},{v:ced,s:'centro'},{v:fFecha(r.fecha),s:'centro'},{v:mesDe(r.fecha),s:'centro'},{v:anioDe(r.fecha),s:'centro'},{v:vp!=null?vp:'—',s:vp!=null?'dinero':'centro'},{v:ve!=null?ve:'—',s:ve!=null?'dinero':'centro'},{v:(r.p||r.cons)?'✔ Ya lo pagó':'Aún no lo ha pagado',s:(r.p||r.cons)?'eVerde':'eRojo'},{v:x.t,s:x.s},x.m,{v:x.nota||'',s:'gestion'}])});
-    return {nombre:tp==='P'?'Protect':'RC y AP',anchos:[36,16,14,13,8,20,20,22,22,55,45],filas:filas,congelar:1,filtro:'A1:K'+filas.length,zoom:110}}
+      filas.push([{v:r.cliente||'',s:'etq'},{v:tp==='P'?'Protect Motos':'Seguros Mundial (RC y AP)',s:'centro'},{v:ced,s:'centro'},{v:fFecha(r.fecha),s:'centro'},{v:mesDe(r.fecha),s:'centro'},{v:anioDe(r.fecha),s:'centro'},{v:vp!=null?vp:'—',s:vp!=null?'dinero':'centro'},{v:ve!=null?ve:'—',s:ve!=null?'dinero':'centro'},{v:(r.p||r.cons)?'✔ Ya lo pagó':'Aún no lo ha pagado',s:(r.p||r.cons)?'eVerde':'eRojo'},{v:x.t,s:x.s},x.m,{v:x.nota||'',s:'gestion'}])});
+    return {nombre:tp==='P'?'Protect':'RC y AP',anchos:[36,24,16,14,13,8,20,20,22,22,55,45],filas:filas,congelar:1,filtro:'A1:L'+filas.length,zoom:110}}
   $('bXlsx').addEventListener('click',function(){
     var hoy=new Date(),f=hoy.getFullYear()+'-'+('0'+(hoy.getMonth()+1)).slice(-2)+'-'+('0'+hoy.getDate()).slice(-2),hs=[];
     ['P','M'].forEach(function(tp){if(RES[tp])hs.push(hojaSimple(tp))});
@@ -475,7 +477,7 @@ window.addEventListener('resize',function(){BARRAS.forEach(function(f){f()})});
   /* ---------- subir archivos ---------- */
   function procesar(files){
     Array.prototype.forEach.call(files,function(file){var rd=new FileReader();
-      rd.onload=function(){try{var a=leerArchivo(new Uint8Array(rd.result),file.name);ARCH[a.tipo]=a;RES[a.tipo]=null;filtroEstado[a.tipo]='';
+      rd.onload=function(){try{var a;try{a=leerArchivo(new Uint8Array(rd.result),file.name)}catch(e0){if(!e0.sinTipo)throw e0;var esP=window.confirm('No pude saber de quién es el archivo «'+file.name+'».\n\n¿Es el archivo de PROTECT MOTOS?\n\nAceptar = sí, es el de Protect Motos\nCancelar = es el de Seguros Mundial (RC y AP)');a=leerArchivo(new Uint8Array(rd.result),file.name,esP?'P':'M')}ARCH[a.tipo]=a;RES[a.tipo]=null;filtroEstado[a.tipo]='';
           if(!PROT){est('Esperando la hoja Protect… pulse «Volver a leer la hoja Protect» si no carga.','er');pintar();return}cruzarTodo()}catch(e){window.alert(file.name+': '+e.message)}};
       rd.readAsArrayBuffer(file)})}
   $('bElegir').addEventListener('click',function(e){e.stopPropagation();$('archivo').click()});
