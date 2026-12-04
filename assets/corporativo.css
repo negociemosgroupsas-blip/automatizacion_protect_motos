@@ -119,6 +119,14 @@ body:not(.pm-oscuro) header .btn-oro,body:not(.pm-oscuro) header .btn.o,body:not
 .k{border-top-color:#d6a417!important}
 
 /* verde sobrio para confirmar o guardar, en todas las pantallas */
-.btn-verde,.btn.v,.cn-b.v,.pmcr-b.v,.bt.v{background:#2f6f57!important;color:#fff!important}
-.btn-verde:hover,.btn.v:hover,.cn-b.v:hover{background:#265c48!important}
+.btn.v,.cn-b.v,.pmcr-b.v,.bt.v{background:#2f6f57!important;color:#fff!important}
+.btn.v:hover,.cn-b.v:hover{background:#265c48!important}
+.btn-verde,#btnRep{background:#1e3a8a!important;color:#fff!important}
 body.pm-oscuro .btn.v,body.pm-oscuro .cn-b.v{background:#2f6f57!important;color:#fff!important}
+
+/* indicadores de Cobros, SOAT y OMS: cifras en azul marino (rojo vino solo para alertas), tarjeta activa con borde fino */
+.tarjeta-contador .valor,.tarjeta-contador.destacado .valor{color:#13223f!important}
+.tarjeta-contador.alerta .valor{color:#9b2c3f!important}
+.tarjeta-contador{box-shadow:none!important}
+.tarjeta-contador.activo{border-color:#13223f!important;background:#eef2fb!important;box-shadow:none!important}
+.od-kpis .od-k{background:linear-gradient(135deg,#1b2c4d,#13223f)!important}

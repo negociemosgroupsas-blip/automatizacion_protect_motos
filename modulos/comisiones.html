@@ -36,14 +36,14 @@
   .inf .ln{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:2px 14px;font-size:.85rem;color:#444}
   .inf .tar{text-align:center;font-size:.85rem;color:#555;padding:4px 10px 10px}
   .inf table th{background:#1f4e79;color:#fff;text-align:center;font-size:.85rem;border:1px solid #fff}
-  .inf table td{border:1px solid #333;padding:6px 8px}
-  .inf .c5{background:#e6f0f4} .inf th.h5{background:#1f6f78}
-  .inf .c1{background:#dfe1f3}.inf .c2{background:#e1ecd9}.inf .c3{background:#fff0c9}.inf .c4{background:#fde1d5}
-  .inf th.h1{background:#2e4a87}.inf th.h2{background:#1e6b3a}.inf th.h3{background:#7a6212}.inf th.h4{background:#7a4210}
+  .inf table td{border:1px solid #b9c6e4;padding:6px 8px}
+  .inf .c5{background:#f7f9fc} .inf th.h5{background:#1f4e79}
+  .inf .c1,.inf .c2,.inf .c3,.inf .c4{background:#f7f9fc}
+  .inf th.h1,.inf th.h2,.inf th.h3,.inf th.h4{background:#1f4e79}
   .inf .tot td{background:#bdd7ee;color:#1f4e79;font-weight:800;text-align:center}
   .inf .obs textarea{width:100%;min-height:34px;border:1px dashed #b8c4d6;background:#fbfdff;font-size:.85rem}
   .inf .obsp{display:none;font-size:.85rem;white-space:pre-wrap}
-  .inf .auto{font-size:.85rem;color:#7a4210;margin-top:3px}
+  .inf .auto{font-size:.85rem;color:#5b6985;margin-top:3px}
   .firmas{display:flex;gap:30px;justify-content:space-around;padding:36px 20px 6px;font-size:.85rem}
   .firmas div{flex:1;border-top:1px solid #333;text-align:center;padding-top:5px;color:#333}
   .tabs{display:flex;gap:8px;margin-bottom:14px} .tab{border:1px solid var(--borde);background:#fff;border-radius:10px;padding:9px 16px;font-size:.88rem;font-weight:600;cursor:pointer;color:var(--azul)} .tab.on{background:var(--azul);color:#fff;border-color:var(--azul)}
@@ -90,11 +90,11 @@
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261204r">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261204r">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261204s">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261204s">
 </head>
 <body>
-<header><h1>💵 Comisiones de asesores</h1><p>Informe de bonificaciones del mes, calculado con la hoja Protect · los anulados y cancelados no generan comisión</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Comisiones · versión del sistema: <b>SC-04dic-F</b></p></header>
+<header><h1>💵 Comisiones de asesores</h1><p>Informe de bonificaciones del mes, calculado con la hoja Protect · los anulados y cancelados no generan comisión</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Comisiones · versión del sistema: <b>SC-04dic-G</b></p></header>
 <main>
   <div class="panel" style="padding:12px 18px"><div class="fil" style="align-items:center"><button class="btn g" id="bRec" type="button">🔄 Volver a leer la hoja</button><span class="estado" id="est" style="margin:0;flex:1">Cargando…</span></div></div>
 
@@ -751,11 +751,11 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
   cargar();
 })();
 </script>
-<script src="../assets/zip_simple.js?v=20261204r"></script>
-<script src="../assets/docx_cuenta.js?v=20261204r"></script>
-<script src="../assets/asesores.js?v=20261204r"></script>
-<script src="../assets/recup_core.js?v=20261204r"></script>
-<script src="../assets/tema_modulo.js?v=20261204r"></script>
-<script src="../assets/corporativo.js?v=20261204r"></script>
+<script src="../assets/zip_simple.js?v=20261204s"></script>
+<script src="../assets/docx_cuenta.js?v=20261204s"></script>
+<script src="../assets/asesores.js?v=20261204s"></script>
+<script src="../assets/recup_core.js?v=20261204s"></script>
+<script src="../assets/tema_modulo.js?v=20261204s"></script>
+<script src="../assets/corporativo.js?v=20261204s"></script>
 </body>
 </html>

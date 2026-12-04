@@ -295,3 +295,4 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - **Cambia el código de Apps Script (versión crm-20):** es lo único que escribe en la hoja Protect, solo esas columnas y solo en la fila del N° de contrato. Si otra persona cambió el dato mientras tanto, no lo pisa. Si el contrato está repetido en la hoja, no deja guardar.
 - Cada cambio queda en la pestaña nueva «Cambios_Clientes» (fecha, contrato, cliente, dato, antes, después, quién) y se ve al final de la pantalla.
 - No se edita desde aquí: valores, fechas de contrato, estado/cancelación (eso sigue en Contratos y Cobro a clientes).
+- Diseño más sobrio en Cobros, Clientes OMS, SOAT y Comisiones: cifras en azul marino, tarjetas OMS en un solo azul, gráficas en paleta sobria, botones de descarga en azul y el informe general de comisiones con encabezado único y celdas claras. Solo HTML/CSS/JS.
