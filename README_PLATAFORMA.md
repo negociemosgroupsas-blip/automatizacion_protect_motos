@@ -263,3 +263,5 @@ Cruce ERP: (1) cada archivo cargado tiene los botones «🔄 Cambiar por otro ar
 Comisiones · Kelli: cada venta tiene casilla de nota (se puede guardar sola, sin cambiar el valor) y casilla de valor; botón «Guardar valor y nota». La nota sale en la 2.ª hoja del informe y en el Excel de detalle.
 
 Comisiones · Kelli: el valor de una venta admite negativos (descuento, ej. -20000, que resta del total) y operaciones simples (40000-10000, 25.000+5.000). Los negativos se muestran como «-$20.000» y «Descuento (tarifa …)» en el informe.
+
+Comisiones · Kelli: los valores negativos se muestran en rojo en el detalle del informe.
