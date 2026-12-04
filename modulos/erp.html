@@ -111,7 +111,7 @@
   <div id="resultado" style="display:none">
     <section class="panel" id="pResumen">
       <div class="fil nop" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">2. Resultado del cruce</h2><div class="fil"><button class="btn v" id="bXlsx" type="button">⬇ Descargar informe (Excel)</button><button class="btn g" id="bImp" type="button">🖨️ Imprimir</button></div></div>
-      <div class="fil nop"><label>Buscar en el informe<input type="search" id="busca" placeholder="cliente, cédula o placa"></label><label>Mes<select id="fMes" style="padding:8px 10px;border:1px solid var(--borde);border-radius:8px;font-family:inherit"><option value="">Todos</option></select></label><label>Año<select id="fAnio" style="padding:8px 10px;border:1px solid var(--borde);border-radius:8px;font-family:inherit"><option value="">Todos</option></select></label><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="soloRev"> Solo los que no concuerdan o hay que revisar</label></div>
+      <div class="fil nop"><label>Buscar en el informe<input type="search" id="busca" placeholder="cliente, cédula o placa"></label><label>Mes<select id="fMes" style="padding:8px 10px;border:1px solid var(--borde);border-radius:8px;font-family:inherit"><option value="">Todos</option></select></label><label>Año<select id="fAnio" style="padding:8px 10px;border:1px solid var(--borde);border-radius:8px;font-family:inherit"><option value="">Todos</option></select></label><label title="Si al cliente le faltan solo unos pesos (redondeos), se da por bien. Escriba 0 para que avise siempre.">Perdonar faltantes de hasta $<input type="number" id="tolM" min="0" step="500" style="width:110px;padding:8px 10px;border:1px solid var(--borde);border-radius:8px;font-family:inherit"></label><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="soloRev"> Solo los que no concuerdan o hay que revisar</label></div>
     </section>
     <div id="bloques"></div>
   </div>
@@ -124,7 +124,8 @@
   'use strict';
   var $=function(i){return document.getElementById(i)};
   var ST={C:'CONSOLIDADO',P:'PENDIENTE POR CONSOLIDAR',V:'VALOR POR VERIFICAR'};
-  var TOL=3000;                                   // diferencias de hasta $3.000 se dan por buenas
+  var TOL=3000;
+  var TOLM=(function(){try{var v=localStorage.getItem('pm_erp_tolmenos');return v===null?1000:Math.max(0,Number(v)||0)}catch(e){return 1000}})();   // faltantes de hasta este valor se perdonan (redondeos)                                   // diferencias de hasta $3.000 se dan por buenas
   var RCV=152857,APV=47000;                       // lo que debe estar pagado a Seguros Mundial por RC y por AP
   var AJ={},ITEMS={P:[],M:[]},fMes='',fAnio='',PROT=null,ENC_P='',ARCH={P:null,M:null},RES={P:null,M:null},filtroEstado={P:'',M:''},filtroHall={P:'',M:''};
   function LS(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
@@ -248,7 +249,7 @@
         r.todo=true;r.esperadoVal=p.valorP;r.archivoVal=f.ya;r.esperado='Columna P de Protect = '+cop(p.valorP);
         r.archivo='Ya pagó '+cop(f.ya)+' de '+cop(f.pactado)+' ('+[f.parts.pm?'Protect '+cop(f.parts.pm):'',f.parts.rc?'RC '+cop(f.parts.rc):'',f.parts.ap?'AP '+cop(f.parts.ap):''].filter(Boolean).join(' · ')+')';
         r.dif=Math.round(f.ya)-Math.round(p.valorP);
-        if(r.dif>=0)r.estado=ST.C;else{r.estado=ST.V;r.obs.push('El cliente ha pagado '+cop(f.ya)+' y en Protect debe pagar '+cop(p.valorP)+': faltan '+cop(Math.abs(r.dif))+'.')}
+        if(r.dif>=-TOLM)r.estado=ST.C;else{r.estado=ST.V;r.obs.push('El cliente ha pagado '+cop(f.ya)+' y en Protect debe pagar '+cop(p.valorP)+': faltan '+cop(Math.abs(r.dif))+'.')}
         if(f.falta>0&&r.dif>=0)r.obs.push('El archivo dice que aún falta '+cop(f.falta)+' por recaudar, pero lo pagado cubre lo que dice Protect.');
         out.push(r);return}
       if(v.sinFlags){r.revisar=true;r.obs.push('En Protect no está marcado si lleva RC o AP (columnas U y W): se tomó como si no llevara.')}
@@ -256,7 +257,7 @@
       r.archivo='Pactado '+cop(f.pactado);
       if(f.pactado==null){r.estado=ST.V;r.obs.push('El valor «Pactado» del archivo está vacío.');r.revisar=true}
       else{r.dif=Math.round(f.pactado)-Math.round(v.soloProtect);
-        if(r.dif>=0)r.estado=ST.C;   // si el cliente pagó de menos (aunque sea $1) se avisa; de más no es problema
+        if(r.dif>=-TOLM)r.estado=ST.C;   // si el cliente pagó de menos (aunque sea $1) se avisa; de más no es problema
         else{r.estado=ST.V;r.obs.push('El archivo tiene '+cop(f.pactado)+' y a Protect Motos le corresponde '+cop(v.soloProtect)+' (columna P − RC − AP): diferencia de '+cop(Math.abs(r.dif))+' ('+(r.dif>0?'el archivo tiene más':'el archivo tiene menos')+').');
           if(Math.round(f.pactado)===Math.round(p.valorP)&&(v.vrc||v.vap)){r.revisar=true;r.obs.push('Ojo: el archivo coincide con la columna P completa, o sea que incluye el RC/AP que va para Seguros Mundial.')}}}
       if(f.falta>0)r.obs.push('El cliente todavía no ha pagado todo: ya pagó '+cop(f.ya)+' y falta '+cop(f.falta)+'.');
@@ -279,8 +280,8 @@
       if(v.sinFlags){r.revisar=true;r.obs.push('En Protect no está marcado si lleva RC o AP (columnas U y W): no se puede verificar con certeza.')}
       r.esperado=(v.rcSi?'RC '+cop(RCV)+' pagado':'sin RC')+' · '+(v.apSi?'AP '+cop(APV)+' pagado':'sin AP');
       // Si el RC o el AP está en un lado y no en el otro NO se avisa: solo se revisan los que tienen los dos.
-      if(v.rcSi&&rc.length){if(Math.round(rcP)<RCV)prob.push('El RC del archivo es '+cop(rcP)+' y debe ser '+cop(RCV)+'.');if(Math.round(rcY)<RCV)prob.push('El RC no está pagado completo: pagó '+cop(rcY)+' de '+cop(RCV)+(rcY===0?' (no ha pagado nada)':'')+'.')}
-      if(v.apSi&&ap.length){if(Math.round(apP)<APV)prob.push('El AP del archivo es '+cop(apP)+' y debe ser '+cop(APV)+'.');if(Math.round(apY)<APV)prob.push('El AP no está pagado completo: pagó '+cop(apY)+' de '+cop(APV)+'.')}
+      if(v.rcSi&&rc.length){if(Math.round(rcP)<RCV-TOLM)prob.push('El RC del archivo es '+cop(rcP)+' y debe ser '+cop(RCV)+'.');if(Math.round(rcY)<RCV-TOLM)prob.push('El RC no está pagado completo: pagó '+cop(rcY)+' de '+cop(RCV)+(rcY===0?' (no ha pagado nada)':'')+'.')}
+      if(v.apSi&&ap.length){if(Math.round(apP)<APV-TOLM)prob.push('El AP del archivo es '+cop(apP)+' y debe ser '+cop(APV)+'.');if(Math.round(apY)<APV-TOLM)prob.push('El AP no está pagado completo: pagó '+cop(apY)+' de '+cop(APV)+'.')}
       if(ot.length){r.revisar=true;prob.push('Aparece «'+ot.map(function(x){return x.concepto}).filter(function(x,i,a_){return a_.indexOf(x)===i}).join(' / ')+'» por '+cop(otP)+(otP===RCV+APV?' (es justo RC + AP: revise por qué no viene separado)':'')+'.')}
       r.esperadoVal=(v.rcSi?RCV:0)+(v.apSi?APV:0);r.archivoVal=(v.rcSi?rcY:0)+(v.apSi?apY:0)+otY;r.dif=Math.round(r.archivoVal)-Math.round(r.esperadoVal);   // lo realmente pagado frente a lo que debe estar pagado
       if(prob.length){r.estado=ST.V;prob.forEach(function(t){r.obs.push(t)})}else r.estado=ST.C;
@@ -379,10 +380,11 @@ window.addEventListener('resize',function(){BARRAS.forEach(function(f){f()})});
     Array.prototype.forEach.call($('bloques').querySelectorAll('.t'),function(t){t.addEventListener('click',function(){var tp=t.dataset.t,e=t.dataset.e,hh=t.dataset.h;if(hh){filtroHall[tp]=(filtroHall[tp]===hh?'':hh);filtroEstado[tp]=''}else{filtroEstado[tp]=(filtroEstado[tp]===e?'':e);filtroHall[tp]=''}pintar()})});
     $('zP').className=ARCH.P?'ok':'';$('zP').innerHTML=ARCH.P?(ARCH.P.todo?'✔ Archivo con <b>Protect, RC y AP juntos</b>: '+esc(ARCH.P.nombre)+' ('+ARCH.P.filas.length+' negocios)':'✔ Archivo de <b>Protect Motos</b>: '+esc(ARCH.P.nombre)+' ('+ARCH.P.filas.length+' negocios)'):'Archivo de <b>Protect Motos</b>: no se ha subido (puede trabajar sin él).';
     $('zM').className=ARCH.M?'ok':'';$('zM').innerHTML=ARCH.M?'✔ Archivo de <b>Seguros Mundial</b>: '+esc(ARCH.M.nombre)+' ('+Object.keys(ARCH.M.filas.reduce(function(o,f){o[f.negocio]=1;return o},{})).length+' negocios)':(ARCH.P&&ARCH.P.todo?'Archivo de <b>Seguros Mundial</b>: no hace falta, el RC y el AP ya vienen dentro del archivo de todo junto.':'Archivo de <b>Seguros Mundial</b>: no se ha subido (puede trabajar sin él).');
-    var QB=function(t){return ' <button type="button" class="btn g quitar" data-q="'+t+'" title="Dejar de leer este archivo" style="padding:4px 10px;margin-left:6px">✖ Quitar este archivo</button>'};
+    var QB=function(t){return '<div class="nop" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn d cambiar" data-c="'+t+'" style="padding:6px 12px">🔄 Cambiar por otro archivo</button><button type="button" class="btn g quitar" data-q="'+t+'" style="padding:6px 12px">✖ Quitar este archivo</button></div>'};
     if(ARCH.P)$('zP').insertAdjacentHTML('beforeend',QB('P'));if(ARCH.M)$('zM').insertAdjacentHTML('beforeend',QB('M'))}
-  Array.prototype.forEach.call(['zP','zM'],function(id){$(id).addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.quitar');if(!b)return;var t=b.dataset.q;ARCH[t]=null;RES[t]=null;filtroEstado[t]='';filtroHall[t]='';if(t==='P'&&!ARCH.M)RES.M=null;pintar()})});
+  Array.prototype.forEach.call(['zP','zM'],function(id){$(id).addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.cambiar');if(c){var t0=c.dataset.c,m=(t0==='P'&&ARCH.P&&ARCH.P.todo)?'T':t0,r=document.querySelector('input[name="modo"][value="'+m+'"]');if(r){r.checked=true;ajustarModo()}$('archivo').click();return}var b=e.target.closest&&e.target.closest('.quitar');if(!b)return;var t=b.dataset.q;ARCH[t]=null;RES[t]=null;filtroEstado[t]='';filtroHall[t]='';if(t==='P'&&!ARCH.M)RES.M=null;pintar()})});
   ['fMes','fAnio'].forEach(function(i){$(i).addEventListener('change',function(){fMes=$('fMes').value;fAnio=$('fAnio').value;pintar()})});
+  $('tolM').value=TOLM;$('tolM').addEventListener('change',function(){TOLM=Math.max(0,Number(this.value)||0);try{localStorage.setItem('pm_erp_tolmenos',String(TOLM))}catch(e){}if(PROT&&(ARCH.P||ARCH.M))cruzarTodo();else pintar()});
   ['busca','soloRev'].forEach(function(i){$(i).addEventListener('input',function(){pintar()});$(i).addEventListener('change',function(){pintar()})});
 
   /* ---------- informe en Excel: igual que la pantalla, con colores, secciones y columnas para gestionar ---------- */
@@ -457,7 +459,8 @@ window.addEventListener('resize',function(){BARRAS.forEach(function(f){f()})});
     var ex=(tp==='P'&&r.p&&!r.todo&&r.dif>TOL)?excesoRCAP(r):null;
     if(ex&&ex.falta.length)return {t:'🔎 REVISAR',s:'eNaranja',m:'El ERP parece sumar '+ex.txt+' ('+cop(ex.val)+'), pero en Protect este cliente NO lleva '+ex.falta.join(' ni ')+'. Revise la hoja Protect.'};
     if(r.revisar)return {t:'🔎 REVISAR',s:'eNaranja',m:(r.obs||[])[0]||'Revise a mano'};
-    var nota=[];if(tp==='P'&&r.dif>0&&r.dif<=TOL)nota.push('El ERP tiene '+cop(r.dif)+' de más (dentro de la tolerancia de '+cop(TOL)+').');
+    var nota=[];if(tp==='P'&&r.dif<0&&r.dif>=-TOLM)nota.push('Faltan '+cop(-r.dif)+' (dentro de la tolerancia de '+cop(TOLM)+' que usted fijó).');
+    if(tp==='P'&&r.dif>0&&r.dif<=TOL)nota.push('El ERP tiene '+cop(r.dif)+' de más (dentro de la tolerancia de '+cop(TOL)+').');
     if(tp==='P'&&r.dif>TOL)nota.push(ex?'El ERP suma '+ex.txt+' ('+cop(ex.val)+') y en Protect el cliente sí '+(/ y /.test(ex.txt)?'los lleva':'lo lleva')+': está bien.':'El ERP tiene '+cop(r.dif)+' de más (no es problema: el cliente no paga menos).');
     if(r.nombreNota)nota.push(r.nombreNota);
     return {t:'✔ CONCUERDA',s:'eVerde',m:nota.join(' ')}}

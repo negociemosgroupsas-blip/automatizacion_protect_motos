@@ -257,3 +257,5 @@ Cruce ERP: archivo «todo junto». Se reconoce solo el archivo «Plata de tercer
 Corrección Cruce ERP «todo junto»: se lee la columna **Ya pagó** (todo lo que el cliente ha pagado) y se compara con la columna P de Protect (Protect + RC + AP). Una sola tabla, una fila por cliente; solo se avisa si pagó menos. Columna Archivo = «Protect + RC + AP».
 
 Cruce ERP: botón «✖ Quitar este archivo» en cada caja de archivo cargado, para dejar de leerlo (el resultado de ese archivo desaparece; se puede volver a subir).
+
+Cruce ERP: (1) cada archivo cargado tiene los botones «🔄 Cambiar por otro archivo» y «✖ Quitar este archivo»; (2) casilla «Perdonar faltantes de hasta $» (por defecto $1.000, se recuerda en el navegador, 0 = avisar siempre): si al cliente le faltan solo unos pesos queda CONCUERDA con una nota.
