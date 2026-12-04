@@ -32,6 +32,8 @@
   .seg button{border:0;background:#fff;color:var(--navy);padding:8px 18px;font-weight:700;cursor:pointer;font-size:13px;}
   .seg button.active{background:var(--navy);color:#fff;}
   .hint{color:var(--slate);font-size:12px;}
+  #edadAviso{border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.4} #edadAviso.rojo{background:#fde8ea;border:1px solid #e8a3ad;color:#7a1f2e} #edadAviso.amar{background:#fff4d6;border:1px solid #e6c25a;color:#6b4a00} #edadAviso small{display:block;margin-top:3px;opacity:.85}
+  #asistCheck:disabled+*{opacity:.6}
 
   .card{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px;}
   .card>h2{margin:0;padding:10px 14px;font-size:12.5px;letter-spacing:.4px;background:var(--navy);color:#fff;font-weight:700;display:flex;justify-content:space-between;}
@@ -283,8 +285,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261204x">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261204x">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261204y">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261204y">
 </head>
 <body>
 <header class="app no-print">
@@ -382,6 +384,7 @@ body.print-otrosi #panel-otrosi{display:block !important;}
         <div class="f"><label>Cédula / N° documento</label><input autocomplete="off" id="cedula" placeholder="71393332"></div>
         <div class="f"><label>Fecha de nacimiento</label><input autocomplete="off" id="fechaNac" type="date"></div>
         <div class="f"><label>Edad (automática)</label><input autocomplete="off" id="edad" class="calc" readonly></div>
+        <div class="f full" id="edadAviso" style="display:none" role="alert"></div>
         <div class="f"><label>Celular</label><input autocomplete="off" id="celular" placeholder="3208491329"></div>
         <div class="f"><label>Teléfono</label><input autocomplete="off" id="telefono" placeholder="opcional"></div>
         <div class="f full"><label>Correo</label><input autocomplete="off" id="correo" placeholder="cliente@gmail.com"></div>
@@ -1305,7 +1308,7 @@ applyForma();
     if($("forma").value==="FINANCIADO"){set("valorCuota",digitos(R[16]));set("plazo",digitos(R[17]));set("plazoSel",digitos(R[17]));set("fechaPago",R[44]);}
     $("valorCaja").value=digitos(R[15]);
     if(conRC)set("valorRC",digitos(R[21]));
-    var ap=String(R[22]).toUpperCase()==="SI";$("asistCheck").checked=ap;if(ap)set("valorAsist",digitos(R[25]));
+    var ap=String(R[22]).toUpperCase()==="SI";$("asistCheck").checked=ap;window.__apPrevio=ap;if(ap)set("valorAsist",digitos(R[25]));
     if(C){set("ciudad",C[12]);set("sexo",C[13]);set("fasecolda",C[14]);set("modelo",C[16]);set("motor",C[17]);set("chasis",C[18]);set("color",C[19]);if(C[20])set("cilindraje",C[20]);}
     else{if(conRC)falt.push("ciudad, sexo, Fasecolda, modelo, motor, chasis y color (no se encontró al cliente en la hoja de RC)");else falt.push("motor, chasis, color y modelo (los contratos sin RC no guardan esos datos)");}
     if(A&&A[7]&&!$("sexo").value)set("sexo",A[7]);
@@ -1317,7 +1320,7 @@ applyForma();
       if(renov.valorMoto)$("valorMoto").value=String(Math.round(Number(renov.valorMoto)));
       if(renov.estadoMoto)set("estadoMoto",renov.estadoMoto);
       var rb=document.querySelector('[data-rc="'+(renov.rc?"SI":"NO")+'"]');if(rb&&!rb.classList.contains("active"))rb.click();
-      $("asistCheck").checked=!!renov.ap;
+      $("asistCheck").checked=!!renov.ap;window.__apPrevio=!!renov.ap;
       set("forma",renov.forma);if(typeof applyForma==="function")applyForma();
       if(renov.forma==="FINANCIADO"){set("plazo",String(renov.plazo));set("plazoSel",String(renov.plazo));}
       if($("cotRef"))$("cotRef").value=renov.ref||"";
@@ -1638,6 +1641,41 @@ $("hdrLogo").src=LOGO;
 render();
 </script>
 <script>
+/* ===== RESTRICCIÓN DE EDAD: AP (18 a 69 años y 364 días; permanencia hasta 75 años y 364 días). Protect Motos y RC no tienen restricción: solo se avisa si es menor de 18 ===== */
+(function(){
+  function edadAnos(nacISO,refISO){
+    var n=new Date(nacISO+"T00:00:00"),r=refISO?new Date(refISO+"T00:00:00"):new Date();
+    if(isNaN(n)||isNaN(r)||n>r) return null;
+    var a=r.getFullYear()-n.getFullYear(),m=r.getMonth()-n.getMonth();
+    if(m<0||(m===0&&r.getDate()<n.getDate())) a--;
+    return a;
+  }
+  function verEdad(){
+    var box=document.getElementById("edadAviso"),ck=document.getElementById("asistCheck"); if(!box||!ck) return;
+    var nac=(document.getElementById("fechaNac")||{}).value,ini=(document.getElementById("fechaInicio")||{}).value;
+    var y=nac?edadAnos(nac,ini):null;
+    if(y===null){ box.style.display="none"; box.textContent=""; ck.disabled=false; return; }
+    var previo=!!window.__apPrevio, tope=previo?76:70;            /* ingreso: hasta 69a 364d · permanencia: hasta 75a 364d */
+    var bloqueaAP=(y<18||y>=tope);
+    var txt="",cls="";
+    if(bloqueaAP){
+      cls="rojo";
+      txt="<b>Restricción de edad para AP:</b> el cliente tiene "+y+" años. "+
+        (y<18?"La edad mínima de ingreso es de 18 años.":(previo?"La edad máxima de permanencia es de 75 años y 364 días.":"La edad máxima de ingreso es de 69 años y 364 días."))+
+        " No se puede crear el AP en este contrato."+(y<18?"<small>Protect Motos y RC no tienen restricción de edad: solo verifique que el cliente es menor de 18 años.</small>":"");
+    }else if(y<18){ cls="amar"; txt="<b>Aviso:</b> el cliente tiene menos de 18 años ("+y+")."; }
+    ck.disabled=bloqueaAP;
+    ck.title=bloqueaAP?"No disponible: restricción de edad del cliente (ver el aviso en Datos del titular)":"";
+    if(bloqueaAP&&ck.checked){ ck.checked=false; ck.dispatchEvent(new Event("change",{bubbles:true})); }
+    box.className="f full "+cls; box.innerHTML=txt; box.style.display=txt?"":"none";
+  }
+  window.pmVerEdad=verEdad;
+  var _render=window.render;
+  if(typeof _render==="function") window.render=render=function(){ var r=_render.apply(this,arguments); try{verEdad();}catch(e){} return r; };
+  ["fechaNac","fechaInicio"].forEach(function(id){ var e=document.getElementById(id); if(e){ e.addEventListener("input",verEdad); e.addEventListener("change",verEdad); } });
+  verEdad();
+})();
+
 /* ===== Nuevo contrato: vuelve todo el formulario a como estaba al abrir, sin refrescar la página ===== */
 (function(){
   var SNAP=null, RC0='SI';
@@ -1657,7 +1695,7 @@ render();
     if(!SNAP) tomar();
     SNAP.forEach(function(x){ if(x.e.type==="checkbox"||x.e.type==="radio") x.e.checked=x.c; else x.e.value=x.v; });
     var rb=document.querySelector('[data-rc="'+RC0+'"]'); if(rb && !rb.classList.contains("active")) rb.click();
-    try{ window.refTouched=false; }catch(e){}
+    try{ window.refTouched=false; window.__apPrevio=false; }catch(e){}
     /* avisa solo a los campos que tienen cálculos propios (cotizador, plazo, caja); luego un único redibujado */
     ["estadoMoto","cotRef","valorMoto","forma","plazoSel","valorRC","asistCheck","valorAsist","valorCaja","valorDugo","referencia","marca","linea","fasecolda"].forEach(function(id){
       var e=document.getElementById(id); if(!e) return;
@@ -1676,6 +1714,6 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/corporativo.js?v=20261204x"></script>
+<script src="../assets/corporativo.js?v=20261204y"></script>
 </body>
 </html>

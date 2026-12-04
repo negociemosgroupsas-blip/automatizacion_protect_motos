@@ -29,7 +29,7 @@ Todo vive en `assets/corporativo.css` (bloque «UN SOLO CRM» y siguientes) y `a
 
 ## Rutina de entrega (siempre)
 1. Anotar el cambio en `README_PLATAFORMA.md`.
-2. Subir el `?v=` de los HTML (hoy `20261204x`; usar la siguiente letra).
+2. Subir el `?v=` de los HTML (hoy `20261204y`; usar la siguiente letra).
 3. Reconstruir el zip COMPLETO: `rm -f CRM_Protect_Motos.zip && zip -qr CRM_Protect_Motos.zip . -x ".git/*" "*.zip"`.
 4. Commit con los dos renglones finales (`Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` y `Claude-Session: …`), push a la rama indicada para la sesión. NUNCA abrir Pull Request salvo que lo pidan.
 5. Enviar archivos con SendUserFile y decir claramente si cambió el código de Apps Script o solo HTML/CSS.
@@ -42,3 +42,4 @@ Todo vive en `assets/corporativo.css` (bloque «UN SOLO CRM» y siguientes) y `a
 - Comisiones de Kelli: un valor negativo en el ajuste significa «esa venta NO cuenta» (ni suma ni resta). Total = Protect + OMS + Recuperación + ajustes positivos.
 - Cuenta de cobro en Word de Kelli: sin datos bancarios ni celular.
 - Maestro de clientes escribe solo en columnas permitidas de la hoja Protect y deja registro en «Cambios_Clientes».
+- Restricción de edad del AP (Contratos): edad mínima de ingreso 18 años; máxima de ingreso 69 años y 364 días; máxima de permanencia 75 años y 364 días (aplica si el contrato ya traía AP: renovación/carga de contrato). Si no cumple, el AP queda bloqueado (casilla desactivada, aviso rojo). Protect Motos y RC no tienen restricción de edad: solo avisar si es menor de 18. La edad se calcula con la fecha de inicio del contrato. El Otro Sí no valida edad (no trae la fecha de nacimiento).
