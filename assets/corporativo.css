@@ -104,3 +104,16 @@ body>header:not(.app)>p{flex:1 1 100%;margin:4px 0 0}
 body>header:not(.app)>h1{margin:0}
 /* selectores en forma de píldora y botones secundarios: sin colores llamativos */
 .btn.g .pmi-w{color:inherit}
+
+/* ===== Diseño sobrio unificado (todas las pantallas) ===== */
+/* tarjetas de indicadores: un solo azul marino */
+.k-oro,.k-cian,.k-vio,.k-azu,.k-nar,.k-ros{background:linear-gradient(135deg,#1b2c4d,#13223f)!important;color:#fff!important;border-top:3px solid #d6a417}
+.k-oro .in-kp i{background:#d6a417!important}
+/* acción principal de cada pantalla: azul marino (el dorado queda para el encabezado) */
+body:not(.pm-oscuro) .btn-oro,body:not(.pm-oscuro) .btn.o,body:not(.pm-oscuro) .btn.d,body:not(.pm-oscuro) .cn-b.o,body:not(.pm-oscuro) .pmcr-b.o,body:not(.pm-oscuro) .bt.o{background:#13223f!important;color:#fff!important}
+body:not(.pm-oscuro) header .btn-oro,body:not(.pm-oscuro) header .btn.o,body:not(.pm-oscuro) header .btn.d{background:#fdc33e!important;color:#14224f!important}
+/* Dashboard: la barrita de cada título en dorado y la etiqueta en gris azulado */
+#v-dashboard .hd .bar{background:#d6a417!important}
+#v-dashboard .hd .tt{color:#4b5a7c!important;background:rgba(120,145,210,.14)!important}
+/* Recuperación y otros: línea superior de las tarjetas en un solo color */
+.k{border-top-color:#d6a417!important}
