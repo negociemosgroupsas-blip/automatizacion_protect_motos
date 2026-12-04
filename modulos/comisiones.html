@@ -80,14 +80,20 @@
     main{padding:0;max-width:none} #pInforme,#pKelli,#pHist,#pAnual{border:0;padding:0;margin:0} #informeH{display:block!important} #pInforme>h2,#pInforme>.sub{display:none}
     .inf .obs textarea{display:none} .inf .obsp{display:block}
     .inf,.infk{border-radius:0} #informeKd{page-break-before:always;margin-top:0!important}
+    /* informe de Kelli: el resumen en una hoja completa y el detalle en otra hoja completa */
+    #informeK{break-after:page;page-break-after:always;margin:0!important}
+    #informeKd{break-before:page;page-break-before:always;margin-top:0!important;break-inside:auto;page-break-inside:auto}
+    .infk table th{font-size:.68rem;padding:3px 4px} .infk table td{padding:3px 6px;font-size:.76rem;line-height:1.2}
+    .infk .tt{font-size:1.05rem;padding:5px 10px} .infk .firmas{padding:26px 20px 4px}
+    thead{display:table-header-group}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261204k">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261204k">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261204m">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261204m">
 </head>
 <body>
-<header><h1>💵 Comisiones de asesores</h1><p>Informe de bonificaciones del mes, calculado con la hoja Protect · los anulados y cancelados no generan comisión</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Comisiones · versión del sistema: <b>SC-04dic-D</b></p></header>
+<header><h1>💵 Comisiones de asesores</h1><p>Informe de bonificaciones del mes, calculado con la hoja Protect · los anulados y cancelados no generan comisión</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Comisiones · versión del sistema: <b>SC-04dic-E</b></p></header>
 <main>
   <div class="panel" style="padding:12px 18px"><div class="fil" style="align-items:center"><button class="btn g" id="bRec" type="button">🔄 Volver a leer la hoja</button><span class="estado" id="est" style="margin:0;flex:1">Cargando…</span></div></div>
 
@@ -699,9 +705,9 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
   cargar();
 })();
 </script>
-<script src="../assets/asesores.js?v=20261204k"></script>
-<script src="../assets/recup_core.js?v=20261204k"></script>
-<script src="../assets/tema_modulo.js?v=20261204k"></script>
-<script src="../assets/corporativo.js?v=20261204k"></script>
+<script src="../assets/asesores.js?v=20261204m"></script>
+<script src="../assets/recup_core.js?v=20261204m"></script>
+<script src="../assets/tema_modulo.js?v=20261204m"></script>
+<script src="../assets/corporativo.js?v=20261204m"></script>
 </body>
 </html>

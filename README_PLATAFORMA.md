@@ -283,3 +283,4 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Asesora Angie: nombre completo «Angi Beth de los Ángeles Durán» (assets/asesores.js; sirve para Angie, Angi, Angi Beth o Angibeth). Solo HTML/JS.
 - Comisiones Kelli: la venta modificada a mano sale de su grupo (ya no se cuenta dos veces) y el ajuste muestra su valor real (antes mostraba la diferencia, p. ej. -30.000 en vez de -15.000). El total no cambia. Solo HTML.
 - Comisiones Kelli: una venta con valor negativo ya NO suma ni resta: queda como «sin comisión» (se ve en rojo en el detalle y en una fila aparte del resumen) y el total solo suma las demás. Solo HTML.
+- Informe de Kelli al imprimir/PDF: el resumen en una hoja completa y el detalle en otra hoja completa (letra compacta para que el detalle quepa). Solo HTML.
