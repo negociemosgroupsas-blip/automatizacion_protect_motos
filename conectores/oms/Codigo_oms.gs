@@ -66,6 +66,8 @@ function doGet(e) {
     } else {
       var accion = params.action || 'datos';
       if (accion === 'datos') salida = accionDatos();
+      else if (accion === 'maestro_leer') salida = accionMaestroLeer(params);
+      else if (accion === 'maestro_guardar') salida = accionMaestroGuardar(params);
       else if (accion === 'estado') salida = accionCambiarEstado(params);
       else if (accion === 'registrarGestion') salida = accionRegistrarGestion(params);
       else if (accion === 'agregar') salida = accionAgregar(params);
@@ -421,4 +423,78 @@ function autorizarPermisos() {
   DriveApp.getRootFolder();
   LockService.getScriptLock();
   return 'Permisos listos';
+}
+
+// ==================== MAESTRO DE CLIENTES: ver y corregir los datos de un cliente en esta hoja ====================
+// maestro_leer  : busca por cédula todas las filas del cliente y devuelve cada columna (con su título) y si se puede editar.
+// maestro_guardar: corrige datos de UNA fila (verifica cédula y valor anterior), y anota el cambio en la pestaña «Cambios_Clientes».
+// Solo se pueden editar columnas de datos personales (nombre, cédula, celular, correo, dirección, placa…). Nunca fechas, valores, estados ni fórmulas.
+var MC_HOJA_CAMBIOS = 'Cambios_Clientes';
+function mcNorm_(t) { return String(t === null || t === undefined ? '' : t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+function mcDig_(v) { return String(v === null || v === undefined ? '' : v).replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, ''); }
+function mcEditable_(titulo) {
+  var t = mcNorm_(titulo);
+  if (!t || /fecha|valor|numero|poliza|vigencia|estado|total|cuota|plazo|ganancia|consecutivo|^n$|^no$/.test(t)) return false;
+  return /nombre|apellido|cliente|cedula|documento|identificacion|celular|telefono|whatsapp|correo|email|direccion|placa|vehiculo|ciudad|residencia/.test(t);
+}
+function mcLeerCelda_(v) { return String(v === null || v === undefined ? '' : v).trim(); }
+
+function accionMaestroLeer(p) {
+  var ctx = mcContexto_(p), ced = mcDig_(p.cedula);
+  if (!ced) return { ok: false, error: 'Falta la cédula.' };
+  var hoja = ctx.hoja, ult = hoja.getLastRow(), ancho = hoja.getLastColumn(), fe = ctx.filaEnc;
+  if (ult <= fe) return { ok: true, hoja: ctx.nombre, filas: [] };
+  var enc = hoja.getRange(fe, 1, 1, ancho).getDisplayValues()[0];
+  var cedulas = hoja.getRange(fe + 1, ctx.colCed, ult - fe, 1).getDisplayValues(), filas = [];
+  for (var i = cedulas.length - 1; i >= 0 && filas.length < 8; i--) {
+    if (mcDig_(cedulas[i][0]) !== ced) continue;
+    var fila = fe + 1 + i, vals = hoja.getRange(fila, 1, 1, ancho).getDisplayValues()[0], fors = hoja.getRange(fila, 1, 1, ancho).getFormulas()[0], campos = [];
+    for (var c = 0; c < ancho; c++) {
+      if (!String(enc[c] || '').trim() && !String(vals[c] || '').trim()) continue;
+      campos.push({ col: c + 1, titulo: String(enc[c] || ('Columna ' + (c + 1))).trim(), valor: mcLeerCelda_(vals[c]), editable: mcEditable_(enc[c]) && !fors[c] });
+    }
+    filas.push({ fila: fila, campos: campos });
+  }
+  return { ok: true, hoja: ctx.nombre, filas: filas };
+}
+
+function accionMaestroGuardar(p) {
+  var fila = Number(p.fila), nuevos, antes;
+  if (!(fila >= 2)) return { ok: false, error: 'Falta la fila.' };
+  try { nuevos = JSON.parse(p.cambios || '{}'); antes = JSON.parse(p.antes || '{}'); } catch (e) { return { ok: false, error: 'Datos no válidos.' }; }
+  var cols = Object.keys(nuevos);
+  if (!cols.length) return { ok: false, error: 'No hay nada que cambiar.' };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var ctx = mcContexto_(p), hoja = ctx.hoja, ancho = hoja.getLastColumn();
+    if (fila <= ctx.filaEnc || fila > hoja.getLastRow()) return { ok: false, error: 'Esa fila ya no existe en la hoja «' + ctx.nombre + '».' };
+    if (mcDig_(hoja.getRange(fila, ctx.colCed).getDisplayValue()) !== mcDig_(p.cedula)) return { ok: false, error: 'La fila ' + fila + ' ya no es de este cliente (alguien movió la hoja). Actualice la pantalla.' };
+    var enc = hoja.getRange(ctx.filaEnc, 1, 1, ancho).getDisplayValues()[0], hechos = [];
+    for (var i = 0; i < cols.length; i++) {
+      var col = Number(cols[i]);
+      if (!(col >= 1 && col <= ancho)) return { ok: false, error: 'Columna no válida.' };
+      var celda = hoja.getRange(fila, col), titulo = String(enc[col - 1] || '').trim();
+      if (!mcEditable_(titulo) || celda.getFormula()) return { ok: false, error: 'El dato «' + titulo + '» no se puede editar desde aquí.' };
+      var actual = mcLeerCelda_(celda.getDisplayValue()), esperado = mcLeerCelda_(antes[cols[i]]), nuevo = mcLeerCelda_(nuevos[cols[i]]);
+      if (actual !== esperado) return { ok: false, error: 'El dato «' + titulo + '» ya cambió en la hoja (ahora dice «' + actual + '»). Actualice la pantalla y vuelva a intentarlo.' };
+      if (nuevo.length > 200) return { ok: false, error: 'El dato «' + titulo + '» es demasiado largo.' };
+      if (/cedula|documento|identificacion/.test(mcNorm_(titulo)) && !mcDig_(nuevo)) return { ok: false, error: 'La cédula no puede quedar vacía.' };
+      if (nuevo !== actual) hechos.push({ celda: celda, titulo: titulo, antes: actual, nuevo: nuevo });
+    }
+    if (!hechos.length) return { ok: true, sinCambios: true, cambios: 0 };
+    var ss = ctx.hoja.getParent(), log = ss.getSheetByName(MC_HOJA_CAMBIOS);
+    if (!log) { log = ss.insertSheet(MC_HOJA_CAMBIOS); log.appendRow(['Fecha', 'Hoja', 'Cliente', 'Dato', 'Antes', 'Después', 'Hecho por']); log.setFrozenRows(1); }
+    var por = String(p.por || '').slice(0, 60), ahora = new Date(), cliente = String(p.cliente || '').slice(0, 120);
+    hechos.forEach(function (h) { h.celda.setValue(h.nuevo); log.appendRow([ahora, ctx.nombre + ' (fila ' + fila + ')', cliente, h.titulo, h.antes, h.nuevo, por]); });
+    SpreadsheetApp.flush();
+    return { ok: true, cambios: hechos.length, fila: fila };
+  } finally { lock.releaseLock(); }
+}
+
+function mcContexto_(p) {
+  var ss = abrirSS(), hoja = hojaClientes(ss);
+  var enc = hoja.getRange(FILA_ENCABEZADOS, 1, 1, hoja.getLastColumn()).getDisplayValues()[0], idx = indicesColumnas(enc);
+  if (idx.cedula < 0) throw new Error('No encontré la columna de cédula en la hoja de Clientes OMS.');
+  return { hoja: hoja, filaEnc: FILA_ENCABEZADOS, colCed: idx.cedula + 1, nombre: 'OMS (' + hoja.getName() + ')' };
 }
