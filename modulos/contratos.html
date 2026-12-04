@@ -94,6 +94,8 @@
   :root{--verde:#2f6f57;--verde-2:#265c48;--verde-bg:#eaf4ef;}
   .card>h2{background:#f4f7fb;color:var(--navy);border-bottom:1px solid var(--line);border-left:4px solid var(--verde);font-size:13px;letter-spacing:.3px;padding:11px 14px;}
   .card>h2 span{color:var(--slate);font-weight:500;font-size:12px;}
+  /* el diseño oficial quita el relleno a los títulos de panel; aquí las tarjetas no tienen relleno propio */
+  body:not(:has(#v-inicio)) .card>h2{padding:11px 14px!important;border-left:4px solid var(--azul)!important}
   .f input:focus,.f select:focus{outline:2px solid var(--verde);border-color:var(--verde);}
   #saveSheetBtn,.btn.gold.big{background:var(--verde);border-color:var(--verde);color:#fff;}
   #saveSheetBtn:hover,.btn.gold.big:hover{background:var(--verde-2);}
@@ -284,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205h">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205h">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205i">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205i">
 </head>
 <body>
 <header class="app no-print">
@@ -1713,6 +1715,6 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/corporativo.js?v=20261205h"></script>
+<script src="../assets/corporativo.js?v=20261205i"></script>
 </body>
 </html>
