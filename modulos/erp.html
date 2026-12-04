@@ -87,11 +87,11 @@
   .regla{font-size:.92rem;line-height:1.5;color:#374151;background:#f6f8fb;border-radius:10px;padding:10px 14px;margin-bottom:12px}
   @media(max-width:800px){.pz{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261204b">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261204b">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261204c">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261204c">
 </head>
 <body>
-<header><h1>📑 Cruce semanal ERP</h1><p>Suba el archivo «Plata de terceros» (uno solo o los dos): el de <b>Protect Motos</b> (su valor debe coincidir con lo que se debe a Protect Motos solamente) y el de <b>Seguros Mundial</b> (debe tener pagado el RC de $152.857 y el AP de $47.000 de cada cliente que los lleve).</p><p class="noimp" style="font-size:.85rem;opacity:.6;margin-top:6px">Solo lee: no modifica la hoja Protect ni los archivos. · versión de la pantalla: <b>ER-04dic-B</b></p></header>
+<header><h1>📑 Cruce semanal ERP</h1><p>Suba el archivo «Plata de terceros» (uno solo o los dos): el de <b>Protect Motos</b> (su valor debe coincidir con lo que se debe a Protect Motos solamente) y el de <b>Seguros Mundial</b> (debe tener pagado el RC de $152.857 y el AP de $47.000 de cada cliente que los lleve).</p><p class="noimp" style="font-size:.85rem;opacity:.6;margin-top:6px">Solo lee: no modifica la hoja Protect ni los archivos. · versión de la pantalla: <b>ER-04dic-C</b></p></header>
 <main>
   <div class="panel nop" style="padding:12px 18px"><div class="fil" style="align-items:center"><button class="btn g" id="bRec" type="button">🔄 Volver a leer la hoja Protect</button><span class="estado" id="est" style="flex:1">Cargando…</span></div></div>
 
@@ -99,11 +99,11 @@
     <h2>1. Suba el archivo (o los dos)</h2>
     <p class="sub">Excel (.xlsx). Puede subir uno solo o los dos al tiempo: el sistema reconoce cuál es cuál y solo cruza el que usted suba. Se leen aquí en su computador; no se envían a ninguna parte.</p>
     <div class="modo" id="modoArch"><b>¿Qué va a subir?</b>
-      <label class="op"><input type="radio" name="modo" value="2" checked><span>📂📂 Los dos archivos</span></label>
-      <label class="op"><input type="radio" name="modo" value="T"><span>🗂️ Un archivo con todo junto (Protect + RC + AP)</span></label>
-      <label class="op"><input type="radio" name="modo" value="P"><span>📄 Solo Protect Motos</span></label>
-      <label class="op"><input type="radio" name="modo" value="M"><span>📄 Solo Seguros Mundial</span></label></div>
-    <div class="drop" id="drop" tabindex="0"><b>📂 Arrastre aquí los archivos, o elíjalos con el botón</b><button class="btn d" id="bElegir" type="button" style="margin:6px 0">📎 Elegir archivos</button><br><span>Ejemplo: Plata_de_terceros_-_Protect_Motos_-_2026-12-01.xlsx y Plata_de_terceros_-_Seguros_Mundial_-_2026-12-01.xlsx</span></div>
+      <label class="op"><input type="radio" name="modo" value="2" checked><span>Los dos archivos</span></label>
+      <label class="op"><input type="radio" name="modo" value="T"><span>Un archivo con todo junto (Protect + RC + AP)</span></label>
+      <label class="op"><input type="radio" name="modo" value="P"><span>Solo Protect Motos</span></label>
+      <label class="op"><input type="radio" name="modo" value="M"><span>Solo Seguros Mundial</span></label></div>
+    <div class="drop" id="drop" tabindex="0"><b>Arrastre aquí los archivos, o elíjalos con el botón</b><button class="btn d" id="bElegir" type="button" style="margin:6px 0">📎 Elegir archivos</button><br><span>Ejemplo: Plata_de_terceros_-_Protect_Motos_-_2026-12-01.xlsx y Plata_de_terceros_-_Seguros_Mundial_-_2026-12-01.xlsx</span></div>
     <input type="file" id="archivo" accept=".xlsx,.xls" multiple style="display:none">
     <div class="pz"><div id="zP">Archivo de <b>Protect Motos</b>: no se ha subido (puede trabajar sin él).</div><div id="zM">Archivo de <b>Seguros Mundial</b>: no se ha subido (puede trabajar sin él).</div></div>
   </section>
@@ -116,9 +116,9 @@
     <div id="bloques"></div>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261204b"></script>
-<script src="../assets/zip_simple.js?v=20261204b"></script>
-<script src="../assets/xlsx_estilos.js?v=20261204b"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261204c"></script>
+<script src="../assets/zip_simple.js?v=20261204c"></script>
+<script src="../assets/xlsx_estilos.js?v=20261204c"></script>
 <script>
 (function(){
   'use strict';
@@ -378,9 +378,9 @@ window.addEventListener('resize',function(){BARRAS.forEach(function(f){f()})});
     $('resultado').style.display=(RES.P||RES.M)?'block':'none';
     $('bloques').innerHTML=bloque('P')+bloque('M');barras();
     Array.prototype.forEach.call($('bloques').querySelectorAll('.t'),function(t){t.addEventListener('click',function(){var tp=t.dataset.t,e=t.dataset.e,hh=t.dataset.h;if(hh){filtroHall[tp]=(filtroHall[tp]===hh?'':hh);filtroEstado[tp]=''}else{filtroEstado[tp]=(filtroEstado[tp]===e?'':e);filtroHall[tp]=''}pintar()})});
-    $('zP').className=ARCH.P?'ok':'';$('zP').innerHTML=ARCH.P?(ARCH.P.todo?'✔ Archivo con <b>Protect, RC y AP juntos</b>: '+esc(ARCH.P.nombre)+' ('+ARCH.P.filas.length+' negocios)':'✔ Archivo de <b>Protect Motos</b>: '+esc(ARCH.P.nombre)+' ('+ARCH.P.filas.length+' negocios)'):'Archivo de <b>Protect Motos</b>: no se ha subido (puede trabajar sin él).';
+    $('zP').className=ARCH.P?'ok':'';$('zP').innerHTML=ARCH.P?(ARCH.P.todo?'Archivo con <b>Protect, RC y AP juntos</b>: '+esc(ARCH.P.nombre)+' ('+ARCH.P.filas.length+' negocios)':'✔ Archivo de <b>Protect Motos</b>: '+esc(ARCH.P.nombre)+' ('+ARCH.P.filas.length+' negocios)'):'Archivo de <b>Protect Motos</b>: no se ha subido (puede trabajar sin él).';
     $('zM').className=ARCH.M?'ok':'';$('zM').innerHTML=ARCH.M?'✔ Archivo de <b>Seguros Mundial</b>: '+esc(ARCH.M.nombre)+' ('+Object.keys(ARCH.M.filas.reduce(function(o,f){o[f.negocio]=1;return o},{})).length+' negocios)':(ARCH.P&&ARCH.P.todo?'Archivo de <b>Seguros Mundial</b>: no hace falta, el RC y el AP ya vienen dentro del archivo de todo junto.':'Archivo de <b>Seguros Mundial</b>: no se ha subido (puede trabajar sin él).');
-    var QB=function(t){return '<div class="nop" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn d cambiar" data-c="'+t+'" style="padding:6px 12px">🔄 Cambiar por otro archivo</button><button type="button" class="btn g quitar" data-q="'+t+'" style="padding:6px 12px">✖ Quitar este archivo</button></div>'};
+    var QB=function(t){return '<div class="nop" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn g cambiar" data-c="'+t+'" style="padding:6px 12px">🔄 Cambiar por otro archivo</button><button type="button" class="btn g quitar" data-q="'+t+'" style="padding:6px 12px">✖ Quitar este archivo</button></div>'};
     if(ARCH.P)$('zP').insertAdjacentHTML('beforeend',QB('P'));if(ARCH.M)$('zM').insertAdjacentHTML('beforeend',QB('M'))}
   Array.prototype.forEach.call(['zP','zM'],function(id){$(id).addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.cambiar');if(c){var t0=c.dataset.c,m=(t0==='P'&&ARCH.P&&ARCH.P.todo)?'T':t0,r=document.querySelector('input[name="modo"][value="'+m+'"]');if(r){r.checked=true;ajustarModo()}$('archivo').click();return}var b=e.target.closest&&e.target.closest('.quitar');if(!b)return;var t=b.dataset.q;ARCH[t]=null;RES[t]=null;filtroEstado[t]='';filtroHall[t]='';if(t==='P'&&!ARCH.M)RES.M=null;pintar()})});
   ['fMes','fAnio'].forEach(function(i){$(i).addEventListener('change',function(){fMes=$('fMes').value;fAnio=$('fAnio').value;pintar()})});
@@ -516,7 +516,7 @@ window.addEventListener('resize',function(){BARRAS.forEach(function(f){f()})});
   /* ---------- subir archivos ---------- */
   function modoSel(){var r=document.querySelector('input[name="modo"]:checked');return r?r.value:'2'}
   function ajustarModo(){var m=modoSel();$('archivo').multiple=(m==='2');
-    $('drop').querySelector('b').textContent=m==='2'?'📂 Arrastre aquí los dos archivos, o elíjalos con el botón':m==='T'?'📂 Arrastre aquí el archivo con Protect, RC y AP juntos, o elíjalo con el botón':'📂 Arrastre aquí el archivo de '+(m==='P'?'Protect Motos':'Seguros Mundial')+', o elíjalo con el botón';
+    $('drop').querySelector('b').textContent=m==='2'?'Arrastre aquí los dos archivos, o elíjalos con el botón':m==='T'?'Arrastre aquí el archivo con Protect, RC y AP juntos, o elíjalo con el botón':'Arrastre aquí el archivo de '+(m==='P'?'Protect Motos':'Seguros Mundial')+', o elíjalo con el botón';
     $('bElegir').textContent=m==='2'?'📎 Elegir los dos archivos':'📎 Elegir el archivo'}
   Array.prototype.forEach.call(document.querySelectorAll('input[name="modo"]'),function(r){r.addEventListener('change',ajustarModo)});ajustarModo();
   function procesar(files){
@@ -540,7 +540,7 @@ window.addEventListener('resize',function(){BARRAS.forEach(function(f){f()})});
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261204b"></script>
-<script src="../assets/corporativo.js?v=20261204b"></script>
+<script src="../assets/tema_modulo.js?v=20261204c"></script>
+<script src="../assets/corporativo.js?v=20261204c"></script>
 </body>
 </html>

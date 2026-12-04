@@ -37,19 +37,20 @@
     folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
     star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    x:'<path d="M6 6l12 12M18 6L6 18"/>',
     broom:'<path d="M14 3l7 7"/><path d="M13 7L5 15l4 4 8-8"/><path d="M5 15l-2 6 6-2"/>'
   };
   var MAP = {'🏠':'home','📄':'file','📑':'table','📋':'file','📝':'file','💬':'message','💰':'coins','💵':'wallet','💳':'wallet','🧾':'receipt','✅':'check','☑':'check','✔':'check',
     '🏦':'bank','🛡':'shield','🏍':'moto','🛵':'moto','⚙':'gear','📈':'trend','📉':'trend','📊':'bars','🏆':'trophy','🏅':'trophy','👥':'users','👤':'users','🏁':'flag','🤝':'heart',
     '🎯':'target','📆':'calendar','📅':'calendar','🎁':'gift','📨':'send','📩':'send','✉':'send','⚠':'alert','⛔':'alert','🚫':'alert','🔁':'repeat','🔄':'refresh','⏰':'clock','🕒':'clock','⬇':'download',
-    '☀':'sun','🌙':'moon','✍':'pen','🖼':'image','📂':'folder','📎':'folder','🔎':'search','🔍':'search','✨':'star','🧹':'broom','📦':'folder','💼':'bars','🔑':'gear','🔗':'send','📞':'message','🆕':'file','🚦':'flag','🛑':'alert','❌':'alert','✖':'alert','⭐':'star','📌':'flag'};
+    '☀':'sun','🌙':'moon','✍':'pen','✏':'pen','✎':'pen','🗂':'folder','📁':'folder','🔔':'alert','💾':'download','🖨':'file','📚':'file','📸':'image','🧮':'bars','✕':'x','✖':'x','🖼':'image','📂':'folder','📎':'folder','🔎':'search','🔍':'search','✨':'star','🧹':'broom','📦':'folder','💼':'bars','🔑':'gear','🔗':'send','📞':'message','🆕':'file','🚦':'flag','🛑':'alert','❌':'alert','⭐':'star','📌':'flag'};
   var RE = /(?:\p{Extended_Pictographic}|⬇)️?(?:‍\p{Extended_Pictographic}️?)*/gu;
   function icono(emo){
     var k = emo.replace(/️/g,'').replace(/‍.*$/,''), n = MAP[k] || MAP[emo.charAt(0)];
     if(!n || !I[n]) return '';
     return '<svg class="pmi" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[n]+'</svg>';
   }
-  var SEL = 'h1,h2,h3,h4,h5,header span,header p,button,summary,.ico,.ic,.in-ki,.in-sec,.tag,.btn,.tab,label.sw,a.btn,.pmcr-b,.cn-b,.chip,.rep-m b,.in-rep button';
+  var SEL = 'b,span,label,.zona-pegar,.drop,div.ok,h1,h2,h3,h4,h5,header span,header p,button,summary,.ico,.ic,.in-ki,.in-sec,.tag,.btn,.tab,label.sw,a.btn,.pmcr-b,.cn-b,.chip,.rep-m b,.in-rep button';
   function procesar(root){
     var host = root || d.body; if(!host) return;
     var els = host.querySelectorAll ? [].slice.call(host.querySelectorAll(SEL)) : [];
@@ -62,7 +63,7 @@
         var txt = nodo.nodeValue, frag = d.createDocumentFragment(), last = 0, m; RE.lastIndex = 0;
         while((m = RE.exec(txt))){
           if(m.index>last) frag.appendChild(d.createTextNode(txt.slice(last, m.index)));
-          var h = icono(m[0]); if(h){ var s = d.createElement('span'); s.className='pmi-w'; s.innerHTML = h; frag.appendChild(s); }
+          var h = icono(m[0]); if(!h && /[©®™]/.test(m[0])){ frag.appendChild(d.createTextNode(m[0])); } if(h){ var s = d.createElement('span'); s.className='pmi-w'; s.innerHTML = h; frag.appendChild(s); }
           last = m.index + m[0].length;
         }
         if(last<txt.length) frag.appendChild(d.createTextNode(txt.slice(last)));

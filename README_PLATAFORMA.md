@@ -269,3 +269,9 @@ Comisiones · Kelli: los valores negativos se muestran en rojo en el detalle del
 Versiones: cada pantalla muestra «versión de la pantalla» (ej. ER-04dic-B en Cruce ERP, CB-04dic-A en Cobros, SC-04dic-A en Comisiones, CZ-04dic-A, BK-04dic-A) y el pie del menú muestra «Sistema v2026.12.04 · conector crm-18». Los archivos de assets y las pantallas se piden con ?v=20261204b para que el navegador no use copias viejas (caché). En cada entrega se sube ese número.
 
 Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisión de Kelli). Antes daba «Clave no válida». Versión del conector: crm-19 (hay que pegar el código nuevo y publicar «Nueva versión»).
+
+## Revisión de diseño (04-dic-2026)
+- Se quitaron los emojis que habían vuelto en el Cruce ERP (selector de archivos, zona de arrastre, avisos y «escribir nota») y en otros módulos: ahora todo usa los íconos de línea sobrios.
+- Botón «Cambiar por otro archivo» en gris (el dorado queda solo para la acción principal).
+- El subtítulo del encabezado (Comisiones, Cotizador) vuelve a ir debajo del título, no pegado.
+- Solo cambia la presentación (HTML/CSS/JS); el conector de Apps Script no cambió.

@@ -98,3 +98,9 @@ body.pm-oscuro .estado-conexion.cargando{background:#17306b;color:#b9d2ff}
 body.pm-oscuro .conc-hover,body.pm-oscuro .link-chico:hover{background:#26356a}
 body.pm-oscuro .pago-botones button:hover{background:#26356a}
 body.pm-oscuro .lapiz:hover{background:#26356a}
+
+/* encabezado de módulo: el subtítulo va debajo del título, no pegado a su lado */
+body>header:not(.app)>p{flex:1 1 100%;margin:4px 0 0}
+body>header:not(.app)>h1{margin:0}
+/* selectores en forma de píldora y botones secundarios: sin colores llamativos */
+.btn.g .pmi-w{color:inherit}
