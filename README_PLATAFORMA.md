@@ -296,3 +296,4 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Cada cambio queda en la pestaña nueva «Cambios_Clientes» (fecha, contrato, cliente, dato, antes, después, quién) y se ve al final de la pantalla.
 - No se edita desde aquí: valores, fechas de contrato, estado/cancelación (eso sigue en Contratos y Cobro a clientes).
 - Diseño más sobrio en Cobros, Clientes OMS, SOAT y Comisiones: cifras en azul marino, tarjetas OMS en un solo azul, gráficas en paleta sobria, botones de descarga en azul y el informe general de comisiones con encabezado único y celdas claras. Solo HTML/CSS/JS.
+- Cobro a clientes: rediseño. Indicadores agrupados en 3 bloques (Cartera, Cobro, Renovaciones) con marca de color a la izquierda, paneles con encabezado claro y marca dorada, tablas con filas alternas y buscador más claro. Solo HTML.
