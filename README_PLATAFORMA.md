@@ -249,3 +249,5 @@ El informe (PDF, Excel e histórico) ahora trae una segunda hoja «Detalle de la
 
 ## Cruce ERP: un solo archivo y columna «Archivo»
 Se puede subir solo el archivo de Protect Motos, solo el de Seguros Mundial o los dos: el cruce y el Excel se hacen con lo que se suba. Si el sistema no reconoce de quién es un archivo, pregunta (Aceptar = Protect Motos, Cancelar = Seguros Mundial). Nueva columna «Archivo» (Protect Motos / Seguros Mundial) en la tabla de pantalla y en el Excel.
+
+Actualización Cruce ERP: selector «¿Qué va a subir?» con tres botones (Los dos archivos / Solo Protect Motos / Solo Seguros Mundial). En «solo» se lee un archivo y se avisa si parece ser del otro.

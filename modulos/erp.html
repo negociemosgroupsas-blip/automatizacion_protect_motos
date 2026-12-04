@@ -45,6 +45,11 @@
   }
   /* Tabla del cruce: franja de color por fila, nombres en una línea, valores alineados */
   .tag.arch{font-size:.78rem;white-space:nowrap}.tag.ap{background:#e0ecfb;color:#1f4e79}.tag.am{background:#efe7fb;color:#6d28d9}
+  .modo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+  .modo .op{cursor:pointer}.modo .op input{position:absolute;opacity:0;pointer-events:none}
+  .modo .op span{display:inline-block;border:2px solid #cfd6e4;border-radius:999px;padding:8px 16px;font-weight:700;color:#13223f;background:#fff;transition:.15s}
+  .modo .op input:checked+span{background:#13223f;color:#fff;border-color:#13223f;box-shadow:0 0 0 3px rgba(214,164,23,.45)}
+  .modo .op input:focus-visible+span{outline:2px solid #d6a417}
   .tabA{border-collapse:separate;border-spacing:0;font-size:.9rem;table-layout:auto}
   .tabA .tag{padding:3px 9px;font-size:.8rem}
   .tabA th{background:#13223f!important;color:#fff!important;font-size:.72rem;letter-spacing:.2px;padding:10px 7px;white-space:normal;vertical-align:middle}
@@ -93,6 +98,10 @@
   <section class="panel nop" id="pSubir">
     <h2>1. Suba el archivo (o los dos)</h2>
     <p class="sub">Excel (.xlsx). Puede subir uno solo o los dos al tiempo: el sistema reconoce cuál es cuál y solo cruza el que usted suba. Se leen aquí en su computador; no se envían a ninguna parte.</p>
+    <div class="modo" id="modoArch"><b>¿Qué va a subir?</b>
+      <label class="op"><input type="radio" name="modo" value="2" checked><span>📂📂 Los dos archivos</span></label>
+      <label class="op"><input type="radio" name="modo" value="P"><span>📄 Solo Protect Motos</span></label>
+      <label class="op"><input type="radio" name="modo" value="M"><span>📄 Solo Seguros Mundial</span></label></div>
     <div class="drop" id="drop" tabindex="0"><b>📂 Arrastre aquí los archivos, o elíjalos con el botón</b><button class="btn d" id="bElegir" type="button" style="margin:6px 0">📎 Elegir archivos</button><br><span>Ejemplo: Plata_de_terceros_-_Protect_Motos_-_2026-12-01.xlsx y Plata_de_terceros_-_Seguros_Mundial_-_2026-12-01.xlsx</span></div>
     <input type="file" id="archivo" accept=".xlsx,.xls" multiple style="display:none">
     <div class="pz"><div id="zP">Archivo de <b>Protect Motos</b>: no se ha subido (puede trabajar sin él).</div><div id="zM">Archivo de <b>Seguros Mundial</b>: no se ha subido (puede trabajar sin él).</div></div>
@@ -475,9 +484,19 @@ window.addEventListener('resize',function(){BARRAS.forEach(function(f){f()})});
   $('bImp').addEventListener('click',function(){window.print()});
 
   /* ---------- subir archivos ---------- */
+  function modoSel(){var r=document.querySelector('input[name="modo"]:checked');return r?r.value:'2'}
+  function ajustarModo(){var m=modoSel();$('archivo').multiple=(m==='2');
+    $('drop').querySelector('b').textContent=m==='2'?'📂 Arrastre aquí los dos archivos, o elíjalos con el botón':'📂 Arrastre aquí el archivo de '+(m==='P'?'Protect Motos':'Seguros Mundial')+', o elíjalo con el botón';
+    $('bElegir').textContent=m==='2'?'📎 Elegir los dos archivos':'📎 Elegir el archivo'}
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="modo"]'),function(r){r.addEventListener('change',ajustarModo)});ajustarModo();
   function procesar(files){
-    Array.prototype.forEach.call(files,function(file){var rd=new FileReader();
-      rd.onload=function(){try{var a;try{a=leerArchivo(new Uint8Array(rd.result),file.name)}catch(e0){if(!e0.sinTipo)throw e0;var esP=window.confirm('No pude saber de quién es el archivo «'+file.name+'».\n\n¿Es el archivo de PROTECT MOTOS?\n\nAceptar = sí, es el de Protect Motos\nCancelar = es el de Seguros Mundial (RC y AP)');a=leerArchivo(new Uint8Array(rd.result),file.name,esP?'P':'M')}ARCH[a.tipo]=a;RES[a.tipo]=null;filtroEstado[a.tipo]='';
+    var modo=modoSel(),lista=Array.prototype.slice.call(files);
+    if(modo!=='2'&&lista.length>1){window.alert('Eligió «Solo '+(modo==='P'?'Protect Motos':'Seguros Mundial')+'»: se lee únicamente el primer archivo. Si quiere subir los dos, elija «Los dos archivos».');lista=lista.slice(0,1)}
+    lista.forEach(function(file){var rd=new FileReader();
+      rd.onload=function(){try{var a;
+          try{a=leerArchivo(new Uint8Array(rd.result),file.name,modo!=='2'?modo:undefined)}catch(e0){if(!e0.sinTipo)throw e0;var esP=window.confirm('No pude saber de quién es el archivo «'+file.name+'».\n\n¿Es el archivo de PROTECT MOTOS?\n\nAceptar = sí, es el de Protect Motos\nCancelar = es el de Seguros Mundial (RC y AP)');a=leerArchivo(new Uint8Array(rd.result),file.name,esP?'P':'M')}
+          if(modo!=='2'&&a.tipo!==modo&&!window.confirm('Eligió «Solo '+(modo==='P'?'Protect Motos':'Seguros Mundial')+'», pero este archivo parece ser de '+(a.tipo==='P'?'Protect Motos':'Seguros Mundial')+'.\n\n¿Lo leo como de '+(a.tipo==='P'?'Protect Motos':'Seguros Mundial')+'?'))return;
+          ARCH[a.tipo]=a;RES[a.tipo]=null;filtroEstado[a.tipo]='';
           if(!PROT){est('Esperando la hoja Protect… pulse «Volver a leer la hoja Protect» si no carga.','er');pintar();return}cruzarTodo()}catch(e){window.alert(file.name+': '+e.message)}};
       rd.readAsArrayBuffer(file)})}
   $('bElegir').addEventListener('click',function(e){e.stopPropagation();$('archivo').click()});
