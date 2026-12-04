@@ -137,13 +137,16 @@ body:not(.pm-oscuro):not(.tema-inicio){background:#f4f5f7}
 /* encabezado: misma altura, logo, título y subtítulo */
 body:not(:has(#v-inicio))>header:not(.app),body:not(:has(#v-inicio)) header.app{padding:14px 24px!important;min-height:78px;display:flex!important;align-items:center;flex-wrap:wrap;gap:6px 0;border-radius:0!important;box-shadow:none!important}
 body:not(:has(#v-inicio))>header h1,body:not(:has(#v-inicio)) header.app h1{font:700 1.25rem/1.25 Lato,system-ui,sans-serif!important;letter-spacing:.2px;margin:0!important;color:#fff!important}
-body:not(:has(#v-inicio))>header p,body:not(:has(#v-inicio)) header.app p{font-size:.85rem!important;line-height:1.4;color:#cbd3e6!important;opacity:1!important;margin:3px 0 0!important;max-width:980px}
+body:not(:has(#v-inicio))>header p,body:not(:has(#v-inicio)) header.app p{font-size:.85rem!important;line-height:1.4;color:#cbd3e6!important;opacity:1!important;margin:3px 0 0!important;max-width:none;flex:1 1 100%}
 body:not(:has(#v-inicio))>header img,body:not(:has(#v-inicio)) header.app img{height:42px!important;width:auto!important;max-width:none;background:#fff;border-radius:10px;padding:4px 8px;margin-right:14px;flex:none;align-self:center}
 body:not(:has(#v-inicio))>header .marca,body:not(:has(#v-inicio)) header.app .marca{display:flex;align-items:center;gap:0}
 /* tarjetas (paneles) iguales */
 body:not(:has(#v-inicio)) .panel,body:not(:has(#v-inicio)) .card:not(.k-oro){background:#fff;border:1px solid #e1e7f2!important;border-radius:14px!important;box-shadow:none!important}
 /* títulos de sección con la barrita dorada */
-body:not(:has(#v-inicio)) .panel>h2,body:not(:has(#v-inicio)) .panel .cabecera h2,body:not(:has(#v-inicio)) .card>h2,body:not(:has(#v-inicio)) .od-card h3,body:not(:has(#v-inicio)) .sec h2{border-left:4px solid #d6a417;padding-left:10px;line-height:1.25;color:#13223f;font-weight:700}
+body:not(:has(#v-inicio)) .panel>h2,body:not(:has(#v-inicio)) .panel .cabecera h2,body:not(:has(#v-inicio)) .card>h2,body:not(:has(#v-inicio)) .od-card h3,body:not(:has(#v-inicio)) .sec h2{border-left:0!important;padding-left:0;line-height:1.25;color:#13223f;font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:.95rem!important}
+body:not(:has(#v-inicio)) .panel .cabecera h2::before,body:not(:has(#v-inicio)) .panel>h2::before{display:none!important}
+/* título de panel en franja gris clara, como un informe */
+body:not(:has(#v-inicio)) .panel>h2:first-child{margin:-16px -18px 14px!important;padding:11px 18px!important;background:#f4f7fb;border-bottom:1px solid #e1e7f2;border-radius:13px 13px 0 0}
 /* indicadores: una sola tarjeta blanca con línea dorada arriba y cifra azul marino */
 body:not(:has(#v-inicio)) .tarjeta-contador,body:not(:has(#v-inicio)) .k,body:not(:has(#v-inicio)) .od-kpis .od-k{background:#fff!important;border:1px solid #e1e7f2!important;border-top:3px solid #d6a417!important;border-radius:14px!important;box-shadow:none!important}
 body:not(:has(#v-inicio)) .tarjeta-contador .valor,body:not(:has(#v-inicio)) .k b,body:not(:has(#v-inicio)) .od-kpis .od-k b{color:#13223f!important;font-weight:800}
@@ -185,3 +188,8 @@ body:not(:has(#v-inicio))>header .presets button{background:rgba(255,255,255,.1)
 body:not(:has(#v-inicio))>header .presets button:hover{background:rgba(255,255,255,.2)!important}
 .verdict h2{font-size:1.6rem!important;line-height:1.15!important;letter-spacing:.2px}
 .verdict{border-top-width:4px!important}
+
+/* tarjetas de gráficas (SOAT y OMS): mismo título en franja gris que los paneles */
+body:not(:has(#v-inicio)) .dcard>h3,body:not(:has(#v-inicio)) .dash-top h2{border-left:0!important;padding-left:0;text-transform:uppercase;letter-spacing:.03em;font-size:.95rem!important;color:#13223f;font-weight:700}
+body:not(:has(#v-inicio)) .dcard>h3:first-child{margin:-14px -16px 12px!important;padding:11px 16px!important;background:#f4f7fb;border-bottom:1px solid #e1e7f2;border-radius:13px 13px 0 0}
+body:not(:has(#v-inicio)) .od-card>h3:first-child{margin:-16px -18px 12px!important;padding:11px 18px!important;background:#f4f7fb;border-bottom:1px solid #e1e7f2;border-radius:15px 15px 0 0}
