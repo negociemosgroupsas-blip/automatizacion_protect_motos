@@ -158,7 +158,7 @@
     <div id="informeK" class="infk"></div>
     <div id="informeKd" class="infk" style="margin-top:14px"></div>
     <h3 class="nop" style="margin:16px 0 6px;font-size:.92rem;color:var(--azul)">✏️ Detalle de las ventas de Kelli · escriba una nota o cambie el valor de la comisión</h3>
-    <p class="sub nop" style="margin:0 0 8px">En cada venta puede <b>escribir una nota</b> y/o <b>cambiar el valor</b> de la comisión; luego pulse «Guardar valor y nota». La nota y el cambio salen en la 2.ª hoja del informe (PDF y Excel). Con «Quitar ajuste» vuelve a la tarifa.</p>
+    <p class="sub nop" style="margin:0 0 8px">En cada venta puede <b>escribir una nota</b> y/o <b>cambiar el valor</b> de la comisión (puede escribir <b>0</b>, un <b>negativo</b> como -20000 para <b>descontar</b>, o una operación como 40000-10000); luego pulse «Guardar valor y nota». La nota y el cambio salen en la 2.ª hoja del informe (PDF y Excel). Con «Quitar ajuste» vuelve a la tarifa.</p>
     <div class="scroll nop"><table><thead><tr><th>Origen</th><th>Cliente</th><th>Placa / Vehículo</th><th>Tipo</th><th>Estado</th><th class="num">Comisión</th><th>Nota</th></tr></thead><tbody id="detK"></tbody></table></div>
   </section>
 
@@ -206,7 +206,9 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
   var datos=null, cfg={}, anio=new Date().getFullYear(), mes=new Date().getMonth()+1, calc=null;
   function $(i){return document.getElementById(i)}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function pesos(n){return '$'+Math.round(n||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+  function pesos(n){n=Math.round(n||0);return (n<0?'-':'')+'$'+Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+  /* Valor escrito a mano: admite negativos (descuento) y sumas/restas simples: -20000 · 40000-10000 · 25.000+5.000 */
+  function leerValor(t){t=String(t==null?'':t).replace(/[$\s]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'');if(!t||!/^[+\-]?\d+([+\-]\d+)*$/.test(t))return NaN;var m=t.match(/[+\-]?\d+/g),r=0;m.forEach(function(x){r+=Number(x)});return r}
   function est(t,c){var e=$('est');e.textContent=t;e.className='estado '+(c||'')}
   function nc(a){return window.pmNombreAsesor?window.pmNombreAsesor(a):a}
   function lsg(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
@@ -468,17 +470,17 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
       '<tr class="tot"><td colspan="3">TOTAL A PAGAR</td><td class="num">'+pesos(K.total)+'</td></tr></tbody></table>'+
       '<div class="firmas"><div>Elaboró<br><b>'+esc($('elab').value)+'</b></div><div>Aprobó (Gerencia)</div><div>Recibido – Contabilidad</div></div>';
     $('informeKd').innerHTML='<div class="tt">DETALLE DE LAS VENTAS – KELLI – '+MESES[mes-1]+' '+anio+'</div><table><thead><tr><th style="width:36px">#</th><th>ORIGEN</th><th>CLIENTE</th><th>PLACA / VEHÍCULO</th><th>TIPO</th><th>COMISIÓN ($COP)</th><th>OBSERVACIÓN</th></tr></thead><tbody>'+
-      K.det.map(function(d,i){return '<tr><td style="text-align:center">'+(i+1)+'</td><td>'+esc(d.o)+'</td><td><b>'+esc(d.cli)+'</b></td><td>'+esc(d.veh)+'</td><td>'+esc(d.tipo)+'</td><td class="num"><b>'+(d.v===null?'—':pesos(d.v))+'</b></td><td style="font-size:.85em">'+(d.cambio?'Ajustada a mano (tarifa '+pesos(d.orig)+')'+(d.nt?' · '+esc(d.nt):''):(d.nt?'Nota: '+esc(d.nt):esc(d.nota)))+'</td></tr>'}).join('')+
+      K.det.map(function(d,i){return '<tr><td style="text-align:center">'+(i+1)+'</td><td>'+esc(d.o)+'</td><td><b>'+esc(d.cli)+'</b></td><td>'+esc(d.veh)+'</td><td>'+esc(d.tipo)+'</td><td class="num"><b>'+(d.v===null?'—':pesos(d.v))+'</b></td><td style="font-size:.85em">'+(d.cambio?(d.v<0?'Descuento':'Ajustada a mano')+' (tarifa '+pesos(d.orig)+')'+(d.nt?' · '+esc(d.nt):''):(d.nt?'Nota: '+esc(d.nt):esc(d.nota)))+'</td></tr>'}).join('')+
       '<tr class="tot"><td colspan="5">TOTAL A PAGAR</td><td class="num">'+pesos(K.total)+'</td><td></td></tr></tbody></table>';
-    $('detK').innerHTML=K.det.map(function(d,i){var ed=d.v!==null&&d.id;return '<tr data-i="'+i+'"><td>'+d.o+'</td><td><b>'+esc(d.cli)+'</b></td><td>'+esc(d.veh)+'</td><td>'+esc(d.tipo)+'</td><td>'+esc(d.est)+'</td><td class="num">'+(d.v===null?'<span style="color:#dc2626">sin definir</span>':(ed?'<input type="number" class="av" min="0" step="1000" value="'+d.v+'" style="width:110px;text-align:right'+(d.cambio?';border-color:#d97706;background:#fff7e6':'')+'"> <button type="button" class="btn ag" style="padding:4px 10px">Guardar valor y nota</button>'+(d.aj?' <button type="button" class="btn aq" style="padding:4px 10px;background:#6b7280">Quitar ajuste</button>':''):'<b>'+pesos(d.v)+'</b>'))+'</td><td>'+(ed?'<input type="text" class="an" placeholder="Escribir una nota para esta venta…" value="'+esc(d.nt||'')+'" style="width:100%;min-width:200px"><div style="font-size:.78rem;color:#6b7280">'+(d.cambio?'Tarifa original: '+pesos(d.orig)+' · ':'')+esc(d.nota)+'</div>':esc(d.nota))+'</td></tr>'}).join('')||'<tr><td colspan="7" style="color:#6b7280">Kelli no tiene ventas en este período.</td></tr>';
+    $('detK').innerHTML=K.det.map(function(d,i){var ed=d.v!==null&&d.id;return '<tr data-i="'+i+'"><td>'+d.o+'</td><td><b>'+esc(d.cli)+'</b></td><td>'+esc(d.veh)+'</td><td>'+esc(d.tipo)+'</td><td>'+esc(d.est)+'</td><td class="num">'+(d.v===null?'<span style="color:#dc2626">sin definir</span>':(ed?'<input type="text" inputmode="text" class="av" title="Puede escribir un valor negativo (descuento) o una operación, por ejemplo -20000 o 40000-10000" value="'+d.v+'" style="width:110px;text-align:right'+(d.cambio?';border-color:#d97706;background:#fff7e6':'')+'"> <button type="button" class="btn ag" style="padding:4px 10px">Guardar valor y nota</button>'+(d.aj?' <button type="button" class="btn aq" style="padding:4px 10px;background:#6b7280">Quitar ajuste</button>':''):'<b>'+pesos(d.v)+'</b>'))+'</td><td>'+(ed?'<input type="text" class="an" placeholder="Escribir una nota para esta venta…" value="'+esc(d.nt||'')+'" style="width:100%;min-width:200px"><div style="font-size:.78rem;color:#6b7280">'+(d.cambio?'Tarifa original: '+pesos(d.orig)+' · ':'')+esc(d.nota)+'</div>':esc(d.nota))+'</td></tr>'}).join('')||'<tr><td colspan="7" style="color:#6b7280">Kelli no tiene ventas en este período.</td></tr>';
   }
   $('detK').addEventListener('click',function(e){
     var tr=e.target.closest('tr');if(!tr||!tr.dataset.i)return;var d=calc.K.det[+tr.dataset.i],btn=e.target;
     if(btn.classList.contains('aq')){if(!window.confirm('¿Quitar el ajuste y volver a la tarifa ('+pesos(d.orig)+') para '+d.cli+'?'))return;
       guardar(ajKey(d.id),'',function(){cfg[ajKey(d.id)]='';est('Ajuste quitado.','ok');pintar()});return}
     if(!btn.classList.contains('ag'))return;
-    var v=Math.round(+tr.querySelector('.av').value),n=tr.querySelector('.an').value.trim();
-    if(!(v>=0)){window.alert('Escriba un valor válido.');return}
+    var v=Math.round(leerValor(tr.querySelector('.av').value)),n=tr.querySelector('.an').value.trim();
+    if(!isFinite(v)){window.alert('Escriba un valor válido. Puede ser un número, un negativo (descuento) como -20000, o una operación como 40000-10000.');return}
     if(v===d.orig&&!n&&!d.aj){window.alert('No hay nada que guardar: el valor es el de la tarifa y no escribió nota.');return}
     if(v===d.orig&&!n){guardar(ajKey(d.id),'',function(){cfg[ajKey(d.id)]='';est('Ajuste quitado.','ok');pintar()});return}
     var obj={v:v,n:n,o:d.orig};btn.disabled=true;btn.textContent='Guardando...';
