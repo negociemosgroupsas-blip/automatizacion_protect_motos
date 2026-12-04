@@ -22,6 +22,9 @@ Todo vive en `assets/corporativo.css` (bloque «UN SOLO CRM» y siguientes) y `a
 - **Rechazado por la dueña:** banda azul marino grande para los indicadores de Cobros; títulos en Montserrat; quitar colores sin rediseñar.
 - **Pendiente de decidir:** las tarjetas azul marino de arriba del Inicio siguen oscuras (pantalla principal); ofrecer pasarlas a blanco.
 
+## CONTRATO (documento PDF): YA APROBADO, NO TOCAR
+El documento del contrato (carátula, constancia, AP, otro sí, paquete del cliente; todo lo que está dentro de `.sheet` en `modulos/contratos.html`) lo aprobó la dueña tal como se ve en su PDF: tablas con encabezado azul marino, títulos en Montserrat, cuadros RC/AP dorados, sin rayas doradas. Ningún cambio de diseño general debe alterarlo; antes de entregar, comparar con `git show 51a141a` (estado del 3 de diciembre).
+
 ## Reglas técnicas de CSS
 - Los documentos que se imprimen o descargan en PDF (contrato en Contratos, cartas de Reclamaciones, cotizaciones) NO deben tomar el estilo de la pantalla: al crear reglas globales como `.k`, `.card`, `.panel` revisar que no les lleguen (el contrato usa `.sheet .k`).
 - Las reglas del diseño oficial llevan el prefijo `body:not(:has(#v-inicio))` para no afectar el Inicio; Inicio y Dashboard tienen reglas propias con `#v-inicio` / `#v-dashboard`.
