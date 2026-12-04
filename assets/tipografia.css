@@ -24,5 +24,5 @@ h1,h2,h3,h4,h5,legend,.globo,.moto-tag,nav li a.activo,.in-tit h2,.sec,.sec-t,.g
 td b,td strong{font-weight:600!important}
 td{font-weight:400!important}
 
-/* Títulos y encabezados en Montserrat (el texto, las tablas y las cifras siguen en Lato) */
-h1,h2,h3,h4,.in-sec,.in-tit h2,.card>h3,.panel>h2,.panel>h3,header h1,.cabecera h2,.doc-h1{font-family:'Montserrat','Lato','Segoe UI',system-ui,sans-serif!important;letter-spacing:.1px}
+/* Títulos y encabezados en Lato, igual que el resto del texto */
+h1,h2,h3,h4,.in-sec,.in-tit h2,.card>h3,.panel>h2,.panel>h3,header h1,.cabecera h2,.doc-h1{font-family:'Lato','Segoe UI',system-ui,sans-serif!important;letter-spacing:.1px}

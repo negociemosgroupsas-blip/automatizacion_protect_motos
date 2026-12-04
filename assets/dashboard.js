@@ -91,7 +91,7 @@ body:not(.inicio-claro) #v-dashboard .dl.up{color:#5eead4} body:not(.inicio-clar
     return d}
   var PAL=[BL,TE,AM,'#7c6bb0','#f97316','#64748b'];
   function pintar(){
-    var v=$('v-dashboard');if(!v)return;if(!montado){montado=true;var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);v.innerHTML='<div class="d-top"><span class="pt"></span><h1>Dashboard</h1><select id="dbAnio" aria-label="Año"></select></div><div class="d-grid" id="dbGrid"></div>';$('dbAnio').addEventListener('change',function(){Y=+this.value;FIRMA='';pintar()})}
+    var v=$('v-dashboard');if(!v)return;if(!montado){montado=true;var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);v.innerHTML='<div class="d-top"><span class="pt"></span><div><h1>Dashboard</h1><p>Resumen del año: contratos, cobros, comisiones y seguros</p></div><select id="dbAnio" aria-label="Año"></select></div><div class="d-grid" id="dbGrid"></div>';$('dbAnio').addEventListener('change',function(){Y=+this.value;FIRMA='';pintar()})}
     var hoy=new Date();if(Y===null)Y=hoy.getFullYear();var d=datos();
     var firma=Y+'|'+JSON.stringify([d.cont,d.fin,d.ases,d.rc,d.sinrc,d.est,d.dugo,d.banco,d.mun,d.munR,d.soat,d.oms,(w.PMK||{}).contratos]);if(firma===FIRMA)return;FIRMA=firma;
     var ys=Object.keys(d.anios).map(Number).filter(function(y){return y>2000}).sort().reverse();if(ys.indexOf(hoy.getFullYear())<0)ys.unshift(hoy.getFullYear());if(ys.indexOf(Y)<0)Y=ys[0];

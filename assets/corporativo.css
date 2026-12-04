@@ -130,3 +130,58 @@ body.pm-oscuro .btn.v,body.pm-oscuro .cn-b.v{background:#2f6f57!important;color:
 .tarjeta-contador{box-shadow:none!important}
 .tarjeta-contador.activo{border-color:#13223f!important;background:#eef2fb!important;box-shadow:none!important}
 .od-kpis .od-k{background:linear-gradient(135deg,#1b2c4d,#13223f)!important}
+
+/* ===== UN SOLO CRM: mismo encabezado, fondo, tarjetas, indicadores, títulos y botones en todas las pantallas ===== */
+/* fondo igual en todos los módulos */
+body:not(.pm-oscuro):not(.tema-inicio){background:#f4f5f7}
+/* encabezado: misma altura, logo, título y subtítulo */
+body:not(:has(#v-inicio))>header:not(.app),body:not(:has(#v-inicio)) header.app{padding:14px 24px!important;min-height:78px;display:flex!important;align-items:center;flex-wrap:wrap;gap:6px 0;border-radius:0!important;box-shadow:none!important}
+body:not(:has(#v-inicio))>header h1,body:not(:has(#v-inicio)) header.app h1{font:700 1.25rem/1.25 Lato,system-ui,sans-serif!important;letter-spacing:.2px;margin:0!important;color:#fff!important}
+body:not(:has(#v-inicio))>header p,body:not(:has(#v-inicio)) header.app p{font-size:.85rem!important;line-height:1.4;color:#cbd3e6!important;opacity:1!important;margin:3px 0 0!important;max-width:980px}
+body:not(:has(#v-inicio))>header img,body:not(:has(#v-inicio)) header.app img{height:42px!important;width:auto!important;max-width:none;background:#fff;border-radius:10px;padding:4px 8px;margin-right:14px;flex:none;align-self:center}
+body:not(:has(#v-inicio))>header .marca,body:not(:has(#v-inicio)) header.app .marca{display:flex;align-items:center;gap:0}
+/* tarjetas (paneles) iguales */
+body:not(:has(#v-inicio)) .panel,body:not(:has(#v-inicio)) .card:not(.k-oro){background:#fff;border:1px solid #e1e7f2!important;border-radius:14px!important;box-shadow:none!important}
+/* títulos de sección con la barrita dorada */
+body:not(:has(#v-inicio)) .panel>h2,body:not(:has(#v-inicio)) .panel .cabecera h2,body:not(:has(#v-inicio)) .card>h2,body:not(:has(#v-inicio)) .od-card h3,body:not(:has(#v-inicio)) .sec h2{border-left:4px solid #d6a417;padding-left:10px;line-height:1.25;color:#13223f;font-weight:700}
+/* indicadores: una sola tarjeta blanca con línea dorada arriba y cifra azul marino */
+body:not(:has(#v-inicio)) .tarjeta-contador,body:not(:has(#v-inicio)) .k,body:not(:has(#v-inicio)) .od-kpis .od-k{background:#fff!important;border:1px solid #e1e7f2!important;border-top:3px solid #d6a417!important;border-radius:14px!important;box-shadow:none!important}
+body:not(:has(#v-inicio)) .tarjeta-contador .valor,body:not(:has(#v-inicio)) .k b,body:not(:has(#v-inicio)) .od-kpis .od-k b{color:#13223f!important;font-weight:800}
+body:not(:has(#v-inicio)) .tarjeta-contador .etiqueta,body:not(:has(#v-inicio)) .k span,body:not(:has(#v-inicio)) .od-kpis .od-k span{color:#5b6985!important;text-transform:uppercase;letter-spacing:.04em;font-size:.74rem!important;font-weight:600}
+body:not(:has(#v-inicio)) .od-kpis .od-k em{color:#13223f!important;opacity:.55}
+body:not(:has(#v-inicio)) .tarjeta-contador.alerta .valor,body:not(:has(#v-inicio)) .od-kpis .od-k.k4 b{color:#9b2c3f!important}
+body:not(:has(#v-inicio)) .tarjeta-contador.activo{border-color:#13223f!important;border-top-color:#d6a417!important;background:#f3f6fc!important}
+body:not(:has(#v-inicio)) .od-kpis .od-k::before,body:not(:has(#v-inicio)) .od-kpis .od-k::after{display:none!important}
+/* tablas: mismo encabezado en todas */
+body:not(:has(#v-inicio)) table th{background:#f4f7fb!important;color:#52617f!important}
+
+/* encabezado: sin íconos en el título, igual en todos */
+body:not(:has(#v-inicio))>header h1 .pmi-w,body:not(:has(#v-inicio)) header.app h1 .pmi-w{display:none}
+/* indicadores dentro de un grupo (Cobros): mismo borde, sin doble línea dorada */
+body:not(:has(#v-inicio)) .grupo-k .tarjeta-contador{background:#f6f8fc!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:10px!important}
+body:not(:has(#v-inicio)) .grupo-k .tarjeta-contador.destacado{border-left-color:#d6a417!important}
+body:not(:has(#v-inicio)) .grupo-k .tarjeta-contador.alerta{border-left-color:#9b2c3f!important}
+
+/* Inicio y Dashboard: mismo encabezado azul marino con línea dorada que los demás módulos */
+#v-inicio .in-head{display:block!important}
+#v-inicio .in-tit,#v-dashboard .d-top{position:relative;background:linear-gradient(135deg,#0f1d45,#18295f);min-height:78px;display:flex;align-items:center;padding:14px 24px;box-shadow:0 0 0 100vmax #13224f;clip-path:inset(0 -100vmax)}
+#v-inicio .in-tit{flex-direction:column;align-items:flex-start;justify-content:center;margin:-18px -22px 14px;padding-left:22px}
+#v-dashboard .d-top{margin:-24px -28px 18px;padding-left:28px;box-shadow:none;clip-path:none}
+#v-inicio .in-tit::after,#v-dashboard .d-top::after{content:"";position:absolute;left:-100vmax;right:-100vmax;bottom:0;height:4px;background:#fdc33e}
+#v-inicio .in-tit h2,body.inicio-claro #v-inicio .in-tit h2,#v-dashboard .d-top h1{font:700 1.25rem/1.25 Lato,system-ui,sans-serif;color:#fff;margin:0;letter-spacing:.2px}
+#v-inicio .in-tit p,body.inicio-claro #v-inicio .in-tit p,#v-dashboard .d-top p{font-size:.85rem;color:#cbd3e6;margin:3px 0 0}
+#v-dashboard .d-top .pt{display:none}
+#v-inicio .in-fil{margin-top:4px}
+#v-dashboard .d-top select{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:8px!important;padding:6px 12px!important}
+#v-dashboard .d-top select option{color:#13223f}
+#v-dashboard .d-top h1{color:#fff!important}
+#v-dashboard .d-top p{color:#cbd3e6!important}
+#v-inicio .in-head{order:-1!important}
+#v-dashboard .d-top h1,#v-inicio .in-tit h2{font-size:1.25rem!important;line-height:1.25!important}
+
+/* Gestión de reclamaciones: botones del encabezado legibles y veredicto con tamaño sobrio */
+body:not(:has(#v-inicio))>header .presets{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+body:not(:has(#v-inicio))>header .presets button{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:8px!important;padding:7px 12px;font-size:.82rem}
+body:not(:has(#v-inicio))>header .presets button:hover{background:rgba(255,255,255,.2)!important}
+.verdict h2{font-size:1.6rem!important;line-height:1.15!important;letter-spacing:.2px}
+.verdict{border-top-width:4px!important}
