@@ -144,8 +144,8 @@
   header .btn-oro{background:#fdc33e;color:#14224f}
   .busqueda input{border:1px solid #b9c6e4} .busqueda input:focus{outline:2px solid #d6a417}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205a">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205a">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205b">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205b">
 </head>
 <body>
 <header>
@@ -659,7 +659,9 @@
       if (f.compartidoCon) te.appendChild(el('div', 'obs', 'un solo pago cubre ' + f.compartidoCon.join(' + ') + ' (suma Dugo $ ' + fmt.format(f.pagadoCompartido || 0) + ')'));
       tr.appendChild(te);
       var ta = el('td'); var bt = el('button', 'link-chico', 'Nota / corregir'); bt.type = 'button';
-      bt.onclick = function () { fichaContrato(f, function () { ficha(f0); }); }; ta.appendChild(bt); tr.appendChild(ta);
+      bt.onclick = function () { fichaContrato(f, function () { ficha(f0); }); }; ta.appendChild(bt);
+      var be = el('button', 'link-chico', 'Editar cliente'); be.type = 'button'; be.style.marginLeft = '6px';
+      be.onclick = function () { PMEditar.abrir({ contrato: f.contrato, cedula: f.cedula, nombre: nombre(f) }, function () { cargar(); }); }; ta.appendChild(be); tr.appendChild(ta);
       tb1.appendChild(tr);
     });
     t1.appendChild(tb1); d.appendChild(t1);
@@ -971,7 +973,8 @@
   pintar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205a"></script>
-<script src="../assets/corporativo.js?v=20261205a"></script>
+<script src="../assets/tema_modulo.js?v=20261205b"></script>
+<script src="../assets/editar_cliente.js?v=20261205b"></script>
+<script src="../assets/corporativo.js?v=20261205b"></script>
 </body>
 </html>

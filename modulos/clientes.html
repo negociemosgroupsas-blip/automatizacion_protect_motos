@@ -38,9 +38,12 @@
   .antes{color:var(--rojo);text-decoration:line-through} .despues{color:#1f6b46;font-weight:700}
   .aviso{background:#fffbee;border:1px solid #ecd58a;border-left:4px solid var(--dorado);border-radius:8px;padding:9px 12px;font-size:.84rem;margin:0 0 12px}
   .vacio{color:var(--suave);font-size:.88rem;padding:14px 0;text-align:center}
+body.modo-modal:not(#x)>header,body.modo-modal #pmTemaBtn,body.modo-modal #bRec,body.modo-modal #est,body.modo-modal main>.panel:nth-child(2),body.modo-modal main>.panel:nth-child(4){display:none!important}
+body.modo-modal main{padding-top:10px}
+#bCerrarM{display:none}body.modo-modal #bCerrarM{display:inline-flex}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205a">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205a">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205b">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205b">
 </head>
 <body>
 <header><h1>Maestro de clientes</h1><p>Busque un cliente y corrija sus datos aquí mismo: se actualizan en la hoja Protect y quedan anotados en «Cambios_Clientes».</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Maestro de clientes · versión de la pantalla: <b>MC-04dic-A</b></p></header>
@@ -69,7 +72,7 @@
         <div class="fil" style="margin-top:16px">
           <button class="btn v" id="bGuardar" type="button" disabled>💾 Guardar cambios</button>
           <button class="btn g" id="bDescartar" type="button">Descartar</button>
-          <span class="estado" id="fMsg"></span>
+          <button class="btn g" id="bCerrarM" type="button">Cerrar</button><span class="estado" id="fMsg"></span>
         </div>
       </div>
       <div>
@@ -113,6 +116,9 @@
     {k:'asesor',t:'Asesor',lista:true}
   ];
   var C=[],act=null,orig={};
+  var MODAL=/[?&]modal=1/.test(location.search),abiertoM=false,huboCambio=false,acum={};
+  if(MODAL){document.body.classList.add('modo-modal');var hh=document.querySelector('header');if(hh)hh.style.setProperty('display','none','important')}
+  function avisar(t){try{parent.postMessage({pm:'cliente-editor',tipo:t,contrato:act&&act.contrato,huboCambio:huboCambio,cambios:acum},'*')}catch(e){}}
 
   function llamar(params,cb){
     var url=lsg('pm_crm_url'),tok=lsg('pm_crm_token')||'PM-CRM-2026';
@@ -136,6 +142,10 @@
       if(!r||!r.ok){est((r&&r.error)||'No se pudo leer.','er');return}
       C=(r.contratos||[]);est('Conectado · '+C.length+' contratos leídos','ok');buscar();
       if(act){var nuevo=C.filter(function(x){return x.contrato===act.contrato})[0];if(nuevo)abrir(nuevo,true)}
+      else if(MODAL&&!abiertoM){abiertoM=true;var pr=new URLSearchParams(location.search),ct=pr.get('contrato')||'',cd=(pr.get('cedula')||'').replace(/\D/g,''),h=null;
+        if(ct)h=C.filter(function(x){return String(x.contrato)===ct})[0];
+        if(!h&&cd){var L=C.filter(function(x){return String(x.cedula).replace(/\D/g,'')===cd});h=L[0]}
+        if(h)abrir(h,true);else est('No se encontró este cliente en la hoja Protect (contrato «'+ct+'»).','er')}
     });
     historial();
   }
@@ -195,7 +205,7 @@
       if(!r||!r.ok){var m=(r&&r.error)||'No se pudo guardar.';if(/no disponible/i.test(m))m='El conector es una versión vieja: publique el código nuevo (crm-20) como «Nueva versión».';$('fMsg').textContent=m;$('fMsg').className='estado er';return}
       Object.keys(c).forEach(function(k){var cc=CAMPOS.filter(function(z){return z.k===k})[0];act[cc.dato||k]=c[k]});
       $('fMsg').textContent='Guardado en la hoja Protect ('+r.cambios+' dato(s)).';$('fMsg').className='estado ok';
-      abrir(act,true);$('fMsg').textContent='Guardado en la hoja Protect.';$('fMsg').className='estado ok';historial();
+      abrir(act,true);$('fMsg').textContent='Guardado en la hoja Protect.';$('fMsg').className='estado ok';historial();huboCambio=true;Object.keys(c).forEach(function(k){acum[k]=c[k]});if(MODAL)avisar('guardado');
     });
   }
   $('q').addEventListener('input',buscar);
@@ -206,12 +216,13 @@
   $('mNo').addEventListener('click',function(){$('modal').classList.remove('on')});
   $('mSi').addEventListener('click',confirmar);
   $('bRec').addEventListener('click',cargar);
+  $('bCerrarM').addEventListener('click',function(){avisar('cerrar')});
   $('por').value=lsg('pm_cl_por')||lsg('pm_cobros_registrado_por');
   cargar();
 })();
 </script>
-<script src="../assets/asesores.js?v=20261205a"></script>
-<script src="../assets/tema_modulo.js?v=20261205a"></script>
-<script src="../assets/corporativo.js?v=20261205a"></script>
+<script src="../assets/asesores.js?v=20261205b"></script>
+<script src="../assets/tema_modulo.js?v=20261205b"></script>
+<script src="../assets/corporativo.js?v=20261205b"></script>
 </body>
 </html>

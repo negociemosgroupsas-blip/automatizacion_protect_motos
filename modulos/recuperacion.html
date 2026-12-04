@@ -50,8 +50,8 @@
   .mg h4{margin:0 0 6px;color:var(--azul);font-size:.95rem}
   @media(max-width:900px){.kp{grid-template-columns:repeat(2,1fr)} .gr{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205a">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205a">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205b">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205b">
 </head>
 <body>
 <header><div><h1>🤝 Recuperación de clientes</h1><p>Clientes que tuvieron garantía extendida con nosotros y hoy están cancelados o vencidos: a quién llamar primero, qué decirle y qué pasó cada vez.</p></div></header>
@@ -368,7 +368,7 @@
     var hist=o.h.slice().reverse().map(function(x){return '<div><b>'+fechaLarga(x.fecha.slice(0,10))+'</b> · '+(x.tipo==='motivo'?'Motivo: '+esc(x.motivo):'<span class="et '+(CLASE[x.resultado]||'')+'">'+esc(x.resultado)+'</span>'+(x.producto?' · '+esc(x.producto):'')+(x.valor?' · '+pesos(x.valor):'')+(x.proximo?' · próximo '+fechaLarga(x.proximo):''))+(x.nota?'<br>'+esc(x.nota):'')+(x.por?' <span class="sm">— '+esc(x.por)+'</span>':'')+'</div>'}).join('')||'<span class="sm">Todavía no hay gestiones con este cliente.</span>';
     $('mod').innerHTML='<h3>'+esc(bonito(o.cliente))+'</h3><div class="sm">CC '+esc(o.cedula)+' · '+esc(o.celular||'sin celular')+(o.correo?' · '+esc(o.correo):'')+'</div>'+
       '<div class="dat"><span><b>Placa:</b> '+esc(o.placa||'—')+'</span><span><b>Asesor:</b> '+esc(bonito(nc(o.asesor)))+'</span><span><b>Última garantía:</b> '+esc(u.forma||'—')+(u.rc==='SI'?' + RC':'')+(u.ap==='SI'?' + AP':'')+'</span><span><b>Firmó:</b> '+fechaLarga(u.fechaFirmaISO)+'</span><span><b>Tenía:</b> '+(u.rc==='SI'?'RC ':'sin RC ')+(u.ap==='SI'?'y AP':'y sin AP')+'</span><span><b>Estado en la hoja:</b> '+esc(o.estadoHoja)+'</span><span><b>Se fue hace:</b> '+haceTxt(o.dias)+'</span><span><b>Garantías que ha tenido:</b> '+o.n+'</span><span><b>Prioridad:</b> '+etiquetaPri(o.pri)[1]+' ('+o.pri+')</span></div>'+
-      '<b>Mensaje listo para WhatsApp</b><div class="msg">'+esc(textoMsg(o))+'</div><div style="margin-bottom:12px"><button class="btn v" data-a="wa" data-k="'+esc(o.clave)+'">💬 Abrir WhatsApp</button> <button class="btn g" data-a="cot">🧮 Abrir el Cotizador</button></div>'+
+      '<b>Mensaje listo para WhatsApp</b><div class="msg">'+esc(textoMsg(o))+'</div><div style="margin-bottom:12px"><button class="btn v" data-a="wa" data-k="'+esc(o.clave)+'">💬 Abrir WhatsApp</button> <button class="btn g" data-a="cot">🧮 Abrir el Cotizador</button> <button class="btn g" data-a="edit" data-k="'+esc(o.clave)+'">✏️ Editar datos del cliente</button></div>'+
       '<b>Historial</b><div class="hist">'+hist+'</div>'+
       '<div class="fg"><label>Calificación del cliente <select id="gRes">'+RESULTADOS.map(function(r){return '<option>'+r+'</option>'}).join('')+'</select></label><label>Próximo contacto <input type="date" id="gPro"></label>'+
       '<label>Motivo de cancelación <select id="gMot"><option value="">Sin clasificar</option>'+MOTIVOS.map(function(x){return '<option'+(o.motivo===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label><label>Producto que le interesa o compró <select id="gProd"><option value="">—</option>'+PRODUCTOS.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></label><label id="gValL" style="display:none">Valor cobrado al cliente ($) <input type="number" id="gVal" min="0" step="1000"></label><label id="gComL" style="display:none">Valor de la comisión de Kelli ($) <input type="number" id="gCom" min="0" step="1000"></label>'+
@@ -464,6 +464,7 @@
   document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,k=b.dataset.k;
     if(a==='wa'){var o=clientes.filter(function(x){return x.clave===k})[0];if(o)abrirWA(o)}
     else if(a==='ges')abrirGestion(k);
+    else if(a==='edit'){var oo=clientes.filter(function(x){return x.clave===k})[0];if(oo)PMEditar.abrir({contrato:oo.u&&oo.u.contrato,cedula:oo.cedula,nombre:oo.cliente},function(){cargar(true)})}
     else if(a==='ant'){pagL--;pintarLista()}else if(a==='sig'){pagL++;pintarLista()}
     else if(a==='usar')guardarTel(k,b.dataset.t);
     else if(a==='nuevoTel'){var i=b.parentNode.querySelector('.nt');guardarTel(k,i&&i.value)}
@@ -481,10 +482,11 @@
   cargar();
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205a"></script>
-<script src="../assets/asesores.js?v=20261205a"></script>
-<script src="../assets/recup_core.js?v=20261205a"></script>
-<script src="../assets/tema_modulo.js?v=20261205a"></script>
-<script src="../assets/corporativo.js?v=20261205a"></script>
+<script src="../assets/wa_limpio.js?v=20261205b"></script>
+<script src="../assets/asesores.js?v=20261205b"></script>
+<script src="../assets/recup_core.js?v=20261205b"></script>
+<script src="../assets/tema_modulo.js?v=20261205b"></script>
+<script src="../assets/editar_cliente.js?v=20261205b"></script>
+<script src="../assets/corporativo.js?v=20261205b"></script>
 </body>
 </html>
