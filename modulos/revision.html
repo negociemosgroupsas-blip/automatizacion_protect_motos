@@ -27,8 +27,8 @@
   .alr{border:1px solid #f1b5b5;background:#fdeaea;border-left:6px solid var(--rojo);border-radius:10px;padding:11px 14px;margin-bottom:12px;font-size:.86rem}
   .estado{font-size:.85rem;color:var(--suave)}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205r">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205r">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205s">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205s">
 </head>
 <body>
 <header><h1>Revisión de hojas</h1><p>Compara la hoja Protect con las hojas de Accidentes Personales (AP) y Responsabilidad Civil (RC). Solo lee: no escribe ni borra nada.</p></header>
@@ -50,7 +50,7 @@
     <section class="panel"><h2 id="tTit"></h2><p class="sub" id="tSub"></p><div class="scroll" id="tab"></div></section>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205r"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205s"></script>
 <script>
 (function(){
   var TOKEN='PM-9K3ZQ-2026',URL_DEF='https://script.google.com/macros/s/AKfycbzTtIFxDqYxVj7b9umSt4o0PB4fSokj-9__ei0Nn248QjGndnmxUBgqpGASEg-OrfuL/exec';
@@ -64,8 +64,7 @@
     apOtraCedula:{t:'AP: están por nombre, pero con OTRA cédula',s:'La cédula de Protect no es igual a la de la hoja de AP. Revise cuál está bien.',c:'#d97706',cols:['contrato','titular','cedula','cedulaHoja','asesor','estado']},
     rcOtraCedula:{t:'RC: están por nombre, pero con OTRA cédula',s:'La cédula de Protect no es igual a la de la hoja de RC. Revise cuál está bien.',c:'#d97706',cols:['contrato','titular','cedula','cedulaHoja','asesor','estado']},
     apSinMarca:{t:'Están en la hoja de AP pero Protect NO dice SI en AP',s:'La columna «Lleva AP» de Protect está vacía. Conviene marcarla.',c:'#1f4e79',cols:['contrato','titular','cedula','asesor','estado']},
-    rcSinMarca:{t:'Están en la hoja de RC pero Protect NO dice SI en RC',s:'La columna «Lleva RC» de Protect está vacía. Conviene marcarla.',c:'#1f4e79',cols:['contrato','titular','cedula','asesor','estado']},
-    repetidos:{t:'N° de contrato repetido en Protect',s:'El mismo número de contrato aparece en más de una fila.',c:'#6b7280',cols:['contrato','titular','fila','otraFila']}
+    rcSinMarca:{t:'Están en la hoja de RC pero Protect NO dice SI en RC',s:'La columna «Lleva RC» de Protect está vacía. Conviene marcarla.',c:'#1f4e79',cols:['contrato','titular','cedula','asesor','estado']}
   };
   var TIT={contrato:'N° contrato',titular:'Cliente',cedula:'Cédula (Protect)',cedulaHoja:'Cédula en la hoja',asesor:'Asesor',firma:'Firma',estado:'Estado',fila:'Fila Protect',otraFila:'Otra fila'};
   function llamar(cb){
@@ -96,7 +95,7 @@
     var out=XLSX.write(wb,{type:'array',bookType:'xlsx'}),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='Revision_hojas_'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();a.remove()});
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205r"></script>
-<script src="../assets/corporativo.js?v=20261205r"></script>
+<script src="../assets/tema_modulo.js?v=20261205s"></script>
+<script src="../assets/corporativo.js?v=20261205s"></script>
 </body>
 </html>
