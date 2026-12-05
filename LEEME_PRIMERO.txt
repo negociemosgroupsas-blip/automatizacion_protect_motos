@@ -1,0 +1,6 @@
+CRM PROTECT MOTOS
+=================
+1) Abra SIEMPRE el archivo  index.html  (es el CRM completo).
+2) Después de reemplazar los archivos, recargue con Ctrl + Shift + R.
+3) Código de Google: conectores/unico/Codigo_UNICO.gs  (pegar en Apps Script y publicar «Nueva versión»).
+Los archivos viejos están en la carpeta _archivo_viejo: NO los use.
