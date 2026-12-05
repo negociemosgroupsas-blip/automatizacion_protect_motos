@@ -2992,13 +2992,13 @@ function ponerNumero_(p) {
   var cfg = tipo === 'AP' ? { id: SHEET3_ID, colCed: 10, colNum: 1, nombre: 'Accidentes Personales', colNom: 4, nNom: 3 } : { id: SHEET2_ID, colCed: 7, colNum: 2, nombre: 'Responsabilidad Civil', colNom: 5, nNom: 1 };
   var ssN = SpreadsheetApp.openById(cfg.id), sh = ssN.getSheets()[0], last = sh.getLastRow(), ancho = sh.getLastColumn();
   var norm = function (v) { return String(v == null ? '' : v).replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, ''); };
-  var out = { ok:true, tipo:tipo, hoja:cfg.nombre, columna: tipo === 'AP' ? 'A' : 'B', escribir:escribir, encontrados:0, escritos:0, yaTenian:0, conflictos:[], noEncontrados:[], porNombre:[], diag:{ pestana: sh.getName(), filasLeidas: Math.max(last - 1, 0), muestra:[], otrasColumnas:[], enOtraPestana:{} } };
+  var out = { ok:true, version:'precobro-v12', tipo:tipo, hoja:cfg.nombre, columna: tipo === 'AP' ? 'A' : 'B', escribir:escribir, encontrados:0, escritos:0, yaTenian:0, conflictos:[], noEncontrados:[], porNombre:[], diag:{ pestana: sh.getName(), filasLeidas: Math.max(last - 1, 0), muestra:[], otrasColumnas:[], enOtraPestana:{} } };
   if (last < 2) { out.noEncontrados = ceds.slice(); return out; }
   // Columna de cédula principal (fija) + cualquier otra columna cuyo título diga cédula/identificación/documento
   var enc = sh.getRange(1, 1, 1, ancho).getDisplayValues()[0], cols = [cfg.colCed];
   for (var cc = 0; cc < enc.length; cc++) {
     var tt = String(enc[cc]).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    if (cc + 1 !== cfg.colCed && /cedula|identificaci|documento|^cc$|^nit$/.test(tt.trim())) { cols.push(cc + 1); out.diag.otrasColumnas.push(String(enc[cc]).trim()); }
+    if (cc + 1 !== cfg.colCed && !/^tipo/.test(tt.trim()) && /cedula|identificaci|documento|^cc$|^nit$/.test(tt.trim())) { cols.push(cc + 1); out.diag.otrasColumnas.push(String(enc[cc]).trim()); }
   }
   var N = sh.getRange(1, cfg.colNum, last, 1).getValues(), NM = sh.getRange(1, cfg.colNom, last, cfg.nNom).getValues(), idx = {}, r, ci;
   out.diag.tituloColumna = String(enc[cfg.colCed - 1] || '').trim();
