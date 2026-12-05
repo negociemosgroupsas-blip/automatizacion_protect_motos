@@ -43,8 +43,8 @@
     #hoja.sin-obs .col-obs{display:none} input.man,.lapiz{display:none!important} .imp{display:inline!important} .imp.vacio{color:#b42318;font-weight:700}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205v">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205v">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205w">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205w">
 </head>
 <body>
 <header><h1>🧾 Precobro del proveedor</h1><p>Suba el archivo que le envía el proveedor cada mes: el sistema busca a cada cliente por su cédula y le pone el asesor y el número de contrato. Listo para imprimir.</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Cobros y precobros · versión del sistema: <b>PC-12nov-H</b></p></header>
@@ -100,7 +100,7 @@
 </main>
 
 <datalist id="dlAs"></datalist>
-<script src="../assets/xlsx.mini.min.js?v=20261205v"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205w"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -303,7 +303,9 @@
     return '<br><small style="color:#5b6985">Conector «'+esc(r.version)+'». Cómo se leyó la hoja: pestaña «'+esc(g.pestana)+'», '+g.filasLeidas+' filas, columna de cédula «'+esc(g.tituloColumna||'sin título')+'»'+(g.muestra&&g.muestra.length?' (por ejemplo: '+esc(g.muestra.join(', '))+')':'')+(g.otrasColumnas&&g.otrasColumnas.length?'; también se miró: '+esc(g.otrasColumnas.join(', ')):'')+'.'+(op.length?' <b>'+op.length+' cédula(s) que no salen en la primera pestaña sí aparecen en otra pestaña</b> (por ejemplo '+esc(op.slice(0,3).map(function(c){return c+' en «'+g.enOtraPestana[c]+'»'}).join('; '))+').':'')+'</small>'}
   function resumenNum(r,d,modo){return '<div class="aviso"><b>'+(modo==='vista'?'Se escribiría':'Resultado')+'</b> en la hoja de <b>'+esc(r.hoja)+'</b>, columna <b>'+r.columna+'</b>, el número <b>'+esc(d.numero)+'</b>:<br>• Clientes encontrados en la hoja: <b>'+r.encontrados+'</b> de '+d.ceds.length+'<br>• '+(modo==='vista'?'Celdas vacías donde se escribiría':'Celdas escritas')+': <b>'+r.escritos+'</b><br>• Ya tenían ese mismo número: <b>'+r.yaTenian+'</b><br>• Con otro número distinto: <b>'+r.conflictos.length+'</b>'+(r.conflictos.length?' ('+esc(r.conflictos.slice(0,8).map(function(c){return nombreDe(c.ced)+' tiene '+c.actual}).join('; '))+(r.conflictos.length>8?'…':'')+')':'')+(r.porNombre&&r.porNombre.length?'<br>• Encontrados por NOMBRE (la cédula no coincide o no estaba): <b>'+r.porNombre.length+'</b> — revíselos: '+esc(r.porNombre.slice(0,10).map(function(x){return x.nombre+' (precobro '+x.ced+', hoja '+x.cedHoja+', fila '+x.fila+')'}).join('; '))+(r.porNombre.length>10?'…':''):'')+'<br>• No están en la hoja: <b>'+r.noEncontrados.length+'</b>'+(r.noEncontrados.length?' ('+esc(r.noEncontrados.slice(0,10).map(nombreDe).join('; '))+(r.noEncontrados.length>10?'…':'')+')':'')+diagNum(r)+'</div>'}
   $('bNumVer').addEventListener('click',function(){var d=datosNum();if(!d)return;$('numRes').innerHTML='<p class="estado">Consultando la hoja… (no se escribe nada)</p>';
-    enLotes(d.tipo,d.numero,d.ceds,'vista',false,function(r){$('numRes').innerHTML=r.ok?resumenNum(r,d,'vista'):'<div class="alr">'+esc(r.error)+'</div>'})});
+    enLotes(d.tipo,d.numero,d.ceds,'vista',false,function(r){if(r.ok)refrescarMemoria(r);$('numRes').innerHTML=r.ok?resumenNum(r,d,'vista')+avisoBorrados(r):'<div class="alr">'+esc(r.error)+'</div>'})});
+  function refrescarMemoria(v){ARCH.nc={};ARCH.conf={};(v.conflictos||[]).forEach(function(c){ARCH.nc[c.ced]=c.actual;ARCH.conf[c.ced]=c.actual});guardarNum();hoja()}
+  function avisoBorrados(v){return (ARCH.escr&&v.escritos>0)?'<div class="aviso"><b>La hoja de Google ya NO tiene el número en '+v.escritos+' cliente(s)</b> (por ejemplo, porque se borró). Se leyó la hoja de hoy: pulse «Poner número en las hojas de Google» y se vuelve a escribir en esas celdas vacías.</div>':''}
   function escribirNum(d,v,aut){
     $('numRes').innerHTML='<p class="estado">Escribiendo en la hoja…</p>';
     enLotes(d.tipo,d.numero,d.ceds,'escribir',false,function(r){$('bNumPon').disabled=false;
@@ -325,9 +327,9 @@
   $('bNumPon').addEventListener('click',function(){var d=datosNum();if(!d)return;var b=this;b.disabled=true;$('numRes').innerHTML='<p class="estado">Revisando la hoja antes de escribir…</p>';
     enLotes(d.tipo,d.numero,d.ceds,'vista',false,function(v){
       if(!v.ok){b.disabled=false;$('numRes').innerHTML='<div class="alr">'+esc(v.error)+'</div>';return}
-      var rep=repetidosArchivo(),avRep=rep.length?'<div class="aviso">Hay cédulas repetidas dentro de este mismo archivo: '+esc(rep.join('; '))+'.</div>':'';
+      refrescarMemoria(v);var rep=repetidosArchivo(),avRep=rep.length?'<div class="aviso">Hay cédulas repetidas dentro de este mismo archivo: '+esc(rep.join('; '))+'.</div>':'';
       if(v.conflictos.length){revisarConflictos(d,v);if(avRep)$('numRes').insertAdjacentHTML('afterbegin',avRep);return}
-      $('numRes').innerHTML=resumenNum(v,d,'vista')+avRep;
+      $('numRes').innerHTML=resumenNum(v,d,'vista')+avisoBorrados(v)+avRep;
       if(!v.escritos){b.disabled=false;window.alert('No hay nada que escribir: '+(v.yaTenian?'todos esos clientes ya tienen el número '+d.numero+'.':'ningún cliente de este precobro está en la hoja de '+v.hoja+'.'));return}
       if(!window.confirm('Se va a escribir el número '+d.numero+' en la hoja de '+v.hoja+' (columna '+v.columna+'):\n\n• '+v.escritos+' cliente(s) con la celda vacía\n• '+v.yaTenian+' ya lo tienen\n• '+v.noEncontrados.length+' no están en la hoja\n\n¿Escribir ahora?')){b.disabled=false;return}
       escribirNum(d,v,[])})});
@@ -381,7 +383,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205v"></script>
-<script src="../assets/corporativo.js?v=20261205v"></script>
+<script src="../assets/tema_modulo.js?v=20261205w"></script>
+<script src="../assets/corporativo.js?v=20261205w"></script>
 </body>
 </html>
