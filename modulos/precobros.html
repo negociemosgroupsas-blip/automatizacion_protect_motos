@@ -43,8 +43,8 @@
     #hoja.sin-obs .col-obs{display:none} input.man,.lapiz{display:none!important} .imp{display:inline!important} .imp.vacio{color:#b42318;font-weight:700}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205o">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205o">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205p">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205p">
 </head>
 <body>
 <header><h1>🧾 Precobro del proveedor</h1><p>Suba el archivo que le envía el proveedor cada mes: el sistema busca a cada cliente por su cédula y le pone el asesor y el número de contrato. Listo para imprimir.</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Cobros y precobros · versión del sistema: <b>PC-12nov-H</b></p></header>
@@ -100,7 +100,7 @@
 </main>
 
 <datalist id="dlAs"></datalist>
-<script src="../assets/xlsx.mini.min.js?v=20261205o"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205p"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -270,7 +270,7 @@
     if(!ARCH)return;var A=ARCH,t=tipoArch(A),k=claveArch(A),g=jget('pm_pre_num')[k]||{};if(A.num===undefined)A.num=g.num||'';if(!A.escr&&g.escr)A.escr=g.escr;if(!A.nc)A.nc=g.nc||{};if(!A.conf)A.conf=g.conf||{};
     $('numPre').value=A.num||'';$('lTipoSel').style.display=t?'none':'';$('numTipo').value=t||'';
     $('numTxt').innerHTML=t?('La póliza <b>'+esc(A.meta.poliza||'')+'</b> es de <b>'+(t==='AP'?'Accidentes Personales (AP)':'Responsabilidad Civil (RC)')+'</b>: el número se escribe en la <b>columna '+colTxt(t)+'</b>, en la fila de cada cliente (se busca por cédula). Un solo número para todos los clientes de este archivo.'):('No reconozco la póliza <b>'+esc(A.meta.poliza||'—')+'</b>. Elija si este precobro es de AP o de RC.');
-    $('numRes').innerHTML=A.escr?('<div class="okb">Ya se escribió el número <b>'+esc(A.escr.numero)+'</b> en la hoja el '+esc(A.escr.fecha)+' ('+A.escr.escritos+' cliente(s)).'+(A.escr.noEnc&&A.escr.noEnc.length?' No estaban en la hoja: '+esc(A.escr.noEnc.join(', '))+'.':'')+' Lo que ya escribió no se borra al subir otro precobro.</div>'):''}
+    $('numRes').innerHTML=A.escr?('<div class="okb">Ya se escribió el número <b>'+esc(A.escr.numero)+'</b> en la hoja el '+esc(A.escr.fecha)+' ('+A.escr.escritos+' cliente(s)).'+(A.escr.noEnc&&A.escr.noEnc.length?'<br><b>Ojo: este es el recuerdo de ESE día.</b> En ese momento no estaban en la hoja ('+A.escr.noEnc.length+'): '+esc(A.escr.noEnc.join(', '))+'. Si ya los agregó a la hoja, pulse «Ver qué se va a escribir» para revisar con la hoja de hoy y luego «Poner número».<br>':'')+' Lo que ya escribió no se borra al subir otro precobro.</div>'):''}
   function guardarNum(){var A=ARCH;if(!A)return;var g=jget('pm_pre_num');g[claveArch(A)]={num:A.num||'',escr:A.escr||null,nc:A.nc||{},conf:A.conf||{}};jset('pm_pre_num',g)}
   $('numTipo').addEventListener('change',function(){if(!ARCH||!this.value)return;var m=jget('pm_pre_pol');m[String(ARCH.meta.poliza||'').trim()]=this.value;jset('pm_pre_pol',m);pintarNum();hoja()});
   $('numPre').addEventListener('input',function(){if(!ARCH)return;ARCH.num=this.value.trim();guardarNum();hoja()});
@@ -381,7 +381,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205o"></script>
-<script src="../assets/corporativo.js?v=20261205o"></script>
+<script src="../assets/tema_modulo.js?v=20261205p"></script>
+<script src="../assets/corporativo.js?v=20261205p"></script>
 </body>
 </html>
