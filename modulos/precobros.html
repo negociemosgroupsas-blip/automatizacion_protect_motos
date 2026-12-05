@@ -43,8 +43,8 @@
     #hoja.sin-obs .col-obs{display:none} input.man,.lapiz{display:none!important} .imp{display:inline!important} .imp.vacio{color:#b42318;font-weight:700}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205l">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205l">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205m">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205m">
 </head>
 <body>
 <header><h1>🧾 Precobro del proveedor</h1><p>Suba el archivo que le envía el proveedor cada mes: el sistema busca a cada cliente por su cédula y le pone el asesor y el número de contrato. Listo para imprimir.</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Cobros y precobros · versión del sistema: <b>PC-12nov-H</b></p></header>
@@ -100,7 +100,7 @@
 </main>
 
 <datalist id="dlAs"></datalist>
-<script src="../assets/xlsx.mini.min.js?v=20261205l"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205m"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -283,10 +283,11 @@
     sc.onload=function(){if(window[n]){fin();cb({ok:false,error:'El conector de Contratos todavía es la versión vieja (v8). Pegue el código nuevo (v9) en Apps Script y publique «Nueva versión».'})}};
     var q='?';for(var k in params)q+=encodeURIComponent(k)+'='+encodeURIComponent(params[k])+'&';
     sc.src=url+(url.indexOf('?')<0?q:'&'+q.slice(1))+'action=poner_numero&token='+encodeURIComponent(TOKEN_C)+'&callback='+n+'&_='+Date.now();document.head.appendChild(sc)}
-  function enLotes(tipo,numero,ceds,modo,reemplazar,cb,aut){var res={ok:true,hoja:'',columna:'',encontrados:0,escritos:0,yaTenian:0,reemplazados:0,conflictos:[],noEncontrados:[]},i=0;
+  var NOMS={};
+  function enLotes(tipo,numero,ceds,modo,reemplazar,cb,aut){var res={ok:true,hoja:'',columna:'',encontrados:0,escritos:0,yaTenian:0,reemplazados:0,conflictos:[],noEncontrados:[],porNombre:[]},i=0;
     (function sig(){if(i>=ceds.length){cb(res);return}var lote=ceds.slice(i,i+150);i+=150;
-      llamarC({tipo:tipo,numero:numero,ceds:JSON.stringify(lote),modo:modo,reemplazar:reemplazar?'1':'0',autorizar:JSON.stringify(aut||[])},function(r){if(!r||!r.ok){cb({ok:false,error:(r&&r.error)||'Sin respuesta.'});return}
-        res.hoja=r.hoja;res.columna=r.columna;if(r.diag){res.diag=res.diag||{enOtraPestana:{}};for(var dk in r.diag)if(dk==='enOtraPestana'){for(var q in r.diag[dk])res.diag.enOtraPestana[q]=r.diag[dk][q]}else res.diag[dk]=r.diag[dk]}['encontrados','escritos','yaTenian'].forEach(function(k){res[k]+=r[k]});res.reemplazados+=(r.reemplazados||0);res.conflictos=res.conflictos.concat(r.conflictos);res.noEncontrados=res.noEncontrados.concat(r.noEncontrados);sig()})})()}
+      llamarC({tipo:tipo,numero:numero,ceds:JSON.stringify(lote),nombres:JSON.stringify(lote.reduce(function(o,c){o[c]=NOMS[c]||'';return o},{})),modo:modo,reemplazar:reemplazar?'1':'0',autorizar:JSON.stringify(aut||[])},function(r){if(!r||!r.ok){cb({ok:false,error:(r&&r.error)||'Sin respuesta.'});return}
+        res.hoja=r.hoja;res.columna=r.columna;if(r.diag){res.diag=res.diag||{enOtraPestana:{}};for(var dk in r.diag)if(dk==='enOtraPestana'){for(var q in r.diag[dk])res.diag.enOtraPestana[q]=r.diag[dk][q]}else res.diag[dk]=r.diag[dk]}['encontrados','escritos','yaTenian'].forEach(function(k){res[k]+=r[k]});res.reemplazados+=(r.reemplazados||0);res.conflictos=res.conflictos.concat(r.conflictos);res.noEncontrados=res.noEncontrados.concat(r.noEncontrados);res.porNombre=res.porNombre.concat(r.porNombre||[]);sig()})})()}
   function numDe(f){return (ARCH&&ARCH.nc&&ARCH.nc[f.ced])?ARCH.nc[f.ced]:(ARCH?ARCH.num:'')}
   function celdaNum(f){var nc=ARCH.nc&&ARCH.nc[f.ced],cf=ARCH.conf&&ARCH.conf[f.ced];
     return '<td class="numc">'+esc(numDe(f))+(nc?'<span class="nop" style="display:block;font-weight:600;font-size:.85rem;color:#b45309">ya tenía este número; no se cambió</span>':(cf?'<span class="nop" style="display:block;font-weight:600;font-size:.85rem;color:#b45309">ya tiene número ('+esc(cf)+'): revise</span>':''))+'</td>'}
@@ -296,11 +297,11 @@
   function datosNum(){var A=ARCH,t=tipoArch(A),n=(A.num||'').trim();
     if(!t){window.alert('Primero elija si este precobro es de AP o de RC.');return null}
     if(!n){window.alert('Escriba el número del precobro en la casilla.');$('numPre').focus();return null}
-    var ceds=[],v={};A.filas.forEach(function(f){if(f.ced&&!v[f.ced]){v[f.ced]=1;ceds.push(f.ced)}});return {tipo:t,numero:n,ceds:ceds}}
+    var ceds=[],v={};NOMS={};A.filas.forEach(function(f){if(f.ced&&!v[f.ced]){v[f.ced]=1;ceds.push(f.ced);NOMS[f.ced]=f.nombre}});return {tipo:t,numero:n,ceds:ceds}}
   function nombreDe(ced){var f=ARCH.filas.filter(function(x){return x.ced===ced})[0];return f?f.nombre+' ('+ced+')':ced}
   function diagNum(r){var g=r.diag;if(!g||!r.noEncontrados.length)return '';var op=Object.keys(g.enOtraPestana||{});
     return '<br><small style="color:#5b6985">Cómo se leyó la hoja: pestaña «'+esc(g.pestana)+'», '+g.filasLeidas+' filas, columna de cédula «'+esc(g.tituloColumna||'sin título')+'»'+(g.muestra&&g.muestra.length?' (por ejemplo: '+esc(g.muestra.join(', '))+')':'')+(g.otrasColumnas&&g.otrasColumnas.length?'; también se miró: '+esc(g.otrasColumnas.join(', ')):'')+'.'+(op.length?' <b>'+op.length+' cédula(s) que no salen en la primera pestaña sí aparecen en otra pestaña</b> (por ejemplo '+esc(op.slice(0,3).map(function(c){return c+' en «'+g.enOtraPestana[c]+'»'}).join('; '))+').':'')+'</small>'}
-  function resumenNum(r,d,modo){return '<div class="aviso"><b>'+(modo==='vista'?'Se escribiría':'Resultado')+'</b> en la hoja de <b>'+esc(r.hoja)+'</b>, columna <b>'+r.columna+'</b>, el número <b>'+esc(d.numero)+'</b>:<br>• Clientes encontrados en la hoja: <b>'+r.encontrados+'</b> de '+d.ceds.length+'<br>• '+(modo==='vista'?'Celdas vacías donde se escribiría':'Celdas escritas')+': <b>'+r.escritos+'</b><br>• Ya tenían ese mismo número: <b>'+r.yaTenian+'</b><br>• Con otro número distinto: <b>'+r.conflictos.length+'</b>'+(r.conflictos.length?' ('+esc(r.conflictos.slice(0,8).map(function(c){return nombreDe(c.ced)+' tiene '+c.actual}).join('; '))+(r.conflictos.length>8?'…':'')+')':'')+'<br>• No están en la hoja: <b>'+r.noEncontrados.length+'</b>'+(r.noEncontrados.length?' ('+esc(r.noEncontrados.slice(0,10).map(nombreDe).join('; '))+(r.noEncontrados.length>10?'…':'')+')':'')+diagNum(r)+'</div>'}
+  function resumenNum(r,d,modo){return '<div class="aviso"><b>'+(modo==='vista'?'Se escribiría':'Resultado')+'</b> en la hoja de <b>'+esc(r.hoja)+'</b>, columna <b>'+r.columna+'</b>, el número <b>'+esc(d.numero)+'</b>:<br>• Clientes encontrados en la hoja: <b>'+r.encontrados+'</b> de '+d.ceds.length+'<br>• '+(modo==='vista'?'Celdas vacías donde se escribiría':'Celdas escritas')+': <b>'+r.escritos+'</b><br>• Ya tenían ese mismo número: <b>'+r.yaTenian+'</b><br>• Con otro número distinto: <b>'+r.conflictos.length+'</b>'+(r.conflictos.length?' ('+esc(r.conflictos.slice(0,8).map(function(c){return nombreDe(c.ced)+' tiene '+c.actual}).join('; '))+(r.conflictos.length>8?'…':'')+')':'')+(r.porNombre&&r.porNombre.length?'<br>• Encontrados por NOMBRE (la cédula no coincide o no estaba): <b>'+r.porNombre.length+'</b> — revíselos: '+esc(r.porNombre.slice(0,10).map(function(x){return x.nombre+' (precobro '+x.ced+', hoja '+x.cedHoja+', fila '+x.fila+')'}).join('; '))+(r.porNombre.length>10?'…':''):'')+'<br>• No están en la hoja: <b>'+r.noEncontrados.length+'</b>'+(r.noEncontrados.length?' ('+esc(r.noEncontrados.slice(0,10).map(nombreDe).join('; '))+(r.noEncontrados.length>10?'…':'')+')':'')+diagNum(r)+'</div>'}
   $('bNumVer').addEventListener('click',function(){var d=datosNum();if(!d)return;$('numRes').innerHTML='<p class="estado">Consultando la hoja… (no se escribe nada)</p>';
     enLotes(d.tipo,d.numero,d.ceds,'vista',false,function(r){$('numRes').innerHTML=r.ok?resumenNum(r,d,'vista'):'<div class="alr">'+esc(r.error)+'</div>'})});
   function escribirNum(d,v,aut){
@@ -380,7 +381,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205l"></script>
-<script src="../assets/corporativo.js?v=20261205l"></script>
+<script src="../assets/tema_modulo.js?v=20261205m"></script>
+<script src="../assets/corporativo.js?v=20261205m"></script>
 </body>
 </html>

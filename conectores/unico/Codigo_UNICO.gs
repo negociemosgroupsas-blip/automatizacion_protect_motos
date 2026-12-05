@@ -2985,13 +2985,14 @@ function ponerNumero_(p) {
   if (tipo !== 'AP' && tipo !== 'RC') return { ok:false, error:'Tipo no válido: debe ser AP o RC.' };
   var numero = String(p.numero || '').trim();
   if (!numero) return { ok:false, error:'Falta el número.' };
+  var nombres = {}; try { nombres = JSON.parse(p.nombres || '{}') || {}; } catch (xn) {}
   var ceds; try { ceds = JSON.parse(p.ceds || '[]'); } catch (x) { return { ok:false, error:'La lista de cédulas no es válida.' }; }
   var escribir = p.modo === 'escribir', reemplazar = p.reemplazar === '1', aut = {};
   try { (JSON.parse(p.autorizar || '[]')).forEach(function (c) { aut[String(c).replace(/\D/g, '').replace(/^0+/, '')] = true; }); } catch (xa) {}
   var cfg = tipo === 'AP' ? { id: SHEET3_ID, colCed: 10, colNum: 1, nombre: 'Accidentes Personales', colNom: 4, nNom: 3 } : { id: SHEET2_ID, colCed: 7, colNum: 2, nombre: 'Responsabilidad Civil', colNom: 5, nNom: 1 };
   var ssN = SpreadsheetApp.openById(cfg.id), sh = ssN.getSheets()[0], last = sh.getLastRow(), ancho = sh.getLastColumn();
   var norm = function (v) { return String(v == null ? '' : v).replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, ''); };
-  var out = { ok:true, tipo:tipo, hoja:cfg.nombre, columna: tipo === 'AP' ? 'A' : 'B', escribir:escribir, encontrados:0, escritos:0, yaTenian:0, conflictos:[], noEncontrados:[], diag:{ pestana: sh.getName(), filasLeidas: Math.max(last - 1, 0), muestra:[], otrasColumnas:[], enOtraPestana:{} } };
+  var out = { ok:true, tipo:tipo, hoja:cfg.nombre, columna: tipo === 'AP' ? 'A' : 'B', escribir:escribir, encontrados:0, escritos:0, yaTenian:0, conflictos:[], noEncontrados:[], porNombre:[], diag:{ pestana: sh.getName(), filasLeidas: Math.max(last - 1, 0), muestra:[], otrasColumnas:[], enOtraPestana:{} } };
   if (last < 2) { out.noEncontrados = ceds.slice(); return out; }
   // Columna de cédula principal (fija) + cualquier otra columna cuyo título diga cédula/identificación/documento
   var enc = sh.getRange(1, 1, 1, ancho).getDisplayValues()[0], cols = [cfg.colCed];
@@ -3009,6 +3010,16 @@ function ponerNumero_(p) {
       if (ci === 0 && out.diag.muestra.length < 3) out.diag.muestra.push(String(CV[r][0]));
     }
   }
+  // Búsqueda por nombre (apellidos y nombres en cualquier orden) cuando la cédula no aparece
+  var tokN = function (t) { return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ ]+/g, ' ').split(/\s+/).filter(function (w) { return w; }); };
+  var filasNom = [];
+  for (r = 1; r < last; r++) { var tk = tokN(NM[r].join(' ')); if (tk.length) filasNom.push({ fila: r + 1, t: tk }); }
+  var porNombre = function (nom) {
+    var a = tokN(nom); if (a.length < 2) return 0;
+    var cand = filasNom.filter(function (f) { return a.length === f.t.length && a.every(function (w) { return f.t.indexOf(w) >= 0; }); });
+    if (!cand.length) cand = filasNom.filter(function (f) { var c = f.t.length < a.length ? f.t : a, g = f.t.length < a.length ? a : f.t; return c.length >= 3 && c.every(function (w) { return g.indexOf(w) >= 0; }); });
+    return cand.length === 1 ? cand[0].fila : 0;
+  };
   // Otras pestañas del mismo archivo (solo para avisar, nunca se escribe en ellas)
   var otras = {};
   ssN.getSheets().forEach(function (hh, hi) {
@@ -3020,6 +3031,7 @@ function ponerNumero_(p) {
   ceds.forEach(function (c) {
     var k = norm(c); if (!k || vistos[k]) return; vistos[k] = true;
     var fila = idx[k];
+    if (!fila && nombres[c]) { var fn = porNombre(nombres[c]); if (fn) { fila = fn; out.porNombre.push({ ced:k, nombre:nombres[c], fila:fn, cedHoja:String(sh.getRange(fn, cfg.colCed).getValue()) }); } }
     if (!fila) { out.noEncontrados.push(k); if (otras[k]) out.diag.enOtraPestana[k] = otras[k]; return; }
     out.encontrados++;
     var actual = String(N[fila - 1][0] == null ? '' : N[fila - 1][0]).trim();
