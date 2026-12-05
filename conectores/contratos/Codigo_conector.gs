@@ -174,7 +174,8 @@ function ponerNumero_(p) {
     var vv = hh.getRange(1, 1, hh.getLastRow(), hh.getLastColumn()).getDisplayValues();
     vv.forEach(function (fila) { fila.forEach(function (celda) { var q = norm(celda); if (q.length >= 5 && q.length <= 12 && !otras[q]) otras[q] = hh.getName(); }); });
   });
-  var valor = /^\d{1,15}$/.test(numero) ? Number(numero) : numero, vistos = {};
+  var valor = /^\d{1,15}$/.test(numero) ? Number(numero) : numero, vistos = {}, anotar = [];
+  var hojaTxt = cfg.nombre + ' (' + tipo + ')';
   ceds.forEach(function (c) {
     var k = norm(c); if (!k || vistos[k]) return; vistos[k] = true;
     var fila = idx[k];
@@ -182,14 +183,24 @@ function ponerNumero_(p) {
     if (!fila) { out.noEncontrados.push(k); if (otras[k]) out.diag.enOtraPestana[k] = otras[k]; return; }
     out.encontrados++;
     var actual = String(N[fila - 1][0] == null ? '' : N[fila - 1][0]).trim();
-    if (actual === '') { if (escribir) { sh.getRange(fila, cfg.colNum).setValue(valor); out.escritos++; } else out.escritos++; }
+    if (actual === '') { if (escribir) { sh.getRange(fila, cfg.colNum).setValue(valor); out.escritos++; anotar.push([new Date(), hojaTxt + ' (fila ' + fila + ')', NM[fila - 1].join(' ').replace(/\s+/g, ' ').trim(), 'Número del precobro', '', numero, 'Precobro']); } else out.escritos++; }
     else if (actual === numero) out.yaTenian++;
     else {
       out.conflictos.push({ ced:k, fila:fila, actual:actual, nombre: NM[fila - 1].join(' ').replace(/\s+/g, ' ').trim() });
-      if (escribir && (reemplazar || aut[k])) { sh.getRange(fila, cfg.colNum).setValue(valor); out.escritos++; out.reemplazados = (out.reemplazados || 0) + 1; }
+      if (escribir && (reemplazar || aut[k])) { sh.getRange(fila, cfg.colNum).setValue(valor); out.escritos++; out.reemplazados = (out.reemplazados || 0) + 1; anotar.push([new Date(), hojaTxt + ' (fila ' + fila + ')', NM[fila - 1].join(' ').replace(/\s+/g, ' ').trim(), 'Número del precobro', actual, numero, 'Precobro (reemplazo autorizado)']); }
     }
   });
-  if (escribir) SpreadsheetApp.flush();
+  if (escribir) {
+    SpreadsheetApp.flush();
+    // Registro: cada número escrito queda anotado (nunca se borra nada de las hojas desde aquí)
+    if (anotar.length) {
+      try {
+        var lg = ssN.getSheetByName('Cambios_Clientes');
+        if (!lg) { lg = ssN.insertSheet('Cambios_Clientes'); lg.appendRow(['Fecha', 'Hoja', 'Cliente', 'Dato', 'Antes', 'Después', 'Hecho por']); lg.setFrozenRows(1); }
+        lg.getRange(lg.getLastRow() + 1, 1, anotar.length, 7).setValues(anotar);
+      } catch (el) { out.avisoRegistro = String(el); }
+    }
+  }
   return out;
 }
 

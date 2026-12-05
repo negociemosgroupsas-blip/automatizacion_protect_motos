@@ -33,7 +33,7 @@ El documento del contrato (carátula, constancia, AP, otro sí, paquete del clie
 
 ## Rutina de entrega (siempre)
 1. Anotar el cambio en `README_PLATAFORMA.md`.
-2. Subir el `?v=` de los HTML (hoy `20261205n`; usar la siguiente letra).
+2. Subir el `?v=` de los HTML (hoy `20261205o`; usar la siguiente letra).
 3. Reconstruir el zip COMPLETO: `rm -f CRM_Protect_Motos.zip && zip -qr CRM_Protect_Motos.zip . -x ".git/*" "*.zip" "_archivo_viejo/*"`.
 4. Commit con los dos renglones finales (`Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` y `Claude-Session: …`), push a la rama indicada para la sesión. NUNCA abrir Pull Request salvo que lo pidan.
 5. Enviar archivos con SendUserFile y decir claramente si cambió el código de Apps Script o solo HTML/CSS.
@@ -48,3 +48,9 @@ El documento del contrato (carátula, constancia, AP, otro sí, paquete del clie
 - Maestro de clientes escribe solo en columnas permitidas de la hoja Protect y deja registro en «Cambios_Clientes».
 - Restricción de edad del AP (Contratos): edad mínima de ingreso 18 años; máxima de ingreso 69 años y 364 días; máxima de permanencia 75 años y 364 días (aplica si el contrato ya traía AP: renovación/carga de contrato). Si no cumple, el AP queda bloqueado (casilla desactivada, aviso rojo). Protect Motos y RC no tienen restricción de edad: solo avisar si es menor de 18. La edad se calcula SIEMPRE con la fecha de nacimiento contra la fecha de HOY (no con la fecha de inicio del contrato). El Otro Sí no valida edad (no trae la fecha de nacimiento).
 - Al agregar un módulo nuevo en `MODULOS` de `index.html`, crear TAMBIÉN su `<section class="vista" id="v-ID"></section>` (si falta, la pantalla sale en blanco). Probar siempre abriendo `index.html#ID` y no solo el HTML suelto.
+
+## REGLA DE ORO: NUNCA BORRAR (hojas de Google y precobros)
+- El CRM NO debe borrar filas, nombres ni números de las hojas Protect, AP, RC, OMS ni SOAT, ni al subir un precobro ni al leer cobros. Solo agrega filas nuevas o escribe en celdas vacías.
+- El número del precobro solo se escribe en celdas vacías; reemplazar uno existente exige que la dueña lo autorice cliente por cliente. «Ver qué se va a escribir» y la lectura de cobros son solo lectura.
+- Todo número escrito por el Precobro queda anotado en la pestaña «Cambios_Clientes» (fecha, fila, cliente, antes, después).
+- Los precobros ya guardados en pantalla no se borran al subir otro. Cualquier cambio futuro que borre algo necesita permiso explícito de la dueña.
