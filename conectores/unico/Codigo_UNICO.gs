@@ -3016,8 +3016,7 @@ function ponerNumero_(p) {
   for (r = 1; r < last; r++) { var tk = tokN(NM[r].join(' ')); if (tk.length) filasNom.push({ fila: r + 1, t: tk }); }
   var porNombre = function (nom) {
     var a = tokN(nom); if (a.length < 2) return 0;
-    var cand = filasNom.filter(function (f) { return a.length === f.t.length && a.every(function (w) { return f.t.indexOf(w) >= 0; }); });
-    if (!cand.length) cand = filasNom.filter(function (f) { var c = f.t.length < a.length ? f.t : a, g = f.t.length < a.length ? a : f.t; return c.length >= 3 && c.every(function (w) { return g.indexOf(w) >= 0; }); });
+    var cand = filasNom.filter(function (f) { return a.length === f.t.length && f.t.every(function (w) { return a.indexOf(w) >= 0; }) && a.every(function (w) { return f.t.indexOf(w) >= 0; }); });
     return cand.length === 1 ? cand[0].fila : 0;
   };
   // Otras pestañas del mismo archivo (solo para avisar, nunca se escribe en ellas)

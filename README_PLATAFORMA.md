@@ -313,12 +313,15 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Corrección del PDF del contrato: al imprimir/descargar salía la franja azul «Generador de contratos» y el fondo gris de pantalla. Ahora el encabezado y el fondo no salen en lo impreso: el PDF queda como el que usaban. Solo CSS (assets/corporativo.css).
 - Limpieza: el paquete traía archivos viejos en la carpeta principal (borrador.html con números de ejemplo, Protect_Motos_Cobros.html, Codigo_cobros.gs viejo, imágenes y muestras). Se movieron a _archivo_viejo (ya no van en el zip). borrador.html y Protect_Motos_Cobros.html ahora solo redirigen al CRM actual (index.html). Se agrega LEEME_PRIMERO.txt: abrir SIEMPRE index.html. Sin cambios de Apps Script.
 
-## Precobro del proveedor: número en las hojas AP / RC (20261205m)
+## Precobro del proveedor: número en las hojas AP / RC (20261205n)
 - Al poner el número del precobro, ahora se lee la hoja con más cuidado: además de la columna de cédula fija, también se miran otras columnas cuyo título diga cédula / identificación / documento; las cédulas con puntos, «CC», ceros a la izquierda o guardadas como número se entienden igual.
 - Si algún cliente «no está en la hoja», la pantalla explica cómo se leyó la hoja (pestaña, cantidad de filas, columna y ejemplos) y avisa si esa cédula aparece en OTRA pestaña del mismo archivo (nunca se escribe en otras pestañas).
 - Cambió el código de Apps Script (conector de Contratos → Codigo_UNICO.gs): hay que publicarlo como «Nueva versión».
 
-## Precobro: búsqueda también por NOMBRE (20261205m)
+## Precobro: búsqueda también por NOMBRE (20261205n)
 - Si la cédula del precobro no aparece en la hoja AP/RC, ahora se busca por nombre (apellidos y nombres en cualquier orden, sin tildes). Solo se acepta si hay UNA sola fila que coincida.
 - La pantalla lista los «Encontrados por NOMBRE» con la cédula del precobro, la de la hoja y la fila, para que se revise.
 - Cambió Apps Script (conector Contratos → Codigo_UNICO.gs): publicar «Nueva versión».
+
+## Precobro: búsqueda por nombre más estricta (20261205n)
+- Revisando el Excel real de AP se vio que una coincidencia «parcial» podía confundir personas. Ahora el nombre debe ser IGUAL (mismas palabras, cualquier orden, sin tildes) y de una sola fila. Cambió Apps Script: publicar «Nueva versión».
