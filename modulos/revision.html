@@ -26,9 +26,11 @@
   .okb{border:1px solid #bfe6cf;background:#e7f8ee;border-left:6px solid var(--verde);border-radius:10px;padding:11px 14px;margin-bottom:12px;font-size:.86rem}
   .alr{border:1px solid #f1b5b5;background:#fdeaea;border-left:6px solid var(--rojo);border-radius:10px;padding:11px 14px;margin-bottom:12px;font-size:.86rem}
   .estado{font-size:.85rem;color:var(--suave)}
+  .tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:700;margin:1px 2px 1px 0;background:#e9edf3}.tag.v{background:#e7f8ee;color:#1f7a45}.tag.r{background:#fdeaea;color:#b42318}.tag.a{background:#fff3e0;color:#b45309}
+  .barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205s">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205s">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205t">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205t">
 </head>
 <body>
 <header><h1>Revisión de hojas</h1><p>Compara la hoja Protect con las hojas de Accidentes Personales (AP) y Responsabilidad Civil (RC). Solo lee: no escribe ni borra nada.</p></header>
@@ -47,17 +49,18 @@
   <div id="res" style="display:none">
     <div id="avisos"></div>
     <div class="tiles" id="tiles"></div>
-    <section class="panel"><h2 id="tTit"></h2><p class="sub" id="tSub"></p><div class="scroll" id="tab"></div></section>
+    <section class="panel"><h2 id="tTit"></h2><p class="sub" id="tSub"></p><div class="barra" id="barra" style="display:none"><button class="btn g" id="bTodos" type="button">Marcar todos</button><button class="btn g" id="bNinguno" type="button">Quitar marcas</button><button class="btn" id="bPrev" type="button">Ver vista previa</button><span class="estado" id="selN"></span></div><div class="scroll" id="tab"></div></section>
+    <section class="panel" id="pPrev" style="display:none"><h2>Vista previa: lo que se agregaría</h2><p class="sub" id="prevSub"></p><div class="scroll" id="prevTab"></div><div class="barra" style="margin-top:10px"><button class="btn" id="bConf" type="button" style="background:#2f6f57">Confirmar y agregar a la hoja</button><button class="btn g" id="bCancel" type="button">Cancelar</button><span class="estado" id="prevEst"></span></div><div id="prevRes" style="margin-top:10px"></div></section>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205s"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205t"></script>
 <script>
 (function(){
   var TOKEN='PM-9K3ZQ-2026',URL_DEF='https://script.google.com/macros/s/AKfycbzTtIFxDqYxVj7b9umSt4o0PB4fSokj-9__ei0Nn248QjGndnmxUBgqpGASEg-OrfuL/exec';
   function $(i){return document.getElementById(i)} function lsg(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
-  var D=null,VER='apFaltan';
+  var D=null,VER='apFaltan',SEL={},PREV=null;
   var LISTAS={
     apFaltan:{t:'Dicen AP en Protect y NO están en la hoja de AP',s:'Hay que agregarlos a la hoja de Accidentes Personales (o corregir Protect si no llevan AP).',c:'#dc2626',cols:['contrato','titular','cedula','asesor','firma','estado']},
     rcFaltan:{t:'Dicen RC en Protect y NO están en la hoja de RC',s:'Hay que agregarlos a la hoja de Responsabilidad Civil (o corregir Protect si no llevan RC).',c:'#dc2626',cols:['contrato','titular','cedula','asesor','firma','estado']},
@@ -67,14 +70,14 @@
     rcSinMarca:{t:'Están en la hoja de RC pero Protect NO dice SI en RC',s:'La columna «Lleva RC» de Protect está vacía. Conviene marcarla.',c:'#1f4e79',cols:['contrato','titular','cedula','asesor','estado']}
   };
   var TIT={contrato:'N° contrato',titular:'Cliente',cedula:'Cédula (Protect)',cedulaHoja:'Cédula en la hoja',asesor:'Asesor',firma:'Firma',estado:'Estado',fila:'Fila Protect',otraFila:'Otra fila'};
-  function llamar(cb){
+  function llamar(cb,accion,params){accion=accion||'revisar_hojas';
     var url=lsg('pm_gsurl')||URL_DEF,n='pmRev'+Date.now(),sc=document.createElement('script'),t;
     function fin(){clearTimeout(t);delete window[n];sc.remove()}
     window[n]=function(r){fin();cb(r)};
     t=setTimeout(function(){if(window[n]){fin();cb({ok:false,error:'El conector tardó demasiado en responder.'})}},120000);
     sc.onerror=function(){if(window[n]){fin();cb({ok:false,error:'No se pudo conectar con el conector de Contratos.'})}};
     sc.onload=function(){if(window[n]){fin();cb({ok:false,error:'El conector de Contratos todavía es una versión vieja. Pegue el código nuevo (Codigo_UNICO.gs) en Apps Script y publique «Nueva versión».'})}};
-    sc.src=url+(url.indexOf('?')<0?'?':'&')+'action=revisar_hojas&token='+encodeURIComponent(TOKEN)+'&callback='+n+'&_='+Date.now();document.head.appendChild(sc)}
+    var q='';for(var k in (params||{}))q+='&'+encodeURIComponent(k)+'='+encodeURIComponent(params[k]);sc.src=url+(url.indexOf('?')<0?'?':'&')+'action='+accion+q+'&token='+encodeURIComponent(TOKEN)+'&callback='+n+'&_='+Date.now();document.head.appendChild(sc)}
   function activo(f){return $('fCanc').checked||!/cancel|finaliz/i.test(f.estado||'')}
   function filas(k){var q=norm($('fBusca').value);return (D[k]||[]).filter(function(f){return (k==='repetidos'||activo(f))&&(!q||norm([f.titular,f.cedula,f.contrato,f.asesor].join(' ')).indexOf(q)>=0)})}
   function pintar(){
@@ -82,10 +85,30 @@
     Object.keys(LISTAS).forEach(function(k){var L=LISTAS[k];T+='<div class="t'+(k===VER?' on':'')+'" data-k="'+k+'" style="--c:'+L.c+'"><span>'+esc(L.t)+'</span><b>'+filas(k).length+'</b></div>'});
     $('tiles').innerHTML=T;
     var L=LISTAS[VER],F=filas(VER);$('tTit').textContent=L.t;$('tSub').textContent=L.s;
-    $('tab').innerHTML=F.length?'<table><thead><tr><th>#</th>'+L.cols.map(function(c){return '<th>'+TIT[c]+'</th>'}).join('')+'</tr></thead><tbody>'+F.map(function(f,i){return '<tr><td>'+(i+1)+'</td>'+L.cols.map(function(c){return '<td>'+esc(c==='firma'&&f[c]?f[c].split('-').reverse().join('/'):f[c])+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>':'<div class="okb">Nada por revisar en esta lista.</div>';
+    var pu=(VER==='apFaltan'||VER==='rcFaltan');$('barra').style.display=pu&&F.length?'':'none';if(pu){var n=F.filter(function(f){return SEL[VER+f.fila]}).length;$('selN').textContent=n+' marcado(s)';$('bPrev').disabled=!n}
+    $('tab').innerHTML=F.length?'<table><thead><tr>'+(pu?'<th></th>':'')+'<th>#</th>'+L.cols.map(function(c){return '<th>'+TIT[c]+'</th>'}).join('')+'</tr></thead><tbody>'+F.map(function(f,i){return '<tr>'+(pu?'<td><input type="checkbox" class="sel" data-f="'+f.fila+'"'+(SEL[VER+f.fila]?' checked':'')+'></td>':'')+'<td>'+(i+1)+'</td>'+L.cols.map(function(c){return '<td>'+esc(c==='firma'&&f[c]?f[c].split('-').reverse().join('/'):f[c])+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>':'<div class="okb">Nada por revisar en esta lista.</div>';
     var pr=D.protect,av='<div class="aviso">Protect: <b>'+pr.contratos+'</b> contratos · dicen AP: <b>'+pr.conAP+'</b> (la hoja de AP tiene <b>'+D.ap.filas+'</b> clientes) · dicen RC: <b>'+pr.conRC+'</b> (la hoja de RC tiene <b>'+D.rc.filas+'</b> clientes) · sin marcar AP: '+pr.sinMarcaAP+' · sin marcar RC: '+pr.sinMarcaRC+'.<br><small>Conector «'+esc(D.version)+'». Hojas leídas: AP «'+esc(D.ap.pestana)+'», RC «'+esc(D.rc.pestana)+'».</small></div>';
     $('avisos').innerHTML=av}
   $('tiles').addEventListener('click',function(e){var t=e.target.closest('.t');if(!t)return;VER=t.dataset.k;pintar()});
+  $('tab').addEventListener('change',function(e){var c=e.target.closest('.sel');if(!c)return;SEL[VER+c.dataset.f]=c.checked;pintar()});
+  $('bTodos').addEventListener('click',function(){filas(VER).forEach(function(f){SEL[VER+f.fila]=true});pintar()});
+  $('bNinguno').addEventListener('click',function(){filas(VER).forEach(function(f){delete SEL[VER+f.fila]});pintar()});
+  function elegidos(){return filas(VER).filter(function(f){return SEL[VER+f.fila]})}
+  function enTandas(modo,lista,tipo,cb){var out=[],i=0,agr=0;(function sig(){if(i>=lista.length){cb({ok:true,items:out,agregados:agr});return}
+    var lote=lista.slice(i,i+40).map(function(f){return {fila:f.fila,contrato:f.contrato,cedula:f.cedula}});i+=40;
+    llamar(function(r){if(!r||!r.ok){cb({ok:false,error:(r&&r.error)||'Sin respuesta.',items:out,agregados:agr});return}if(r.version!=='agregar-v1'){cb({ok:false,error:'El conector es una versión vieja. Publique «Nueva versión» de Codigo_UNICO.gs.',items:out,agregados:agr});return}out=out.concat(r.items);agr+=r.agregados||0;sig()},'agregar_hojas',{tipo:tipo,modo:modo,items:JSON.stringify(lote)})})()}
+  var ETQ={SE_AGREGARIA:['v','Se agregaría'],AGREGADO:['v','Agregado'],YA_ESTA:['a','Ya está en la hoja'],INCOMPLETO:['r','Incompleto'],ERROR:['r','Error']};
+  function tablaPrev(items,agregado){return '<table><thead><tr><th>#</th><th>Estado</th><th>Cliente</th><th>Cédula</th><th>N° contrato</th><th>Datos que faltan en Protect</th></tr></thead><tbody>'+items.map(function(f,i){var e=ETQ[f.estado]||['','']; return '<tr><td>'+(i+1)+'</td><td><span class="tag '+e[0]+'">'+e[1]+'</span>'+(f.motivo?'<br><small>'+esc(f.motivo)+'</small>':'')+'</td><td>'+esc(f.titular||'')+'</td><td>'+esc(f.cedula)+'</td><td>'+esc(f.contrato)+'</td><td>'+esc((f.faltan||[]).join(', '))+'</td></tr>'}).join('')+'</tbody></table>'}
+  $('bPrev').addEventListener('click',function(){var L=elegidos(),tipo=VER==='apFaltan'?'AP':'RC';if(!L.length)return;var b=this;b.disabled=true;$('est').textContent='Preparando la vista previa…';
+    enTandas('vista',L,tipo,function(r){b.disabled=false;$('est').textContent='';if(!r.ok){$('est').innerHTML='<span style="color:#dc2626">'+esc(r.error)+'</span>';return}
+      PREV={tipo:tipo,lista:L,items:r.items};var ok=r.items.filter(function(f){return f.estado==='SE_AGREGARIA'}).length;
+      $('pPrev').style.display='';$('prevRes').innerHTML='';$('prevTab').innerHTML=tablaPrev(r.items);$('bConf').disabled=!ok;$('bConf').textContent='Confirmar y agregar '+ok+' cliente(s) a la hoja de '+tipo;
+      $('prevSub').innerHTML='Se agregarían <b>'+ok+'</b> fila(s) NUEVAS al final de la hoja de <b>'+(tipo==='AP'?'Accidentes Personales':'Responsabilidad Civil')+'</b>. No se cambia ni se borra ninguna fila que ya exista. Lo que Protect no tiene (en AP: el sexo; en RC: ciudad, sexo, Fasecolda, modelo, motor, chasis, color y cilindraje) queda vacío para que lo complete a mano.';$('pPrev').scrollIntoView({behavior:'smooth'})})});
+  $('bCancel').addEventListener('click',function(){PREV=null;$('pPrev').style.display='none'});
+  $('bConf').addEventListener('click',function(){if(!PREV)return;var b=this;b.disabled=true;$('prevEst').textContent='Agregando…';
+    var L=PREV.lista.filter(function(f){var x=PREV.items.filter(function(i){return i.fila===f.fila})[0];return x&&x.estado==='SE_AGREGARIA'});
+    enTandas('escribir',L,PREV.tipo,function(r){$('prevEst').textContent='';if(!r.ok){$('prevRes').innerHTML='<div class="alr">'+esc(r.error)+(r.agregados?' Ya se alcanzaron a agregar '+r.agregados+'.':'')+'</div>';return}
+      $('prevTab').innerHTML=tablaPrev(r.items);$('prevRes').innerHTML='<div class="okb">Listo: se agregaron <b>'+r.agregados+'</b> cliente(s) al final de la hoja de '+(PREV.tipo==='AP'?'Accidentes Personales':'Responsabilidad Civil')+'. Quedaron anotados en la pestaña «Cambios_Clientes». Pulse «Revisar ahora» para ver la lista actualizada.</div>';PREV.lista.forEach(function(f){delete SEL[(PREV.tipo==='AP'?'apFaltan':'rcFaltan')+f.fila]});b.disabled=true})});
   $('fBusca').addEventListener('input',pintar);$('fCanc').addEventListener('change',pintar);
   $('bRev').addEventListener('click',function(){var b=this;b.disabled=true;$('est').textContent='Leyendo las hojas de Google… puede tardar unos segundos.';
     llamar(function(r){b.disabled=false;if(!r||!r.ok){$('est').innerHTML='<span style="color:#dc2626">'+esc((r&&r.error)||'Sin respuesta.')+'</span>';return}
@@ -95,7 +118,7 @@
     var out=XLSX.write(wb,{type:'array',bookType:'xlsx'}),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='Revision_hojas_'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();a.remove()});
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205s"></script>
-<script src="../assets/corporativo.js?v=20261205s"></script>
+<script src="../assets/tema_modulo.js?v=20261205t"></script>
+<script src="../assets/corporativo.js?v=20261205t"></script>
 </body>
 </html>

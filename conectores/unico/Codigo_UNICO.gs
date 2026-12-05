@@ -2900,6 +2900,12 @@ function doGet(e) {
       return out_(cb, revisarHojas_());
     }
 
+    // ===== AGREGAR A LA HOJA DE AP / RC los clientes que faltan (solo agrega filas nuevas) =====
+    if (accion === 'agregar_hojas') {
+      if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
+      return out_(cb, agregarHojas_(e.parameter));
+    }
+
     // ===== NÚMERO DEL PRECOBRO EN LAS HOJAS DE AP / RC =====
     if (accion === 'poner_numero') {
       if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
@@ -3108,6 +3114,83 @@ function revisarHojas_() {
   });
   out.protect = { contratos: tot, conAP: conAP, conRC: conRC, sinMarcaAP: sinMarcaAP, sinMarcaRC: sinMarcaRC };
   ['apFaltan', 'rcFaltan', 'apOtraCedula', 'rcOtraCedula', 'apSinMarca', 'rcSinMarca', 'repetidos'].forEach(function (k) { if (out[k].length > 3000) { out[k + 'Total'] = out[k].length; out[k] = out[k].slice(0, 3000); } });
+  return out;
+}
+
+/* ============ AGREGAR CLIENTES QUE FALTAN A LA HOJA DE AP / RC ============ */
+// Solo AGREGA filas nuevas al final (nunca modifica ni borra filas existentes). modo=vista no escribe nada.
+// Toma los datos del cliente desde la hoja Protect, con el mismo orden de columnas que usa el módulo de Contratos.
+function agregarHojas_(p) {
+  var tipo = String(p.tipo || '').toUpperCase();
+  if (tipo !== 'AP' && tipo !== 'RC') return { ok:false, error:'Tipo no válido: debe ser AP o RC.' };
+  var items; try { items = JSON.parse(p.items || '[]'); } catch (x) { return { ok:false, error:'La lista no es válida.' }; }
+  if (!items.length) return { ok:false, error:'No hay clientes elegidos.' };
+  if (items.length > 40) return { ok:false, error:'Elija máximo 40 clientes por vez.' };
+  var escribir = p.modo === 'escribir';
+  var norm = function (v) { return String(v == null ? '' : v).replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, ''); };
+  var nomKey = function (t) { return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ ]+/g, ' ').split(/\s+/).filter(function (w) { return w; }).sort().join(' '); };
+  var cfg = tipo === 'AP' ? { id: SHEET3_ID, colCed: 10, colNom: 4, nNom: 3, nombre: 'Accidentes Personales', ancho: 29 } : { id: SHEET2_ID, colCed: 7, colNom: 5, nNom: 1, nombre: 'Responsabilidad Civil', ancho: 27 };
+  var ssD = SpreadsheetApp.openById(cfg.id), dest = ssD.getSheets()[0], u = dest.getLastRow();
+  var ced = {}, nom = {};
+  if (u >= 2) {
+    var C = dest.getRange(2, cfg.colCed, u - 1, 1).getValues(), N = dest.getRange(2, cfg.colNom, u - 1, cfg.nNom).getValues();
+    for (var i = 0; i < C.length; i++) { var k = norm(C[i][0]); if (k) ced[k] = 1; var nk = nomKey(N[i].join(' ')); if (nk) nom[nk] = 1; }
+  }
+  var prot = getSheet_(), ncol = Math.max(46, prot.getLastColumn()), plast = prot.getLastRow();
+  var splitName = function (full) {
+    var w = String(full || '').trim().split(/\s+/).filter(function (x) { return x; });
+    if (!w.length) return { nombres: '', ap1: '', ap2: '' };
+    if (w.length === 1) return { nombres: w[0], ap1: '', ap2: '' };
+    if (w.length === 2) return { nombres: w[0], ap1: w[1], ap2: '' };
+    return { nombres: w.slice(0, w.length - 2).join(' '), ap1: w[w.length - 2], ap2: w[w.length - 1] };
+  };
+  var vacio = function (v) { return v == null || String(v).trim() === ''; };
+  var out = { ok:true, version:'agregar-v1', tipo:tipo, hoja:cfg.nombre, escribir:escribir, items:[], agregados:0, filaInicial:0 };
+  var nuevas = [], anotar = [];
+  items.forEach(function (it) {
+    var fila = Number(it.fila), res = { fila: fila, contrato: String(it.contrato || ''), cedula: norm(it.cedula) };
+    if (!(fila >= 2 && fila <= plast)) { res.estado = 'ERROR'; res.motivo = 'La fila ya no existe en Protect.'; out.items.push(res); return; }
+    var f = prot.getRange(fila, 1, 1, ncol).getValues()[0];
+    if (norm(f[4]) !== res.cedula || String(f[13] == null ? '' : f[13]).trim() !== res.contrato) { res.estado = 'ERROR'; res.motivo = 'La fila ' + fila + ' de Protect ya no es de este cliente. Vuelva a pulsar «Revisar ahora».'; out.items.push(res); return; }
+    var titular = String(f[7] == null ? '' : f[7]).trim();
+    res.titular = titular;
+    if (ced[res.cedula] || (nomKey(titular).split(' ').length >= 2 && nom[nomKey(titular)])) { res.estado = 'YA_ESTA'; res.motivo = 'Ya está en la hoja de ' + cfg.nombre + '.'; out.items.push(res); return; }
+    var faltan = [];
+    if (vacio(f[4])) faltan.push('cédula'); if (!titular) faltan.push('nombre');
+    if (vacio(f[10])) faltan.push('fecha de inicio'); if (vacio(f[11])) faltan.push('fecha de fin');
+    res.criticos = faltan.slice();
+    if (vacio(f[5])) faltan.push('fecha de nacimiento');
+    var fila2;
+    if (tipo === 'AP') {
+      var n = splitName(titular);
+      fila2 = ['', '', '', n.ap1, n.ap2, n.nombres, f[5], '', f[3], f[4], f[10], f[11], '', '', '', '', '', '', '', 'PLAN_1_OP_2 MUERTE ACCIDENTAL-PLAN 47000', f[12], '', f[1], f[8], f[9], '', '', '', ''];
+    } else {
+      if (vacio(f[32])) faltan.push('dirección'); if (vacio(f[30])) faltan.push('celular');
+      fila2 = ['', '', f[9], String(f[8] == null ? '' : f[8]).toUpperCase(), titular, f[3], f[4], f[5], f[10], f[11], f[32], f[30], '', '', '', f[12], '', '', '', '', '', '', '', f[29], 'SI', (String(f[22]).trim().toUpperCase() === 'SI' ? 'SI' : 'NO'), ''];
+    }
+    res.faltan = faltan;
+    res.vista = fila2.map(function (v) { return Object.prototype.toString.call(v) === '[object Date]' ? recISO_(v) : (v == null ? '' : String(v)); });
+    if (res.criticos.length) { res.estado = 'INCOMPLETO'; res.motivo = 'Falta en Protect: ' + res.criticos.join(', ') + '. No se agrega.'; out.items.push(res); return; }
+    res.estado = escribir ? 'AGREGADO' : 'SE_AGREGARIA';
+    ced[res.cedula] = 1; nom[nomKey(titular)] = 1;      // evita repetir dentro de la misma tanda
+    nuevas.push(fila2);
+    anotar.push([new Date(), cfg.nombre + ' (' + tipo + ')', titular, 'Fila agregada desde Protect (contrato ' + res.contrato + ')', '', res.cedula, 'Revisión de hojas']);
+    out.items.push(res);
+  });
+  if (escribir && nuevas.length) {
+    var colRef = cfg.colCed, vals = dest.getRange(1, colRef, dest.getMaxRows(), 1).getValues(), ultima = 1;
+    for (var r = vals.length - 1; r >= 1; r--) { if (String(vals[r][0]).trim() !== '') { ultima = r + 1; break; } }
+    var primera = ultima + 1;
+    if (primera + nuevas.length - 1 > dest.getMaxRows()) dest.insertRowsAfter(dest.getMaxRows(), primera + nuevas.length - 1 - dest.getMaxRows());
+    dest.getRange(primera, 1, nuevas.length, cfg.ancho).setValues(nuevas);
+    SpreadsheetApp.flush();
+    out.agregados = nuevas.length; out.filaInicial = primera;
+    try {
+      var lg = ssD.getSheetByName('Cambios_Clientes');
+      if (!lg) { lg = ssD.insertSheet('Cambios_Clientes'); lg.appendRow(['Fecha', 'Hoja', 'Cliente', 'Dato', 'Antes', 'Después', 'Hecho por']); lg.setFrozenRows(1); }
+      lg.getRange(lg.getLastRow() + 1, 1, anotar.length, 7).setValues(anotar);
+    } catch (el) { out.avisoRegistro = String(el); }
+  }
   return out;
 }
 
