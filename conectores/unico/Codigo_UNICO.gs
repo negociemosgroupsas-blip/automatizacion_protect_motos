@@ -2894,6 +2894,12 @@ function doGet(e) {
       return out_(cb, faseSave_(e.parameter));
     }
 
+    // ===== REVISIÓN: Protect contra las hojas de AP y RC (solo lee) =====
+    if (accion === 'revisar_hojas') {
+      if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
+      return out_(cb, revisarHojas_());
+    }
+
     // ===== NÚMERO DEL PRECOBRO EN LAS HOJAS DE AP / RC =====
     if (accion === 'poner_numero') {
       if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
@@ -3053,6 +3059,55 @@ function ponerNumero_(p) {
       } catch (el) { out.avisoRegistro = String(el); }
     }
   }
+  return out;
+}
+
+/* ============ REVISIÓN DE HOJAS (solo lee, no escribe nada) ============ */
+// Compara los contratos de la hoja Protect (columnas U = lleva RC, W = lleva AP) con las hojas de RC y AP.
+function revisarHojas_() {
+  var norm = function (v) { return String(v == null ? '' : v).replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, ''); };
+  var nomKey = function (t) { return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ ]+/g, ' ').split(/\s+/).filter(function (w) { return w; }).sort().join(' '); };
+  var out = { ok:true, version:'revision-v1', generado:new Date().toISOString(), protect:{}, ap:{}, rc:{}, apFaltan:[], rcFaltan:[], apOtraCedula:[], rcOtraCedula:[], apSinMarca:[], rcSinMarca:[], repetidos:[] };
+  var sh = getSheet_(), last = sh.getLastRow();
+  if (last < 2) return { ok:false, error:'La hoja Protect no tiene datos.' };
+  var ncol = Math.max(46, sh.getLastColumn()), datos = sh.getRange(2, 1, last - 1, ncol).getValues();
+  function leer(id, colCed, colNom, nNom) {
+    var h = SpreadsheetApp.openById(id).getSheets()[0], u = h.getLastRow(), ced = {}, nom = {}, n = 0;
+    if (u >= 2) {
+      var C = h.getRange(2, colCed, u - 1, 1).getValues(), N = h.getRange(2, colNom, u - 1, nNom).getValues();
+      for (var i = 0; i < C.length; i++) { var k = norm(C[i][0]); if (k) { ced[k] = i + 2; n++; } var nk = nomKey(N[i].join(' ')); if (nk && nk.split(' ').length >= 2) nom[nk] = { fila: i + 2, ced: String(C[i][0]) }; }
+    }
+    return { ced: ced, nom: nom, filas: n, pestana: h.getName() };
+  }
+  var AP = leer(SHEET3_ID, 10, 4, 3), RC = leer(SHEET2_ID, 7, 5, 1);
+  out.ap = { filas: AP.filas, pestana: AP.pestana }; out.rc = { filas: RC.filas, pestana: RC.pestana };
+  var vistosContrato = {}, tot = 0, conAP = 0, conRC = 0, sinMarcaAP = 0, sinMarcaRC = 0;
+  var si = function (v) { return /^s[ií]$/i.test(String(v == null ? '' : v).trim()); };
+  var vacio = function (v) { return String(v == null ? '' : v).trim() === ''; };
+  datos.forEach(function (f, i) {
+    var contrato = String(f[13] == null ? '' : f[13]).trim(), ced = norm(f[4]), titular = String(f[7] == null ? '' : f[7]).trim();
+    if (!contrato && !titular) return;
+    tot++;
+    var base = { fila: i + 2, contrato: contrato, cedula: ced, titular: titular, asesor: String(f[1] == null ? '' : f[1]).trim(), firma: recISO_(f[10]), estado: String(f[43] == null ? '' : f[43]).trim() };
+    if (contrato) { if (vistosContrato[contrato]) out.repetidos.push({ fila: i + 2, contrato: contrato, titular: titular, otraFila: vistosContrato[contrato] }); else vistosContrato[contrato] = i + 2; }
+    var nk = nomKey(titular);
+    [['ap', f[22], AP, 'apFaltan', 'apOtraCedula', 'apSinMarca'], ['rc', f[20], RC, 'rcFaltan', 'rcOtraCedula', 'rcSinMarca']].forEach(function (t) {
+      var marca = t[1], H = t[2], enHoja = ced && H.ced[ced];
+      if (si(marca)) {
+        if (t[0] === 'ap') conAP++; else conRC++;
+        if (!enHoja) {
+          var pn = nk && H.nom[nk];
+          if (pn) { var o = JSON.parse(JSON.stringify(base)); o.cedulaHoja = pn.ced; o.filaHoja = pn.fila; out[t[4]].push(o); }
+          else out[t[3]].push(base);
+        }
+      } else if (vacio(marca)) {
+        if (t[0] === 'ap') sinMarcaAP++; else sinMarcaRC++;
+        if (enHoja) { var o2 = JSON.parse(JSON.stringify(base)); o2.filaHoja = enHoja; out[t[5]].push(o2); }
+      }
+    });
+  });
+  out.protect = { contratos: tot, conAP: conAP, conRC: conRC, sinMarcaAP: sinMarcaAP, sinMarcaRC: sinMarcaRC };
+  ['apFaltan', 'rcFaltan', 'apOtraCedula', 'rcOtraCedula', 'apSinMarca', 'rcSinMarca', 'repetidos'].forEach(function (k) { if (out[k].length > 3000) { out[k + 'Total'] = out[k].length; out[k] = out[k].slice(0, 3000); } });
   return out;
 }
 
