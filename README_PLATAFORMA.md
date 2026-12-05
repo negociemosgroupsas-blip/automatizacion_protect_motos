@@ -312,3 +312,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Pantalla de llenar contratos: se queda con el diseño unificado y se arregla el espacio de los títulos de cada cuadro (estaban pegados al borde). El documento PDF del contrato no cambia. Solo HTML/CSS.
 - Corrección del PDF del contrato: al imprimir/descargar salía la franja azul «Generador de contratos» y el fondo gris de pantalla. Ahora el encabezado y el fondo no salen en lo impreso: el PDF queda como el que usaban. Solo CSS (assets/corporativo.css).
 - Limpieza: el paquete traía archivos viejos en la carpeta principal (borrador.html con números de ejemplo, Protect_Motos_Cobros.html, Codigo_cobros.gs viejo, imágenes y muestras). Se movieron a _archivo_viejo (ya no van en el zip). borrador.html y Protect_Motos_Cobros.html ahora solo redirigen al CRM actual (index.html). Se agrega LEEME_PRIMERO.txt: abrir SIEMPRE index.html. Sin cambios de Apps Script.
+
+## Precobro del proveedor: número en las hojas AP / RC (20261205l)
+- Al poner el número del precobro, ahora se lee la hoja con más cuidado: además de la columna de cédula fija, también se miran otras columnas cuyo título diga cédula / identificación / documento; las cédulas con puntos, «CC», ceros a la izquierda o guardadas como número se entienden igual.
+- Si algún cliente «no está en la hoja», la pantalla explica cómo se leyó la hoja (pestaña, cantidad de filas, columna y ejemplos) y avisa si esa cédula aparece en OTRA pestaña del mismo archivo (nunca se escribe en otras pestañas).
+- Cambió el código de Apps Script (conector de Contratos → Codigo_UNICO.gs): hay que publicarlo como «Nueva versión».

@@ -137,17 +137,38 @@ function ponerNumero_(p) {
   var escribir = p.modo === 'escribir', reemplazar = p.reemplazar === '1', aut = {};
   try { (JSON.parse(p.autorizar || '[]')).forEach(function (c) { aut[String(c).replace(/\D/g, '').replace(/^0+/, '')] = true; }); } catch (xa) {}
   var cfg = tipo === 'AP' ? { id: SHEET3_ID, colCed: 10, colNum: 1, nombre: 'Accidentes Personales', colNom: 4, nNom: 3 } : { id: SHEET2_ID, colCed: 7, colNum: 2, nombre: 'Responsabilidad Civil', colNom: 5, nNom: 1 };
-  var sh = SpreadsheetApp.openById(cfg.id).getSheets()[0], last = sh.getLastRow();
+  var ssN = SpreadsheetApp.openById(cfg.id), sh = ssN.getSheets()[0], last = sh.getLastRow(), ancho = sh.getLastColumn();
   var norm = function (v) { return String(v == null ? '' : v).replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, ''); };
-  var out = { ok:true, tipo:tipo, hoja:cfg.nombre, columna: tipo === 'AP' ? 'A' : 'B', escribir:escribir, encontrados:0, escritos:0, yaTenian:0, conflictos:[], noEncontrados:[] };
+  var out = { ok:true, tipo:tipo, hoja:cfg.nombre, columna: tipo === 'AP' ? 'A' : 'B', escribir:escribir, encontrados:0, escritos:0, yaTenian:0, conflictos:[], noEncontrados:[], diag:{ pestana: sh.getName(), filasLeidas: Math.max(last - 1, 0), muestra:[], otrasColumnas:[], enOtraPestana:{} } };
   if (last < 2) { out.noEncontrados = ceds.slice(); return out; }
-  var C = sh.getRange(1, cfg.colCed, last, 1).getValues(), N = sh.getRange(1, cfg.colNum, last, 1).getValues(), NM = sh.getRange(1, cfg.colNom, last, cfg.nNom).getValues(), idx = {}, r;
-  for (r = 1; r < last; r++) { var k = norm(C[r][0]); if (k) idx[k] = r + 1; }
+  // Columna de cédula principal (fija) + cualquier otra columna cuyo título diga cédula/identificación/documento
+  var enc = sh.getRange(1, 1, 1, ancho).getDisplayValues()[0], cols = [cfg.colCed];
+  for (var cc = 0; cc < enc.length; cc++) {
+    var tt = String(enc[cc]).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (cc + 1 !== cfg.colCed && /cedula|identificaci|documento|^cc$|^nit$/.test(tt.trim())) { cols.push(cc + 1); out.diag.otrasColumnas.push(String(enc[cc]).trim()); }
+  }
+  var N = sh.getRange(1, cfg.colNum, last, 1).getValues(), NM = sh.getRange(1, cfg.colNom, last, cfg.nNom).getValues(), idx = {}, r, ci;
+  out.diag.tituloColumna = String(enc[cfg.colCed - 1] || '').trim();
+  for (ci = 0; ci < cols.length; ci++) {
+    var CV = sh.getRange(1, cols[ci], last, 1).getValues();
+    for (r = 1; r < last; r++) {
+      var k = norm(CV[r][0]); if (!k) continue;
+      if (ci === 0) idx[k] = r + 1; else if (!idx[k]) idx[k] = r + 1;
+      if (ci === 0 && out.diag.muestra.length < 3) out.diag.muestra.push(String(CV[r][0]));
+    }
+  }
+  // Otras pestañas del mismo archivo (solo para avisar, nunca se escribe en ellas)
+  var otras = {};
+  ssN.getSheets().forEach(function (hh, hi) {
+    if (hi === 0 || hh.getLastRow() < 2) return;
+    var vv = hh.getRange(1, 1, hh.getLastRow(), hh.getLastColumn()).getDisplayValues();
+    vv.forEach(function (fila) { fila.forEach(function (celda) { var q = norm(celda); if (q.length >= 5 && q.length <= 12 && !otras[q]) otras[q] = hh.getName(); }); });
+  });
   var valor = /^\d{1,15}$/.test(numero) ? Number(numero) : numero, vistos = {};
   ceds.forEach(function (c) {
     var k = norm(c); if (!k || vistos[k]) return; vistos[k] = true;
     var fila = idx[k];
-    if (!fila) { out.noEncontrados.push(k); return; }
+    if (!fila) { out.noEncontrados.push(k); if (otras[k]) out.diag.enOtraPestana[k] = otras[k]; return; }
     out.encontrados++;
     var actual = String(N[fila - 1][0] == null ? '' : N[fila - 1][0]).trim();
     if (actual === '') { if (escribir) { sh.getRange(fila, cfg.colNum).setValue(valor); out.escritos++; } else out.escritos++; }
