@@ -313,46 +313,50 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Corrección del PDF del contrato: al imprimir/descargar salía la franja azul «Generador de contratos» y el fondo gris de pantalla. Ahora el encabezado y el fondo no salen en lo impreso: el PDF queda como el que usaban. Solo CSS (assets/corporativo.css).
 - Limpieza: el paquete traía archivos viejos en la carpeta principal (borrador.html con números de ejemplo, Protect_Motos_Cobros.html, Codigo_cobros.gs viejo, imágenes y muestras). Se movieron a _archivo_viejo (ya no van en el zip). borrador.html y Protect_Motos_Cobros.html ahora solo redirigen al CRM actual (index.html). Se agrega LEEME_PRIMERO.txt: abrir SIEMPRE index.html. Sin cambios de Apps Script.
 
-## Precobro del proveedor: número en las hojas AP / RC (20261205x)
+## Precobro del proveedor: número en las hojas AP / RC (20261205y)
 - Al poner el número del precobro, ahora se lee la hoja con más cuidado: además de la columna de cédula fija, también se miran otras columnas cuyo título diga cédula / identificación / documento; las cédulas con puntos, «CC», ceros a la izquierda o guardadas como número se entienden igual.
 - Si algún cliente «no está en la hoja», la pantalla explica cómo se leyó la hoja (pestaña, cantidad de filas, columna y ejemplos) y avisa si esa cédula aparece en OTRA pestaña del mismo archivo (nunca se escribe en otras pestañas).
 - Cambió el código de Apps Script (conector de Contratos → Codigo_UNICO.gs): hay que publicarlo como «Nueva versión».
 
-## Precobro: búsqueda también por NOMBRE (20261205x)
+## Precobro: búsqueda también por NOMBRE (20261205y)
 - Si la cédula del precobro no aparece en la hoja AP/RC, ahora se busca por nombre (apellidos y nombres en cualquier orden, sin tildes). Solo se acepta si hay UNA sola fila que coincida.
 - La pantalla lista los «Encontrados por NOMBRE» con la cédula del precobro, la de la hoja y la fila, para que se revise.
 - Cambió Apps Script (conector Contratos → Codigo_UNICO.gs): publicar «Nueva versión».
 
-## Precobro: búsqueda por nombre más estricta (20261205x)
+## Precobro: búsqueda por nombre más estricta (20261205y)
 - Revisando el Excel real de AP se vio que una coincidencia «parcial» podía confundir personas. Ahora el nombre debe ser IGUAL (mismas palabras, cualquier orden, sin tildes) y de una sola fila. Cambió Apps Script: publicar «Nueva versión».
 
-## Precobro: registro de números y regla de no borrar (20261205x)
+## Precobro: registro de números y regla de no borrar (20261205y)
 - Cada número que el Precobro escribe en AP/RC queda anotado en la pestaña «Cambios_Clientes» de esa hoja (fecha, fila, cliente, antes, después). Se agregó la «Regla de oro: nunca borrar» a CLAUDE.md. Cambió Apps Script: publicar «Nueva versión».
 
-## Precobro: el aviso verde aclara que es el recuerdo de otro día (20261205x)
+## Precobro: el aviso verde aclara que es el recuerdo de otro día (20261205y)
 - El mensaje «Ya se escribió… No estaban en la hoja» es lo guardado de esa vez; ahora lo dice claro y recuerda pulsar «Ver qué se va a escribir» para revisar con la hoja de hoy. Solo HTML (sin cambio de Apps Script).
 
-## Precobro: el resultado dice qué versión del conector respondió (20261205x)
+## Precobro: el resultado dice qué versión del conector respondió (20261205y)
 - Con el Excel real de AP se comprobó que el código nuevo SÍ encuentra a los 17 clientes agregados. Si la pantalla sigue diciendo «no están», es que responde un conector VIEJO: ahora la pantalla lo avisa en rojo y muestra la versión («precobro-v12») y los datos de cómo leyó la hoja. Cambió Apps Script (publicar «Nueva versión»).
 
-## Nueva pantalla «Revisión de hojas» (20261205x)
+## Nueva pantalla «Revisión de hojas» (20261205y)
 - Compara Protect (columnas «Lleva RC» U y «Lleva AP» W) con las hojas de RC y AP, por cédula y por nombre. Listas: faltan en AP, faltan en RC, misma persona con otra cédula, están en la hoja pero Protect no marca SI, contratos repetidos. Se descarga en Excel y se puede incluir/excluir cancelados.
 - Solo LEE (acción `revisar_hojas` en el conector de Contratos): no escribe ni borra nada. Cambió Apps Script: publicar «Nueva versión».
 
-## Revisión de hojas: se quitó «contratos repetidos» (20261205x)
+## Revisión de hojas: se quitó «contratos repetidos» (20261205y)
 - Un mismo cliente puede tener varios contratos, así que esa lista no aplica y ya no se muestra. Solo HTML.
 
-## Revisión de hojas: botón «Agregar a la hoja» (20261205x)
+## Revisión de hojas: botón «Agregar a la hoja» (20261205y)
 - En las listas «Dicen AP/RC en Protect y no están» se marcan clientes, «Ver vista previa» y «Confirmar y agregar». Solo AGREGA filas nuevas al final de la hoja de AP o RC con datos de Protect (mismo orden de columnas que Contratos); nunca cambia ni borra filas. Antes de escribir vuelve a comprobar cédula/nombre (no repite), pide los datos mínimos (cédula, nombre, fechas) y anota cada fila en «Cambios_Clientes». Máximo 40 por tanda. Lo que Protect no tiene (sexo, ciudad, Fasecolda, etc.) queda vacío. Acción `agregar_hojas`; cambió Apps Script: publicar «Nueva versión».
 
-## Revisión de hojas: los contratos «Anulado» no se listan (20261205x)
+## Revisión de hojas: los contratos «Anulado» no se listan (20261205y)
 - Por defecto la revisión también deja fuera los contratos anulados (casilla para incluirlos). Solo HTML.
 
-## Revisión de hojas: ya no excluye a nadie por su estado (20261205x)
+## Revisión de hojas: ya no excluye a nadie por su estado (20261205y)
 - Las hojas de AP y RC son informativas para los pagos a Mundial, así que la revisión muestra TODOS los contratos (activos, cancelados, finalizados y anulados). La casilla ahora es «Ocultar cancelados, finalizados y anulados» y viene sin marcar. Solo HTML.
 
-## Precobro: siempre relee la hoja y avisa si se borró el número (20261205x)
+## Precobro: siempre relee la hoja y avisa si se borró el número (20261205y)
 - Cada vez que se pulsa «Ver qué se va a escribir» o «Poner número», se lee la hoja de Google de ese momento y se descarta lo que la pantalla recordaba de antes («ya tenía el número…»). Si el número se borró en la hoja, lo dice y lo vuelve a escribir en la celda vacía. Solo HTML.
 
-## Cobros: lo que sobra de un pago cubre las cuotas anteriores incompletas (20261205x)
+## Cobros: lo que sobra de un pago cubre las cuotas anteriores incompletas (20261205y)
 - Si un cliente paga de más una cuota (ej. $136.970 por la cuota 4 de $76.990) porque incluye lo que faltaba de cuotas anteriores, lo que sobra se aplica primero a las cuotas anteriores que quedaron incompletas, de la más antigua a la más nueva. Así no hay que partir ni cambiar las consignaciones en la hoja de Pagos. Solo HTML (modulos/cobros.html, función abonosPorCuota).
+
+## Cobros: «al día por saldo» y aviso de valores raros al registrar un pago (20261205y)
+- Un cliente NO está en mora si lo pagado en total alcanza para todas las cuotas ya vencidas (desde la cuota 2; la 1 se paga al firmar), aunque un pago grande haya quedado puesto en una sola cuota. La ficha dice «Al día por saldo: ha pagado $X de $Y que debía a hoy». Si el dinero no alcanza, sigue en mora.
+- Al guardar un pago, si el valor es menor al 10 % o mayor a 2,5 veces lo que valen las cuotas escritas (ej. $78 o un cero de más) sale un aviso con «Aceptar / Cancelar». Solo HTML (modulos/cobros.html); no cambia Apps Script ni la hoja de Pagos.
