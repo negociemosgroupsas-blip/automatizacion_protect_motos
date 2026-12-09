@@ -378,3 +378,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Tarjetas de asesores: sin gráfica, la frase ocupa todo el espacio (20261205zd)
 - Se quitó la gráfica de barritas mes a mes de la tarjeta para que la frase motivadora sea lo más importante: ahora es más grande y ocupa el espacio que quedaba. Solo HTML.
+
+## Tarjetas de asesores: frase en letra cursiva y «¡Gracias!» (20261205ze)
+- La frase de la tarjeta va en letra cursiva «Great Vibes» (archivo nuevo `assets/fonts/great-vibes-400-latin.woff2`, funciona sin internet; solo se usa en esta frase, el resto del CRM sigue en Lato). El nombre del asesor va en Lato negrilla dorada (para que se note la mayúscula) y al final dice «¡Gracias!». La ventana de impresión espera a que carguen las letras antes de abrir el diálogo de impresión. Solo HTML.
