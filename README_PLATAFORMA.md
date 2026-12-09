@@ -360,3 +360,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Cobros: «al día por saldo» y aviso de valores raros al registrar un pago (20261205y)
 - Un cliente NO está en mora si lo pagado en total alcanza para todas las cuotas ya vencidas (desde la cuota 2; la 1 se paga al firmar), aunque un pago grande haya quedado puesto en una sola cuota. La ficha dice «Al día por saldo: ha pagado $X de $Y que debía a hoy». Si el dinero no alcanza, sigue en mora.
 - Al guardar un pago, si el valor es menor al 10 % o mayor a 2,5 veces lo que valen las cuotas escritas (ej. $78 o un cero de más) sale un aviso con «Aceptar / Cancelar». Solo HTML (modulos/cobros.html); no cambia Apps Script ni la hoja de Pagos.
+
+## Inicio: «Hojas de asesores» para imprimir (20261205z)
+- En «⬇ Reportes» del Inicio hay un botón nuevo «👤 Hojas de asesores (para imprimir)». Crea una hojita por asesor, con su NOMBRE, de las ventas del año elegido en «Período» (o el año actual): contratos vendidos, con RC, con AP, mejor mes, gráfica mes por mes y comparación con el año anterior. Salen 6 por hoja carta, con líneas punteadas para recortar; se imprime o se guarda como PDF desde la ventana nueva. Usa los datos que el Inicio ya cargó (solo lectura, no escribe nada en las hojas). No cambia el Apps Script, solo HTML.
