@@ -619,13 +619,13 @@
   #inKpis .k-cian{background:linear-gradient(135deg,#1d4f91,#3b82c4)} #inKpis .k-vio{background:linear-gradient(135deg,#17406f,#2d6fa8)}
   #inKpis .k-azu{background:linear-gradient(135deg,#27407f,#4a64b0)} #inKpis .k-nar{background:linear-gradient(135deg,#7a4a12,#c58a1b)}
 </style>
-<script src="assets/dash_oms.js?v=20261205z"></script>
-<script src="assets/logo_data.js?v=20261205z"></script><script src="assets/informe_diario.js?v=20261205z"></script><script src="assets/mundial_core.js?v=20261205z"></script>
-<script src="assets/pptxgen.bundle.js?v=20261205z"></script>
-<script src="assets/zip_simple.js?v=20261205z"></script>
-<link rel="stylesheet" href="assets/tipografia.css?v=20261205z">
-<link rel="stylesheet" href="assets/ficha_cliente.css?v=20261205z">
-<link rel="stylesheet" href="assets/corporativo.css?v=20261205z">
+<script src="assets/dash_oms.js?v=20261205za"></script>
+<script src="assets/logo_data.js?v=20261205za"></script><script src="assets/informe_diario.js?v=20261205za"></script><script src="assets/mundial_core.js?v=20261205za"></script>
+<script src="assets/pptxgen.bundle.js?v=20261205za"></script>
+<script src="assets/zip_simple.js?v=20261205za"></script>
+<link rel="stylesheet" href="assets/tipografia.css?v=20261205za">
+<link rel="stylesheet" href="assets/ficha_cliente.css?v=20261205za">
+<link rel="stylesheet" href="assets/corporativo.css?v=20261205za">
 </head>
 <body>
 <nav>
@@ -1440,7 +1440,7 @@
     var v=document.getElementById('v-'+m.id);
     if(m.src && !v.dataset.cargado){            // carga perezosa; luego queda viva al cambiar de módulo
       v.dataset.cargado='1';
-      if(m.disponible){var f=document.createElement('iframe');f.title=m.nombre;f.addEventListener('load',function(){f.dataset.l='1'});f.src=m.src+(m.src.indexOf('?')<0?'?':'&')+'v=20261205z';v.appendChild(f)}
+      if(m.disponible){var f=document.createElement('iframe');f.title=m.nombre;f.addEventListener('load',function(){f.dataset.l='1'});f.src=m.src+(m.src.indexOf('?')<0?'?':'&')+'v=20261205za';v.appendChild(f)}
       else v.innerHTML=pendiente(m);
     }
     var so=document.getElementById('solo');so.style.display=m.src&&m.disponible?'inline':'none';if(m.src)so.href=m.src;
@@ -2569,7 +2569,7 @@
     // cargar en segundo plano los botones que tengan su conector configurado
     var pedir=[];
     MODS.forEach(function(m){if(!/^https:\/\/script\.google\.com\//.test(url(m[2])))return;repRespuestas[m[0]]=null;pedir.push(m);
-      var v=$('v-'+m[0]);if(v&&!v.dataset.cargado){v.dataset.cargado='1';var f=document.createElement('iframe');f.title=m[1];f.src='modulos/'+m[0]+'.html?v=20261205z';v.appendChild(f)}});
+      var v=$('v-'+m[0]);if(v&&!v.dataset.cargado){v.dataset.cargado='1';var f=document.createElement('iframe');f.title=m[1];f.src='modulos/'+m[0]+'.html?v=20261205za';v.appendChild(f)}});
     var t0=Date.now(),espera=Math.min(40000,0+40000);
     (function ciclo(){
       var faltan=pedir.filter(function(m){return !repRespuestas[m[0]]});
@@ -2587,43 +2587,79 @@
       if(ppt&&ppt.then)ppt.then(fin,function(){fin(null)});else fin(null);
     })();
   }
-  /* ===== Hojas de asesores: una hojita por asesor con su historial de ventas del año (para imprimir o guardar como PDF) ===== */
-  function hojasAsesores(){
-    var R=window.PM_REP&&window.PM_REP.rcs;
-    if(!R||!R.length){repAviso('Aún no hay ventas cargadas: configura el conector del CRM en «Conexiones» y espera a que cargue.');return}
-    var Y=+anioSel()||new Date().getFullYear(),M=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],por={};
+  /* ===== Hojas de asesores («Licencia de vendedor»): una tarjeta por asesor con su foto y sus ventas del año, para imprimir ===== */
+  var CLAVE_FOTOS='pm_fotos_asesores';
+  function fotosAs(){try{return JSON.parse(localStorage.getItem(CLAVE_FOTOS)||'{}')||{}}catch(e){return {}}}
+  function guardarFotoAs(n,d){var f=fotosAs();if(d)f[n]=d;else delete f[n];try{localStorage.setItem(CLAVE_FOTOS,JSON.stringify(f));return true}catch(e){return false}}
+  function reducirFoto(file,cb){
+    var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){
+      var W=240,H=320,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d'),k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;
+      x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,(W-w)/2,(H-h)/2,w,h);cb(c.toDataURL('image/jpeg',.85))};im.onerror=function(){cb(null)};im.src=fr.result};fr.onerror=function(){cb(null)};fr.readAsDataURL(file)}
+  function datosAsesores(Y){
+    var R=window.PM_REP&&window.PM_REP.rcs;if(!R||!R.length)return null;var por={};
     R.forEach(function(r){var y=Math.floor((r.k-1)/12),m=((r.k-1)%12);if(y!==Y&&y!==Y-1)return;if(!r.a||r.a==='SIN ASESOR')return;
-      var o=por[r.a]=por[r.a]||{n:r.a,v:[0,0,0,0,0,0,0,0,0,0,0,0],vr:[0,0,0,0,0,0,0,0,0,0,0,0],va:[0,0,0,0,0,0,0,0,0,0,0,0],ant:0,rc:0,ap:0};
-      if(y===Y){o.v[m]++;if(r.rc){o.rc++;o.vr[m]++}if(r.ap){o.ap++;o.va[m]++}}else o.ant++});
-    var L=Object.keys(por).map(function(k){return por[k]}).filter(function(o){return o.v.some(function(x){return x>0})}).sort(function(a,b){return a.n<b.n?-1:1});
+      var o=por[r.a]=por[r.a]||{n:r.a,v:[0,0,0,0,0,0,0,0,0,0,0,0],ant:0,rc:0,ap:0};
+      if(y===Y){o.v[m]++;if(r.rc)o.rc++;if(r.ap)o.ap++}else o.ant++});
+    return Object.keys(por).map(function(k){var o=por[k];o.t=o.v.reduce(function(a,b){return a+b},0);return o}).filter(function(o){return o.t>0}).sort(function(a,b){return a.n<b.n?-1:1});
+  }
+  function hojasAsesores(){
+    var Y=+anioSel()||new Date().getFullYear(),L=datosAsesores(Y);
+    if(!L){repAviso('Aún no hay ventas cargadas: configura el conector del CRM en «Conexiones» y espera a que cargue.');return}
     if(!L.length){repAviso('No encontré ventas de asesores en '+Y+'.');return}
     function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
     function nombre(n){return n.toLowerCase().replace(/(^|\s)(\S)/g,function(_,p,c){return p+c.toUpperCase()})}
-    var base=new URL('assets/',location.href).href,logo=base+'logo.png';
+    var old=document.getElementById('hojModal');if(old)old.remove();
+    var m=document.createElement('div');m.id='hojModal';m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,29,69,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+    m.innerHTML='<div style="background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid #e1e7f2;color:#13223f">'+
+      '<div style="background:linear-gradient(90deg,#0f1d45,#18295f);border-bottom:4px solid #d6a417;color:#fff;padding:14px 18px"><b style="font-size:1.1rem">Hojas de asesores · Mi año '+Y+'</b><div style="font-size:.85rem;opacity:.85;margin-top:2px">Sube la foto de cada asesor (opcional) y crea las tarjetas para imprimir.</div></div>'+
+      '<div id="hojLista" style="overflow:auto;padding:10px 18px"></div>'+
+      '<div style="padding:10px 18px;border-top:1px solid #e1e7f2;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><small style="color:#555;flex:1;min-width:200px">Las fotos se guardan solo en este computador y navegador. Sin foto, la tarjeta deja el espacio para pegarla.</small><button type="button" id="hojCerrar" style="background:#eef1f6;color:#13223f;border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer">Cerrar</button><button type="button" id="hojCrear" style="background:#13223f;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer">Crear tarjetas para imprimir</button></div></div>';
+    document.body.appendChild(m);
+    function pintaLista(){
+      var F=fotosAs(),h='';
+      L.forEach(function(o,i){var f=F[o.n];
+        h+='<div style="display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #eef2f8">'+
+          '<div style="width:42px;height:56px;border-radius:6px;border:'+(f?'2px solid #d6a417':'2px dashed #9aa5bd')+';overflow:hidden;flex:none;background:#f4f7fb;display:flex;align-items:center;justify-content:center;font-size:9px;color:#888;text-align:center">'+(f?'<img src="'+f+'" style="width:100%;height:100%;object-fit:cover">':'sin foto')+'</div>'+
+          '<div style="flex:1"><b>'+esc(nombre(o.n))+'</b><div style="font-size:.8rem;color:#555">'+o.t+' contratos en '+Y+'</div></div>'+
+          '<label style="background:#13223f;color:#fff;border-radius:8px;padding:7px 12px;font-size:.82rem;font-weight:700;cursor:pointer">'+(f?'Cambiar foto':'Subir foto')+'<input type="file" accept="image/*" data-i="'+i+'" style="display:none"></label>'+
+          (f?'<button type="button" data-q="'+i+'" style="background:#fff;color:#9b2c3f;border:1px solid #9b2c3f;border-radius:8px;padding:6px 10px;font-size:.8rem;cursor:pointer">Quitar</button>':'')+'</div>'});
+      document.getElementById('hojLista').innerHTML=h;
+    }
+    pintaLista();
+    m.addEventListener('change',function(ev){var inp=ev.target;if(!inp.matches('input[type=file]')||!inp.files[0])return;var o=L[+inp.dataset.i];
+      reducirFoto(inp.files[0],function(d){if(!d){repAviso('No pude leer esa imagen. Prueba con otra foto (JPG o PNG).');return}if(!guardarFotoAs(o.n,d))repAviso('No cupo la foto en este navegador. Prueba con una más pequeña.');pintaLista()})});
+    m.addEventListener('click',function(ev){var q=ev.target.closest('[data-q]');if(q){guardarFotoAs(L[+q.dataset.q].n,null);pintaLista();return}
+      if(ev.target===m||ev.target.id==='hojCerrar'){m.remove();return}
+      if(ev.target.id==='hojCrear'){m.remove();crearTarjetasAsesores(L,Y)}});
+  }
+  function crearTarjetasAsesores(L,Y){
+    function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+    function nombre(n){return n.toLowerCase().replace(/(^|\s)(\S)/g,function(_,p,c){return p+c.toUpperCase()})}
+    var M=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],F=fotosAs(),base=new URL('assets/',location.href).href,logo=base+'logo.png';
     var hojas=L.map(function(o){
-      var tot=o.v.reduce(function(a,b){return a+b},0),mx=Math.max.apply(null,o.v),best=o.v.indexOf(mx),dif=tot-o.ant,mm=Math.max(mx,1);
-      var bars=o.v.map(function(v,i){function bk(n,c){return '<div class="bk"><b>'+(n||'')+'</b><i style="height:'+Math.round(n/mm*50)+'px;background:'+c+'"></i></div>'}return '<div class="col"><div class="tr">'+bk(v,'#1b2c4d')+bk(o.vr[i],'#d6a417')+bk(o.va[i],'#5b78c7')+'</div><span>'+M[i]+'</span></div>'}).join('');
-      var cmp=o.ant?('Año '+(Y-1)+': <b>'+o.ant+'</b> contratos &nbsp;→&nbsp; Año '+Y+': <b>'+tot+'</b> &nbsp;<em class="'+(dif>=0?'up':'dn')+'">'+(dif>=0?'▲ +':'▼ ')+dif+'</em>'):('Año '+Y+': <b>'+tot+'</b> contratos');
-      return '<div class="h"><div class="top"><img src="'+logo+'"><div><h2>'+esc(nombre(o.n))+'</h2><p>Mi año '+Y+' en Protect Motos</p></div></div>'+
-        '<div class="kp"><div><b>'+tot+'</b><span>Contratos vendidos</span></div><div><b>'+o.rc+'</b><span>Con RC</span></div><div><b>'+o.ap+'</b><span>Con AP</span></div><div><b>'+M[best]+'</b><span>Mejor mes ('+mx+')</span></div></div>'+
-        '<div class="t">VENTAS POR MES <span class="lg"><u style="background:#1b2c4d"></u>Protect Motos <u style="background:#d6a417"></u>RC <u style="background:#5b78c7"></u>AP</span></div><div class="bars">'+bars+'</div><div class="cmp">'+cmp+'</div><div class="pie">¡Gracias por tu esfuerzo este año! Sigamos creciendo.</div></div>'}).join('');
+      var mx=Math.max.apply(null,o.v),b=o.v.indexOf(mx),dif=o.t-o.ant,pc=function(x){return Math.round(x/o.t*100)};
+      var chip=o.ant?'<div class="chip '+(dif>=0?'u':'dn')+'">'+(dif>=0?'▲ +':'▼ ')+dif+' vs '+(Y-1)+'</div>':'';
+      var ph=F[o.n]?'<div class="ph"><img src="'+F[o.n]+'"></div>':'<div class="ph vac"><span>Pega<br>tu foto</span></div>';
+      var sp=o.v.map(function(x,i){return '<i style="height:'+Math.max(3,Math.round(x/mx*24))+'px'+(i===b?';background:#d6a417':'')+'"></i>'}).join('');
+      return '<div class="h"><div class="L">'+ph+'<div class="lab">PROTEGISTE</div><div class="hero">'+o.t+'</div><div class="lab2">motos en '+Y+'</div>'+chip+'</div>'+
+        '<div class="R"><div class="rt"><div class="nm">'+esc(nombre(o.n))+'</div><img src="'+logo+'"></div><div class="sl">Gracias por tu año. Así te fue:</div>'+
+        '<div class="tiles"><div class="tl"><b>'+o.rc+'</b><span>con RC</span><em>'+pc(o.rc)+' %</em></div><div class="tl"><b>'+o.ap+'</b><span>con AP</span><em>'+pc(o.ap)+' %</em></div><div class="tl"><b>'+M[b]+'</b><span>mejor mes</span><em>'+mx+' ventas</em></div></div>'+
+        '<div class="sp"><div class="bars">'+sp+'</div><div class="ml"><span>Ene</span><span>Mi año mes a mes</span><span>Dic</span></div></div></div></div>'}).join('');
     var css='@font-face{font-family:Lato;font-weight:400;src:url('+base+'fonts/lato-400-latin.woff2)}@font-face{font-family:Lato;font-weight:700;src:url('+base+'fonts/lato-700-latin.woff2)}'+
       '@page{size:letter;margin:8mm}*{box-sizing:border-box;font-family:Lato,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;color:#13223f}'+
-      '.g{display:grid;grid-template-columns:1fr 1fr;gap:4mm 6mm}.h{border:1.5px dashed #9aa5bd;border-radius:10px;overflow:hidden;break-inside:avoid;height:84mm}'+
-      '.top{background:linear-gradient(90deg,#0f1d45,#18295f);border-bottom:4px solid #d6a417;color:#fff;padding:9px 11px;display:flex;gap:9px;align-items:center}'+
-      '.top img{height:26px;background:#fff;border-radius:20px;padding:3px 8px}.top h2{margin:0;font-size:16px}.top p{margin:2px 0 0;font-size:11px;opacity:.85}'+
-      '.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:6px 8px}.kp div{border:1px solid #e1e7f2;border-top:3px solid #d6a417;border-radius:7px;text-align:center;padding:5px 1px}'+
-      '.kp b{display:block;font-size:18px}.kp span{font-size:9px;text-transform:uppercase;color:#555}'+
-      '.t{background:#f4f7fb;border-top:1px solid #e1e7f2;border-bottom:1px solid #e1e7f2;padding:3px 10px;font-weight:700;font-size:11px}'+
-      '.bars{display:flex;align-items:flex-end;gap:3px;padding:4px 6px;height:104px}.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px}'+
-      '.tr{display:flex;align-items:flex-end;gap:1px;width:100%}.bk{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.bk i{width:100%;border-radius:2px 2px 0 0;display:block}.bk b{font-size:9px;min-height:10px;line-height:10px;font-weight:700}.col span{font-size:9px;color:#444}'+
-      '.lg{font-weight:400;font-size:10px;float:right}.lg u{display:inline-block;width:7px;height:7px;border-radius:2px;margin:0 2px 0 6px;vertical-align:0}'+
-      '.cmp{padding:4px 10px;font-size:12px;border-top:1px solid #e1e7f2}.cmp em{font-style:normal;font-weight:700}.cmp em.up{color:#2f6f57}.cmp em.dn{color:#9b2c3f}'+
-      '.pie{background:#f4f7fb;padding:4px 10px;font-size:11px;text-align:center}';
+      '.g{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:62mm;gap:4mm 5mm}.h{display:flex;border:1.5px dashed #9aa5bd;border-radius:9px;overflow:hidden;break-inside:avoid;background:#fff}'+
+      '.L{width:38%;background:linear-gradient(160deg,#0f1d45,#1b2f6b);color:#fff;padding:2.5mm 2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:3px solid #d6a417}'+
+      '.ph{width:17mm;height:17mm;border-radius:50%;border:2px solid #d6a417;overflow:hidden;background:#fff;flex:none;margin-bottom:2mm}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph.vac{border:2px dashed #fdc33e;background:transparent;display:flex;align-items:center;justify-content:center;text-align:center;font-size:7px;color:#fdc33e;line-height:1.1}'+
+      '.lab{font-size:8px;letter-spacing:2px;opacity:.85;font-weight:700}.hero{font-size:38px;line-height:1;font-weight:700;color:#fdc33e}.lab2{font-size:10px;opacity:.9}'+
+      '.chip{margin-top:5px;font-size:9px;font-weight:700;border-radius:10px;padding:2px 7px}.chip.u{background:#e3f3ea;color:#1f5a45}.chip.dn{background:#f7e3e6;color:#9b2c3f}'+
+      '.R{flex:1;padding:3mm 3.5mm;display:flex;flex-direction:column;gap:3px;min-width:0}.rt{display:flex;justify-content:space-between;align-items:center;gap:6px}.rt img{height:7mm;flex:none}'+
+      '.nm{font-size:16px;font-weight:700;line-height:1.1;border-bottom:2px solid #d6a417;padding-bottom:2px;width:fit-content;max-width:100%}.sl{font-size:9px;color:#555}'+
+      '.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:3px}.tl{background:#f4f7fb;border-radius:7px;text-align:center;padding:4px 1px}.tl b{display:block;font-size:19px;line-height:1.1}.tl span{display:block;font-size:8px;text-transform:uppercase;font-weight:700;color:#444}.tl em{display:block;font-style:normal;font-size:8.5px;color:#9b7a0a;font-weight:700}'+
+      '.sp{margin-top:auto}.bars{display:flex;align-items:flex-end;gap:2px;height:26px}.bars i{flex:1;background:#1b2c4d;border-radius:2px 2px 0 0;display:block}.ml{display:flex;justify-content:space-between;font-size:7.5px;color:#666;margin-top:1px}';
     var w=window.open('','_blank');if(!w){repAviso('El navegador bloqueó la ventana. Permite ventanas emergentes para este sitio y vuelve a intentarlo.');return}
-    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Hojas de asesores '+Y+'</title><style>'+css+'</style></head><body><div class="g">'+hojas+'</div></body></html>');
-    w.document.close();setTimeout(function(){try{w.focus();w.print()}catch(e){}},900);
-    repAviso('Hojas listas: '+L.length+' asesores. En la ventana nueva elige «Guardar como PDF» o imprime (6 hojitas por hoja carta).');
+    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Tarjetas de asesores '+Y+'</title><style>'+css+'</style></head><body><div class="g">'+hojas+'</div></body></html>');
+    w.document.close();setTimeout(function(){try{w.focus();w.print()}catch(e){}},1000);
+    repAviso('Tarjetas listas: '+L.length+' asesores. En la ventana nueva elige «Guardar como PDF» o imprime (8 tarjetas por hoja carta).');
   }
   function imprimirPanel(){
     var b=document.body,tenia=b.classList.contains('tema-inicio'),clar=b.classList.contains('inicio-claro'),infEl=null;
@@ -2702,10 +2738,10 @@
   /* El módulo Contratos nombra sus PDF con el título de la página: lo recibimos y lo ponemos mientras se imprime */
   (function(){var base=null;window.addEventListener('message',function(ev){var d=ev.data;if(!d||typeof d!=='object'||!('pmTitulo' in d))return;if(typeof d.pmTitulo==='string'&&d.pmTitulo){if(base===null)base=document.title;document.title=d.pmTitulo}else if(base!==null){document.title=base;base=null}})})();
 </script>
-<script src="assets/asesores.js?v=20261205z"></script>
-<script src="assets/recup_core.js?v=20261205z"></script>
-<script src="assets/dashboard.js?v=20261205z"></script>
-<script src="assets/editar_cliente.js?v=20261205z"></script>
-<script src="assets/corporativo.js?v=20261205z"></script>
+<script src="assets/asesores.js?v=20261205za"></script>
+<script src="assets/recup_core.js?v=20261205za"></script>
+<script src="assets/dashboard.js?v=20261205za"></script>
+<script src="assets/editar_cliente.js?v=20261205za"></script>
+<script src="assets/corporativo.js?v=20261205za"></script>
 </body>
 </html>
