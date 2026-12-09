@@ -363,3 +363,4 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Inicio: «Hojas de asesores» para imprimir (20261205z)
 - En «⬇ Reportes» del Inicio hay un botón nuevo «👤 Hojas de asesores (para imprimir)». Crea una hojita por asesor, con su NOMBRE, de las ventas del año elegido en «Período» (o el año actual): contratos vendidos, con RC, con AP, mejor mes, gráfica mes por mes y comparación con el año anterior. Salen 6 por hoja carta, con líneas punteadas para recortar; se imprime o se guarda como PDF desde la ventana nueva. Usa los datos que el Inicio ya cargó (solo lectura, no escribe nada en las hojas). No cambia el Apps Script, solo HTML.
+- Hojas de asesores: la gráfica de cada mes muestra tres barras juntas: Protect Motos (azul marino), RC (dorado) y AP (azul medio), con sus números. Solo HTML.
