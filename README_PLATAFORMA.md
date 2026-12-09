@@ -387,3 +387,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - En la ventana de «Hojas de asesores» cada asesor tiene una casilla; se pueden «Marcar todos» / «Quitar todos» y solo se crean las tarjetas de los marcados (muestra «N de M marcados»).
 - El nombre dentro de la frase vuelve a ir en la letra cursiva (Great Vibes) en dorado, como la muestra que aprobó la dueña.
 - Arreglo en modo claro: el menú «⬇ Reportes» del Inicio tenía letras oscuras sobre fondo oscuro y no se veía; ahora en modo claro el menú es blanco con letras azul marino (regla nueva al final de `assets/corporativo.css`). El modo oscuro no cambió. Solo HTML/CSS.
+
+## Tarjetas de asesores: la letra cursiva ahora viene dentro de index.html (20261205zg)
+- Si el archivo de la letra (`assets/fonts/great-vibes-400-latin.woff2`) no estaba en el computador, la frase salía en una letra de reserva (tipo Comic Sans), más grande, y el texto se cortaba. Ahora la letra Great Vibes va incrustada dentro de `index.html` (constante `FUENTE_CURSIVA`), así funciona aunque solo se reemplace ese archivo. La letra de reserva ahora es sobria (Georgia cursiva) y, si el texto no cabe, el CRM reduce solo el tamaño hasta que quepa antes de imprimir. Solo HTML.
