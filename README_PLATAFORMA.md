@@ -375,3 +375,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Tarjetas de asesores: frase motivadora en el espacio en blanco (20261205zc)
 - En cada tarjeta, entre los cuadros y las barritas, ahora va un recuadro con la frase: «[Nombre], cada año es un tramo más de carretera. Qué bueno ir contigo en este viaje.» (usa el primer nombre del asesor). La frase la escogió la dueña. Solo HTML.
+
+## Tarjetas de asesores: sin gráfica, la frase ocupa todo el espacio (20261205zd)
+- Se quitó la gráfica de barritas mes a mes de la tarjeta para que la frase motivadora sea lo más importante: ahora es más grande y ocupa el espacio que quedaba. Solo HTML.
