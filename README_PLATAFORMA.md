@@ -372,3 +372,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Tarjetas de asesores: espacio de la foto más grande (20261205zb)
 - La foto ahora va en un rectángulo vertical grande (23 × 31 mm) en vez de un círculo pequeño, para que no se corte la cara. La foto se guarda un poco más grande (300 × 400) y al recortar se prioriza la parte de arriba (la cabeza). Las fotos ya subidas conviene subirlas otra vez para que usen el nuevo recorte. Solo HTML.
+
+## Tarjetas de asesores: frase motivadora en el espacio en blanco (20261205zc)
+- En cada tarjeta, entre los cuadros y las barritas, ahora va un recuadro con la frase: «[Nombre], cada año es un tramo más de carretera. Qué bueno ir contigo en este viaje.» (usa el primer nombre del asesor). La frase la escogió la dueña. Solo HTML.
