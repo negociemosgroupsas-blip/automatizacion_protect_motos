@@ -390,3 +390,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Tarjetas de asesores: la letra cursiva ahora viene dentro de index.html (20261205zg)
 - Si el archivo de la letra (`assets/fonts/great-vibes-400-latin.woff2`) no estaba en el computador, la frase salía en una letra de reserva (tipo Comic Sans), más grande, y el texto se cortaba. Ahora la letra Great Vibes va incrustada dentro de `index.html` (constante `FUENTE_CURSIVA`), así funciona aunque solo se reemplace ese archivo. La letra de reserva ahora es sobria (Georgia cursiva) y, si el texto no cabe, el CRM reduce solo el tamaño hasta que quepa antes de imprimir. Solo HTML.
+
+## Tarjetas de asesores: logo más grande (20261205zh)
+- En la tarjeta de cada asesor el logo de Protect Motos pasó de 7 mm a 13 mm de alto para que se vea bien al imprimir. Solo cambia `index.html`; el Apps Script no cambió.
