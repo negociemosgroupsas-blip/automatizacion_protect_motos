@@ -393,3 +393,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Tarjetas de asesores: logo más grande (20261205zh)
 - En la tarjeta de cada asesor el logo de Protect Motos pasó de 7 mm a 13 mm de alto para que se vea bien al imprimir. Solo cambia `index.html`; el Apps Script no cambió.
+
+## Tarjetas de asesores: marcas de corte en cruz y hoja carta (20261205zi)
+- Se quitó la línea punteada; ahora cada tarjeta lleva cruces de corte en sus esquinas. La hoja es tamaño carta (8 tarjetas por hoja, cada hoja con su propio margen) y «¡Gracias!» quedó alineado dentro del recuadro. Solo `index.html`; el Apps Script no cambió.
