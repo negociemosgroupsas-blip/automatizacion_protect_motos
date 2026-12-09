@@ -381,3 +381,9 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Tarjetas de asesores: frase en letra cursiva y «¡Gracias!» (20261205ze)
 - La frase de la tarjeta va en letra cursiva «Great Vibes» (archivo nuevo `assets/fonts/great-vibes-400-latin.woff2`, funciona sin internet; solo se usa en esta frase, el resto del CRM sigue en Lato). El nombre del asesor va en Lato negrilla dorada (para que se note la mayúscula) y al final dice «¡Gracias!». La ventana de impresión espera a que carguen las letras antes de abrir el diálogo de impresión. Solo HTML.
+
+## Tarjetas de asesores: Protect Motos, elegir a quiénes imprimir, nombre en cursiva (20261205zf)
+- Cada tarjeta ahora trae un cuadro «Protect Motos» con los contratos vendidos (además de RC, AP y mejor mes).
+- En la ventana de «Hojas de asesores» cada asesor tiene una casilla; se pueden «Marcar todos» / «Quitar todos» y solo se crean las tarjetas de los marcados (muestra «N de M marcados»).
+- El nombre dentro de la frase vuelve a ir en la letra cursiva (Great Vibes) en dorado, como la muestra que aprobó la dueña.
+- Arreglo en modo claro: el menú «⬇ Reportes» del Inicio tenía letras oscuras sobre fondo oscuro y no se veía; ahora en modo claro el menú es blanco con letras azul marino (regla nueva al final de `assets/corporativo.css`). El modo oscuro no cambió. Solo HTML/CSS.

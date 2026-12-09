@@ -221,3 +221,15 @@ body:not(:has(#v-inicio)) fieldset>legend{text-transform:uppercase;letter-spacin
   body:not(:has(#v-inicio)),body:not(:has(#v-inicio)) main{background:#fff!important}
   body:not(:has(#v-inicio)) .no-print,body:not(:has(#v-inicio)) header.no-print,body:not(:has(#v-inicio)) header.no-print *{display:none!important}
 }
+
+/* Menú «Reportes» del Inicio en modo claro: antes tenía letras oscuras sobre fondo oscuro y no se veía */
+body.inicio-claro #v-inicio .in-repm{background:#fff;color:#13223f;border-color:#dbe3f1;box-shadow:0 14px 34px rgba(30,50,100,.18)}
+body.inicio-claro #v-inicio .in-repm b{color:#13223f}
+body.inicio-claro #v-inicio .in-repm small{color:#5f6f93}
+body.inicio-claro #v-inicio .in-repm hr{border-top-color:#e1e7f2}
+body.inicio-claro #v-inicio .in-repm .rep-per,body.inicio-claro #v-inicio .in-repm .rep-modo{background:#f4f7fb}
+body.inicio-claro #v-inicio .in-repm .rep-per label{color:#5f6f93}
+body.inicio-claro #v-inicio .in-repm .rep-per select{background:#fff;color:#13223f;border-color:#d3dcee}
+body.inicio-claro #v-inicio .in-fil .in-repm button{color:#13223f!important;border-color:transparent!important}
+body.inicio-claro #v-inicio .in-fil .in-repm button:hover{background:#eef2fb!important}
+body.inicio-claro #v-inicio .in-fil .in-repm .rep-modo button.on{background:#fdc33e!important;color:#1a1200!important;border-color:#fdc33e!important}
