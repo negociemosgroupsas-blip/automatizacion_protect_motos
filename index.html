@@ -619,13 +619,13 @@
   #inKpis .k-cian{background:linear-gradient(135deg,#1d4f91,#3b82c4)} #inKpis .k-vio{background:linear-gradient(135deg,#17406f,#2d6fa8)}
   #inKpis .k-azu{background:linear-gradient(135deg,#27407f,#4a64b0)} #inKpis .k-nar{background:linear-gradient(135deg,#7a4a12,#c58a1b)}
 </style>
-<script src="assets/dash_oms.js?v=20261205za"></script>
-<script src="assets/logo_data.js?v=20261205za"></script><script src="assets/informe_diario.js?v=20261205za"></script><script src="assets/mundial_core.js?v=20261205za"></script>
-<script src="assets/pptxgen.bundle.js?v=20261205za"></script>
-<script src="assets/zip_simple.js?v=20261205za"></script>
-<link rel="stylesheet" href="assets/tipografia.css?v=20261205za">
-<link rel="stylesheet" href="assets/ficha_cliente.css?v=20261205za">
-<link rel="stylesheet" href="assets/corporativo.css?v=20261205za">
+<script src="assets/dash_oms.js?v=20261205zb"></script>
+<script src="assets/logo_data.js?v=20261205zb"></script><script src="assets/informe_diario.js?v=20261205zb"></script><script src="assets/mundial_core.js?v=20261205zb"></script>
+<script src="assets/pptxgen.bundle.js?v=20261205zb"></script>
+<script src="assets/zip_simple.js?v=20261205zb"></script>
+<link rel="stylesheet" href="assets/tipografia.css?v=20261205zb">
+<link rel="stylesheet" href="assets/ficha_cliente.css?v=20261205zb">
+<link rel="stylesheet" href="assets/corporativo.css?v=20261205zb">
 </head>
 <body>
 <nav>
@@ -1440,7 +1440,7 @@
     var v=document.getElementById('v-'+m.id);
     if(m.src && !v.dataset.cargado){            // carga perezosa; luego queda viva al cambiar de módulo
       v.dataset.cargado='1';
-      if(m.disponible){var f=document.createElement('iframe');f.title=m.nombre;f.addEventListener('load',function(){f.dataset.l='1'});f.src=m.src+(m.src.indexOf('?')<0?'?':'&')+'v=20261205za';v.appendChild(f)}
+      if(m.disponible){var f=document.createElement('iframe');f.title=m.nombre;f.addEventListener('load',function(){f.dataset.l='1'});f.src=m.src+(m.src.indexOf('?')<0?'?':'&')+'v=20261205zb';v.appendChild(f)}
       else v.innerHTML=pendiente(m);
     }
     var so=document.getElementById('solo');so.style.display=m.src&&m.disponible?'inline':'none';if(m.src)so.href=m.src;
@@ -2569,7 +2569,7 @@
     // cargar en segundo plano los botones que tengan su conector configurado
     var pedir=[];
     MODS.forEach(function(m){if(!/^https:\/\/script\.google\.com\//.test(url(m[2])))return;repRespuestas[m[0]]=null;pedir.push(m);
-      var v=$('v-'+m[0]);if(v&&!v.dataset.cargado){v.dataset.cargado='1';var f=document.createElement('iframe');f.title=m[1];f.src='modulos/'+m[0]+'.html?v=20261205za';v.appendChild(f)}});
+      var v=$('v-'+m[0]);if(v&&!v.dataset.cargado){v.dataset.cargado='1';var f=document.createElement('iframe');f.title=m[1];f.src='modulos/'+m[0]+'.html?v=20261205zb';v.appendChild(f)}});
     var t0=Date.now(),espera=Math.min(40000,0+40000);
     (function ciclo(){
       var faltan=pedir.filter(function(m){return !repRespuestas[m[0]]});
@@ -2593,8 +2593,8 @@
   function guardarFotoAs(n,d){var f=fotosAs();if(d)f[n]=d;else delete f[n];try{localStorage.setItem(CLAVE_FOTOS,JSON.stringify(f));return true}catch(e){return false}}
   function reducirFoto(file,cb){
     var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){
-      var W=240,H=320,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d'),k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;
-      x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,(W-w)/2,(H-h)/2,w,h);cb(c.toDataURL('image/jpeg',.85))};im.onerror=function(){cb(null)};im.src=fr.result};fr.onerror=function(){cb(null)};fr.readAsDataURL(file)}
+      var W=300,H=400,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d'),k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k,dy=h>H?-(h-H)*0.12:(H-h)/2;
+      x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,(W-w)/2,dy,w,h);cb(c.toDataURL('image/jpeg',.85))};im.onerror=function(){cb(null)};im.src=fr.result};fr.onerror=function(){cb(null)};fr.readAsDataURL(file)}
   function datosAsesores(Y){
     var R=window.PM_REP&&window.PM_REP.rcs;if(!R||!R.length)return null;var por={};
     R.forEach(function(r){var y=Math.floor((r.k-1)/12),m=((r.k-1)%12);if(y!==Y&&y!==Y-1)return;if(!r.a||r.a==='SIN ASESOR')return;
@@ -2648,10 +2648,10 @@
     var css='@font-face{font-family:Lato;font-weight:400;src:url('+base+'fonts/lato-400-latin.woff2)}@font-face{font-family:Lato;font-weight:700;src:url('+base+'fonts/lato-700-latin.woff2)}'+
       '@page{size:letter;margin:8mm}*{box-sizing:border-box;font-family:Lato,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;color:#13223f}'+
       '.g{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:62mm;gap:4mm 5mm}.h{display:flex;border:1.5px dashed #9aa5bd;border-radius:9px;overflow:hidden;break-inside:avoid;background:#fff}'+
-      '.L{width:38%;background:linear-gradient(160deg,#0f1d45,#1b2f6b);color:#fff;padding:2.5mm 2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:3px solid #d6a417}'+
-      '.ph{width:17mm;height:17mm;border-radius:50%;border:2px solid #d6a417;overflow:hidden;background:#fff;flex:none;margin-bottom:2mm}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph.vac{border:2px dashed #fdc33e;background:transparent;display:flex;align-items:center;justify-content:center;text-align:center;font-size:7px;color:#fdc33e;line-height:1.1}'+
-      '.lab{font-size:8px;letter-spacing:2px;opacity:.85;font-weight:700}.hero{font-size:38px;line-height:1;font-weight:700;color:#fdc33e}.lab2{font-size:10px;opacity:.9}'+
-      '.chip{margin-top:5px;font-size:9px;font-weight:700;border-radius:10px;padding:2px 7px}.chip.u{background:#e3f3ea;color:#1f5a45}.chip.dn{background:#f7e3e6;color:#9b2c3f}'+
+      '.L{width:38%;background:linear-gradient(160deg,#0f1d45,#1b2f6b);color:#fff;padding:2mm 2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:3px solid #d6a417}'+
+      '.ph{width:23mm;height:30.7mm;border-radius:6px;border:2px solid #d6a417;overflow:hidden;background:#fff;flex:none;margin-bottom:1.5mm}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph.vac{border:2px dashed #fdc33e;background:transparent;display:flex;align-items:center;justify-content:center;text-align:center;font-size:7px;color:#fdc33e;line-height:1.1}'+
+      '.lab{font-size:8px;letter-spacing:2px;opacity:.85;font-weight:700}.hero{font-size:32px;line-height:1;font-weight:700;color:#fdc33e}.lab2{font-size:10px;opacity:.9}'+
+      '.chip{margin-top:3px;font-size:9px;font-weight:700;border-radius:10px;padding:2px 7px}.chip.u{background:#e3f3ea;color:#1f5a45}.chip.dn{background:#f7e3e6;color:#9b2c3f}'+
       '.R{flex:1;padding:3mm 3.5mm;display:flex;flex-direction:column;gap:3px;min-width:0}.rt{display:flex;justify-content:space-between;align-items:center;gap:6px}.rt img{height:7mm;flex:none}'+
       '.nm{font-size:16px;font-weight:700;line-height:1.1;border-bottom:2px solid #d6a417;padding-bottom:2px;width:fit-content;max-width:100%}.sl{font-size:9px;color:#555}'+
       '.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:3px}.tl{background:#f4f7fb;border-radius:7px;text-align:center;padding:4px 1px}.tl b{display:block;font-size:19px;line-height:1.1}.tl span{display:block;font-size:8px;text-transform:uppercase;font-weight:700;color:#444}.tl em{display:block;font-style:normal;font-size:8.5px;color:#9b7a0a;font-weight:700}'+
@@ -2738,10 +2738,10 @@
   /* El módulo Contratos nombra sus PDF con el título de la página: lo recibimos y lo ponemos mientras se imprime */
   (function(){var base=null;window.addEventListener('message',function(ev){var d=ev.data;if(!d||typeof d!=='object'||!('pmTitulo' in d))return;if(typeof d.pmTitulo==='string'&&d.pmTitulo){if(base===null)base=document.title;document.title=d.pmTitulo}else if(base!==null){document.title=base;base=null}})})();
 </script>
-<script src="assets/asesores.js?v=20261205za"></script>
-<script src="assets/recup_core.js?v=20261205za"></script>
-<script src="assets/dashboard.js?v=20261205za"></script>
-<script src="assets/editar_cliente.js?v=20261205za"></script>
-<script src="assets/corporativo.js?v=20261205za"></script>
+<script src="assets/asesores.js?v=20261205zb"></script>
+<script src="assets/recup_core.js?v=20261205zb"></script>
+<script src="assets/dashboard.js?v=20261205zb"></script>
+<script src="assets/editar_cliente.js?v=20261205zb"></script>
+<script src="assets/corporativo.js?v=20261205zb"></script>
 </body>
 </html>

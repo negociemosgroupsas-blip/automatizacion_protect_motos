@@ -29,8 +29,8 @@
   .tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:700;margin:1px 2px 1px 0;background:#e9edf3}.tag.v{background:#e7f8ee;color:#1f7a45}.tag.r{background:#fdeaea;color:#b42318}.tag.a{background:#fff3e0;color:#b45309}
   .barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205za">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205za">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zb">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zb">
 </head>
 <body>
 <header><h1>Revisión de hojas</h1><p>Compara la hoja Protect con las hojas de Accidentes Personales (AP) y Responsabilidad Civil (RC). Solo lee: no escribe ni borra nada.</p></header>
@@ -53,7 +53,7 @@
     <section class="panel" id="pPrev" style="display:none"><h2>Vista previa: lo que se agregaría</h2><p class="sub" id="prevSub"></p><div class="scroll" id="prevTab"></div><div class="barra" style="margin-top:10px"><button class="btn" id="bConf" type="button" style="background:#2f6f57">Confirmar y agregar a la hoja</button><button class="btn g" id="bCancel" type="button">Cancelar</button><span class="estado" id="prevEst"></span></div><div id="prevRes" style="margin-top:10px"></div></section>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205za"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zb"></script>
 <script>
 (function(){
   var TOKEN='PM-9K3ZQ-2026',URL_DEF='https://script.google.com/macros/s/AKfycbzTtIFxDqYxVj7b9umSt4o0PB4fSokj-9__ei0Nn248QjGndnmxUBgqpGASEg-OrfuL/exec';
@@ -118,7 +118,7 @@
     var out=XLSX.write(wb,{type:'array',bookType:'xlsx'}),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='Revision_hojas_'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();a.remove()});
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205za"></script>
-<script src="../assets/corporativo.js?v=20261205za"></script>
+<script src="../assets/tema_modulo.js?v=20261205zb"></script>
+<script src="../assets/corporativo.js?v=20261205zb"></script>
 </body>
 </html>

@@ -369,3 +369,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Inicio: tarjetas de asesores con foto «Protegiste N motos» (20261205za)
 - El botón «👤 Hojas de asesores (para imprimir)» de «⬇ Reportes» ahora abre una ventana donde se puede subir la FOTO de cada asesor (opcional) y luego «Crear tarjetas para imprimir». Cada tarjeta lleva: foto, «PROTEGISTE N motos en el año», comparación con el año anterior, contratos con RC y con AP (con su %), mejor mes y 12 barritas mes a mes. Salen 8 por hoja carta con líneas punteadas para recortar. Sin foto, queda un círculo «Pega tu foto».
 - Las fotos se guardan SOLO en el navegador de ese computador (no se envían a Google ni a las hojas); se reducen a un tamaño pequeño. Si se cambia de computador o se borran los datos del navegador, hay que subirlas otra vez. Solo lectura de ventas: no escribe nada en las hojas. No cambia el Apps Script, solo HTML.
+
+## Tarjetas de asesores: espacio de la foto más grande (20261205zb)
+- La foto ahora va en un rectángulo vertical grande (23 × 31 mm) en vez de un círculo pequeño, para que no se corte la cara. La foto se guarda un poco más grande (300 × 400) y al recortar se prioriza la parte de arriba (la cabeza). Las fotos ya subidas conviene subirlas otra vez para que usen el nuevo recorte. Solo HTML.
