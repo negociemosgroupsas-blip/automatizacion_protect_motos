@@ -397,5 +397,5 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Tarjetas de asesores: marcas de corte en cruz y hoja carta (20261205zi)
 - Se quitó la línea punteada; ahora cada tarjeta lleva cruces de corte en sus esquinas. La hoja es tamaño carta (8 tarjetas por hoja, cada hoja con su propio margen) y «¡Gracias!» quedó alineado dentro del recuadro. Solo `index.html`; el Apps Script no cambió.
 
-## Tarjetas de asesores: 4 por hoja carta, más grandes (20261205zj)
-- Cada tarjeta ahora es más grande (unos 96 × 127 mm) y caben 4 por hoja carta (2 × 2) con cruces de corte. Arriba va la foto con el total de motos y abajo el nombre, el logo, los cuadros y la frase. Solo `index.html`; el Apps Script no cambió.
+## Tarjetas de asesores: mismo formato, más grandes, 4 por hoja carta (20261205zj)
+- Se conserva el formato de la tarjeta (foto a la izquierda, nombre, logo, cuadros y frase) pero ampliado 30 %. Caben 4 por hoja carta puesta en horizontal (2 × 2), con cruces de corte. Solo `index.html`; el Apps Script no cambió.
