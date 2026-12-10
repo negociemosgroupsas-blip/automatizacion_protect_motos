@@ -66,6 +66,8 @@ function doGet(e) {
         salida = accionMundialLeer(params);
       } else if (accion === 'banco_anotar') {
         salida = accionBancoAnotar(params);
+      } else if (accion === 'banco_pago_manual') {
+        salida = accionBancoPagoManual(params);
       } else if (accion === 'erp_protect') {
         salida = accionErpProtect();
       } else if (accion === 'erp_ajustes_leer') {
@@ -101,7 +103,7 @@ function doGet(e) {
       } else if (accion === 'cliente_cambios') {
         salida = accionClienteCambios(params);
       } else if (accion === 'ping') {
-        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-20' };
+        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-21' };
       } else {
         salida = { ok: false, error: 'Acción no disponible: ' + accion };
       }
@@ -697,6 +699,49 @@ function accionBancoLeer(p) {
 
 /* Escribe el nombre del cliente al frente de cada consignación en la hoja del banco.
    Solo escribe en celdas VACÍAS (nunca pisa lo que usted ya anotó) y solo en la columna indicada. */
+// Registra a mano en la hoja «Pagos» una consignación del banco (cliente con otro nombre, SOAT u otro pago).
+// SOLO AGREGA una fila al final: nunca modifica ni borra filas existentes. Si ya hay un pago igual (misma fecha, valor y contrato), no lo repite.
+function accionBancoPagoManual(p) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(p.fecha || '').trim());
+  var valor = Math.round(Number(p.valor) || 0);
+  var contrato = String(p.contrato || '').trim();
+  var cliente = String(p.cliente || '').trim();
+  var cuota = String(p.cuota || '').trim();
+  var cedula = String(p.cedula || '').trim();
+  var nota = String(p.nota || '').trim();
+  if (!m) return { ok: false, error: 'Fecha inválida.' };
+  if (!(valor > 0)) return { ok: false, error: 'El valor debe ser mayor a 0.' };
+  if (!contrato) return { ok: false, error: 'Falta el contrato (o la palabra SOAT / OTRO).' };
+  if (!cliente) return { ok: false, error: 'Falta el nombre o detalle.' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { ok: false, error: 'El sistema está ocupado, intenta de nuevo en unos segundos.' };
+  try {
+    var ss = SpreadsheetApp.openById(SHEET_ID);
+    var hoja = ss.getSheetByName(HOJA_PAGOS);
+    if (!hoja) {
+      hoja = ss.insertSheet(HOJA_PAGOS);
+      hoja.appendRow(['Fecha de pago', 'N° contrato', 'Cédula', 'Cliente', 'N° de cuota', 'Valor pagado', 'Comprobante / nota', 'Registrado por']);
+    }
+    var iso = m[1] + '-' + m[2] + '-' + m[3];
+    var ult = hoja.getLastRow();
+    if (ult >= 2) {
+      var datos = hoja.getRange(2, 1, ult - 1, 6).getValues();
+      for (var i = 0; i < datos.length; i++) {
+        if (formatoISO(datos[i][0]) === iso && Math.round(Number(datos[i][5] || 0)) === valor && String(datos[i][1] || '').trim() === contrato) {
+          return { ok: true, repetido: true, escritas: 0, mensaje: 'Ya había un pago igual en la hoja Pagos (fila ' + (i + 2) + '); no se repitió.' };
+        }
+      }
+    }
+    hoja.appendRow([new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0), contrato, cedula, cliente, cuota, valor, nota, 'Verificación bancaria (manual)']);
+    SpreadsheetApp.flush();
+    return { ok: true, escritas: 1, fila: hoja.getLastRow() };
+  } catch (err) {
+    return { ok: false, error: 'No se pudo registrar el pago: ' + err.message };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function accionBancoAnotar(p) {
   var id = String(p.sheetId || BANCO_SHEET_ID || '').trim();
   if (!/^[A-Za-z0-9_-]{20,}$/.test(id)) return { ok: false, error: 'Falta el ID de la hoja del banco.' };

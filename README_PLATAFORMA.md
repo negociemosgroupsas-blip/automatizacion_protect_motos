@@ -403,3 +403,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Verificación bancaria: asignar a mano una consignación (20261205zk)
 - En cada movimiento «Sin identificar», «Dudoso» o «Fecha cercana» hay un botón «✏️ Asignar a mano». Se elige de qué es (Cliente de Negociemos, Cliente de Protect Motos, SOAT u Otro) y se escribe el nombre o detalle. Queda como «Ya anotado» y deja de contar como sin identificar.
 - Se guarda en el navegador y, si se deja marcada la casilla, también se escribe en la columna G de la hoja del banco (con la acción que ya existía, `banco_anotar`: solo en celdas vacías). «Quitar lo anotado» nunca borra lo escrito en la hoja. El Apps Script no cambió.
+
+## Verificación bancaria: el pago asignado a mano se registra en la hoja Pagos (20261205zl)
+- «Asignar a mano» ahora también registra el pago en la hoja **Pagos** (casilla marcada por defecto): cliente de Negociemos o de Protect Motos (con N° de contrato y cuota), SOAT u Otro (contrato «SOAT» / «OTRO»). Queda con la fecha y el valor del banco, la nota «Consignación banco · …» y «Registrado por: Verificación bancaria (manual)». Al leer otra vez el banco, ese movimiento sale «Identificado» solo.
+- **Cambia el Apps Script (versión crm-21, acción nueva `banco_pago_manual`):** solo AGREGA una fila al final de Pagos. No modifica ni borra filas; si ya hay un pago con la misma fecha, valor y contrato, no lo repite. Hay que publicar `Codigo_UNICO.gs` como «Nueva versión».

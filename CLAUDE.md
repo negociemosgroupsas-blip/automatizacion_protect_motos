@@ -33,13 +33,13 @@ El documento del contrato (carátula, constancia, AP, otro sí, paquete del clie
 
 ## Rutina de entrega (siempre)
 1. Anotar el cambio en `README_PLATAFORMA.md`.
-2. Subir el `?v=` de los HTML (hoy `20261205zk`; usar la siguiente letra).
+2. Subir el `?v=` de los HTML (hoy `20261205zl`; usar la siguiente letra).
 3. Reconstruir el zip COMPLETO: `rm -f CRM_Protect_Motos.zip && zip -qr CRM_Protect_Motos.zip . -x ".git/*" "*.zip" "_archivo_viejo/*"`.
 4. Commit con los dos renglones finales (`Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` y `Claude-Session: …`), push a la rama indicada para la sesión. NUNCA abrir Pull Request salvo que lo pidan.
 5. Enviar archivos con SendUserFile y decir claramente si cambió el código de Apps Script o solo HTML/CSS.
 
 ## Pendientes del lado de la dueña
-- Publicar `Codigo_UNICO.gs` (incluye crm-20 y las acciones maestro_leer/maestro_guardar de SOAT, OMS y RC/AP) como «Nueva versión» en Apps Script: sin eso no se guardan los valores «menos» de Kelli ni el Maestro de clientes puede guardar. Probar primero con un cliente sin importancia.
+- Publicar `Codigo_UNICO.gs` (incluye crm-21 (registrar pagos a mano desde Verificación bancaria) y las acciones maestro_leer/maestro_guardar de SOAT, OMS y RC/AP) como «Nueva versión» en Apps Script: sin eso no se guardan los valores «menos» de Kelli ni el Maestro de clientes puede guardar. Probar primero con un cliente sin importancia.
 - Reemplazar archivos con el zip y recargar con Ctrl + Shift + R.
 
 ## Lógica de negocio a conservar
