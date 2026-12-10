@@ -410,3 +410,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Verificación bancaria: «Cliente de Negociemos» sin pedir datos (20261205zm)
 - Al elegir «Cliente de Negociemos» ya no pide contrato, cuota ni nombre. Registra el pago con contrato «NEGOCIEMOS», cliente «Negociemos Group · hacer cruce» y la nota «Hacer cruce con Negociemos Group». Solo HTML; el Apps Script sigue en crm-21.
+
+## Inicio: el buscador de gráficas y el botón Actualizar ahora responden (20261205zn)
+- «Buscar gráfica…» no mostraba nada cuando las secciones estaban plegadas (solo se ve «Resumen» abierto): ahora, mientras se escribe, las gráficas que coinciden se muestran aunque su sección esté plegada.
+- «↻ Actualizar» solo releía Cobros y Conciliación y no mostraba que trabajaba: ahora vuelve a leer también SOAT, Clientes OMS y Renovaciones, avisa «Actualizando…» y se bloquea unos segundos para no pulsarlo dos veces. Solo `index.html`; el Apps Script no cambió.
