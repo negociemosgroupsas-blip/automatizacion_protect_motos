@@ -34,11 +34,11 @@
   h3.sec{margin:6px 0 8px;font-size:1rem;color:var(--azul)}
   @media print{ header .noimp,.nop{display:none!important} main{padding:0;max-width:none} *{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zj">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zj">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zk">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zk">
 </head>
 <body>
-<header><h1>🏦 Verificación bancaria</h1><p>Sube los movimientos del banco: el sistema los compara con los pagos que registraste en la hoja Pagos (por <b>fecha</b> y <b>valor</b>) y pone al frente el nombre del cliente.</p><p class="noimp" style="font-size:.85rem;opacity:.6;margin-top:6px">Se actualiza sola cada minuto. Solo lee: no modifica ni el archivo del banco ni la hoja Pagos · versión de la pantalla: <b>BK-04dic-A</b></p></header>
+<header><h1>🏦 Verificación bancaria</h1><p>Sube los movimientos del banco: el sistema los compara con los pagos que registraste en la hoja Pagos (por <b>fecha</b> y <b>valor</b>) y pone al frente el nombre del cliente.</p><p class="noimp" style="font-size:.85rem;opacity:.6;margin-top:6px">Se actualiza sola cada minuto. Solo lee la hoja Pagos; lo único que escribe es el nombre del cliente en la columna G de la hoja del banco, y solo si usted lo pide · versión de la pantalla: <b>BK-10dic-A</b></p></header>
 <main>
   <div class="panel nop" style="padding:12px 18px"><div class="fil" style="align-items:center"><button class="btn g" id="bRec" type="button">🔄 Volver a leer la hoja Pagos</button><span class="estado" id="est" style="flex:1">Cargando…</span></div></div>
 
@@ -82,7 +82,7 @@
     <section class="panel" id="pSin"><h3 class="sec">Pagos registrados que no aparecen en el banco</h3><p class="sub" id="subSin"></p><div class="scroll"><table><thead><tr><th>Fecha del pago</th><th>Cliente</th><th>Contrato · cuota</th><th class="num">Valor</th><th>Estado</th><th>Observación</th></tr></thead><tbody id="cuerpoSin"></tbody></table></div></section>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zj"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zk"></script>
 <script>
 (function(){
   'use strict';
@@ -307,6 +307,55 @@
     return {nombre:nombre,hoja:best.hoja,encabezado:A[hi],hi:hi,movs:movs,fc:best.fc,dc:dc,ac:ac};
   }
 
+  /* ---------- asignar a mano (cliente de otro nombre, SOAT, otro pago) ---------- */
+  var MAN={};try{MAN=JSON.parse(LS('pm_banco_manual')||'{}')||{}}catch(e){MAN={}}
+  function guardarMAN(){try{localStorage.setItem('pm_banco_manual',JSON.stringify(MAN))}catch(e){}}
+  function mkey(m){return m.fecha+'|'+m.valor+'|'+norm(m.desc)}
+  function escribirHoja(items){
+    var url=LS('pm_crm_url'),tok=LS('pm_crm_token')||'PM-CRM-2026',id=LS('pm_banco_sheet')||'';
+    return new Promise(function(ok,mal){
+      cnt++;var cb='pm_bkm_'+Date.now()+'_'+cnt,sc=document.createElement('script'),fin=false;
+      var t=setTimeout(function(){if(fin)return;fin=true;lim();mal(new Error('El conector no respondió a tiempo.'))},60000);
+      function lim(){clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc)}
+      window[cb]=function(r){if(fin)return;fin=true;lim();ok(r)};
+      sc.onerror=function(){if(fin)return;fin=true;lim();mal(new Error('No se pudo contactar el conector.'))};
+      var hf=(ARCH.hi!=null?ARCH.hi+1:0);
+      sc.src=url+(url.indexOf('?')<0?'?':'&')+'action=banco_anotar&token='+encodeURIComponent(tok)+'&sheetId='+encodeURIComponent(id)+'&hoja='+encodeURIComponent(LS('pm_banco_tab')||'')+'&col=7&hdr='+encodeURIComponent('Cliente')+'&hdrFila='+((ARCH.hi!=null&&ARCH.hi<40)?hf:0)+'&items='+encodeURIComponent(JSON.stringify(items))+'&callback='+cb+'&_='+Date.now();
+      document.body.appendChild(sc);
+    }).then(function(r){if(!r||r.ok===false)throw new Error((r&&r.error)||'Respuesta inválida.');return r});
+  }
+  function abrirManual(m){
+    var ex=MAN[mkey(m)]||null,ov=document.createElement('div');
+    ov.style.cssText='position:fixed;inset:0;background:rgba(10,18,40,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+    var enHoja=ARCH&&ARCH.origen==='hoja';
+    ov.innerHTML='<div style="background:#fff;color:#13223f;border-radius:14px;max-width:460px;width:100%;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.3)">'+
+      '<h3 style="margin:0 0 4px">Asignar esta consignación a mano</h3>'+
+      '<p style="margin:0 0 12px;font-size:.9rem;color:#5f6f93">'+bonita(m.fecha)+' · <b>'+cop(m.valor)+'</b><br>'+esc(m.desc)+'</p>'+
+      '<label style="display:block;font-size:.85rem;font-weight:700;margin-bottom:10px">¿De qué es este pago?<select id="mnTipo" style="display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #cdd6e8;border-radius:8px;font-size:.95rem"><option>Cliente de Negociemos</option><option>Cliente de Protect Motos</option><option>SOAT</option><option>Otro</option></select></label>'+
+      '<label style="display:block;font-size:.85rem;font-weight:700;margin-bottom:10px">Nombre o detalle<input id="mnTxt" type="text" placeholder="ej. Juan Pérez, o placa ABC123, o «arriendo»" style="display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #cdd6e8;border-radius:8px;font-size:.95rem;box-sizing:border-box"></label>'+
+      (enHoja?'<label style="display:flex;gap:8px;align-items:flex-start;font-size:.85rem;margin-bottom:12px"><input type="checkbox" id="mnHoja" checked style="margin-top:3px"><span>También escribirlo en la hoja del banco (columna G). Solo se escribe si esa celda está vacía.</span></label>':'')+
+      '<p id="mnEst" style="font-size:.85rem;color:#9b2c3f;margin:0 0 8px;min-height:1em"></p>'+
+      '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn g" id="mnCan">Cancelar</button>'+(ex?'<button type="button" class="btn d" id="mnQui">Quitar lo anotado</button>':'')+'<button type="button" class="btn v" id="mnGua">Guardar</button></div></div>';
+    document.body.appendChild(ov);
+    var T=ov.querySelector('#mnTipo'),X=ov.querySelector('#mnTxt'),E=ov.querySelector('#mnEst');
+    if(ex){T.value=ex.tipo;X.value=ex.detalle||ex.texto}X.focus();
+    function cerrar(){ov.remove()}
+    ov.querySelector('#mnCan').onclick=cerrar;
+    if(ex)ov.querySelector('#mnQui').onclick=function(){delete MAN[mkey(m)];guardarMAN();cerrar();cruzar()};
+    ov.querySelector('#mnGua').onclick=function(){
+      var d=X.value.trim();if(!d){E.textContent='Escriba el nombre o el detalle.';return}
+      var tipo=T.value,texto=(tipo==='Cliente de Negociemos'||tipo==='Cliente de Protect Motos')?d:tipo+' · '+d;
+      var h=ov.querySelector('#mnHoja'),quiere=h&&h.checked,reg={tipo:tipo,detalle:d,texto:texto,hoja:false};
+      function listo(){MAN[mkey(m)]=reg;guardarMAN();cerrar();cruzar()}
+      if(!quiere||m.anot){listo();return}
+      E.style.color='#5f6f93';E.textContent='Escribiendo en la hoja…';ov.querySelector('#mnGua').disabled=true;
+      escribirHoja([{fila:filaReal(m),cliente:texto}]).then(function(r){reg.hoja=!!(r&&r.escritas);listo()}).catch(function(e){
+        E.style.color='#9b2c3f';E.textContent='No se pudo escribir en la hoja ('+e.message+'). Se guardó solo aquí, en este computador.';
+        setTimeout(listo,2500)});
+    };
+  }
+  $('cuerpo').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-man]');if(!b||!ARCH)return;var n=+b.dataset.man,m=ARCH.movs.filter(function(x){return x.n===n})[0];if(m)abrirManual(m)});
+
   /* ---------- cruce: fecha + valor ---------- */
   function cruzar(){
     if(!ARCH||!PAGOS)return;
@@ -338,6 +387,8 @@
       if(mejores.length===1){var p=mejores[0];p.usado=true;m.est='cer';m.ps=[p];m.cli=p.cliente;m.det=[p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · ');m.obs.push('El pago está registrado el '+bonita(p.fecha)+' y el banco lo muestra el '+bonita(m.fecha)+' ('+d0+' día'+(d0>1?'s':'')+' de diferencia). Confirme que es el mismo.')}
       else{mejores.forEach(function(p){p.usado=true});m.est='dud';m.ps=mejores;m.cli=mejores.map(function(p){return p.cliente}).join(' / ');m.det=mejores.map(function(p){return p.contrato}).join(' / ');m.obs.push('Varios pagos del mismo valor con fecha cercana: confirme de quién es.')}
     });
+    /* anotaciones hechas a mano en esta pantalla */
+    movsIn.forEach(function(m){if(m.anotMan){m.anot='';m.anotMan=false}var x=MAN[mkey(m)];m.manual=x||null;if(x&&!m.anot){m.anot=x.texto;m.anotMan=true}});
     /* nombre que usted ya escribió al frente del movimiento */
     movsIn.forEach(function(m){
       if(!m.anot)return;
@@ -350,6 +401,7 @@
         else{m.obs.push('Su hoja ya dice «'+m.anot+'», que no coincide con ninguno de esos pagos.')}
       }else{m.est='ya';m.cli=m.anot;m.obs=['Ya tiene el nombre escrito en su hoja; no hay un pago registrado con esta fecha y valor en la hoja Pagos (si es reciente, revise que esté registrado).']}
     });
+    movsIn.forEach(function(m){if(m.manual){m.est='ya';m.cli=m.manual.texto;m.det=m.manual.tipo;m.obs=['Anotado a mano como «'+m.manual.tipo+'».'+(m.manual.hoja?' También escrito en la hoja del banco.':'')]}});
     ARCH.movs.forEach(function(m){if(!m.entra){m.est='sal';m.cli='';m.obs=[]}else if(usarIgn&&m.ign){m.est='ign';m.cli='';m.obs=[]}});
     /* pagos registrados sin movimiento */
     var fechas=ARCH.todos.map(function(m){return m.fecha}).sort(),f0=ARCH.f0,f1=fechas[fechas.length-1],hoy=iso(new Date());
@@ -389,7 +441,7 @@
       T('ok','#1f9d55','Identificados ahora',n('ok'),cop(sm('ok')))+T('dud','#fdc33e','Por confirmar',dc,'fecha cercana o varios iguales')+T('sin','#dc2626','Sin identificar',n('sin'),cop(sm('sin'))+' sin cliente')+T('ya','#5b78c7','Ya anotados',n('ya'),'ya tienen el nombre en su hoja');
     Array.prototype.forEach.call($('tiles').querySelectorAll('.t'),function(t){t.addEventListener('click',function(){filtro=(filtro===t.dataset.e?'':t.dataset.e);pintar()})});
     var L=ARCH.movs.filter(function(m){return m.entra&&m.est!=='ign'&&visible(m)}).sort(function(a,b){return a.fecha<b.fecha?1:a.fecha>b.fecha?-1:b.n-a.n});
-    $('cuerpo').innerHTML=L.map(function(m){return '<tr><td>'+bonita(m.fecha)+'</td><td>'+esc(m.desc)+'</td><td class="num"><b>'+cop(m.valor)+'</b></td><td class="cli">'+esc(m.cli||'—')+'</td><td>'+esc(m.det||'')+'</td><td>'+etq(m.est)+'</td><td class="obs">'+(m.obs&&m.obs.length?m.obs.map(function(o){return '<div>• '+esc(o)+'</div>'}).join(''):(m.est==='sin'?'<div>• No hay un pago registrado con esa fecha y ese valor.</div>':''))+'</td></tr>'}).join('');
+    $('cuerpo').innerHTML=L.map(function(m){return '<tr><td>'+bonita(m.fecha)+'</td><td>'+esc(m.desc)+'</td><td class="num"><b>'+cop(m.valor)+'</b></td><td class="cli">'+esc(m.cli||'—')+'</td><td>'+esc(m.det||'')+'</td><td>'+etq(m.est)+'</td><td class="obs">'+(m.obs&&m.obs.length?m.obs.map(function(o){return '<div>• '+esc(o)+'</div>'}).join(''):(m.est==='sin'?'<div>• No hay un pago registrado con esa fecha y ese valor.</div>':''))+(m.est==='sin'||m.est==='dud'||m.est==='cer'||m.manual?'<div style="margin-top:6px"><button type="button" class="btn g nop" data-man="'+m.n+'" style="padding:4px 10px;font-size:.82rem">'+(m.manual?'✏️ Cambiar lo anotado':'✏️ Asignar a mano')+'</button></div>':'')+'</td></tr>'}).join('');
     $('vacio').style.display=L.length?'none':'block';
     $('subSin').textContent=SIN.length?(pe+' pendiente(s) de banco y '+ns+' que no aparecen. Solo se miran los pagos desde '+bonita(fe[0])+'.'):'Todos los pagos registrados en el rango del archivo aparecen en el banco. 🎉';
     $('cuerpoSin').innerHTML=SIN.map(function(r){var p=r.p;return '<tr><td>'+bonita(p.fecha)+'</td><td class="cli">'+esc(p.cliente)+'</td><td>'+esc([p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · '))+'</td><td class="num"><b>'+cop(p.valor)+'</b></td><td>'+etq(r.est)+'</td><td class="obs">'+r.obs.map(function(o){return '<div>• '+esc(o)+'</div>'}).join('')+'</td></tr>'}).join('');
@@ -431,7 +483,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zj"></script>
-<script src="../assets/corporativo.js?v=20261205zj"></script>
+<script src="../assets/tema_modulo.js?v=20261205zk"></script>
+<script src="../assets/corporativo.js?v=20261205zk"></script>
 </body>
 </html>

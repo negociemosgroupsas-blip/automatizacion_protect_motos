@@ -399,3 +399,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Tarjetas de asesores: mismo formato, más grandes, 4 por hoja carta (20261205zj)
 - Se conserva el formato de la tarjeta (foto a la izquierda, nombre, logo, cuadros y frase) pero ampliado 30 %. Caben 4 por hoja carta puesta en horizontal (2 × 2), con cruces de corte. Solo `index.html`; el Apps Script no cambió.
+
+## Verificación bancaria: asignar a mano una consignación (20261205zk)
+- En cada movimiento «Sin identificar», «Dudoso» o «Fecha cercana» hay un botón «✏️ Asignar a mano». Se elige de qué es (Cliente de Negociemos, Cliente de Protect Motos, SOAT u Otro) y se escribe el nombre o detalle. Queda como «Ya anotado» y deja de contar como sin identificar.
+- Se guarda en el navegador y, si se deja marcada la casilla, también se escribe en la columna G de la hoja del banco (con la acción que ya existía, `banco_anotar`: solo en celdas vacías). «Quitar lo anotado» nunca borra lo escrito en la hoja. El Apps Script no cambió.
