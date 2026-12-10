@@ -407,3 +407,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Verificación bancaria: el pago asignado a mano se registra en la hoja Pagos (20261205zl)
 - «Asignar a mano» ahora también registra el pago en la hoja **Pagos** (casilla marcada por defecto): cliente de Negociemos o de Protect Motos (con N° de contrato y cuota), SOAT u Otro (contrato «SOAT» / «OTRO»). Queda con la fecha y el valor del banco, la nota «Consignación banco · …» y «Registrado por: Verificación bancaria (manual)». Al leer otra vez el banco, ese movimiento sale «Identificado» solo.
 - **Cambia el Apps Script (versión crm-21, acción nueva `banco_pago_manual`):** solo AGREGA una fila al final de Pagos. No modifica ni borra filas; si ya hay un pago con la misma fecha, valor y contrato, no lo repite. Hay que publicar `Codigo_UNICO.gs` como «Nueva versión».
+
+## Verificación bancaria: «Cliente de Negociemos» sin pedir datos (20261205zm)
+- Al elegir «Cliente de Negociemos» ya no pide contrato, cuota ni nombre. Registra el pago con contrato «NEGOCIEMOS», cliente «Negociemos Group · hacer cruce» y la nota «Hacer cruce con Negociemos Group». Solo HTML; el Apps Script sigue en crm-21.

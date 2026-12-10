@@ -34,8 +34,8 @@
   h3.sec{margin:6px 0 8px;font-size:1rem;color:var(--azul)}
   @media print{ header .noimp,.nop{display:none!important} main{padding:0;max-width:none} *{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zl">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zl">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zm">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zm">
 </head>
 <body>
 <header><h1>🏦 Verificación bancaria</h1><p>Sube los movimientos del banco: el sistema los compara con los pagos que registraste en la hoja Pagos (por <b>fecha</b> y <b>valor</b>) y pone al frente el nombre del cliente.</p><p class="noimp" style="font-size:.85rem;opacity:.6;margin-top:6px">Se actualiza sola cada minuto. Solo lee la hoja Pagos; lo único que escribe es el nombre del cliente en la columna G de la hoja del banco, y solo si usted lo pide · versión de la pantalla: <b>BK-10dic-A</b></p></header>
@@ -82,7 +82,7 @@
     <section class="panel" id="pSin"><h3 class="sec">Pagos registrados que no aparecen en el banco</h3><p class="sub" id="subSin"></p><div class="scroll"><table><thead><tr><th>Fecha del pago</th><th>Cliente</th><th>Contrato · cuota</th><th class="num">Valor</th><th>Estado</th><th>Observación</th></tr></thead><tbody id="cuerpoSin"></tbody></table></div></section>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zl"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zm"></script>
 <script>
 (function(){
   'use strict';
@@ -346,22 +346,23 @@
       '<p style="margin:0 0 12px;font-size:.9rem;color:#5f6f93">'+bonita(m.fecha)+' · <b>'+cop(m.valor)+'</b><br>'+esc(m.desc)+'</p>'+
       '<label style="display:block;font-size:.85rem;font-weight:700;margin-bottom:10px">¿De qué es este pago?<select id="mnTipo" style="display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #cdd6e8;border-radius:8px;font-size:.95rem"><option>Cliente de Negociemos</option><option>Cliente de Protect Motos</option><option>SOAT</option><option>Otro</option></select></label>'+
       '<div id="mnCli" style="display:flex;gap:8px;margin-bottom:10px"><label style="flex:2;font-size:.85rem;font-weight:700">N° de contrato<input id="mnCon" type="text" placeholder="ej. 1342" style="display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #cdd6e8;border-radius:8px;font-size:.95rem;box-sizing:border-box"></label><label style="flex:1;font-size:.85rem;font-weight:700">Cuota<input id="mnCuo" type="text" placeholder="ej. 4" style="display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #cdd6e8;border-radius:8px;font-size:.95rem;box-sizing:border-box"></label></div>'+
-      '<label style="display:block;font-size:.85rem;font-weight:700;margin-bottom:10px">Nombre o detalle<input id="mnTxt" type="text" placeholder="ej. Juan Pérez, o placa ABC123, o «arriendo»" style="display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #cdd6e8;border-radius:8px;font-size:.95rem;box-sizing:border-box"></label>'+
+      '<label id="mnDet" style="display:block;font-size:.85rem;font-weight:700;margin-bottom:10px">Nombre o detalle<input id="mnTxt" type="text" placeholder="ej. Juan Pérez, o placa ABC123, o «arriendo»" style="display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #cdd6e8;border-radius:8px;font-size:.95rem;box-sizing:border-box"></label>'+
       '<label style="display:flex;gap:8px;align-items:flex-start;font-size:.85rem;margin-bottom:8px"><input type="checkbox" id="mnPag" checked style="margin-top:3px"><span><b>Registrarlo como pago en la hoja Pagos</b> (se agrega una fila nueva; no se toca ninguna otra). Así queda guardado para siempre y se identifica solo en el banco.</span></label>'+
       (enHoja?'<label style="display:flex;gap:8px;align-items:flex-start;font-size:.85rem;margin-bottom:12px"><input type="checkbox" id="mnHoja" checked style="margin-top:3px"><span>También escribirlo en la hoja del banco (columna G). Solo se escribe si esa celda está vacía.</span></label>':'')+
       '<p id="mnEst" style="font-size:.85rem;color:#9b2c3f;margin:0 0 8px;min-height:1em"></p>'+
       '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn g" id="mnCan">Cancelar</button>'+(ex?'<button type="button" class="btn d" id="mnQui">Quitar lo anotado</button>':'')+'<button type="button" class="btn v" id="mnGua">Guardar</button></div></div>';
     document.body.appendChild(ov);
     var T=ov.querySelector('#mnTipo'),X=ov.querySelector('#mnTxt'),E=ov.querySelector('#mnEst'),C=ov.querySelector('#mnCli'),K=ov.querySelector('#mnCon'),Q=ov.querySelector('#mnCuo'),PG=ov.querySelector('#mnPag');
-    function esCli(){return T.value==='Cliente de Negociemos'||T.value==='Cliente de Protect Motos'}
-    function ver(){C.style.display=esCli()?'flex':'none'}T.onchange=ver;
+    function esNeg(){return T.value==='Cliente de Negociemos'}
+    function esCli(){return T.value==='Cliente de Protect Motos'}
+    function ver(){C.style.display=esCli()?'flex':'none';ov.querySelector('#mnDet').style.display=esNeg()?'none':'block'}T.onchange=ver;
     if(ex){T.value=ex.tipo;X.value=ex.detalle||ex.texto;PG.checked=false}ver();X.focus();
     function cerrar(){ov.remove()}
     ov.querySelector('#mnCan').onclick=cerrar;
     if(ex)ov.querySelector('#mnQui').onclick=function(){delete MAN[mkey(m)];guardarMAN();cerrar();cruzar()};
     ov.querySelector('#mnGua').onclick=function(){
-      var d=X.value.trim();if(!d){E.textContent='Escriba el nombre o el detalle.';return}
-      var tipo=T.value,texto=esCli()?d:tipo+' · '+d,con=esCli()?K.value.trim():(tipo==='SOAT'?'SOAT':'OTRO');
+      var d=esNeg()?'Hacer cruce con Negociemos Group':X.value.trim();if(!d){E.textContent='Escriba el nombre o el detalle.';return}
+      var tipo=T.value,texto=esCli()?d:esNeg()?'Negociemos Group · hacer cruce':tipo+' · '+d,con=esCli()?K.value.trim():esNeg()?'NEGOCIEMOS':(tipo==='SOAT'?'SOAT':'OTRO');
       if(PG.checked&&!con){E.textContent='Escriba el número de contrato para registrar el pago.';return}
       var h=ov.querySelector('#mnHoja'),quiere=h&&h.checked,reg={tipo:tipo,detalle:d,texto:texto,hoja:false},enPagos=false;
       var G=ov.querySelector('#mnGua');G.disabled=true;E.style.color='#5f6f93';
@@ -376,7 +377,7 @@
       }
       if(!PG.checked){paso2();return}
       E.textContent='Registrando el pago en la hoja Pagos…';
-      llamarCRM('banco_pago_manual',{fecha:m.fecha,valor:m.valor,contrato:con,cliente:texto,cuota:esCli()?Q.value.trim():'',nota:'Consignación banco · '+m.desc+' · '+tipo}).then(function(r){
+      llamarCRM('banco_pago_manual',{fecha:m.fecha,valor:m.valor,contrato:con,cliente:texto,cuota:esCli()?Q.value.trim():'',nota:'Consignación banco · '+m.desc+' · '+(esNeg()?'Hacer cruce con Negociemos Group':tipo)}).then(function(r){
         enPagos=true;if(!r.repetido)PAGOS.push({i:PAGOS.length,fecha:m.fecha,valor:m.valor,cliente:texto,contrato:con,cuota:esCli()?Q.value.trim():'',nota:'',usado:false});
         if(r.repetido){E.textContent=r.mensaje}
         paso2();
@@ -512,7 +513,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zl"></script>
-<script src="../assets/corporativo.js?v=20261205zl"></script>
+<script src="../assets/tema_modulo.js?v=20261205zm"></script>
+<script src="../assets/corporativo.js?v=20261205zm"></script>
 </body>
 </html>
