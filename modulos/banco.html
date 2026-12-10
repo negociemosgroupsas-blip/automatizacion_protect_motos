@@ -34,8 +34,8 @@
   h3.sec{margin:6px 0 8px;font-size:1rem;color:var(--azul)}
   @media print{ header .noimp,.nop{display:none!important} main{padding:0;max-width:none} *{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zn">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zn">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zo">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zo">
 </head>
 <body>
 <header><h1>🏦 Verificación bancaria</h1><p>Sube los movimientos del banco: el sistema los compara con los pagos que registraste en la hoja Pagos (por <b>fecha</b> y <b>valor</b>) y pone al frente el nombre del cliente.</p><p class="noimp" style="font-size:.85rem;opacity:.6;margin-top:6px">Se actualiza sola cada minuto. Solo lee la hoja Pagos; lo único que escribe es el nombre del cliente en la columna G de la hoja del banco, y solo si usted lo pide · versión de la pantalla: <b>BK-10dic-A</b></p></header>
@@ -82,7 +82,7 @@
     <section class="panel" id="pSin"><h3 class="sec">Pagos registrados que no aparecen en el banco</h3><p class="sub" id="subSin"></p><div class="scroll"><table><thead><tr><th>Fecha del pago</th><th>Cliente</th><th>Contrato · cuota</th><th class="num">Valor</th><th>Estado</th><th>Observación</th></tr></thead><tbody id="cuerpoSin"></tbody></table></div></section>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zn"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zo"></script>
 <script>
 (function(){
   'use strict';
@@ -355,14 +355,14 @@
     var T=ov.querySelector('#mnTipo'),X=ov.querySelector('#mnTxt'),E=ov.querySelector('#mnEst'),C=ov.querySelector('#mnCli'),K=ov.querySelector('#mnCon'),Q=ov.querySelector('#mnCuo'),PG=ov.querySelector('#mnPag');
     function esNeg(){return T.value==='Cliente de Negociemos'}
     function esCli(){return T.value==='Cliente de Protect Motos'}
-    function ver(){C.style.display=esCli()?'flex':'none';ov.querySelector('#mnDet').style.display=esNeg()?'none':'block'}T.onchange=ver;
+    function ver(){C.style.display=esCli()?'flex':'none';ov.querySelector('#mnDet').firstChild.nodeValue=esNeg()?'Nombre del cliente (opcional)':'Nombre o detalle';X.placeholder=esNeg()?'ej. Juan Pérez (puede dejarlo vacío)':'ej. Juan Pérez, o placa ABC123, o «arriendo»'}T.onchange=ver;
     if(ex){T.value=ex.tipo;X.value=ex.detalle||ex.texto;PG.checked=false}ver();X.focus();
     function cerrar(){ov.remove()}
     ov.querySelector('#mnCan').onclick=cerrar;
     if(ex)ov.querySelector('#mnQui').onclick=function(){delete MAN[mkey(m)];guardarMAN();cerrar();cruzar()};
     ov.querySelector('#mnGua').onclick=function(){
-      var d=esNeg()?'Hacer cruce con Negociemos Group':X.value.trim();if(!d){E.textContent='Escriba el nombre o el detalle.';return}
-      var tipo=T.value,texto=esCli()?d:esNeg()?'Negociemos Group · hacer cruce':tipo+' · '+d,con=esCli()?K.value.trim():esNeg()?'NEGOCIEMOS':(tipo==='SOAT'?'SOAT':'OTRO');
+      var d=X.value.trim();if(!d&&!esNeg()){E.textContent='Escriba el nombre o el detalle.';return}
+      var tipo=T.value,texto=esCli()?d:esNeg()?'Negociemos Group'+(d?' · '+d:'')+' · hacer cruce':tipo+' · '+d,con=esCli()?K.value.trim():esNeg()?'NEGOCIEMOS':(tipo==='SOAT'?'SOAT':'OTRO');
       if(PG.checked&&!con){E.textContent='Escriba el número de contrato para registrar el pago.';return}
       var h=ov.querySelector('#mnHoja'),quiere=h&&h.checked,reg={tipo:tipo,detalle:d,texto:texto,hoja:false},enPagos=false;
       var G=ov.querySelector('#mnGua');G.disabled=true;E.style.color='#5f6f93';
@@ -513,7 +513,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zn"></script>
-<script src="../assets/corporativo.js?v=20261205zn"></script>
+<script src="../assets/tema_modulo.js?v=20261205zo"></script>
+<script src="../assets/corporativo.js?v=20261205zo"></script>
 </body>
 </html>

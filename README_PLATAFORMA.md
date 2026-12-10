@@ -414,3 +414,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Inicio: el buscador de gráficas y el botón Actualizar ahora responden (20261205zn)
 - «Buscar gráfica…» no mostraba nada cuando las secciones estaban plegadas (solo se ve «Resumen» abierto): ahora, mientras se escribe, las gráficas que coinciden se muestran aunque su sección esté plegada.
 - «↻ Actualizar» solo releía Cobros y Conciliación y no mostraba que trabajaba: ahora vuelve a leer también SOAT, Clientes OMS y Renovaciones, avisa «Actualizando…» y se bloquea unos segundos para no pulsarlo dos veces. Solo `index.html`; el Apps Script no cambió.
+
+## Verificación bancaria: nombre opcional en «Cliente de Negociemos» (20261205zo)
+- Al elegir «Cliente de Negociemos» aparece el campo «Nombre del cliente (opcional)». Si se llena, el cliente queda como «Negociemos Group · Nombre · hacer cruce»; si se deja vacío, como «Negociemos Group · hacer cruce». La nota sigue diciendo «Hacer cruce con Negociemos Group». Solo HTML; el Apps Script sigue en crm-21.
