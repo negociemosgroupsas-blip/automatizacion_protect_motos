@@ -426,3 +426,13 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Una sola barra arriba con período, tolerancia, «Ignorar intereses…» y un único botón «Leer banco y pagos». Tres tarjetas que también filtran la tabla (Identificadas / Por confirmar / Sin identificar; al abrir queda «Sin identificar»; pulsar la misma otra vez muestra todas). El total que entró al banco va en el título de la tabla.
 - «Pagos que no aparecen en el banco», «Resumen del dinero que entra» y «Usar otra hoja» quedan plegados al final. Se quitó la versión de la pantalla del encabezado.
 - Botón nuevo **«➕ Registrar pago que no es de un cliente»**: pide fecha y valor de la consignación, concepto (cuota de Negociemos, cuota de Protect Motos mal consignada, SOAT u otro), cliente o detalle y observación; agrega una fila en Pagos y el cruce la une con el banco por fecha y valor. Solo HTML; el Apps Script sigue en crm-21.
+
+## Verificación bancaria: vista «en vivo» (20261205zr)
+- **Solo cambia `modulos/banco.html` (HTML/CSS/JS). El Apps Script NO cambió** (sigue en crm-21).
+- Arriba, indicador «En vivo · actualizado hh:mm:ss · cada 30 s»: la pantalla vuelve a leer la hoja Pagos y la hoja del banco cada 30 segundos.
+- Tarjetas por año («Entró en 2026», 2025…, «Total de todos los años») con el total y el número de consignaciones; al hacer clic filtran la tabla. Respetan las descripciones marcadas como «no es de cliente».
+- Botones de mes del año elegido; pestañas Todas / Sin identificar / Por confirmar / Identificadas (abre en «Todas»).
+- Tabla agrupada por año y mes (más recientes arriba) con columnas Fecha, Descripción, Valor, Cliente, Estado, Acción. Etiqueta «NUEVA» en lo que llegó desde la última lectura. Botones «Asignar» (a mano) y «Confirmar» (escribe el nombre en la hoja del banco solo en celdas vacías, con aviso).
+- Ajustes (tolerancia de fecha, ignorar intereses, otra hoja) quedan escondidos en el botón «Ajustes». Se muestra todo el historial (ya no hay «últimos 15 días»).
+- Se conservan: «Registrar pago que no es de un cliente», Excel, Imprimir, «Anotar los nombres», pagos que no aparecen en el banco y el resumen por año y mes.
+- Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
