@@ -417,3 +417,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Verificación bancaria: nombre opcional en «Cliente de Negociemos» (20261205zo)
 - Al elegir «Cliente de Negociemos» aparece el campo «Nombre del cliente (opcional)». Si se llena, el cliente queda como «Negociemos Group · Nombre · hacer cruce»; si se deja vacío, como «Negociemos Group · hacer cruce». La nota sigue diciendo «Hacer cruce con Negociemos Group». Solo HTML; el Apps Script sigue en crm-21.
+
+## Verificación bancaria: «¿De quién es esta consignación?» (20261205zp)
+- La ventana de «Asignar a mano» ahora pregunta el **concepto** (cuota de cliente de Negociemos que consignó a la cuenta por error, cuota de Protect Motos mal consignada, SOAT u otro) y **de qué cliente es**: se busca escribiendo nombre, cédula o contrato entre los clientes de la hoja Protect y se llenan solos contrato y cédula. También hay cuota y observación.
+- Al guardar se agrega una fila en **Pagos** (cliente real, contrato/cédula, nota «Consignación banco · … · Concepto: …»), por lo que el cruce del banco la identifica sola y muestra el concepto. También se escribe «Cliente · concepto» en la columna G de la hoja del banco (solo celdas vacías). Solo HTML; el Apps Script sigue en crm-21.
