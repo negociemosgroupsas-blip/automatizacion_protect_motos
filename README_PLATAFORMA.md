@@ -441,3 +441,12 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - **Solo cambia `modulos/banco.html`. El Apps Script NO cambió.**
 - Entre los botones de mes y la tabla hay un cuadro con lo que entró en el mes elegido (total y número de consignaciones). Al abrir muestra el mes actual; al pulsar otro mes cambia; con «Todos» muestra el año.
 - Respeta las descripciones marcadas como «no es de cliente». Probado con datos de ejemplo; las hojas reales NO se probaron.
+
+## Modo claro / modo oscuro en todo el CRM (20261205zt)
+- **Solo cambia HTML/CSS/JS. El Apps Script NO cambió** (sigue en crm-21).
+- Una sola elección para todo el CRM (`pm_tema_inicio`). Se cambia con el botón «Cambiar a modo oscuro / claro» al pie del menú, o con «Fondo oscuro / Fondo claro» del Inicio. El menú, el Inicio, el Dashboard, Conexiones y todas las pantallas siguen la misma elección; las pantallas abiertas se actualizan al instante (el index les avisa con un mensaje).
+- Por defecto sigue en modo claro. El Inicio en oscuro se ve igual que antes.
+- El diseño oscuro vive en `assets/corporativo.css` (bloque «MODO OSCURO UNIFICADO», dentro de `@media screen`: al imprimir o sacar PDF siempre sale claro). Los documentos (contrato `.sheet`, cartas, informes `#hoja`) nunca se oscurecen.
+- `assets/tema_modulo.js` ahora lee la misma elección y ya no pone el botón flotante «Modo oscuro» cuando la pantalla está dentro del CRM (solo si se abre sola en su pestaña). Se agregó a Contratos y Reclamaciones.
+- Arreglo en modo claro: la pestaña activa de Comisiones y Recuperación tenía letra blanca sobre fondo blanco.
+- Probado con Playwright y datos de ejemplo, comparando claro y oscuro en las 19 pantallas; las hojas reales NO se probaron.

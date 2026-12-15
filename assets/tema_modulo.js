@@ -1,8 +1,10 @@
 /* PROTECT MOTOS — Modo oscuro / modo día para los módulos (SOAT y Clientes OMS).
    Un botón flotante cambia el tema y se acuerda de la elección (también entre los dos módulos). Solo cambia colores. */
 (function(){
-  var K='pm_tema_modulo', body=document.body;
-  function leer(){ try{ return localStorage.getItem(K)==='oscuro'; }catch(e){ return false; } }   // por defecto fondo claro (más corporativo); «oscuro» solo si la persona lo eligió
+  /* UNA SOLA ELECCIÓN para todo el CRM: la misma que el botón «Fondo oscuro / Fondo claro» del Inicio (pm_tema_inicio).
+     Dentro del CRM la cambia el menú (el index avisa a cada pantalla con un mensaje); abierta sola, usa su propio botón. */
+  var K='pm_tema_inicio', body=document.body, enMarco=(window.parent&&window.parent!==window);
+  function leer(){ try{ return localStorage.getItem(K)==='oscuro'; }catch(e){ return false; } }   // por defecto fondo claro (más corporativo)
   var css=document.createElement('style');
   css.textContent=[
     'body.pm-oscuro{--suave:#a3b4d8;--azul2:#2a3b70;--fondo:#0a1124;--tarjeta:#131d38;--texto:#e8eefc;--texto-suave:#a3b4d8;--borde:#2a3b70;--azul:#aebff0;--azul-claro:#2a3b70;--verde-bg:#0f3d33;--rojo-bg:#4a1d24;--naranja-bg:#4a3510;--azulinfo-bg:#16264f;--azulinfo:#8fb0ff;color-scheme:dark}',
@@ -50,10 +52,13 @@
     '@media print{#pmTemaBtn{display:none!important}}'
   ].join('\n');
   document.head.appendChild(css);
-  var b=document.createElement('button'); b.id='pmTemaBtn'; b.type='button'; b.title='Cambiar entre modo día y modo oscuro';
-  function pintar(){ var o=body.classList.contains('pm-oscuro'); b.textContent=o?'☀️ Modo día':'🌙 Modo oscuro'; }
-  function aplicar(o){ body.classList.toggle('pm-oscuro',o); pintar(); if(window.dispatchEvent) setTimeout(function(){ window.dispatchEvent(new Event('resize')); },30); }
-  b.addEventListener('click',function(){ var o=!body.classList.contains('pm-oscuro'); try{ localStorage.setItem(K,o?'oscuro':'dia'); }catch(e){} aplicar(o); });
+  function aplicar(o){ body.classList.toggle('pm-oscuro',o); if(window.dispatchEvent) setTimeout(function(){ window.dispatchEvent(new Event('resize')); },30); }
+  window.addEventListener('message',function(ev){ var d=ev.data; if(d&&typeof d==='object'&&d.pmTema) aplicar(d.pmTema==='oscuro'); });
   window.addEventListener('storage',function(ev){ if(ev.key===K) aplicar(leer()); });
-  body.appendChild(b); aplicar(leer());
+  aplicar(leer());
+  if(enMarco){ try{ window.parent.postMessage({pmTemaPedir:true},'*'); }catch(e){} return; }   // dentro del CRM no hace falta botón propio: el menú lo cambia
+  var b=document.createElement('button'); b.id='pmTemaBtn'; b.type='button'; b.title='Cambiar entre modo día y modo oscuro';
+  function pintar(){ var o=body.classList.contains('pm-oscuro'); b.textContent=o?'Modo día':'Modo oscuro'; }
+  b.addEventListener('click',function(){ var o=!body.classList.contains('pm-oscuro'); try{ localStorage.setItem(K,o?'oscuro':'claro'); }catch(e){} aplicar(o); pintar(); });
+  body.appendChild(b); pintar();
 })();

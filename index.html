@@ -24,6 +24,9 @@
   nav li a .ico{flex:0 0 30px;height:30px;display:grid;place-items:center;font-size:1.05rem;border-radius:9px;background:rgba(255,255,255,.07);transition:background .15s}
   nav li a.activo .ico{background:rgba(214,164,23,.28)}
   nav li a .tag{margin-left:auto;font-size:.75rem;background:var(--dorado);color:var(--azul);border-radius:8px;padding:2px 6px;font-weight:700}
+  .menu-tema{display:block;width:100%;margin:0 0 10px;padding:8px 12px;border:1px solid rgba(255,255,255,.25);border-radius:9px;background:rgba(255,255,255,.08);color:#e8eefc;font:600 .82rem Lato,system-ui,sans-serif;cursor:pointer;text-align:center}
+  .menu-tema:hover{background:rgba(255,255,255,.16)}
+  body.menu-claro .menu-tema{background:#f3f5fa;border-color:#cdd6e8;color:#13223f!important}
   .pie{padding:12px 18px 14px;font-size:.76rem;line-height:1.5;color:#8da0c8;border-top:1px solid rgba(255,255,255,.08)}
 
   /* Menú lateral claro: acompaña al «Fondo claro» (si se elige «Fondo oscuro», el menú vuelve a ser oscuro) */
@@ -371,6 +374,11 @@
   body.tema-inicio .f-caja{background:#131d38;color:#e8eefc} body.tema-inicio .f-acc a,body.tema-inicio .f-acc button{background:#2f4690;color:#fff} body.tema-inicio .f-acc .sec{background:#25366a;color:#e8eefc}
   body.tema-inicio .bd{background:#25366a;color:#e8eefc} body.tema-inicio .bd.v{background:#0f3d33;color:#6ee7b7} body.tema-inicio .bd.r{background:#4a1d2b;color:#fda4af} body.tema-inicio .bd.n{background:#4a3410;color:#fcd34d} body.tema-inicio .bd.a{background:#1e3a6b;color:#93c5fd}
   body.tema-inicio select option{background:#0f1830;color:#e8eefc}
+  /* Conexiones (pantalla propia del menú) en oscuro: campos y nombres de archivo legibles */
+  body.tema-inicio #v-ayuda input,body.tema-inicio #v-ayuda textarea,body.tema-inicio #v-ayuda select{background:#0d1530!important;color:#e8eefc!important;border:1px solid #2f4284!important}
+  body.tema-inicio #v-ayuda input::placeholder{color:#8ea2cd}
+  body.tema-inicio #v-ayuda code,body.tema-inicio #v-ayuda kbd{background:#1b2850!important;color:#fdc33e!important;border:1px solid #2f4284}
+  body.tema-inicio #v-ayuda .card,body.tema-inicio #v-ayuda .panel{background:#131d38;border-color:#25376b;color:#e8eefc}
   #v-inicio{background:radial-gradient(1100px 520px at 12% -8%,#1c2f6b 0,transparent 62%),radial-gradient(900px 520px at 100% 0,#2b1d63 0,transparent 58%),#0a1124}
   body.tema-inicio #v-inicio{color:var(--texto)}
 
@@ -620,19 +628,19 @@
   #inKpis .k-cian{background:linear-gradient(135deg,#1d4f91,#3b82c4)} #inKpis .k-vio{background:linear-gradient(135deg,#17406f,#2d6fa8)}
   #inKpis .k-azu{background:linear-gradient(135deg,#27407f,#4a64b0)} #inKpis .k-nar{background:linear-gradient(135deg,#7a4a12,#c58a1b)}
 </style>
-<script src="assets/dash_oms.js?v=20261205zs"></script>
-<script src="assets/logo_data.js?v=20261205zs"></script><script src="assets/informe_diario.js?v=20261205zs"></script><script src="assets/mundial_core.js?v=20261205zs"></script>
-<script src="assets/pptxgen.bundle.js?v=20261205zs"></script>
-<script src="assets/zip_simple.js?v=20261205zs"></script>
-<link rel="stylesheet" href="assets/tipografia.css?v=20261205zs">
-<link rel="stylesheet" href="assets/ficha_cliente.css?v=20261205zs">
-<link rel="stylesheet" href="assets/corporativo.css?v=20261205zs">
+<script src="assets/dash_oms.js?v=20261205zt"></script>
+<script src="assets/logo_data.js?v=20261205zt"></script><script src="assets/informe_diario.js?v=20261205zt"></script><script src="assets/mundial_core.js?v=20261205zt"></script>
+<script src="assets/pptxgen.bundle.js?v=20261205zt"></script>
+<script src="assets/zip_simple.js?v=20261205zt"></script>
+<link rel="stylesheet" href="assets/tipografia.css?v=20261205zt">
+<link rel="stylesheet" href="assets/ficha_cliente.css?v=20261205zt">
+<link rel="stylesheet" href="assets/corporativo.css?v=20261205zt">
 </head>
 <body>
 <nav>
   <div class="marca"><img src="assets/logo.png" alt="Protect Motos"><div class="crm">SISTEMA DE GESTIÓN</div></div>
   <ul id="menu"></ul>
-  <div class="pie"><a id="solo" href="#" target="_blank" style="color:var(--dorado2);display:none;margin-bottom:8px">↗ Abrir este módulo en pestaña propia</a><br>Negociemos Group S.A.S.<br><span style="opacity:.7">Sistema v2026.12.04 · conector crm-20</span><br>Todos los módulos usan el mismo Google Sheet.</div>
+  <div class="pie"><button type="button" id="menuTema" class="menu-tema" title="Cambia todo el CRM entre modo claro y modo oscuro">Cambiar a modo oscuro</button><a id="solo" href="#" target="_blank" style="color:var(--dorado2);display:none;margin-bottom:8px">↗ Abrir este módulo en pestaña propia</a><br>Negociemos Group S.A.S.<br><span style="opacity:.7">Sistema v2026.12.04 · conector crm-20</span><br>Todos los módulos usan el mismo Google Sheet.</div>
 </nav>
 <main>
   <div id="top"><input id="q" type="search" placeholder="Buscar cliente: cédula, placa, nombre o contrato" autocomplete="off" aria-label="Buscar cliente"><button id="btnRec" type="button" title="Volver a leer los datos de Cobros y Conciliación">↻ Actualizar</button><span id="ultAct" style="font-size:.85rem;color:var(--suave);white-space:nowrap" title="Se actualiza solo cada minuto">Se actualiza cada minuto</span><div id="res"></div></div>
@@ -1441,7 +1449,7 @@
     var v=document.getElementById('v-'+m.id);
     if(m.src && !v.dataset.cargado){            // carga perezosa; luego queda viva al cambiar de módulo
       v.dataset.cargado='1';
-      if(m.disponible){var f=document.createElement('iframe');f.title=m.nombre;f.addEventListener('load',function(){f.dataset.l='1'});f.src=m.src+(m.src.indexOf('?')<0?'?':'&')+'v=20261205zs';v.appendChild(f)}
+      if(m.disponible){var f=document.createElement('iframe');f.title=m.nombre;f.addEventListener('load',function(){f.dataset.l='1'});f.src=m.src+(m.src.indexOf('?')<0?'?':'&')+'v=20261205zt';v.appendChild(f)}
       else v.innerHTML=pendiente(m);
     }
     var so=document.getElementById('solo');so.style.display=m.src&&m.disponible?'inline':'none';if(m.src)so.href=m.src;
@@ -1452,10 +1460,15 @@
   function temaPref(){try{return localStorage.getItem('pm_tema_inicio')==='oscuro'?'oscuro':'claro'}catch(e){return 'claro'}}   /* por defecto fondo claro (más corporativo); el oscuro queda como opción */
   function aplicarTema(enInicio){
     var p=temaPref();if(enInicio===undefined)enInicio=!!((document.getElementById('v-inicio')&&document.getElementById('v-inicio').classList.contains('activa'))||(document.getElementById('v-dashboard')&&document.getElementById('v-dashboard').classList.contains('activa')));
-    document.body.classList.toggle('tema-inicio',enInicio&&p==='oscuro');document.body.classList.toggle('inicio-claro',enInicio&&p==='claro');
+    document.body.classList.toggle('tema-inicio',p==='oscuro');document.body.classList.toggle('inicio-claro',enInicio&&p==='claro');   /* el fondo oscuro es de TODO el CRM, no solo del Inicio */
     document.body.classList.toggle('menu-claro',p==='claro');   /* el menú de la izquierda sigue la misma elección: claro u oscuro, en todas las pantallas */
     var b=document.getElementById('gTema');if(b)b.textContent=p==='claro'?'🌙 Fondo oscuro':'☀️ Fondo claro';
+    var mt=document.getElementById('menuTema');if(mt)mt.textContent=p==='claro'?'Cambiar a modo oscuro':'Cambiar a modo claro';
+    avisarTema(p);
   }
+  function avisarTema(p){Array.prototype.forEach.call(document.querySelectorAll('iframe'),function(f){try{f.contentWindow.postMessage({pmTema:p},'*')}catch(e){}})}
+  window.cambiarTema=function(){try{localStorage.setItem('pm_tema_inicio',(localStorage.getItem('pm_tema_inicio')==='oscuro')?'claro':'oscuro')}catch(e){}aplicarTema();window.dispatchEvent(new Event('resize'))};
+  window.addEventListener('message',function(ev){var d=ev.data;if(d&&typeof d==='object'&&d.pmTemaPedir&&ev.source){try{ev.source.postMessage({pmTema:temaPref()},'*')}catch(e){}}});
   window.addEventListener('hashchange',function(){mostrar(location.hash.slice(1))});
   /* La pantalla «Informes» pide abrir otro módulo (y, si hace falta, una pestaña o botón de ese módulo) */
   window.addEventListener('message',function(ev){
@@ -2226,7 +2239,8 @@
   }
   $('gAnio').addEventListener('change',aplicarGlobal);$('gMes').addEventListener('change',aplicarGlobal);
   $('gReset').addEventListener('click',restablecerGlobal);
-  $('gTema').addEventListener('click',function(){try{localStorage.setItem('pm_tema_inicio',(localStorage.getItem('pm_tema_inicio')==='oscuro')?'claro':'oscuro')}catch(e){}if(window.aplicarTemaX)window.aplicarTemaX();window.dispatchEvent(new Event('resize'))});
+  $('gTema').addEventListener('click',function(){window.cambiarTema()});
+  $('menuTema').addEventListener('click',function(){window.cambiarTema()});
   if(window.aplicarTema0)window.aplicarTema0();
   setInterval(llenarGlobal,4000);setTimeout(llenarGlobal,1500);
   pintarKpis();
@@ -2575,7 +2589,7 @@
     // cargar en segundo plano los botones que tengan su conector configurado
     var pedir=[];
     MODS.forEach(function(m){if(!/^https:\/\/script\.google\.com\//.test(url(m[2])))return;repRespuestas[m[0]]=null;pedir.push(m);
-      var v=$('v-'+m[0]);if(v&&!v.dataset.cargado){v.dataset.cargado='1';var f=document.createElement('iframe');f.title=m[1];f.src='modulos/'+m[0]+'.html?v=20261205zs';v.appendChild(f)}});
+      var v=$('v-'+m[0]);if(v&&!v.dataset.cargado){v.dataset.cargado='1';var f=document.createElement('iframe');f.title=m[1];f.src='modulos/'+m[0]+'.html?v=20261205zt';v.appendChild(f)}});
     var t0=Date.now(),espera=Math.min(40000,0+40000);
     (function ciclo(){
       var faltan=pedir.filter(function(m){return !repRespuestas[m[0]]});
@@ -2756,10 +2770,10 @@
   /* El módulo Contratos nombra sus PDF con el título de la página: lo recibimos y lo ponemos mientras se imprime */
   (function(){var base=null;window.addEventListener('message',function(ev){var d=ev.data;if(!d||typeof d!=='object'||!('pmTitulo' in d))return;if(typeof d.pmTitulo==='string'&&d.pmTitulo){if(base===null)base=document.title;document.title=d.pmTitulo}else if(base!==null){document.title=base;base=null}})})();
 </script>
-<script src="assets/asesores.js?v=20261205zs"></script>
-<script src="assets/recup_core.js?v=20261205zs"></script>
-<script src="assets/dashboard.js?v=20261205zs"></script>
-<script src="assets/editar_cliente.js?v=20261205zs"></script>
-<script src="assets/corporativo.js?v=20261205zs"></script>
+<script src="assets/asesores.js?v=20261205zt"></script>
+<script src="assets/recup_core.js?v=20261205zt"></script>
+<script src="assets/dashboard.js?v=20261205zt"></script>
+<script src="assets/editar_cliente.js?v=20261205zt"></script>
+<script src="assets/corporativo.js?v=20261205zt"></script>
 </body>
 </html>
