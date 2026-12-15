@@ -436,3 +436,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Ajustes (tolerancia de fecha, ignorar intereses, otra hoja) quedan escondidos en el botón «Ajustes». Se muestra todo el historial (ya no hay «últimos 15 días»).
 - Se conservan: «Registrar pago que no es de un cliente», Excel, Imprimir, «Anotar los nombres», pagos que no aparecen en el banco y el resumen por año y mes.
 - Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
+
+## Verificación bancaria: cuadro «Entró en [mes]» (20261205zs)
+- **Solo cambia `modulos/banco.html`. El Apps Script NO cambió.**
+- Entre los botones de mes y la tabla hay un cuadro con lo que entró en el mes elegido (total y número de consignaciones). Al abrir muestra el mes actual; al pulsar otro mes cambia; con «Todos» muestra el año.
+- Respeta las descripciones marcadas como «no es de cliente». Probado con datos de ejemplo; las hojas reales NO se probaron.
