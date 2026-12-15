@@ -450,3 +450,9 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - `assets/tema_modulo.js` ahora lee la misma elección y ya no pone el botón flotante «Modo oscuro» cuando la pantalla está dentro del CRM (solo si se abre sola en su pestaña). Se agregó a Contratos y Reclamaciones.
 - Arreglo en modo claro: la pestaña activa de Comisiones y Recuperación tenía letra blanca sobre fondo blanco.
 - Probado con Playwright y datos de ejemplo, comparando claro y oscuro en las 19 pantallas; las hojas reales NO se probaron.
+
+## Verificación bancaria: el pago queda con el nombre MÁS la nota (20261205zu)
+- **Solo cambia `modulos/banco.html`. El Apps Script NO cambió.**
+- Al asignar un pago a mano, en la hoja del banco (columna G) ahora se escribe «Nombre · Concepto · Observación» (antes quedaba sin la observación). Lo mismo con los botones «Anotar los nombres en la hoja del banco» y «Confirmar» cuando el pago tiene nota.
+- En la tabla, debajo del nombre del cliente se ve en letra pequeña el concepto y la observación (antes solo aparecían al pasar el cursor).
+- Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.

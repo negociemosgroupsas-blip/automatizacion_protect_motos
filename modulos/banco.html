@@ -77,8 +77,8 @@
   .bk-av .aviso{background:#f4f7fb!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:8px!important;padding:9px 14px!important;font-size:.88rem!important}
   @media(max-width:900px){.bt input[type=search]{width:100%}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zt">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zt">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zu">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zu">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -135,7 +135,7 @@
     </section></details>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zt"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zu"></script>
 <script>
 (function(){
   'use strict';
@@ -230,6 +230,7 @@
   $('bPagoLibre').addEventListener('click',function(){if(!PAGOS){est('Espere a que cargue la hoja Pagos y vuelva a intentar.','er');return}abrirManual(null)});
   /* ---------- escribir el nombre del cliente al frente de cada consignación (hoja de Google) ---------- */
   function filaReal(m){var i=m.n-1;return(ARCH.recortado&&i>=40)?ARCH.desdeCola+(i-40):i+1}
+  function conNota(m){return m.cli+(m.nota?' · '+m.nota:'')}   /* en la hoja del banco queda el nombre MÁS la nota (concepto y observación) */
   function porAnotar(){return(ARCH&&ARCH.origen==='hoja'?ARCH.movs:[]).filter(function(m){return(m.est==='ok'||m.est==='cer')&&m.cli&&!m.anot})}
   function pintarAnotar(){var b=$('boxAnotar');if(!b)return;var n=porAnotar().length;b.style.display=(ARCH&&ARCH.origen==='hoja')?'flex':'none';$('bAnotar').disabled=!n;$('bAnotar').textContent='Anotar los nombres en la hoja del banco ('+n+')';if(!n&&ARCH&&ARCH.origen==='hoja'&&!$('estAnotar').textContent)$('estAnotar').textContent='No hay nombres nuevos por escribir.'}
   $('bAnotar').addEventListener('click',function(){
@@ -237,7 +238,7 @@
     var col=7,letra='G';
     if(!confirm('Voy a escribir '+L.length+' nombre(s) de cliente en la columna '+letra+' de la hoja del banco, al frente de cada consignación.\n\nSolo se escribe donde la celda está vacía; no se toca nada de lo que usted ya anotó.\n¿Continuar?'))return;
     $('bAnotar').disabled=true;$('estAnotar').textContent='Escribiendo en la hoja…';
-    var items=L.map(function(m){return{fila:filaReal(m),cliente:m.cli}});
+    var items=L.map(function(m){return{fila:filaReal(m),cliente:conNota(m)}});
     var url=LS('pm_crm_url'),tok=LS('pm_crm_token')||'PM-CRM-2026',id=LS('pm_banco_sheet')||'';
     new Promise(function(ok,mal){
       cnt++;var cb='pm_bka_'+Date.now()+'_'+cnt,sc=document.createElement('script'),fin=false;
@@ -250,7 +251,7 @@
       document.body.appendChild(sc);
     }).then(function(r){
       if(!r||r.ok===false){var m=(r&&r.error)||'Respuesta inválida.';if(/Acción no disponible/.test(m))m='El conector todavía no puede escribir en la hoja (versión crm-10): pegue el código nuevo (Codigo_UNICO.gs) y publique «Nueva versión».';throw new Error(m)}
-      L.forEach(function(m){m.anot=m.cli;m.est='ya';m.obs=['Nombre escrito en la hoja del banco.']});
+      L.forEach(function(m){m.anot=conNota(m);m.est='ya';m.obs=['Nombre escrito en la hoja del banco.']});
       $('estAnotar').textContent='Listo · '+r.escritas+' nombre(s) escritos en la hoja'+(r.omitidas?' · '+r.omitidas+' omitidos (ya tenían algo escrito)':'')+'. Ábrala en Google Sheets para verlos.';
       cruzar();
     }).catch(function(e){$('estAnotar').textContent=e.message;$('bAnotar').disabled=false});
@@ -426,7 +427,7 @@
       var d=X.value.trim();if(!d){E.textContent='Escriba el nombre del cliente (o el detalle) para saber de quién es.';return}
       var tipo=T.value,con=K.value.trim()||(tipo==='SOAT'?'SOAT':tipo==='Otro'?'OTRO':tipo==='Cuota Negociemos'?'NEGOCIEMOS':'');
       if(PG.checked&&!con){E.textContent='Para una cuota de Protect Motos escriba el número de contrato (o desmarque «Registrarlo como pago»).';return}
-      var texto=d+' · '+tipo,obs=O.value.trim(),h=ov.querySelector('#mnHoja'),quiere=h&&h.checked,reg={tipo:tipo,detalle:d,obs:obs,texto:texto,hoja:false},enPagos=false;
+      var obs=O.value.trim(),texto=d+' · '+tipo+(obs?' · '+obs:''),h=ov.querySelector('#mnHoja'),quiere=h&&h.checked,reg={tipo:tipo,detalle:d,obs:obs,texto:texto,hoja:false},enPagos=false;
       var G=ov.querySelector('#mnGua');G.disabled=true;E.style.color='#5f6f93';
       function listo(){
         if(!libre){if(enPagos){delete MAN[mkey(m)]}else{MAN[mkey(m)]=reg}guardarMAN()}
@@ -454,7 +455,7 @@
     if(!(ARCH.origen==='hoja'&&m.cli)){abrirManual(m);return}
     if(!confirm('Voy a escribir «'+m.cli+'» al frente de esta consignación en la hoja del banco (columna G). Solo se escribe si esa celda está vacía.\n¿Continuar?'))return;
     b.disabled=true;
-    escribirHoja([{fila:filaReal(m),cliente:m.cli}]).then(function(){m.anot=m.cli;cruzar()}).catch(function(er){b.disabled=false;alert(er.message)});
+    escribirHoja([{fila:filaReal(m),cliente:conNota(m)}]).then(function(){m.anot=conNota(m);cruzar()}).catch(function(er){b.disabled=false;alert(er.message)});
   });
 
   /* ---------- cruce: fecha + valor ---------- */
@@ -469,7 +470,7 @@
     var tol=Number($('tol').value);PAGOS.forEach(function(p){p.usado=false});
     var porClave={};PAGOS.forEach(function(p){(porClave[p.fecha+'|'+p.valor]=porClave[p.fecha+'|'+p.valor]||[]).push(p)});
     var usarIgn=$('ign').checked;
-    ARCH.movs.forEach(function(m){m.est='';m.cli='';m.det='';m.obs=[];m.ps=[]});
+    ARCH.movs.forEach(function(m){m.est='';m.cli='';m.det='';m.nota='';m.obs=[];m.ps=[]});
     var movsIn=ARCH.movs.filter(function(m){return m.entra&&!(usarIgn&&m.ign)});
     movsIn.forEach(function(m){m.est='sin'});
     /* 1) misma fecha y mismo valor */
@@ -502,8 +503,8 @@
         else{m.obs.push('Su hoja ya dice «'+m.anot+'», que no coincide con ninguno de esos pagos.')}
       }else{m.est='ya';m.cli=m.anot;m.obs=['Ya tiene el nombre escrito en su hoja; no hay un pago registrado con esta fecha y valor en la hoja Pagos (si es reciente, revise que esté registrado).']}
     });
-    movsIn.forEach(function(m){if(m.est==='ok'&&m.ps&&m.ps[0]&&/Concepto:/.test(m.ps[0].nota||'')&&!m.manual)m.obs.push(m.ps[0].nota.replace(/^.*?(Concepto:)/,'$1'))});
-    movsIn.forEach(function(m){if(m.manual){m.est='ya';m.cli=m.manual.texto;m.det=m.manual.tipo;m.obs=['Anotado a mano como «'+m.manual.tipo+'».'+(m.manual.hoja?' También escrito en la hoja del banco.':'')]}});
+    movsIn.forEach(function(m){if(m.est==='ok'&&m.ps&&m.ps[0]&&/Concepto:/.test(m.ps[0].nota||'')&&!m.manual){m.nota=m.ps[0].nota.replace(/^.*?Concepto:\s*/,'');m.obs.push('Concepto: '+m.nota)}});
+    movsIn.forEach(function(m){if(m.manual){m.est='ya';m.cli=m.manual.detalle||m.manual.texto;m.det=m.manual.tipo;m.nota=(m.manual.obs||'');m.obs=['Anotado a mano como «'+m.manual.tipo+'».'+(m.manual.hoja?' También escrito en la hoja del banco.':'')]}});
     ARCH.movs.forEach(function(m){if(!m.entra){m.est='sal';m.cli='';m.obs=[]}else if(usarIgn&&m.ign){m.est='ign';m.cli='';m.obs=[]}});
     /* pagos registrados sin movimiento */
     var fechas=ARCH.todos.map(function(m){return m.fecha}).sort(),f0=ARCH.f0,f1=fechas[fechas.length-1],hoy=iso(new Date());
@@ -571,7 +572,8 @@
       if(k!==g){g=k;h+='<tr class="gm"><td colspan="6">'+NM[+k.slice(5)-1]+' '+k.slice(0,4)+'<span>'+resG[k].n+' consignaciones · '+cop(resG[k].t)+'</span></td></tr>'}
       var nueva=m.k&&NUEVAS[m.k],e=m.est;
       var st=e==='sin'?'<span class="bk-st s">Sin identificar</span>':(e==='dud'||e==='cer')?'<span class="bk-st q">Por confirmar</span>':'<span class="bk-st">'+(e==='ya'?'Anotado':'Identificado')+'</span>';
-      var cli=m.cli?'<b>'+esc(m.cli)+'</b>'+((m.det||e==='cer'||e==='dud')?'<small>'+esc(m.det||'')+(e==='cer'?(m.det?' · ':'')+'fecha cercana':e==='dud'?(m.det?' · ':'')+'varias opciones':'')+'</small>':''):'<span class="bk-mut">Sin cliente</span>';
+      var sub=[(m.nota&&m.det&&norm(m.nota).indexOf(norm(m.det))>=0)?'':m.det,e==='cer'?'fecha cercana':e==='dud'?'varias opciones':'',m.nota].filter(Boolean).join(' · ');
+      var cli=m.cli?'<b>'+esc(m.cli)+'</b>'+(sub?'<small title="'+esc(sub)+'">'+esc(sub)+'</small>':''):'<span class="bk-mut">Sin cliente</span>';
       var ac=m.manual?'<button type="button" class="bb" data-man="'+m.n+'">Cambiar</button>':e==='sin'||e==='dud'?'<button type="button" class="bb" data-man="'+m.n+'">Asignar</button>':e==='cer'?'<button type="button" class="bb" data-conf="'+m.n+'">Confirmar</button>':'';
       h+='<tr title="'+esc((m.obs||[]).join(' · '))+'"><td>'+fcorta(m.fecha,!Y)+(nueva?'<br><span class="bk-nw">NUEVA</span>':'')+'</td><td title="'+esc(m.desc)+'">'+esc(m.desc)+'</td><td class="num"><b>'+cop(m.valor)+'</b></td><td>'+cli+'</td><td>'+st+'</td><td class="c nop">'+ac+'</td></tr>';
     });
@@ -622,7 +624,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zt"></script>
-<script src="../assets/corporativo.js?v=20261205zt"></script>
+<script src="../assets/tema_modulo.js?v=20261205zu"></script>
+<script src="../assets/corporativo.js?v=20261205zu"></script>
 </body>
 </html>
