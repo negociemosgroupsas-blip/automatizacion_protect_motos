@@ -77,8 +77,8 @@
   .bk-av .aviso{background:#f4f7fb!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:8px!important;padding:9px 14px!important;font-size:.88rem!important}
   @media(max-width:900px){.bt input[type=search]{width:100%}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzc">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzc">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzd">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzd">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -138,7 +138,7 @@
     </section></details>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzc"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzd"></script>
 <script>
 (function(){
   'use strict';
@@ -262,10 +262,24 @@
     }
     return B;
   }
-  function marcarEB(){PAGOS.forEach(function(p){p.eb=''});(SIN||[]).forEach(function(r){r.p.eb=(r.est==='nof')?'N':'P'})}
-  function qPago(p){return p.usado?'E':(p.eb||'')}
-  function escribirEstados(){
-    if(CRUCE_OFF||CRUCE_BUSY||!ARCH||ARCH.origen!=='hoja'||!PAGOS||!PAGOS_OK||!PAGOS.length||ARCH.vcol==null||ARCH.vcol<0||ARCH.hi==null||ARCH.hi>=40||!LS('pm_crm_url'))return Promise.resolve();
+  function marcarReg(){PAGOS.forEach(function(p){p.reg=false});ARCH.todos.forEach(function(m){if(m.est==='ya'&&m.ps)m.ps.forEach(function(p){p.reg=true})})}
+  function puedeMarcar(){return !(CRUCE_OFF||CRUCE_BUSY||!ARCH||ARCH.origen!=='hoja'||!PAGOS||!PAGOS_OK||!PAGOS.length||ARCH.vcol==null||ARCH.vcol<0||ARCH.hi==null||ARCH.hi>=40||!LS('pm_crm_url'))}
+  /* escribe solo el nombre de las consignaciones que ya se identificaron con seguridad (misma fecha y valor, un solo pago); celdas vacías únicamente */
+  function anotarAuto(){
+    if(!puedeMarcar())return Promise.resolve();
+    var L=porAnotar().filter(function(m){return m.est==='ok'});if(!L.length)return Promise.resolve();
+    CRUCE_BUSY=true;var n=0;
+    function uno(i){
+      if(i>=L.length)return Promise.resolve();
+      var C=L.slice(i,i+12);
+      return escribirHoja(C.map(function(m){return{fila:filaReal(m),cliente:conNota(m)}})).then(function(r){
+        C.forEach(function(m){m.anot=conNota(m);m.est='ya';m.obs=['Nombre escrito en la hoja del banco.']});n+=C.length;return uno(i+12)});
+    }
+    return uno(0).catch(function(e){CRUCE_TXT='no se pudo anotar el nombre en la hoja del banco: '+e.message}).then(function(){CRUCE_BUSY=false;if(n){CRUCE_TXT='anotados '+n+' nombres';cruzar()}});
+  }
+  function escribirEstados(){return anotarAuto().then(escribirEstados2)}
+  function escribirEstados2(){
+    if(!puedeMarcar())return Promise.resolve();
     var ce=colEstado();if(ce>=20)return Promise.resolve();
     /* 1) hoja del banco */
     var cam=[],porFila={};
@@ -276,14 +290,14 @@
       if(ahora!==''&&ahora!=='Cruzado'&&ahora!=='Sin cruce')return;
       cam.push({f:f,m:m,nuevo:nuevo});
     });
-    /* 2) hoja Pagos: ¿ya está en el banco? */
-    var camP=[],porFilaP={};
-    marcarEB();
+    /* 2) hoja Pagos: «ya registrado» cuando el pago ya quedó anotado en la hoja del banco */
+    var camP=[],porFilaP={};marcarReg();
     PAGOS.forEach(function(p){
-      if(!p.fila)return;var q=qPago(p);if(!q)return;porFilaP[p.fila]={q:q,v:p.valor};
-      var nuevo=q==='E'?'En banco':(q==='N'?'No aparece':'Pendiente'),ahora=String(p.cruceBanco||'').trim();
+      if(!p.fila)return;var ahora=String(p.cruceBanco||'').trim();
+      var q=p.reg?'R':((ahora==='En banco'||ahora==='No aparece'||ahora==='Pendiente'||ahora==='ya registrado')?'.':'');
+      if(!q)return;porFilaP[p.fila]={q:q,v:p.valor};
+      var nuevo=q==='R'?'ya registrado':'';
       if(ahora===nuevo)return;
-      if(ahora!==''&&ahora!=='En banco'&&ahora!=='No aparece'&&ahora!=='Pendiente')return;
       camP.push({f:p.fila,p:p,nuevo:nuevo});
     });
     if(!cam.length&&!camP.length){CRUCE_TXT='hojas al día';return Promise.resolve()}
@@ -422,8 +436,8 @@
       var tot=0,ok=0,falt=[],dif=[],ce=colEstado();
       ARCH.todos.forEach(function(m){var q=estadoHoja(m);if(!q)return;tot++;var esp=q==='C'?'Cruzado':'Sin cruce',hay=String((m.fila&&m.fila[ce])||'').trim();
         if(hay===esp)ok++;else if(hay==='')falt.push(m);else dif.push(m)});
-      var tp=0,okp=0,faltp=[];marcarEB();
-      PAGOS.forEach(function(p){if(!p.fila)return;var q=qPago(p);if(!q)return;tp++;var esp=q==='E'?'En banco':(q==='N'?'No aparece':'Pendiente');if(String(p.cruceBanco||'').trim()===esp)okp++;else faltp.push(p)});
+      var tp=0,okp=0,faltp=[];marcarReg();
+      PAGOS.forEach(function(p){if(!p.fila||!p.reg)return;tp++;if(String(p.cruceBanco||'').trim()==='ya registrado')okp++;else faltp.push(p)});
       return{tot:tot,ok:ok,falt:falt,dif:dif,tp:tp,okp:okp,faltp:faltp};
     }
     cargar().then(function(){
@@ -434,7 +448,7 @@
       if(CRUCE_OFF)throw new Error('El conector todavía no marca el cruce: pegue Codigo_UNICO.gs (crm-22) y publique «Nueva versión».');
       E.textContent='3/3 Leyendo las hojas otra vez para comprobar…';return cargar().then(function(){return leerHojaBanco()})}).then(function(){
       var r=contar(),ult=ARCH.todos.length;
-      var msg='Revisado '+hora()+': hoja del banco con '+ult+' movimientos; '+r.tot+' son consignaciones de clientes y '+r.ok+' ya tienen su estado. Hoja Pagos: '+r.tp+' pagos revisados y '+r.okp+' ya tienen su marca.';
+      var msg='Revisado '+hora()+': hoja del banco con '+ult+' movimientos; '+r.tot+' son consignaciones de clientes y '+r.ok+' ya tienen su estado. Hoja Pagos: '+r.tp+' pagos ya anotados en el banco y '+r.okp+' dicen «ya registrado».';
       var nf=r.falt.length+r.dif.length+r.faltp.length;
       if(nf){
         var ej=r.falt.concat(r.dif).slice(0,3).map(function(m){return 'banco fila '+filaReal(m)+' ('+bonita(m.fecha)+', '+cop(m.valor)+')'}).concat(r.faltp.slice(0,2).map(function(p){return 'Pagos fila '+p.fila+' ('+bonita(p.fecha)+', '+cop(p.valor)+')'})).join('; ');
@@ -620,10 +634,10 @@
     Object.keys(grupos).forEach(function(k){
       var M=grupos[k],P=(porClave[k]||[]).filter(function(p){return !p.usado});if(!P.length)return;
       if(M.length===1&&P.length===1){var m=M[0],p=P[0];p.usado=true;m.est='ok';m.cli=p.cliente;m.det=[p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · ');m.ps=[p]}
-      else if(P.length<M.length){
+      else if(P.length<M.length||P.every(function(p){return simil(p.cliente,P[0].cliente)>=0.8})){
         /* hay más consignaciones iguales que pagos registrados: cada pago queda con una consignación (son idénticas); la sobrante queda sin identificar */
         M.sort(function(a,b){return a.n-b.n});
-        P.forEach(function(p,i){var m=M[i];p.usado=true;m.est='ok';m.cli=p.cliente;m.det=[p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · ');m.ps=[p]});
+        P.forEach(function(p,i){var m=M[i];if(!m){p.usado=false;return}p.usado=true;m.est='ok';m.cli=p.cliente;m.det=[p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · ');m.ps=[p]});
         M.slice(P.length).forEach(function(m){m.est='sin';m.obs.push('Hay '+M.length+' consignaciones con esta fecha y este valor y solo '+P.length+' pago'+(P.length>1?'s registrados':' registrado')+'. Esta es la que sobra: puede ser un pago repetido o de otro cliente.')});
       }
       else{P.forEach(function(p){p.usado=true});M.forEach(function(m){m.est='dud';m.ps=P;m.cli=P.map(function(p){return p.cliente}).join(' / ');m.det=P.map(function(p){return p.contrato}).join(' / ');
@@ -772,7 +786,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzc"></script>
-<script src="../assets/corporativo.js?v=20261205zzc"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzd"></script>
+<script src="../assets/corporativo.js?v=20261205zzd"></script>
 </body>
 </html>

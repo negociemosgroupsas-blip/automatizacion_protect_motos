@@ -1578,11 +1578,12 @@ function accionBancoEstadoCruce(p) {
   }
 }
 
-/* En la hoja «Pagos»: columna «Cruce banco» con «En banco» / «No aparece» / «Pendiente» para cada pago.
-   Misma lógica compacta: f0 = primera fila; s = un carácter por fila (E / N / P / -); sum = suma de «Valor pagado» de las filas marcadas.
-   Solo toca esa columna y solo si está vacía o ya tenía una de esas tres palabras. */
+/* En la hoja «Pagos»: columna «Cruce banco» (normalmente la J) con la frase «ya registrado» cuando el pago ya quedó anotado en la hoja del banco.
+   Formato compacto: f0 = primera fila; s = un carácter por fila (R = escribir «ya registrado»; . = dejar vacía; - = no tocar);
+   sum = suma de «Valor pagado» de las filas R y «.» (comprueba que la hoja no se movió).
+   Solo toca esa columna: escribe si está vacía o tenía una frase del CRM; limpia solo frases del CRM; respeta lo que usted escriba. */
 function accionPagosEstadoBanco(p) {
-  var f0 = Number(p.f0) || 0, cad = String(p.s || '').replace(/[^ENP\-]/g, '');
+  var f0 = Number(p.f0) || 0, cad = String(p.s || '').replace(/[^R.\-]/g, '');
   if (!(f0 >= 2) || !cad) return { ok: true, escritas: 0, desfasadas: 0, ocupadas: 0 };
   if (cad.length > 2000) return { ok: false, error: 'Demasiadas filas de una vez (máximo 2000).' };
   var lock = LockService.getScriptLock();
@@ -1606,12 +1607,13 @@ function accionPagosEstadoBanco(p) {
     var sum = 0, marc = 0, i;
     for (i = 0; i < n; i++) { if (cad.charAt(i) !== '-') { sum += Math.round(Number(vals[i][0]) || 0); marc++; } }
     if (sum !== Math.round(Number(p.sum))) return { ok: true, escritas: 0, desfasadas: marc, ocupadas: 0 };
-    var T = { E: 'En banco', N: 'No aparece', P: 'Pendiente' }, esc = 0, ocup = 0, cambio = false;
+    var esc = 0, ocup = 0, cambio = false;
     for (i = 0; i < n; i++) {
       var c = cad.charAt(i); if (c === '-') continue;
-      var e = T[c], a = String(act[i][0] || '').trim();
+      var e = c === 'R' ? 'ya registrado' : '', a = String(act[i][0] || '').trim();
       if (a === e) continue;
-      if (a !== '' && a !== 'En banco' && a !== 'No aparece' && a !== 'Pendiente') { ocup++; continue; }
+      var propio = (a === '' || a === 'ya registrado' || a === 'En banco' || a === 'No aparece' || a === 'Pendiente');
+      if (!propio) { ocup++; continue; }
       act[i][0] = e; esc++; cambio = true;
     }
     if (cambio) { hoja.getRange(f0, col, n, 1).setValues(act); SpreadsheetApp.flush(); }

@@ -502,3 +502,11 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Si hay VARIOS pagos con la misma fecha y valor (ej. 5 pagos de $92.493), el botón nuevo **«Elegir»** muestra la lista de clientes posibles; al elegir uno se escribe su nombre en la hoja del banco (solo si la celda está vacía) y esa consignación queda «Anotado». Los clientes ya elegidos en otra consignación igual no se vuelven a ofrecer.
 - Línea nueva debajo de los botones: «Marcado del cruce en las hojas (hora): …» con el resultado del marcado de «Cruce banco» en el banco y en Pagos (en vino si falla).
 - Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
+
+## Hoja Pagos: «ya registrado», anotado automático y consignaciones repetidas (20261205zzd)
+- **Cambia el Apps Script (sigue en crm-22: `pagos_estado_banco` ahora escribe «ya registrado») y `modulos/banco.html`.** Hay que publicar `Codigo_UNICO.gs` como «Nueva versión».
+- **Hoja Pagos, columna «Cruce banco» (la J):** dice **«ya registrado»** cuando el nombre de ese pago ya quedó anotado en la hoja del banco; si no, queda vacía. Reemplaza «En banco / No aparece / Pendiente» (el CRM limpia solo sus propias frases; lo que usted escriba lo respeta).
+- **Anotado automático:** cada minuto el CRM escribe en la hoja del banco (columna G, solo celdas vacías) el nombre de las consignaciones identificadas con seguridad (misma fecha y valor con un solo pago), en lotes de 12. Las dudosas siguen pidiendo «Elegir» o «Confirmar».
+- **Consignaciones repetidas (todas, no solo dos casos):** si hay más consignaciones iguales que pagos, o todos los pagos son del mismo cliente, se emparejan solos (sobrantes: consignación «Sin identificar» o pago «no aparece en el banco»). Si hay varios clientes distintos con el mismo valor y fecha, queda el botón «Elegir».
+- «Verificar la hoja» comprueba que los pagos anotados digan «ya registrado».
+- Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
