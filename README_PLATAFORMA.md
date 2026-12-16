@@ -495,3 +495,10 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - **Hoja Pagos:** columna nueva «Cruce banco» (la siguiente libre después de «Registrado por») con «En banco» (el pago aparece en el banco), «No aparece» (pasaron más de 2 días y no está) o «Pendiente» (reciente). Solo toca esa columna y respeta lo que usted escriba allí. La hoja Pagos ahora devuelve el número de fila de cada pago.
 - «Verificar la hoja» revisa las dos hojas.
 - Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
+
+## Verificación bancaria: «Elegir» el cliente y consignaciones repetidas (20261205zzc)
+- **Solo cambia `modulos/banco.html`. El Apps Script NO cambió** (sigue en crm-22).
+- Si hay MÁS consignaciones iguales (misma fecha y valor) que pagos registrados (ej. 2 consignaciones de $92.500 y 1 pago de Jessica), el pago queda anotado de una vez en una de ellas y la sobrante queda «Sin identificar» (antes las dos quedaban «Por confirmar»).
+- Si hay VARIOS pagos con la misma fecha y valor (ej. 5 pagos de $92.493), el botón nuevo **«Elegir»** muestra la lista de clientes posibles; al elegir uno se escribe su nombre en la hoja del banco (solo si la celda está vacía) y esa consignación queda «Anotado». Los clientes ya elegidos en otra consignación igual no se vuelven a ofrecer.
+- Línea nueva debajo de los botones: «Marcado del cruce en las hojas (hora): …» con el resultado del marcado de «Cruce banco» en el banco y en Pagos (en vino si falla).
+- Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
