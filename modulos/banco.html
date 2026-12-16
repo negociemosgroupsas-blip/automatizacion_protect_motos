@@ -77,8 +77,8 @@
   .bk-av .aviso{background:#f4f7fb!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:8px!important;padding:9px 14px!important;font-size:.88rem!important}
   @media(max-width:900px){.bt input[type=search]{width:100%}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzg">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzg">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzh">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzh">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -138,7 +138,7 @@
     </section></details>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzg"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzh"></script>
 <script>
 (function(){
   'use strict';
@@ -177,7 +177,7 @@
       if(!url){mal(new Error('Falta la URL del conector (pestaña Conexiones → Conector único).'));return}
       cnt++;var cb='pm_bk_'+Date.now()+'_'+cnt,s=document.createElement('script'),fin=false;
       var t=setTimeout(function(){if(fin)return;fin=true;limpiar();mal(new Error('El conector no respondió a tiempo.'))},90000);
-      function limpiar(){clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}if(s.parentNode)s.parentNode.removeChild(s)}
+      function limpiar(){clearTimeout(t);window[cb]=function(){};if(s.parentNode)s.parentNode.removeChild(s)}
       window[cb]=function(r){if(fin)return;fin=true;limpiar();ok(r)};
       s.onerror=function(){if(fin)return;fin=true;limpiar();mal(new Error('No se pudo contactar el conector.'))};
       s.src=url+(url.indexOf('?')<0?'?':'&')+'action=datos&token='+encodeURIComponent(tok)+'&callback='+cb+'&_='+Date.now();document.body.appendChild(s);
@@ -206,7 +206,7 @@
       cnt++;var cb='pm_bkh_'+Date.now()+'_'+cnt,s=document.createElement('script'),fin=false;
       var t=setTimeout(function(){if(fin)return;fin=true;limpiar();mal(new Error('El conector no respondió a tiempo (más de 60 segundos). Revise que publicó «Nueva versión» con el código crm-9 y que ejecutó AUTORIZAR_TODO.'))},60000);
       function eh(ev){if(fin||CRUCE_BUSY)return;if(ev&&ev.filename&&String(ev.filename).indexOf('script.google')<0&&String(ev.filename).indexOf('googleusercontent')<0)return;fin=true;limpiar();mal(new Error('El conector devolvió una página de error en vez de datos (al leer la hoja del banco). Casi siempre es porque falta autorizar: en Apps Script ejecute AUTORIZAR_TODO, acepte los permisos y publique «Nueva versión».'))}
-      function limpiar(){clearTimeout(t);window.removeEventListener('error',eh,true);try{delete window[cb]}catch(e){window[cb]=undefined}if(s.parentNode)s.parentNode.removeChild(s)}
+      function limpiar(){clearTimeout(t);window.removeEventListener('error',eh,true);window[cb]=function(){};if(s.parentNode)s.parentNode.removeChild(s)}
       window.addEventListener('error',eh,true);
       window[cb]=function(r){if(fin)return;fin=true;limpiar();ok(r)};
       s.onerror=function(){if(fin)return;fin=true;limpiar();mal(new Error('No se pudo contactar el conector.'))};
@@ -237,19 +237,23 @@
   }
   function colEstado(){var H=(ARCH.encabezado||[]).map(function(x){return norm(String(x||''))});var i=H.indexOf('cruce banco');return i>=0?i:H.length}
   /* llamada corta al conector: la dirección lleva un carácter por fila, no una lista larga */
+  function diagConector(){return llamarCRM('ping',{}).then(function(r){return ' · Diagnóstico: el conector publicado es la versión «'+(r.version||'?')+'»'+(r.version==='crm-22'?' (es la correcta; falló solo esta acción).':' (debe ser crm-22: pegue Codigo_UNICO.gs y publique «Nueva versión»).')}).catch(function(){return ' · Diagnóstico: el conector tampoco responde a una prueba simple.'})}
   function llamarCorto(accion,extra){
     var url=LS('pm_crm_url'),tok=LS('pm_crm_token')||'PM-CRM-2026';
     return new Promise(function(ok,mal){
       cnt++;var cb='pm_bke_'+Date.now()+'_'+cnt,sc=document.createElement('script'),fin=false;
       var t=setTimeout(function(){if(fin)return;fin=true;lim();mal(new Error('El conector no respondió a tiempo.'))},60000);
-      function lim(){clearTimeout(t);window.removeEventListener('error',eh,true);try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc)}
+      function lim(){clearTimeout(t);window.removeEventListener('error',eh,true);window[cb]=function(){};if(sc.parentNode)sc.parentNode.removeChild(sc)}
       function eh(ev){if(fin)return;if(ev&&ev.filename&&String(ev.filename).indexOf('script.google')<0&&String(ev.filename).indexOf('googleusercontent')<0)return;fin=true;lim();mal(new Error('el conector devolvió una página de error (revise que publicó «Nueva versión» con Codigo_UNICO.gs crm-22 y que ejecutó AUTORIZAR_TODO)'))}
       window.addEventListener('error',eh,true);
       window[cb]=function(r){if(fin)return;fin=true;lim();ok(r)};
       sc.onerror=function(){if(fin)return;fin=true;lim();mal(new Error('No se pudo contactar el conector (la dirección puede ser muy larga o hay un bloqueo).'))};
       sc.src=url+(url.indexOf('?')<0?'?':'&')+'action='+accion+'&token='+encodeURIComponent(tok)+extra+'&callback='+cb+'&_='+Date.now();
       document.body.appendChild(sc);
-    }).then(function(r){if(!r||r.ok===false){var e=(r&&r.error)||'Respuesta inválida.';if(/Acción no disponible/.test(e))e='NOCRM';throw new Error(e)}return r});
+    }).then(function(r){if(!r||r.ok===false){var e=(r&&r.error)||'Respuesta inválida.';if(/Acción no disponible/.test(e))e='NOCRM';throw new Error(e)}return r}).catch(function(e){
+      var donde=accion==='banco_estado_cruce'?' [al marcar la hoja del banco]':' [al marcar la hoja Pagos]';
+      if(/página de error|No se pudo contactar|no respondió/.test(e.message))return diagConector().then(function(d){throw new Error(e.message+donde+d)});
+      throw e});
   }
   /* agrupa las filas a cambiar en bloques de hasta 600 filas seguidas; cada bloque = fila inicial + un carácter por fila + suma de valores */
   function bloques(cam,porFila){
@@ -343,7 +347,7 @@
     new Promise(function(ok,mal){
       cnt++;var cb='pm_bka_'+Date.now()+'_'+cnt,sc=document.createElement('script'),fin=false;
       var t=setTimeout(function(){if(fin)return;fin=true;lim();mal(new Error('El conector no respondió a tiempo.'))},60000);
-      function lim(){clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc)}
+      function lim(){clearTimeout(t);window[cb]=function(){};if(sc.parentNode)sc.parentNode.removeChild(sc)}
       window[cb]=function(r){if(fin)return;fin=true;lim();ok(r)};
       sc.onerror=function(){if(fin)return;fin=true;lim();mal(new Error('No se pudo contactar el conector.'))};
       var hf=(ARCH.hi!=null?ARCH.hi+1:0);
@@ -513,7 +517,7 @@
     return new Promise(function(ok,mal){
       cnt++;var cb='pm_bkm_'+Date.now()+'_'+cnt,sc=document.createElement('script'),fin=false;
       var t=setTimeout(function(){if(fin)return;fin=true;lim();mal(new Error('El conector no respondió a tiempo.'))},60000);
-      function lim(){clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc)}
+      function lim(){clearTimeout(t);window[cb]=function(){};if(sc.parentNode)sc.parentNode.removeChild(sc)}
       window[cb]=function(r){if(fin)return;fin=true;lim();ok(r)};
       sc.onerror=function(){if(fin)return;fin=true;lim();mal(new Error('No se pudo contactar el conector.'))};
       var hf=(ARCH.hi!=null?ARCH.hi+1:0);
@@ -527,7 +531,7 @@
       if(!url){mal(new Error('Falta la URL del conector (pestaña Conexiones).'));return}
       cnt++;var cb='pm_bkp_'+Date.now()+'_'+cnt,sc=document.createElement('script'),fin=false;
       var t=setTimeout(function(){if(fin)return;fin=true;lim();mal(new Error('El conector no respondió a tiempo.'))},60000);
-      function lim(){clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc)}
+      function lim(){clearTimeout(t);window[cb]=function(){};if(sc.parentNode)sc.parentNode.removeChild(sc)}
       window[cb]=function(r){if(fin)return;fin=true;lim();ok(r)};
       sc.onerror=function(){if(fin)return;fin=true;lim();mal(new Error('No se pudo contactar el conector.'))};
       var q='';Object.keys(pr).forEach(function(k){q+='&'+k+'='+encodeURIComponent(pr[k])});
@@ -784,7 +788,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzg"></script>
-<script src="../assets/corporativo.js?v=20261205zzg"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzh"></script>
+<script src="../assets/corporativo.js?v=20261205zzh"></script>
 </body>
 </html>

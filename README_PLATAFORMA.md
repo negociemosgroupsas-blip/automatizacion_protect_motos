@@ -526,3 +526,9 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - **Cambia `index.html` y `modulos/banco.html`. El Apps Script NO cambió.**
 - Al abrir el CRM, 3 segundos después «Verificación bancaria» se carga sola en segundo plano (si el conector está configurado). Así las hojas del banco y de Pagos se leen y se marcan («Cruce banco», nombres, «ya registrado» / «falta registrar») **cada minuto aunque usted esté en otra pantalla**, y también con la pestaña del navegador en segundo plano. Cobros, Comisiones, SOAT, OMS y las demás ya se actualizan solas cada minuto.
 - Probado con Playwright y datos de ejemplo abriendo solo el Inicio; las hojas reales NO se probaron.
+
+## Verificación bancaria: avisos de error con diagnóstico y sin falsas alarmas (20261205zzh)
+- **Solo cambia `modulos/banco.html`. El Apps Script NO cambió** (sigue en crm-22).
+- Una respuesta tardía del conector (que llegaba después de agotarse el tiempo) podía disparar un falso «el conector devolvió una página de error». Ahora las respuestas tardías se ignoran.
+- Cuando el conector sí falla al marcar el cruce, el aviso dice en cuál hoja falló (banco o Pagos) y hace una prueba simple (`ping`) para decir qué versión está publicada (debe ser crm-22) o si no responde.
+- Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
