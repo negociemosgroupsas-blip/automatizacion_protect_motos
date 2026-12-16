@@ -583,3 +583,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## «Por confirmar» ahora dice el motivo y la pantalla muestra su versión (20261205zzr)
 - Cada fila «Por confirmar» o «Fecha cercana» muestra en vino, debajo del cliente, el motivo (p. ej. «Su hoja ya dice X, pero el pago registrado es de Y»).
 - La línea de resumen de Verificación bancaria empieza con «Versión 20261205zzr» para confirmar que se está usando el archivo nuevo. Solo HTML.
+
+## Elegir el cliente en «Por confirmar» y lo que usted escribe en la hoja manda (20261205zzs)
+- Las filas «Por confirmar» y «Fecha cercana» ahora tienen botón **Elegir**: lista los pagos registrados con ese valor y fecha (o muy cerca); al elegir se escribe el nombre en la columna G de la hoja del banco (solo si está vacía) y el cruce se actualiza.
+- Si usted escribe o cambia un nombre en la hoja del banco, **manda su nombre**: la fila queda «Anotado» con ese nombre aunque no coincida con el pago; el pago que ese nombre soltó queda libre (sale en «no aparecen en el banco» si pasan días). Se actualiza solo cada minuto.
+- Las consignaciones con nombre que no coincide con ningún pago ya no se llevan un pago «por orden». Solo HTML.
