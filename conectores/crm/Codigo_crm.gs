@@ -811,11 +811,11 @@ function accionBancoEstadoCruce(p) {
 }
 
 /* En la hoja «Pagos»: columna «Cruce banco» (normalmente la J) con la frase «ya registrado» cuando el pago ya quedó anotado en la hoja del banco.
-   Formato compacto: f0 = primera fila; s = un carácter por fila (R = escribir «ya registrado»; . = dejar vacía; - = no tocar);
+   Formato compacto: f0 = primera fila; s = un carácter por fila (R = escribir «ya registrado»; F = escribir «falta registrar»; . = dejar vacía; - = no tocar);
    sum = suma de «Valor pagado» de las filas R y «.» (comprueba que la hoja no se movió).
    Solo toca esa columna: escribe si está vacía o tenía una frase del CRM; limpia solo frases del CRM; respeta lo que usted escriba. */
 function accionPagosEstadoBanco(p) {
-  var f0 = Number(p.f0) || 0, cad = String(p.s || '').replace(/[^R.\-]/g, '');
+  var f0 = Number(p.f0) || 0, cad = String(p.s || '').replace(/[^RF.\-]/g, '');
   if (!(f0 >= 2) || !cad) return { ok: true, escritas: 0, desfasadas: 0, ocupadas: 0 };
   if (cad.length > 2000) return { ok: false, error: 'Demasiadas filas de una vez (máximo 2000).' };
   var lock = LockService.getScriptLock();
@@ -842,9 +842,9 @@ function accionPagosEstadoBanco(p) {
     var esc = 0, ocup = 0, cambio = false;
     for (i = 0; i < n; i++) {
       var c = cad.charAt(i); if (c === '-') continue;
-      var e = c === 'R' ? 'ya registrado' : '', a = String(act[i][0] || '').trim();
+      var e = c === 'R' ? 'ya registrado' : (c === 'F' ? 'falta registrar' : ''), a = String(act[i][0] || '').trim();
       if (a === e) continue;
-      var propio = (a === '' || a === 'ya registrado' || a === 'En banco' || a === 'No aparece' || a === 'Pendiente');
+      var propio = (a === '' || a === 'ya registrado' || a === 'falta registrar' || a === 'En banco' || a === 'No aparece' || a === 'Pendiente');
       if (!propio) { ocup++; continue; }
       act[i][0] = e; esc++; cambio = true;
     }

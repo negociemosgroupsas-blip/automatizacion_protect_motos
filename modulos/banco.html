@@ -77,8 +77,8 @@
   .bk-av .aviso{background:#f4f7fb!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:8px!important;padding:9px 14px!important;font-size:.88rem!important}
   @media(max-width:900px){.bt input[type=search]{width:100%}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zze">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zze">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzf">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzf">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -138,7 +138,7 @@
     </section></details>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zze"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzf"></script>
 <script>
 (function(){
   'use strict';
@@ -262,7 +262,7 @@
     }
     return B;
   }
-  function marcarReg(){PAGOS.forEach(function(p){p.reg=false});ARCH.todos.forEach(function(m){if(m.est==='ya'&&m.ps)m.ps.forEach(function(p){p.reg=true})})}
+  function marcarReg(){PAGOS.forEach(function(p){p.reg=false;p.falta=false});(SIN||[]).forEach(function(r){if(r.est==='nof')r.p.falta=true});ARCH.todos.forEach(function(m){if(m.est==='ya'&&m.ps)m.ps.forEach(function(p){p.reg=true})})}
   function puedeMarcar(){return !(CRUCE_OFF||CRUCE_BUSY||!ARCH||ARCH.origen!=='hoja'||!PAGOS||!PAGOS_OK||!PAGOS.length||ARCH.vcol==null||ARCH.vcol<0||ARCH.hi==null||ARCH.hi>=40||!LS('pm_crm_url'))}
   /* escribe solo el nombre de las consignaciones que ya se identificaron con seguridad (misma fecha y valor, un solo pago); celdas vacías únicamente */
   function anotarAuto(){
@@ -294,9 +294,9 @@
     var camP=[],porFilaP={};marcarReg();
     PAGOS.forEach(function(p){
       if(!p.fila)return;var ahora=String(p.cruceBanco||'').trim();
-      var q=p.reg?'R':((ahora==='En banco'||ahora==='No aparece'||ahora==='Pendiente'||ahora==='ya registrado')?'.':'');
+      var q=p.reg?'R':(p.falta?'F':((ahora==='En banco'||ahora==='No aparece'||ahora==='Pendiente'||ahora==='ya registrado'||ahora==='falta registrar')?'.':''));
       if(!q)return;porFilaP[p.fila]={q:q,v:p.valor};
-      var nuevo=q==='R'?'ya registrado':'';
+      var nuevo=q==='R'?'ya registrado':(q==='F'?'falta registrar':'');
       if(ahora===nuevo)return;
       camP.push({f:p.fila,p:p,nuevo:nuevo});
     });
@@ -437,7 +437,7 @@
       ARCH.todos.forEach(function(m){var q=estadoHoja(m);if(!q)return;tot++;var esp=q==='C'?'Cruzado':'Sin cruce',hay=String((m.fila&&m.fila[ce])||'').trim();
         if(hay===esp)ok++;else if(hay==='')falt.push(m);else dif.push(m)});
       var tp=0,okp=0,faltp=[];marcarReg();
-      PAGOS.forEach(function(p){if(!p.fila||!p.reg)return;tp++;if(String(p.cruceBanco||'').trim()==='ya registrado')okp++;else faltp.push(p)});
+      PAGOS.forEach(function(p){if(!p.fila||!(p.reg||p.falta))return;tp++;if(String(p.cruceBanco||'').trim()===(p.reg?'ya registrado':'falta registrar'))okp++;else faltp.push(p)});
       return{tot:tot,ok:ok,falt:falt,dif:dif,tp:tp,okp:okp,faltp:faltp};
     }
     cargar().then(function(){
@@ -448,7 +448,7 @@
       if(CRUCE_OFF)throw new Error('El conector todavía no marca el cruce: pegue Codigo_UNICO.gs (crm-22) y publique «Nueva versión».');
       E.textContent='3/3 Leyendo las hojas otra vez para comprobar…';return cargar().then(function(){return leerHojaBanco()})}).then(function(){
       var r=contar(),ult=ARCH.todos.length;
-      var msg='Revisado '+hora()+': hoja del banco con '+ult+' movimientos; '+r.tot+' son consignaciones de clientes y '+r.ok+' ya tienen su estado. Hoja Pagos: '+r.tp+' pagos ya anotados en el banco y '+r.okp+' dicen «ya registrado».';
+      var msg='Revisado '+hora()+': hoja del banco con '+ult+' movimientos; '+r.tot+' son consignaciones de clientes y '+r.ok+' ya tienen su estado. Hoja Pagos: '+r.tp+' pagos con marca («ya registrado» o «falta registrar») y '+r.okp+' ya la tienen escrita.';
       var nf=r.falt.length+r.dif.length+r.faltp.length;
       if(nf){
         var ej=r.falt.concat(r.dif).slice(0,3).map(function(m){return 'banco fila '+filaReal(m)+' ('+bonita(m.fecha)+', '+cop(m.valor)+')'}).concat(r.faltp.slice(0,2).map(function(p){return 'Pagos fila '+p.fila+' ('+bonita(p.fecha)+', '+cop(p.valor)+')'})).join('; ');
@@ -784,7 +784,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zze"></script>
-<script src="../assets/corporativo.js?v=20261205zze"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzf"></script>
+<script src="../assets/corporativo.js?v=20261205zzf"></script>
 </body>
 </html>

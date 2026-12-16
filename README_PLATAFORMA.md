@@ -516,3 +516,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Por pedido de la dueña: si varias consignaciones y varios pagos coinciden en fecha y valor (aunque sean clientes distintos), el CRM los empareja solo, por orden (consignación más arriba en la hoja con el pago registrado primero), los anota en la hoja del banco y marca «ya registrado» en Pagos. Cada consignación lleva la observación «se asignó por orden; si fue otro cliente use Cambiar». Lo que sobre queda «Sin identificar» (consignación) o aparece en «Pagos que no aparecen en el banco».
 - Ya no se pide autorización en estos casos (el botón «Elegir» queda solo para fechas cercanas con varias opciones).
 - Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
+
+## Hoja Pagos: «falta registrar» (20261205zzf)
+- **Cambia el Apps Script (sigue en crm-22: `pagos_estado_banco` acepta «falta registrar») y `modulos/banco.html`.** Hay que publicar `Codigo_UNICO.gs` como «Nueva versión».
+- En la columna «Cruce banco» (J) de Pagos, un pago que ya pasó más de 2 días y NO tiene consignación en el banco dice **«falta registrar»** (para buscar el problema). Los pagos recientes (hasta 2 días) quedan vacíos porque es normal que el banco aún no los muestre. Cuando el pago aparece en el banco y se anota, cambia solo a «ya registrado». Pagos anteriores al inicio de la hoja del banco no se marcan.
+- Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
