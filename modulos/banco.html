@@ -77,8 +77,8 @@
   .bk-av .aviso{background:#f4f7fb!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:8px!important;padding:9px 14px!important;font-size:.88rem!important}
   @media(max-width:900px){.bt input[type=search]{width:100%}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzd">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzd">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zze">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zze">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -138,7 +138,7 @@
     </section></details>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzd"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zze"></script>
 <script>
 (function(){
   'use strict';
@@ -634,14 +634,12 @@
     Object.keys(grupos).forEach(function(k){
       var M=grupos[k],P=(porClave[k]||[]).filter(function(p){return !p.usado});if(!P.length)return;
       if(M.length===1&&P.length===1){var m=M[0],p=P[0];p.usado=true;m.est='ok';m.cli=p.cliente;m.det=[p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · ');m.ps=[p]}
-      else if(P.length<M.length||P.every(function(p){return simil(p.cliente,P[0].cliente)>=0.8})){
+      else{
         /* hay más consignaciones iguales que pagos registrados: cada pago queda con una consignación (son idénticas); la sobrante queda sin identificar */
-        M.sort(function(a,b){return a.n-b.n});
-        P.forEach(function(p,i){var m=M[i];if(!m){p.usado=false;return}p.usado=true;m.est='ok';m.cli=p.cliente;m.det=[p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · ');m.ps=[p]});
+        M.sort(function(a,b){return a.n-b.n});P.sort(function(a,b){return a.i-b.i});var distintos=!P.every(function(p){return simil(p.cliente,P[0].cliente)>=0.8});
+        P.forEach(function(p,i){var m=M[i];if(!m){p.usado=false;return}p.usado=true;m.est='ok';m.cli=p.cliente;m.det=[p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · ');m.ps=[p];if(distintos&&M.length>1)m.obs.push('Hay '+M.length+' consignaciones y '+P.length+' pagos con esta fecha y este valor; se asignó por orden. Si fue otro cliente, use «Cambiar».')});
         M.slice(P.length).forEach(function(m){m.est='sin';m.obs.push('Hay '+M.length+' consignaciones con esta fecha y este valor y solo '+P.length+' pago'+(P.length>1?'s registrados':' registrado')+'. Esta es la que sobra: puede ser un pago repetido o de otro cliente.')});
       }
-      else{P.forEach(function(p){p.usado=true});M.forEach(function(m){m.est='dud';m.ps=P;m.cli=P.map(function(p){return p.cliente}).join(' / ');m.det=P.map(function(p){return p.contrato}).join(' / ');
-        m.obs.push(M.length>1&&P.length>1?M.length+' movimientos y '+P.length+' pagos con la misma fecha y el mismo valor: no se sabe cuál es cuál. Asígnelos usted.':P.length>1?'Hay '+P.length+' pagos registrados con esta fecha y este valor: confirme de quién es.':M.length+' movimientos del banco para un solo pago registrado: puede ser un pago repetido o dos clientes.')})}
     });
     /* 2) fecha cercana (solo si se permite) */
     if(tol>0)movsIn.filter(function(m){return m.est==='sin'}).forEach(function(m){
@@ -786,7 +784,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzd"></script>
-<script src="../assets/corporativo.js?v=20261205zzd"></script>
+<script src="../assets/tema_modulo.js?v=20261205zze"></script>
+<script src="../assets/corporativo.js?v=20261205zze"></script>
 </body>
 </html>

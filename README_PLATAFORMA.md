@@ -510,3 +510,9 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - **Consignaciones repetidas (todas, no solo dos casos):** si hay más consignaciones iguales que pagos, o todos los pagos son del mismo cliente, se emparejan solos (sobrantes: consignación «Sin identificar» o pago «no aparece en el banco»). Si hay varios clientes distintos con el mismo valor y fecha, queda el botón «Elegir».
 - «Verificar la hoja» comprueba que los pagos anotados digan «ya registrado».
 - Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
+
+## Consignaciones iguales: se asignan solas por orden (20261205zze)
+- **Solo cambia `modulos/banco.html`. El Apps Script NO cambió.**
+- Por pedido de la dueña: si varias consignaciones y varios pagos coinciden en fecha y valor (aunque sean clientes distintos), el CRM los empareja solo, por orden (consignación más arriba en la hoja con el pago registrado primero), los anota en la hoja del banco y marca «ya registrado» en Pagos. Cada consignación lleva la observación «se asignó por orden; si fue otro cliente use Cambiar». Lo que sobre queda «Sin identificar» (consignación) o aparece en «Pagos que no aparecen en el banco».
+- Ya no se pide autorización en estos casos (el botón «Elegir» queda solo para fechas cercanas con varias opciones).
+- Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
