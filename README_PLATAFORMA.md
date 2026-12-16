@@ -566,3 +566,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Valor del pago también protegido en Google (20261205zzn)
 - Los conectores de Cobros, CRM (pago manual del banco) y OMS ahora leen «92.500» como 92500 aunque la pantalla mande el texto tal cual. Así Pagos queda con el valor completo y cruza con las consignaciones.
 - **Cambió Apps Script** (`Codigo_UNICO.gs`): hay que publicarlo como «Nueva versión».
+
+## Aviso al limpiar un contrato que no se guardó en la hoja (20261205zzo)
+- En Contratos, al tocar «Nuevo contrato (limpiar todo)», si el cliente escrito NO se ha guardado en Seguimiento, sale una ventana emergente roja: «Este cliente NO se ha copiado en la hoja de Seguimiento», con «Volver y guardar» (lleva al botón) y «Limpiar de todos modos» (pide una confirmación más).
+- Si ya se guardó (o estaba duplicado), limpia con la pregunta de siempre. Recuperar un contrato no activa el aviso. Solo HTML.

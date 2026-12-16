@@ -286,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzn">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzn">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzo">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzo">
 </head>
 <body>
 <header class="app no-print">
@@ -1106,6 +1106,8 @@ window.printDoc=printDoc;
 function setMsg(t,err){var m=$("saveMsg");if(!m)return;m.textContent=t;m.style.color=err?"#b23a3a":"#1c7c54";}
 try{var _u=localStorage.getItem("pm_gsurl"); if(_u) $("gsUrl").value=_u;}catch(e){}
 $("gsUrl").addEventListener("change",function(){try{localStorage.setItem("pm_gsurl",this.value.trim());}catch(e){}});
+function claveContrato(d){return String(d.titular||"").trim().toLowerCase()+"|"+String(d.contrato||"").trim().toLowerCase();}
+window.pmSinGuardarEnHoja=function(){var d=data();if(!String(d.titular||"").trim()&&!String(d.contrato||"").trim())return false;return window.__pmGuardadoClave!==claveContrato(d);};
 function sendToSheet(){
   var url=val("gsUrl"), d=data();
   if(!url){ setMsg("Primero pega la URL del conector.",true); return; }
@@ -1128,12 +1130,13 @@ function sendToSheet(){
   }
   window[cb]=function(res){
     if(res&&res.ok){
-      if(res.duplicado){ finish(true,"Este contrato ya estaba guardado (fila "+res.fila+"). No se duplicó."); return; }
+      if(res.duplicado){ try{window.__pmGuardadoClave=claveContrato(d);}catch(e){} finish(true,"Este contrato ya estaba guardado (fila "+res.fila+"). No se duplicó."); return; }
       var t="Guardado \u2713 en Seguimiento (fila "+res.fila+")";
       if(res.fila2) t+=" \u00b7 RC (fila "+res.fila2+")";
       if(res.fila3) t+=" \u00b7 AP (fila "+res.fila3+")";
       if(res.rcError) t+=" \u00b7 RC no se guard\u00f3: "+res.rcError;
       if(res.apError) t+=" \u00b7 AP no se guard\u00f3: "+res.apError;
+      try{window.__pmGuardadoClave=claveContrato(d);}catch(e){}
       finish(true,t);
     } else finish(false,(res&&res.error)?("("+res.error+")"):"Error del conector.");
   };
@@ -1689,8 +1692,24 @@ render();
   window.addEventListener('load',function(){ setTimeout(tomar,1500); });
   function nuevo(){
     if(!SNAP) tomar();
+    if(window.pmSinGuardarEnHoja && window.pmSinGuardarEnHoja()){ avisoSinGuardar(); return; }
     if(!window.confirm("¿Empezar un contrato nuevo?\n\nSe borra todo lo que está escrito en el formulario (no se toca nada de la hoja de Google ni de lo ya guardado).")) return;
     reiniciar();
+  }
+  function avisoSinGuardar(){
+    var f=document.createElement("div");
+    f.style.cssText="position:fixed;inset:0;background:rgba(15,29,69,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px";
+    f.innerHTML='<div role="alertdialog" aria-modal="true" style="background:#fff;border-radius:14px;max-width:460px;width:100%;padding:24px;border-top:4px solid #9b2c3f;box-shadow:0 10px 40px rgba(0,0,0,.3);font-family:Lato,sans-serif">'+
+      '<h3 style="margin:0 0 8px;color:#9b2c3f;font-size:1.1rem">Este cliente NO se ha copiado en la hoja de Seguimiento</h3>'+
+      '<p style="margin:0 0 18px;color:#13223f;line-height:1.45">Si limpia ahora, se pierde lo escrito y el cliente no quedará en la hoja. Primero toque <b>«Guardar cliente en la hoja»</b>.</p>'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">'+
+      '<button type="button" id="avLimpiar" style="padding:10px 14px;border-radius:8px;border:0;background:#e8ebf0;color:#13223f;cursor:pointer">Limpiar de todos modos</button>'+
+      '<button type="button" id="avVolver" style="padding:10px 14px;border-radius:8px;border:0;background:#2f6f57;color:#fff;font-weight:700;cursor:pointer">Volver y guardar</button></div></div>';
+    document.body.appendChild(f);
+    function cerrar(){ if(f.parentNode) f.parentNode.removeChild(f); }
+    f.querySelector("#avVolver").onclick=function(){ cerrar(); var b=document.getElementById("saveSheetBtn"); if(b){ try{ b.scrollIntoView({block:"center"}); b.focus(); }catch(e){} } };
+    f.querySelector("#avLimpiar").onclick=function(){ cerrar(); if(window.confirm("¿Seguro? Este cliente no está en la hoja y se borrará lo escrito.")) reiniciar(); };
+    f.addEventListener("mousedown",function(ev){ if(ev.target===f) cerrar(); });
   }
   function reiniciar(){
     if(!SNAP) tomar();
@@ -1715,7 +1734,7 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/corporativo.js?v=20261205zzn"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzn"></script>
+<script src="../assets/corporativo.js?v=20261205zzo"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzo"></script>
 </body>
 </html>
