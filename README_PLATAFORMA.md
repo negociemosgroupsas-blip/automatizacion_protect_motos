@@ -575,3 +575,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Si la hoja del banco trae la misma persona (nombre ya escrito en la columna «Nombre del cliente»), con la misma fecha y el mismo valor en más de una fila, la primera cuenta y las demás salen como «Fila repetida»: no suman a los totales, no se cruzan con Pagos y no se les escribe «Cruce banco». Pestaña nueva «Repetidas» y aviso con el número de fila de la hoja.
 - Excepción: si en Pagos hay tantos pagos de esa persona (misma fecha y valor) como filas, no se marcan (pagó dos veces de verdad).
 - El CRM NO borra la fila (regla de oro): la dueña decide si la borra a mano. Solo HTML.
+
+## Emparejado: el nombre ya escrito manda sobre el orden (20261205zzq)
+- Cuando hay varias consignaciones con la misma fecha y valor, la que ya tiene un nombre escrito en la hoja se une primero al pago de ese mismo cliente; solo las demás se reparten por orden. Antes el orden podía cruzar mal (caso Jessica Natalia Gómez / Gonzalo Andrés Ruiz, 15 dic, $92.500, que quedaban «Por confirmar»).
+- Si sobra un pago (p. ej. un pago manual «OTRO» repetido), sale en «Pagos registrados que no aparecen en el banco». Solo HTML.

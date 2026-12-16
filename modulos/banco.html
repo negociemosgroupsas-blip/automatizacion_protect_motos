@@ -77,8 +77,8 @@
   .bk-av .aviso{background:#f4f7fb!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:8px!important;padding:9px 14px!important;font-size:.88rem!important}
   @media(max-width:900px){.bt input[type=search]{width:100%}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzp">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzp">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzq">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzq">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -138,7 +138,7 @@
     </section></details>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzp"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzq"></script>
 <script>
 (function(){
   'use strict';
@@ -672,8 +672,14 @@
       else{
         /* hay más consignaciones iguales que pagos registrados: cada pago queda con una consignación (son idénticas); la sobrante queda sin identificar */
         M.sort(function(a,b){return a.n-b.n});P.sort(function(a,b){return a.i-b.i});var distintos=!P.every(function(p){return simil(p.cliente,P[0].cliente)>=0.8});
-        P.forEach(function(p,i){var m=M[i];if(!m){p.usado=false;return}p.usado=true;m.est='ok';m.cli=p.cliente;m.det=[p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · ');m.ps=[p];if(distintos&&M.length>1)m.obs.push('Hay '+M.length+' consignaciones y '+P.length+' pagos con esta fecha y este valor; se asignó por orden. Si fue otro cliente, use «Cambiar».')});
-        M.slice(P.length).forEach(function(m){m.est='sin';m.obs.push('Hay '+M.length+' consignaciones con esta fecha y este valor y solo '+P.length+' pago'+(P.length>1?'s registrados':' registrado')+'. Esta es la que sobra: puede ser un pago repetido o de otro cliente.')});
+        var pares=[],Ml=M.slice(),Pl=P.slice();
+        /* primero: la consignación que ya tiene un nombre escrito en su hoja se une al pago de ese mismo cliente */
+        M.forEach(function(m){if(!m.anot||m.anot==='-')return;var best=null,bs=0.5;Pl.forEach(function(p){var sc=simil(m.anot,p.cliente);if(sc>=bs&&(!best||sc>bs)){best=p;bs=sc}});if(best){pares.push([m,best,true]);Ml.splice(Ml.indexOf(m),1);Pl.splice(Pl.indexOf(best),1)}});
+        /* después, por orden: primero las consignaciones sin nombre */
+        Ml.sort(function(a,b){return (a.anot?1:0)-(b.anot?1:0)||a.n-b.n});
+        Pl.forEach(function(p,i){var m=Ml[i];if(!m){p.usado=false;return}pares.push([m,p,false])});
+        pares.forEach(function(x){var m=x[0],p=x[1];p.usado=true;m.est='ok';m.cli=p.cliente;m.det=[p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · ');m.ps=[p];if(!x[2]&&distintos&&M.length>1)m.obs.push('Hay '+M.length+' consignaciones y '+P.length+' pagos con esta fecha y este valor; se asignó por orden. Si fue otro cliente, use «Cambiar».')});
+        Ml.slice(Pl.length).forEach(function(m){m.est='sin';m.obs.push('Hay '+M.length+' consignaciones con esta fecha y este valor y solo '+P.length+' pago'+(P.length>1?'s registrados':' registrado')+'. Esta es la que sobra: puede ser un pago repetido o de otro cliente.')});
       }
     });
     /* 2) fecha cercana (solo si se permite) */
@@ -823,7 +829,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzp"></script>
-<script src="../assets/corporativo.js?v=20261205zzp"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzq"></script>
+<script src="../assets/corporativo.js?v=20261205zzq"></script>
 </body>
 </html>
