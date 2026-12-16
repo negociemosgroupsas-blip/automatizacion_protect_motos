@@ -77,8 +77,8 @@
   .bk-av .aviso{background:#f4f7fb!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:8px!important;padding:9px 14px!important;font-size:.88rem!important}
   @media(max-width:900px){.bt input[type=search]{width:100%}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zy">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zy">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zz">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -137,7 +137,7 @@
     </section></details>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zy"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zz"></script>
 <script>
 (function(){
   'use strict';
@@ -212,7 +212,7 @@
       s.src=url+(url.indexOf('?')<0?'?':'&')+'action=banco_leer&token='+encodeURIComponent(tok)+'&sheetId='+encodeURIComponent(id)+'&hoja='+encodeURIComponent(hoja||'')+'&callback='+cb+'&_='+Date.now();document.body.appendChild(s);
     }).then(function(r){if(!r||r.ok===false){var m=(r&&r.error)||'Respuesta inválida.';if(/Acción no disponible/.test(m))m='El conector todavía no puede leer la hoja del banco (versión crm-9): pegue el código nuevo (Codigo_UNICO.gs) y publique «Nueva versión».';throw new Error(m)}return r});
   }
-  function vivo(ok){var v=$('vivo');v.className='vivo noimp'+(ok?'':' off');var d=new Date(),h=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);$('vivoT').textContent=(ok?'En vivo · actualizado '+h+' · cada 30 s':'Sin lectura del banco · último intento '+h+' · reintenta cada 30 s')+(ok&&CRUCE_TXT?' · '+CRUCE_TXT:'')}
+  function vivo(ok){var v=$('vivo');v.className='vivo noimp'+(ok?'':' off');var d=new Date(),h=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);$('vivoT').textContent=(ok?'En vivo · actualizado '+h+' · cada minuto':'Sin lectura del banco · último intento '+h+' · reintenta cada minuto')+(ok&&CRUCE_TXT?' · '+CRUCE_TXT:'')}
   var CRUCE_TXT='',CRUCE_OFF=false,CRUCE_BUSY=false;
   function marcarNuevas(){var K={},c={};ARCH.movs.forEach(function(m){var b=mkey(m);c[b]=(c[b]||0)+1;m.k=b+'#'+c[b];K[m.k]=1;if(SEEN&&!SEEN[m.k])NUEVAS[m.k]=1});SEEN=K}
   function leerHojaBanco(){
@@ -368,7 +368,7 @@
   }
   $('rsAnio').addEventListener('change',function(){RS.anio=this.value;pintarResumen()});
 
-  /* actualización automática cada 30 segundos: vuelve a leer la hoja Pagos y la hoja del banco (sin tocar sus filtros) */
+  /* actualización automática cada minuto: vuelve a leer la hoja Pagos y la hoja del banco (sin tocar sus filtros) */
   var AUTO_BANCO=false,ULT_AUTO=Date.now();
   function refrescoAuto(){
     if(document.hidden||AUTO_BANCO||!PAGOS||!ARCH||ARCH.origen!=='hoja')return;
@@ -377,7 +377,7 @@
     AUTO_BANCO=true;ULT_AUTO=Date.now();
     cargar().then(function(){return leerHojaBanco()}).then(function(){AUTO_BANCO=false},function(){AUTO_BANCO=false});
   }
-  setInterval(refrescoAuto,30000);
+  setInterval(refrescoAuto,60000);
 
   /* ---------- botón «Verificar la hoja»: vuelve a leer y comprueba que todo quedó guardado ---------- */
   $('bVerif').addEventListener('click',function(){
@@ -408,7 +408,7 @@
     }).catch(function(e){E.className='estado estl er';E.textContent=e.message}).then(function(){AUTO_BANCO=false;b.disabled=false});
   });
   function hora(){var d=new Date();return('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
-  document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-ULT_AUTO>30000)refrescoAuto()});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-ULT_AUTO>60000)refrescoAuto()});
   /* ---------- lectura del archivo del banco ---------- */
   function leerBanco(buf,nombre){
     var wb=XLSX.read(buf,{type:'array',cellDates:true}),mats=[];
@@ -709,7 +709,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zy"></script>
-<script src="../assets/corporativo.js?v=20261205zy"></script>
+<script src="../assets/tema_modulo.js?v=20261205zz"></script>
+<script src="../assets/corporativo.js?v=20261205zz"></script>
 </body>
 </html>

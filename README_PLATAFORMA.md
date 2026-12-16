@@ -478,3 +478,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - **Solo cambia `modulos/banco.html`. El Apps Script NO cambió** (sigue en crm-22).
 - Botón nuevo «Verificar la hoja»: lee de nuevo Pagos y la hoja del banco, marca lo que falte en «Cruce banco», vuelve a leer la hoja y dice cuántas consignaciones de clientes hay y cuántas ya tienen su estado. Si falta alguna, muestra la fila, fecha y valor de las primeras 5.
 - Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
+
+## Verificación bancaria: actualización cada minuto (20261205zz)
+- **Solo cambia `modulos/banco.html`. El Apps Script NO cambió** (sigue en crm-22).
+- La pantalla vuelve a leer Pagos y la hoja del banco (y marca «Cruce banco») **cada minuto**, igual que el resto del CRM (antes cada 30 s). El indicador dice «cada minuto».
+- Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
