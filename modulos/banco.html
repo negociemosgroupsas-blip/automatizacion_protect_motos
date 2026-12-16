@@ -77,8 +77,8 @@
   .bk-av .aviso{background:#f4f7fb!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:8px!important;padding:9px 14px!important;font-size:.88rem!important}
   @media(max-width:900px){.bt input[type=search]{width:100%}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzh">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzh">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzi">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzi">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -138,7 +138,7 @@
     </section></details>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzh"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzi"></script>
 <script>
 (function(){
   'use strict';
@@ -172,8 +172,8 @@
   var cnt=0,PAGOS_OK=false;
   function llamar(){
     return new Promise(function(ok,mal){
-      var url=LS('pm_cobros_url_conector'),tok='PM-COBROS-2026';
-      if(!url){url=LS('pm_crm_url');tok=LS('pm_crm_token')||'PM-CRM-2026'}
+      var url=LS('pm_crm_url'),tok=LS('pm_crm_token')||'PM-CRM-2026';   /* los pagos se leen con el conector del CRM: es el que trae el número de fila y la columna «Cruce banco» */
+      if(!url){url=LS('pm_cobros_url_conector');tok='PM-COBROS-2026'}
       if(!url){mal(new Error('Falta la URL del conector (pestaña Conexiones → Conector único).'));return}
       cnt++;var cb='pm_bk_'+Date.now()+'_'+cnt,s=document.createElement('script'),fin=false;
       var t=setTimeout(function(){if(fin)return;fin=true;limpiar();mal(new Error('El conector no respondió a tiempo.'))},90000);
@@ -318,13 +318,14 @@
       return uno(0);
     }
     var prB='&sheetId='+encodeURIComponent(LS('pm_banco_sheet')||'')+'&hoja='+encodeURIComponent(LS('pm_banco_tab')||'')+'&col='+(ce+1)+'&vc='+(ARCH.vcol+1)+'&hdr='+encodeURIComponent('Cruce banco')+'&hdrFila='+(ARCH.hi+1);
-    return lotes(bloques(cam,porFila),'banco_estado_cruce',prB,function(x){if(x.m.fila)x.m.fila[ce]=x.nuevo}).then(function(){
-      return lotes(bloques(camP,porFilaP),'pagos_estado_banco','',function(x){x.p.cruceBanco=x.nuevo});
+    var errB=null,errP=null;
+    return lotes(bloques(cam,porFila),'banco_estado_cruce',prB,function(x){if(x.m.fila)x.m.fila[ce]=x.nuevo}).catch(function(e){errB=e}).then(function(){
+      return lotes(bloques(camP,porFilaP),'pagos_estado_banco','',function(x){x.p.cruceBanco=x.nuevo}).catch(function(e){errP=e});
     }).then(function(){
-      CRUCE_TXT='hojas marcadas (banco: '+tot+', Pagos: '+totP+(desf+desfP?'; '+(desf+desfP)+' se releerán':'')+(ocup?'; '+ocup+' con texto suyo se respetaron':'')+')';
-    }).catch(function(e){
-      if(e.message==='NOCRM'){CRUCE_OFF=true;CRUCE_TXT='para marcar el cruce en las hojas pegue Codigo_UNICO.gs (versión crm-22)'}
-      else CRUCE_TXT='no se pudo marcar el cruce en la hoja: '+e.message;
+      var er=errB||errP;
+      if(er&&er.message==='NOCRM'){CRUCE_OFF=true;CRUCE_TXT='para marcar el cruce en las hojas pegue Codigo_UNICO.gs (versión crm-22)'}
+      else if(errB||errP)CRUCE_TXT='no se pudo marcar el cruce en la hoja: '+(errB?'BANCO → '+errB.message:'')+(errB&&errP?' || ':'')+(errP?'PAGOS → '+errP.message:'');
+      else CRUCE_TXT='hojas marcadas (banco: '+tot+', Pagos: '+totP+(desf+desfP?'; '+(desf+desfP)+' se releerán':'')+(ocup?'; '+ocup+' con texto suyo se respetaron':'')+')';
     }).then(function(){CRUCE_BUSY=false;vivo(true)});
   }
   $('bLeer').addEventListener('click',leerHojaBanco);
@@ -788,7 +789,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzh"></script>
-<script src="../assets/corporativo.js?v=20261205zzh"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzi"></script>
+<script src="../assets/corporativo.js?v=20261205zzi"></script>
 </body>
 </html>

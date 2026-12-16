@@ -532,3 +532,9 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Una respuesta tardía del conector (que llegaba después de agotarse el tiempo) podía disparar un falso «el conector devolvió una página de error». Ahora las respuestas tardías se ignoran.
 - Cuando el conector sí falla al marcar el cruce, el aviso dice en cuál hoja falló (banco o Pagos) y hace una prueba simple (`ping`) para decir qué versión está publicada (debe ser crm-22) o si no responde.
 - Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
+
+## Hoja Pagos: ahora se lee con el conector del CRM (20261205zzi)
+- **Cambia el Apps Script (sigue en crm-22: el módulo de Cobros ahora también devuelve la columna «Cruce banco» y la nota por título) y `modulos/banco.html`.** Hay que publicar `Codigo_UNICO.gs` como «Nueva versión».
+- Causa de que la hoja Pagos no mostrara nada: «Verificación bancaria» leía los pagos con el conector de Cobros, que no traía la columna «Cruce banco». Ahora usa el conector del CRM (si no lo hay, el de Cobros).
+- Si falla el marcado del banco, el de Pagos se intenta igual; el aviso dice «BANCO → …» y «PAGOS → …» por separado.
+- Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.

@@ -207,13 +207,19 @@ function leerPagos(hoja) {
   var ultimaFila = hoja.getLastRow();
   if (ultimaFila < 2) return [];
 
-  var datos = hoja.getRange(2, 1, ultimaFila - 1, 8).getValues();
+  var anc = Math.min(Math.max(hoja.getLastColumn(), 8), 12);
+  var datos = hoja.getRange(2, 1, ultimaFila - 1, anc).getValues();
+  var encP = hoja.getRange(1, 1, 1, anc).getValues()[0].map(function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); });
+  var cNota = -1, cReg = -1, cBan = -1;
+  for (var h = 0; h < encP.length; h++) { if (cNota < 0 && /^nota/.test(encP[h])) cNota = h; if (cReg < 0 && /^registr/.test(encP[h])) cReg = h; if (cBan < 0 && encP[h] === 'crucebanco') cBan = h; }
+  if (cNota < 0) cNota = 6; if (cReg < 0) cReg = 7;
   var resultado = [];
   for (var i = 0; i < datos.length; i++) {
     var fila = datos[i];
     var contrato = String(fila[1] || '').trim();
     if (!contrato) continue;
     resultado.push({
+      cruceBanco: cBan >= 0 ? String(fila[cBan] || '').trim() : '',
       fila: i + 2,
       fechaPago: formatoFecha(fila[0]),
       fechaPagoISO: formatoISO(fila[0]),
@@ -222,8 +228,8 @@ function leerPagos(hoja) {
       cliente: String(fila[3] || ''),
       cuota: String(fila[4] || ''),
       valorPagado: Number(fila[5] || 0),
-      nota: String(fila[6] || ''),
-      registradoPor: String(fila[7] || '')
+      nota: String(fila[cNota] || '') || (/Concepto:/.test(String(fila[6] || '')) ? String(fila[6]) : ''),
+      registradoPor: String(fila[cReg] || '')
     });
   }
   return resultado;
