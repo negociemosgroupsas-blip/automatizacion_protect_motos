@@ -468,3 +468,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - **Cambia el Apps Script (sigue en crm-22). El HTML no cambió.** Hay que publicar `Codigo_UNICO.gs` como «Nueva versión».
 - Arreglo: al registrar un pago a mano, la hoja Pagos tiene la columna «Comprobante» antes de «nota», y el pago quedaba corrido (la nota caía en «Comprobante» y «Verificación bancaria (manual)» en «nota»). Ahora cada dato se escribe según el TÍTULO de su columna, y la fecha queda solo como fecha (sin hora).
 - Al leer Pagos, la nota se toma de la columna «nota»; las filas manuales antiguas (con la nota en «Comprobante») se siguen entendiendo. Esas filas viejas hay que acomodarlas a mano en la hoja (el CRM no mueve ni borra nada).
+
+## Hoja del banco: «Cruce banco» revisada con la estructura real (20261205zx)
+- **Cambia el Apps Script (sigue en crm-22). El HTML no cambió.** Hay que publicar `Codigo_UNICO.gs` como «Nueva versión».
+- Revisado contra la hoja «Consolidado todas las consignaciones» (A mes, B Año, C Fecha dd-mm-aaaa, D Descripción, E Valor, F cuenta, G Nombre del cliente): la columna nueva queda en la **H** con el título «Cruce banco». Al crearla copia el formato del título de la columna G y le da ancho suficiente. Las filas de intereses y salidas quedan vacías.
+- Probado con Playwright y datos de ejemplo con esa misma estructura; las hojas reales NO se probaron.

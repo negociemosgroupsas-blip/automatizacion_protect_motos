@@ -1550,7 +1550,7 @@ function accionBancoEstadoCruce(p) {
     var hdrFila = Number(p.hdrFila) || 0, hdr = String(p.hdr || 'Cruce banco');
     if (hdrFila > 0) {
       var ch = hoja.getRange(hdrFila, col), vh = String(ch.getValue() || '').trim();
-      if (vh === '') ch.setValue(hdr);
+      if (vh === '') { ch.setValue(hdr); try { hoja.getRange(hdrFila, col - 1).copyTo(ch, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false); if (hoja.getColumnWidth(col) < 110) hoja.setColumnWidth(col, 110); } catch (e0) {} }
       else if (vh !== hdr) return { ok: false, error: 'La columna ' + col + ' ya tiene el título «' + vh + '»: el CRM no la usa.' };
     }
     var minF = items[0].f, maxF = items[0].f;
