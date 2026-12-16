@@ -557,3 +557,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - **Errores de «Anotar nombres»:** ahora se muestran en la línea roja («ANOTAR NOMBRES → …»).
 - **Función `PRUEBA_ESCRIBIR_BANCO`** (Apps Script, se ejecuta a mano): prueba escribir en H1/H2 de la hoja del banco y muestra el motivo exacto si falla (protecciones, permisos, etc.).
 - Probado con Playwright (fallo simulado del conector) y datos de ejemplo; las hojas reales NO se probaron.
+
+## Valor del pago: «92.500» ya no se guarda como 92,5 (20261205zzm)
+- **Causa:** el campo «Valor» de Registrar pago era de tipo número; al escribir `92.500` (con punto de miles, como se escribe en Colombia) el navegador lo leía como 92,5. Por eso en Pagos quedó 92,5 y en el cliente «$93».
+- **Arreglo:** el campo ahora acepta `92500`, `92.500`, `$ 92.500` o `92,5` y entiende el punto de miles. Aplica a Registrar pago (Cobros), pago de OMS y comprobante de SOAT. Solo HTML; el Apps Script no cambió.
+- Los pagos ya mal guardados (como Gonzalo Andrés Ruiz Londoño, cuotas 2 y 4) hay que corregirlos a mano con «Corregir cuota».
