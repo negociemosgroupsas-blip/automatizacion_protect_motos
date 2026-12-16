@@ -570,3 +570,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Aviso al limpiar un contrato que no se guardó en la hoja (20261205zzo)
 - En Contratos, al tocar «Nuevo contrato (limpiar todo)», si el cliente escrito NO se ha guardado en Seguimiento, sale una ventana emergente roja: «Este cliente NO se ha copiado en la hoja de Seguimiento», con «Volver y guardar» (lleva al botón) y «Limpiar de todos modos» (pide una confirmación más).
 - Si ya se guardó (o estaba duplicado), limpia con la pregunta de siempre. Recuperar un contrato no activa el aviso. Solo HTML.
+
+## Filas repetidas en la hoja del banco (20261205zzp)
+- Si la hoja del banco trae la misma persona (nombre ya escrito en la columna «Nombre del cliente»), con la misma fecha y el mismo valor en más de una fila, la primera cuenta y las demás salen como «Fila repetida»: no suman a los totales, no se cruzan con Pagos y no se les escribe «Cruce banco». Pestaña nueva «Repetidas» y aviso con el número de fila de la hoja.
+- Excepción: si en Pagos hay tantos pagos de esa persona (misma fecha y valor) como filas, no se marcan (pagó dos veces de verdad).
+- El CRM NO borra la fila (regla de oro): la dueña decide si la borra a mano. Solo HTML.

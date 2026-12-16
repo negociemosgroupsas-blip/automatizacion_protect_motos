@@ -77,8 +77,8 @@
   .bk-av .aviso{background:#f4f7fb!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:8px!important;padding:9px 14px!important;font-size:.88rem!important}
   @media(max-width:900px){.bt input[type=search]{width:100%}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzo">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzo">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzp">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzp">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -138,7 +138,7 @@
     </section></details>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzo"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzp"></script>
 <script>
 (function(){
   'use strict';
@@ -232,7 +232,7 @@
 
   /* ---------- marcar en la hoja del banco si cada consignación quedó «Cruzado» o «Sin cruce» ---------- */
   function estadoHoja(m){
-    if(!m.entra||m.est==='ign'||m.est==='sal')return '';
+    if(!m.entra||m.est==='ign'||m.est==='sal'||m.est==='rep')return '';
     if(m.est==='ok'||m.manual)return 'C';
     if(m.est==='ya')return (m.ps&&m.ps.length)?'C':'S';
     return 'S';
@@ -655,8 +655,14 @@
     var tol=Number($('tol').value);PAGOS.forEach(function(p){p.usado=false});
     var porClave={};PAGOS.forEach(function(p){(porClave[p.fecha+'|'+p.valor]=porClave[p.fecha+'|'+p.valor]||[]).push(p)});
     var usarIgn=$('ign').checked;
-    ARCH.movs.forEach(function(m){m.est='';m.cli='';m.det='';m.nota='';m.obs=[];m.ps=[]});
-    var movsIn=ARCH.movs.filter(function(m){return m.entra&&!(usarIgn&&m.ign)});
+    ARCH.movs.forEach(function(m){m.est='';m.cli='';m.det='';m.nota='';m.obs=[];m.ps=[];m.rep=false;m.repDe=0});
+    /* fila repetida: misma persona (ya escrita en su hoja), misma fecha y mismo valor. La primera cuenta; las demás se marcan, no se cuentan y usted decide si las borra de la hoja */
+    var vistoRep={};
+    ARCH.movs.slice().sort(function(a,b){return a.n-b.n}).forEach(function(m){
+      if(!m.entra||m.anotMan||(usarIgn&&m.ign))return;var nm=norm(m.anot||'');if(!nm||nm==='-')return;
+      var k=m.fecha+'|'+m.valor+'|'+nm,o=vistoRep[k]=vistoRep[k]||{n:0,f:filaReal(m),ok:Math.max(1,PAGOS.filter(function(p){return p.fecha===m.fecha&&p.valor===m.valor&&simil(p.cliente,m.anot)>=0.6}).length)};
+      o.n++;if(o.n>o.ok){m.rep=true;m.repDe=o.f}});
+    var movsIn=ARCH.movs.filter(function(m){return m.entra&&!m.rep&&!(usarIgn&&m.ign)});
     movsIn.forEach(function(m){m.est='sin'});
     /* 1) misma fecha y mismo valor */
     var grupos={};movsIn.forEach(function(m){(grupos[m.fecha+'|'+m.valor]=grupos[m.fecha+'|'+m.valor]||[]).push(m)});
@@ -694,7 +700,7 @@
     });
     movsIn.forEach(function(m){if(m.est==='ok'&&m.ps&&m.ps[0]&&/Concepto:/.test(m.ps[0].nota||'')&&!m.manual){m.nota=m.ps[0].nota.replace(/^.*?Concepto:\s*/,'');m.obs.push('Concepto: '+m.nota)}});
     movsIn.forEach(function(m){if(m.manual){m.est='ya';m.cli=m.manual.detalle||m.manual.texto;m.det=m.manual.tipo;m.nota=(m.manual.obs||'');m.obs=['Anotado a mano como «'+m.manual.tipo+'».'+(m.manual.hoja?' También escrito en la hoja del banco.':'')]}});
-    ARCH.movs.forEach(function(m){if(!m.entra){m.est='sal';m.cli='';m.obs=[]}else if(usarIgn&&m.ign){m.est='ign';m.cli='';m.obs=[]}});
+    ARCH.movs.forEach(function(m){if(!m.entra){m.est='sal';m.cli='';m.obs=[]}else if(m.rep){m.est='rep';m.cli=m.anot;m.det='';m.ps=[];m.obs=['Fila repetida: la fila '+m.repDe+' de su hoja ya tiene la misma persona, fecha y valor. No se cuenta dos veces. Si es un error, bórrela de la hoja (fila '+filaReal(m)+').']}else if(usarIgn&&m.ign){m.est='ign';m.cli='';m.obs=[]}});
     /* pagos registrados sin movimiento */
     var fechas=ARCH.todos.map(function(m){return m.fecha}).sort(),f0=ARCH.f0,f1=fechas[fechas.length-1],hoy=iso(new Date());
     SIN=PAGOS.filter(function(p){return !p.usado&&p.fecha>=f0}).map(function(p){
@@ -709,23 +715,25 @@
   /* ---------- pantalla ---------- */
   function etq(e){return {ok:'<span class="tag si">Identificado</span>',cer:'<span class="tag sd">≈ Fecha cercana</span>',dud:'<span class="tag sd">? Dudoso</span>',sin:'<span class="tag sn">Sin identificar</span>',sal:'<span class="tag sg">Salida / sin valor de entrada</span>',ya:'<span class="tag sp">Ya anotado</span>',ign:'<span class="tag sg">Ignorado</span>',pen:'<span class="tag sp">Pendiente de banco</span>',nof:'<span class="tag sn">No aparece en el banco</span>'}[e]||''}
   var MC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-  function ent(m){return m.entra&&m.est!=='ign'}
+  function ent(m){return m.entra&&m.est!=='ign'&&m.est!=='rep'}
+  function entV(m){return m.entra&&m.est!=='ign'}
   function fcorta(f,conAnio){var p=f.split('-');return (+p[2])+' '+MC[+p[1]-1]+(conAnio?' '+p[0]:'')}
   function grupoOk(e){return e==='ok'||e==='ya'}
   function visible(m){
     if(filtro==='ok'&&!grupoOk(m.est))return false;
     if(filtro==='dud'&&m.est!=='dud'&&m.est!=='cer')return false;
     if(filtro==='sin'&&m.est!=='sin')return false;
+    if(filtro==='rep'&&m.est!=='rep')return false;
     var q=norm($('busca').value);if(!q)return true;
     return norm([bonita(m.fecha),m.desc,m.valor,m.cli,m.det,(m.obs||[]).join(' ')].join(' ')).indexOf(q)>=0;
   }
   function pintar(){
     $('resultado').style.display='block';$('resultado2').style.display='block';
     try{pintarResumen()}catch(e){}try{pintarAnotar()}catch(e){}
-    var EX=exclSet(),base=ARCH.movs.filter(ent);
+    var EX=exclSet(),base=ARCH.movs.filter(entV);
     if(!base.length){$('yrs').innerHTML='';$('tabs').innerHTML='';$('mesr').innerHTML='';$('cuerpo').innerHTML='';$('avisos').innerHTML='';$('vacio').style.display='block';$('vacio').textContent='La hoja del banco no tiene consignaciones de entrada para mostrar.';$('meta').textContent='';return}
     /* años */
-    var ys={},yl=[];base.forEach(function(m){var y=m.fecha.slice(0,4);if(yl.indexOf(y)<0)yl.push(y);if(EX[claveDesc(m.desc)])return;var o=ys[y]=ys[y]||{t:0,n:0};o.t+=m.valor;o.n++});
+    var ys={},yl=[];base.forEach(function(m){var y=m.fecha.slice(0,4);if(yl.indexOf(y)<0)yl.push(y);if(EX[claveDesc(m.desc)]||m.rep)return;var o=ys[y]=ys[y]||{t:0,n:0};o.t+=m.valor;o.n++});
     yl.sort().reverse();if(Y===null||(Y!==''&&yl.indexOf(Y)<0))Y=yl[0];
     var tot={t:0,n:0};yl.forEach(function(y){if(ys[y]){tot.t+=ys[y].t;tot.n+=ys[y].n}});
     var cards=yl.slice(0,4).map(function(y){var o=ys[y]||{t:0,n:0};return '<button type="button" class="yc'+(Y===y?' on':'')+'" data-y="'+y+'"><small>Entró en '+y+'</small><b>'+cop(o.t)+'</b><em>'+o.n+' consignaciones</em></button>'});
@@ -740,27 +748,29 @@
     var P=MS?delY.filter(function(m){return m.fecha.slice(5,7)===MS}):delY;
     /* total del mes (o del año) */
     var NM2=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],tm=0,nm=0;
-    P.forEach(function(m){if(EX[claveDesc(m.desc)])return;tm+=m.valor;nm++});
+    P.forEach(function(m){if(EX[claveDesc(m.desc)]||m.rep)return;tm+=m.valor;nm++});
     $('mesTot').innerHTML='<div><div class="l">Entró en '+(MS?NM2[+MS-1]+' '+Y:Y?Y:'todos los años')+'</div><div class="v">'+cop(tm)+'</div></div><div class="sep"></div><div><div class="l">Consignaciones</div><div class="v">'+nm+'</div></div>'+(Y?'<span class="s">Cambia al pulsar otro mes</span>':'');
     /* pestañas */
-    var nSin=P.filter(function(m){return m.est==='sin'}).length,nDud=P.filter(function(m){return m.est==='dud'||m.est==='cer'}).length,nOk=P.filter(function(m){return grupoOk(m.est)}).length;
+    var nSin=P.filter(function(m){return m.est==='sin'}).length,nDud=P.filter(function(m){return m.est==='dud'||m.est==='cer'}).length,nOk=P.filter(function(m){return grupoOk(m.est)}).length,nRep=P.filter(function(m){return m.est==='rep'}).length;
     var TB=function(f,l,n,r){return '<button type="button" class="bk-tab'+(filtro===f?' on':'')+(r&&n?' r':'')+'" data-f="'+f+'">'+l+'<i>'+n+'</i></button>'};
-    $('tabs').innerHTML=TB('','Todas',P.length)+TB('sin','Sin identificar',nSin,1)+TB('dud','Por confirmar',nDud)+TB('ok','Identificadas',nOk);
+    $('tabs').innerHTML=TB('','Todas',P.length)+TB('sin','Sin identificar',nSin,1)+TB('dud','Por confirmar',nDud)+TB('ok','Identificadas',nOk)+(nRep?TB('rep','Repetidas',nRep,1):'');
     /* avisos */
     var ns=SIN.filter(function(r){return r.est==='nof'}).length,pe=SIN.filter(function(r){return r.est==='pen'}).length,av='';
     if(nDud)av+='<div class="aviso"><b>'+nDud+'</b> consignación(es) piden que usted confirme el cliente (fecha cercana o varios pagos iguales). Use la pestaña «Por confirmar».</div>';
+    var nRepAll=ARCH.movs.filter(function(m){return m.est==='rep'}).length;
+    if(nRepAll)av+='<div class="aviso"><b>'+nRepAll+'</b> fila(s) de la hoja del banco están <b>repetidas</b> (misma persona, misma fecha y mismo valor). No se cuentan dos veces. Véalas en la pestaña «Repetidas»; si son un error, bórrelas usted en la hoja (el CRM no borra nada).</div>';
     if(ns)av+='<div class="aviso"><b>'+ns+'</b> pago(s) registrado(s) hace varios días <b>no aparecen en el banco</b>. Están más abajo, en «Pagos registrados que no aparecen en el banco».</div>';
     $('avisos').innerHTML=av;
     $('nSin').textContent=SIN&&SIN.length?'('+ns+' sin aparecer'+(pe?' · '+pe+' pendientes':'')+')':'';
     /* filas agrupadas por año y mes */
     var L=P.filter(visible).sort(function(a,b){return a.fecha<b.fecha?1:a.fecha>b.fecha?-1:b.n-a.n}),h='',g='',gi=0;
     var NM=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-    var resG={};L.forEach(function(m){var k=m.fecha.slice(0,7),o=resG[k]=resG[k]||{n:0,t:0};o.n++;o.t+=m.valor});
+    var resG={};L.forEach(function(m){if(m.rep)return;var k=m.fecha.slice(0,7),o=resG[k]=resG[k]||{n:0,t:0};o.n++;o.t+=m.valor});
     L.forEach(function(m){
       var k=m.fecha.slice(0,7);
       if(k!==g){g=k;h+='<tr class="gm"><td colspan="6">'+NM[+k.slice(5)-1]+' '+k.slice(0,4)+'<span>'+resG[k].n+' consignaciones · '+cop(resG[k].t)+'</span></td></tr>'}
       var nueva=m.k&&NUEVAS[m.k],e=m.est;
-      var st=e==='sin'?'<span class="bk-st s">Sin identificar</span>':(e==='dud'||e==='cer')?'<span class="bk-st q">Por confirmar</span>':'<span class="bk-st">'+(e==='ya'?'Anotado':'Identificado')+'</span>';
+      var st=e==='rep'?'<span class="bk-st s">Fila repetida</span>':e==='sin'?'<span class="bk-st s">Sin identificar</span>':(e==='dud'||e==='cer')?'<span class="bk-st q">Por confirmar</span>':'<span class="bk-st">'+(e==='ya'?'Anotado':'Identificado')+'</span>';
       var sub=[(m.nota&&m.det&&norm(m.nota).indexOf(norm(m.det))>=0)?'':m.det,e==='cer'?'fecha cercana':e==='dud'?'varias opciones':'',m.nota].filter(Boolean).join(' · ');
       var cli=m.cli?'<b>'+esc(m.cli)+'</b>'+(sub?'<small title="'+esc(sub)+'">'+esc(sub)+'</small>':''):'<span class="bk-mut">Sin cliente</span>';
       var ac=m.manual?'<button type="button" class="bb" data-man="'+m.n+'">Cambiar</button>':e==='dud'&&m.ps&&m.ps.length>1?'<button type="button" class="bb" data-pick="'+m.n+'">Elegir</button>':e==='sin'||e==='dud'?'<button type="button" class="bb" data-man="'+m.n+'">Asignar</button>':e==='cer'?'<button type="button" class="bb" data-conf="'+m.n+'">Confirmar</button>':'';
@@ -768,7 +778,7 @@
     });
     $('cuerpo').innerHTML=h;
     $('vacio').style.display=L.length?'none':'block';$('vacio').textContent='Ningún movimiento en esta vista.';
-    var sumP=P.reduce(function(s,m){return s+m.valor},0),nEx=Object.keys(EX).length;
+    var sumP=P.reduce(function(s,m){return s+(m.rep?0:m.valor)},0),nEx=Object.keys(EX).length;
     $('meta').textContent=L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
     $('subSin').textContent=SIN.length?(pe+' pendiente(s) de banco y '+ns+' que no aparecen.'):'Todos los pagos registrados aparecen en el banco.';
     $('cuerpoSin').innerHTML=SIN.map(function(r){var p=r.p;return '<tr><td>'+bonita(p.fecha)+'</td><td class="cli">'+esc(p.cliente)+'</td><td>'+esc([p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · '))+'</td><td class="num"><b>'+cop(p.valor)+'</b></td><td>'+etq(r.est)+'</td><td class="obs">'+r.obs.map(function(o){return '<div>• '+esc(o)+'</div>'}).join('')+'</td></tr>'}).join('');
@@ -783,12 +793,12 @@
   $('bXlsx').addEventListener('click',function(){
     if(!ARCH)return;var E=ARCH.encabezado.slice(),ult=E.length;while(ult>0&&(E[ult-1]===''||E[ult-1]==null))ult--;
     var cab=E.slice(0,ult).concat(['Cliente (según Pagos)','Contrato · cuota','Estado de la verificación','Observación']);
-    var ET={ok:'Identificado',cer:'Fecha cercana',dud:'Por confirmar',sin:'Sin identificar',ya:'Ya anotado',ign:'Ignorado',sal:''};
+    var ET={rep:'Fila repetida',ok:'Identificado',cer:'Fecha cercana',dud:'Por confirmar',sin:'Sin identificar',ya:'Ya anotado',ign:'Ignorado',sal:''};
     var rows=[cab].concat(ARCH.movs.map(function(m){return m.fila.slice(0,ult).map(function(c){return c instanceof Date?bonita(iso(c)):c}).concat([m.cli||'',m.det||'',ET[m.est]||'',(m.obs||[]).join(' | ')])}));
     var wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=cab.map(function(_,i){return {wch:i>=ult?28:18}});XLSX.utils.book_append_sheet(wb,ws,'Movimientos del banco');
     var s2=[['Fecha del pago','Cliente','Contrato','Cuota','Valor','Estado','Observación']].concat(SIN.map(function(r){return [bonita(r.p.fecha),r.p.cliente,r.p.contrato,r.p.cuota,r.p.valor,r.est==='pen'?'Pendiente de banco':'No aparece en el banco',r.obs.join(' | ')]}));
     var w2=XLSX.utils.aoa_to_sheet(s2);w2['!cols']=[14,30,16,10,14,24,90].map(function(w){return {wch:w}});XLSX.utils.book_append_sheet(wb,w2,'Pagos sin movimiento');
-    var mi=ARCH.movs.filter(function(m){return m.entra&&m.est!=='ign'}),h=iso(new Date());
+    var mi=ARCH.movs.filter(function(m){return m.entra&&m.est!=='ign'&&m.est!=='rep'}),h=iso(new Date());
     var s3=[['VERIFICACIÓN BANCARIA'],['Archivo',ARCH.nombre],['Fecha',h],['Regla','Se compara la fecha y el valor de cada movimiento de entrada con los pagos registrados en la hoja Pagos.'],[],['Estado','Movimientos','Valor']];
     ['ok','cer','dud','sin','ya'].forEach(function(e){s3.push([ET[e],mi.filter(function(m){return m.est===e}).length,mi.filter(function(m){return m.est===e}).reduce(function(s,m){return s+m.valor},0)])});
     s3.push(['Pagos que no aparecen en el banco',SIN.filter(function(r){return r.est==='nof'}).length,'']);s3.push(['Pagos pendientes de banco',SIN.filter(function(r){return r.est==='pen'}).length,'']);
@@ -813,7 +823,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzo"></script>
-<script src="../assets/corporativo.js?v=20261205zzo"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzp"></script>
+<script src="../assets/corporativo.js?v=20261205zzp"></script>
 </body>
 </html>
