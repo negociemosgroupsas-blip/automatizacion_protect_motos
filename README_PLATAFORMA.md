@@ -473,3 +473,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - **Cambia el Apps Script (sigue en crm-22). El HTML no cambió.** Hay que publicar `Codigo_UNICO.gs` como «Nueva versión».
 - Revisado contra la hoja «Consolidado todas las consignaciones» (A mes, B Año, C Fecha dd-mm-aaaa, D Descripción, E Valor, F cuenta, G Nombre del cliente): la columna nueva queda en la **H** con el título «Cruce banco». Al crearla copia el formato del título de la columna G y le da ancho suficiente. Las filas de intereses y salidas quedan vacías.
 - Probado con Playwright y datos de ejemplo con esa misma estructura; las hojas reales NO se probaron.
+
+## Verificación bancaria: botón «Verificar la hoja» (20261205zy)
+- **Solo cambia `modulos/banco.html`. El Apps Script NO cambió** (sigue en crm-22).
+- Botón nuevo «Verificar la hoja»: lee de nuevo Pagos y la hoja del banco, marca lo que falte en «Cruce banco», vuelve a leer la hoja y dice cuántas consignaciones de clientes hay y cuántas ya tienen su estado. Si falta alguna, muestra la fila, fecha y valor de las primeras 5.
+- Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
