@@ -521,3 +521,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - **Cambia el Apps Script (sigue en crm-22: `pagos_estado_banco` acepta «falta registrar») y `modulos/banco.html`.** Hay que publicar `Codigo_UNICO.gs` como «Nueva versión».
 - En la columna «Cruce banco» (J) de Pagos, un pago que ya pasó más de 2 días y NO tiene consignación en el banco dice **«falta registrar»** (para buscar el problema). Los pagos recientes (hasta 2 días) quedan vacíos porque es normal que el banco aún no los muestre. Cuando el pago aparece en el banco y se anota, cambia solo a «ya registrado». Pagos anteriores al inicio de la hoja del banco no se marcan.
 - Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
+
+## Lectura de las hojas cada minuto en segundo plano (20261205zzg)
+- **Cambia `index.html` y `modulos/banco.html`. El Apps Script NO cambió.**
+- Al abrir el CRM, 3 segundos después «Verificación bancaria» se carga sola en segundo plano (si el conector está configurado). Así las hojas del banco y de Pagos se leen y se marcan («Cruce banco», nombres, «ya registrado» / «falta registrar») **cada minuto aunque usted esté en otra pantalla**, y también con la pestaña del navegador en segundo plano. Cobros, Comisiones, SOAT, OMS y las demás ya se actualizan solas cada minuto.
+- Probado con Playwright y datos de ejemplo abriendo solo el Inicio; las hojas reales NO se probaron.

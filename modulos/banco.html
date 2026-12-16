@@ -77,8 +77,8 @@
   .bk-av .aviso{background:#f4f7fb!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:8px!important;padding:9px 14px!important;font-size:.88rem!important}
   @media(max-width:900px){.bt input[type=search]{width:100%}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzf">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzf">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzg">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzg">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -138,7 +138,7 @@
     </section></details>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzf"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzg"></script>
 <script>
 (function(){
   'use strict';
@@ -419,7 +419,7 @@
   /* actualización automática cada minuto: vuelve a leer la hoja Pagos y la hoja del banco (sin tocar sus filtros) */
   var AUTO_BANCO=false,ULT_AUTO=Date.now();
   function refrescoAuto(){
-    if(document.hidden||AUTO_BANCO||CRUCE_BUSY||!PAGOS||!ARCH||ARCH.origen!=='hoja')return;
+    if(AUTO_BANCO||CRUCE_BUSY||!PAGOS||!ARCH||ARCH.origen!=='hoja')return;
     if($('bAnotar')&&$('bAnotar').disabled&&/Escribiendo/.test($('estAnotar').textContent))return;
     if(document.getElementById('mnGua')||document.getElementById('elGua'))return;   /* no refrescar mientras usted asigna una consignación */
     AUTO_BANCO=true;ULT_AUTO=Date.now();
@@ -784,7 +784,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzf"></script>
-<script src="../assets/corporativo.js?v=20261205zzf"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzg"></script>
+<script src="../assets/corporativo.js?v=20261205zzg"></script>
 </body>
 </html>
