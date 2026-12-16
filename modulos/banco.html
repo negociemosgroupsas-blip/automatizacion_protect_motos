@@ -77,8 +77,8 @@
   .bk-av .aviso{background:#f4f7fb!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:8px!important;padding:9px 14px!important;font-size:.88rem!important}
   @media(max-width:900px){.bt input[type=search]{width:100%}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzi">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzi">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzj">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzj">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -138,7 +138,7 @@
     </section></details>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzi"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzj"></script>
 <script>
 (function(){
   'use strict';
@@ -170,6 +170,8 @@
 
   /* ---------- pagos registrados (hoja Pagos) ---------- */
   var cnt=0,PAGOS_OK=false;
+  /* ¿este error del navegador es de verdad la página de error de Google? (ignora avisos sueltos como «ResizeObserver») */
+  function esErrPag(ev){var f=String((ev&&ev.filename)||''),m=String((ev&&ev.message)||'');if(/ResizeObserver/i.test(m))return false;return f.indexOf('script.google')>=0||f.indexOf('googleusercontent')>=0||(!f&&/^script error/i.test(m))}
   function llamar(){
     return new Promise(function(ok,mal){
       var url=LS('pm_crm_url'),tok=LS('pm_crm_token')||'PM-CRM-2026';   /* los pagos se leen con el conector del CRM: es el que trae el número de fila y la columna «Cruce banco» */
@@ -205,7 +207,7 @@
       if(!url){mal(new Error('Falta la URL del conector (pestaña Conexiones → Conector único).'));return}
       cnt++;var cb='pm_bkh_'+Date.now()+'_'+cnt,s=document.createElement('script'),fin=false;
       var t=setTimeout(function(){if(fin)return;fin=true;limpiar();mal(new Error('El conector no respondió a tiempo (más de 60 segundos). Revise que publicó «Nueva versión» con el código crm-9 y que ejecutó AUTORIZAR_TODO.'))},60000);
-      function eh(ev){if(fin||CRUCE_BUSY)return;if(ev&&ev.filename&&String(ev.filename).indexOf('script.google')<0&&String(ev.filename).indexOf('googleusercontent')<0)return;fin=true;limpiar();mal(new Error('El conector devolvió una página de error en vez de datos (al leer la hoja del banco). Casi siempre es porque falta autorizar: en Apps Script ejecute AUTORIZAR_TODO, acepte los permisos y publique «Nueva versión».'))}
+      var gr=null;function eh(ev){if(fin||CRUCE_BUSY||gr||!esErrPag(ev))return;gr=setTimeout(function(){if(fin)return;fin=true;limpiar();mal(new Error('El conector devolvió una página de error en vez de datos (al leer la hoja del banco). Casi siempre es porque falta autorizar: en Apps Script ejecute AUTORIZAR_TODO, acepte los permisos y publique «Nueva versión».'))},6000)}
       function limpiar(){clearTimeout(t);window.removeEventListener('error',eh,true);window[cb]=function(){};if(s.parentNode)s.parentNode.removeChild(s)}
       window.addEventListener('error',eh,true);
       window[cb]=function(r){if(fin)return;fin=true;limpiar();ok(r)};
@@ -244,7 +246,7 @@
       cnt++;var cb='pm_bke_'+Date.now()+'_'+cnt,sc=document.createElement('script'),fin=false;
       var t=setTimeout(function(){if(fin)return;fin=true;lim();mal(new Error('El conector no respondió a tiempo.'))},60000);
       function lim(){clearTimeout(t);window.removeEventListener('error',eh,true);window[cb]=function(){};if(sc.parentNode)sc.parentNode.removeChild(sc)}
-      function eh(ev){if(fin)return;if(ev&&ev.filename&&String(ev.filename).indexOf('script.google')<0&&String(ev.filename).indexOf('googleusercontent')<0)return;fin=true;lim();mal(new Error('el conector devolvió una página de error (revise que publicó «Nueva versión» con Codigo_UNICO.gs crm-22 y que ejecutó AUTORIZAR_TODO)'))}
+      var gr=null;function eh(ev){if(fin||gr||!esErrPag(ev))return;gr=setTimeout(function(){if(fin)return;fin=true;lim();mal(new Error('el conector devolvió una página de error (revise que publicó «Nueva versión» con Codigo_UNICO.gs crm-22 y que ejecutó AUTORIZAR_TODO)'))},6000)}
       window.addEventListener('error',eh,true);
       window[cb]=function(r){if(fin)return;fin=true;lim();ok(r)};
       sc.onerror=function(){if(fin)return;fin=true;lim();mal(new Error('No se pudo contactar el conector (la dirección puede ser muy larga o hay un bloqueo).'))};
@@ -789,7 +791,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzi"></script>
-<script src="../assets/corporativo.js?v=20261205zzi"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzj"></script>
+<script src="../assets/corporativo.js?v=20261205zzj"></script>
 </body>
 </html>

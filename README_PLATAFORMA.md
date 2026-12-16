@@ -538,3 +538,9 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Causa de que la hoja Pagos no mostrara nada: «Verificación bancaria» leía los pagos con el conector de Cobros, que no traía la columna «Cruce banco». Ahora usa el conector del CRM (si no lo hay, el de Cobros).
 - Si falla el marcado del banco, el de Pagos se intenta igual; el aviso dice «BANCO → …» y «PAGOS → …» por separado.
 - Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
+
+## Verificación bancaria: falsa alarma de «página de error» (20261205zzj)
+- **Solo cambia `modulos/banco.html`. El Apps Script NO cambió** (sigue en crm-22).
+- Causa: el aviso rojo «el conector devolvió una página de error» salía por cualquier aviso suelto del navegador (por ejemplo «ResizeObserver», que aparece al redibujar la tabla) justo mientras se marcaba la hoja del banco. El diagnóstico de la dueña mostró que el conector sí estaba en crm-22 y que solo fallaba «esta acción».
+- Ahora solo cuenta como error de Google un aviso que venga del propio conector, y aun así se esperan 6 segundos por si llega la respuesta buena.
+- Probado con Playwright (avisos sueltos simulados durante el marcado) y datos de ejemplo; las hojas reales NO se probaron.
