@@ -463,3 +463,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Se escribe sola en cada lectura automática (cada 30 s) y solo cuando el estado cambió. Solo toca esa columna: nunca las del banco ni la del nombre (G). Si la celda tiene algo que usted escribió, la respeta. Verifica que el valor de la fila coincida antes de escribir.
 - **Arreglo de la actualización:** si la hoja Pagos fallaba una sola vez (internet o Google lento), la pantalla dejaba de actualizarse sola para siempre. Ahora se recupera en el siguiente intento. Además actualiza apenas se vuelve a la pestaña y no actualiza mientras se está asignando una consignación.
 - Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
+
+## Pagos manuales: cada dato en su columna correcta (20261205zw)
+- **Cambia el Apps Script (sigue en crm-22). El HTML no cambió.** Hay que publicar `Codigo_UNICO.gs` como «Nueva versión».
+- Arreglo: al registrar un pago a mano, la hoja Pagos tiene la columna «Comprobante» antes de «nota», y el pago quedaba corrido (la nota caía en «Comprobante» y «Verificación bancaria (manual)» en «nota»). Ahora cada dato se escribe según el TÍTULO de su columna, y la fecha queda solo como fecha (sin hora).
+- Al leer Pagos, la nota se toma de la columna «nota»; las filas manuales antiguas (con la nota en «Comprobante») se siguen entendiendo. Esas filas viejas hay que acomodarlas a mano en la hoja (el CRM no mueve ni borra nada).

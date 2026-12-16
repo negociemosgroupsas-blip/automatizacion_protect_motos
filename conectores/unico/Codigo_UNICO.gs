@@ -982,7 +982,12 @@ function leerPagos(hoja) {
   var ultimaFila = hoja.getLastRow();
   if (ultimaFila < 2) return [];
 
-  var datos = hoja.getRange(2, 1, ultimaFila - 1, 8).getValues();
+  var anc = Math.min(Math.max(hoja.getLastColumn(), 8), 12);
+  var datos = hoja.getRange(2, 1, ultimaFila - 1, anc).getValues();
+  var encP = hoja.getRange(1, 1, 1, anc).getValues()[0].map(function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); });
+  var cNota = -1, cReg = -1;
+  for (var h = 0; h < encP.length; h++) { if (cNota < 0 && /^nota/.test(encP[h])) cNota = h; if (cReg < 0 && /^registr/.test(encP[h])) cReg = h; }
+  if (cNota < 0) cNota = 6; if (cReg < 0) cReg = 7;
   var resultado = [];
   for (var i = 0; i < datos.length; i++) {
     var fila = datos[i];
@@ -996,8 +1001,8 @@ function leerPagos(hoja) {
       cliente: String(fila[3] || ''),
       cuota: String(fila[4] || ''),
       valorPagado: Number(fila[5] || 0),
-      nota: String(fila[6] || ''),
-      registradoPor: String(fila[7] || '')
+      nota: String(fila[cNota] || '') || (/Concepto:/.test(String(fila[6] || '')) ? String(fila[6]) : ''),   // las filas manuales antiguas dejaron la nota en «Comprobante»
+      registradoPor: String(fila[cReg] || '')
     });
   }
   return resultado;
@@ -1502,9 +1507,17 @@ function accionBancoPagoManual(p) {
         }
       }
     }
-    hoja.appendRow([new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0), contrato, cedula, cliente, cuota, valor, nota, 'Verificación bancaria (manual)']);
+    // Ubica cada dato por el TÍTULO de su columna (la hoja tiene «Comprobante» antes de «nota»); si no encuentra títulos usa el orden antiguo.
+    var anc = Math.max(hoja.getLastColumn(), 8), enc = hoja.getRange(1, 1, 1, anc).getValues()[0].map(function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); });
+    var ix = function (re, defecto) { for (var j = 0; j < enc.length; j++) { if (re.test(enc[j])) return j; } return defecto; };
+    var fila = []; for (var q = 0; q < anc; q++) fila.push('');
+    var fechaCel = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    fila[ix(/^fecha/, 0)] = fechaCel; fila[ix(/contrato/, 1)] = contrato; fila[ix(/^c[eé]?dula|^cedula/, 2)] = cedula; fila[ix(/^cliente/, 3)] = cliente;
+    fila[ix(/cuota/, 4)] = cuota; fila[ix(/^valor/, 5)] = valor; fila[ix(/^nota/, 6)] = nota; fila[ix(/^registr/, 7)] = 'Verificación bancaria (manual)';
+    hoja.appendRow(fila);
+    var nf = hoja.getLastRow(); hoja.getRange(nf, ix(/^fecha/, 0) + 1).setNumberFormat('dd/MM/yyyy');
     SpreadsheetApp.flush();
-    return { ok: true, escritas: 1, fila: hoja.getLastRow() };
+    return { ok: true, escritas: 1, fila: nf };
   } catch (err) {
     return { ok: false, error: 'No se pudo registrar el pago: ' + err.message };
   } finally {
