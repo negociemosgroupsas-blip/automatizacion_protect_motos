@@ -712,9 +712,20 @@ function accionBancoLeer(p) {
    Solo escribe en celdas VACÍAS (nunca pisa lo que usted ya anotó) y solo en la columna indicada. */
 // Registra a mano en la hoja «Pagos» una consignación del banco (cliente con otro nombre, SOAT u otro pago).
 // SOLO AGREGA una fila al final: nunca modifica ni borra filas existentes. Si ya hay un pago igual (misma fecha, valor y contrato), no lo repite.
+
+// Lee un valor escrito a la colombiana: «92.500» = 92500 (el punto es de miles), «92,5» = 92.5
+function valorCOP_(v) {
+  if (typeof v === 'number') return v;
+  var t = String(v == null ? '' : v).replace(/[^0-9.,]/g, '');
+  if (!t) return 0;
+  if (/^\d{1,3}([.,]\d{3})+$/.test(t)) t = t.replace(/[.,]/g, '');
+  else if (/,\d{1,2}$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
+  else t = t.replace(/,/g, '');
+  return Number(t) || 0;
+}
 function accionBancoPagoManual(p) {
   var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(p.fecha || '').trim());
-  var valor = Math.round(Number(p.valor) || 0);
+  var valor = Math.round(valorCOP_(p.valor));
   var contrato = String(p.contrato || '').trim();
   var cliente = String(p.cliente || '').trim();
   var cuota = String(p.cuota || '').trim();

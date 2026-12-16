@@ -562,3 +562,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - **Causa:** el campo «Valor» de Registrar pago era de tipo número; al escribir `92.500` (con punto de miles, como se escribe en Colombia) el navegador lo leía como 92,5. Por eso en Pagos quedó 92,5 y en el cliente «$93».
 - **Arreglo:** el campo ahora acepta `92500`, `92.500`, `$ 92.500` o `92,5` y entiende el punto de miles. Aplica a Registrar pago (Cobros), pago de OMS y comprobante de SOAT. Solo HTML; el Apps Script no cambió.
 - Los pagos ya mal guardados (como Gonzalo Andrés Ruiz Londoño, cuotas 2 y 4) hay que corregirlos a mano con «Corregir cuota».
+
+## Valor del pago también protegido en Google (20261205zzn)
+- Los conectores de Cobros, CRM (pago manual del banco) y OMS ahora leen «92.500» como 92500 aunque la pantalla mande el texto tal cual. Así Pagos queda con el valor completo y cruza con las consignaciones.
+- **Cambió Apps Script** (`Codigo_UNICO.gs`): hay que publicarlo como «Nueva versión».

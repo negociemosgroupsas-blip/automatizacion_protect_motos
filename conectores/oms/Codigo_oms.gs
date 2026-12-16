@@ -362,7 +362,7 @@ function leerPagos(hoja) {
 }
 
 function accionRegistrarPago(p) {
-  var ref = texto(p.contrato), valor = Number(p.valor) || 0;
+  var ref = texto(p.contrato), valor = numero(p.valor);
   if (!ref) return { ok: false, error: 'Falta la referencia del cliente.' };
   if (valor <= 0) return { ok: false, error: 'El valor pagado debe ser mayor a 0.' };
   var fecha = parsearFecha(texto(p.fecha)) || new Date();
