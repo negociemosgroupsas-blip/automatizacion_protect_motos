@@ -550,3 +550,10 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Si el conector no recibe una llamada grande al marcar «Cruce banco» (el aviso «No se pudo contactar el conector»), el CRM la reintenta sola en pedazos de 100 filas.
 - Si aun así falla, el aviso rojo agrega dos pruebas: una que no toca la hoja y otra que prueba 1 fila de la hoja del banco, para saber dónde está el problema. La hoja Pagos se marca igual.
 - Probado con Playwright (fallo simulado del conector) y datos de ejemplo; las hojas reales NO se probaron.
+
+## Columna H del banco: plan B por el camino de los nombres y prueba desde Apps Script (20261205zzl)
+- **Cambia el Apps Script (versión crm-23) y `modulos/banco.html`.** Hay que publicar `Codigo_UNICO.gs` como «Nueva versión».
+- **Plan B:** si la llamada normal que marca «Cruce banco» en la hoja del banco no llega, el CRM escribe la columna H por el mismo camino con el que escribe los nombres en la G (`banco_anotar`, 20 filas por llamada). `banco_anotar` ahora acepta el parámetro `sobre` para actualizar SOLO lo que el propio CRM escribió («Cruzado» / «Sin cruce»); lo demás sigue sin pisarse.
+- **Errores de «Anotar nombres»:** ahora se muestran en la línea roja («ANOTAR NOMBRES → …»).
+- **Función `PRUEBA_ESCRIBIR_BANCO`** (Apps Script, se ejecuta a mano): prueba escribir en H1/H2 de la hoja del banco y muestra el motivo exacto si falla (protecciones, permisos, etc.).
+- Probado con Playwright (fallo simulado del conector) y datos de ejemplo; las hojas reales NO se probaron.

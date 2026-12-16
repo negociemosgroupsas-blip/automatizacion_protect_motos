@@ -107,7 +107,7 @@ function doGet(e) {
       } else if (accion === 'cliente_cambios') {
         salida = accionClienteCambios(params);
       } else if (accion === 'ping') {
-        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-22' };
+        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-23' };
       } else {
         salida = { ok: false, error: 'Acción no disponible: ' + accion };
       }
@@ -871,13 +871,16 @@ function accionBancoAnotar(p) {
   var hoja = nombreHoja ? ss.getSheetByName(nombreHoja) : ss.getSheets()[0];
   if (!hoja) return { ok: false, error: 'No encontré la pestaña del banco.' };
   var esc = 0, omit = 0;
+  var sobre = String(p.sobre || '').split('|').filter(function (x) { return x; });
   var hdrFila = Number(p.hdrFila) || 0;
   if (hdrFila > 0 && p.hdr && String(hoja.getRange(hdrFila, col).getValue() || '').trim() === '') hoja.getRange(hdrFila, col).setValue(String(p.hdr));
   items.forEach(function (it) {
     var f = Number(it.fila), nom = String(it.cliente || '').trim();
     if (!(f > 0) || !nom) { omit++; return; }
     var cel = hoja.getRange(f, col);
-    if (String(cel.getValue() || '').trim() !== '') { omit++; return; }
+    var act = String(cel.getValue() || '').trim();
+    if (act === nom) { omit++; return; }
+    if (act !== '' && sobre.indexOf(act) < 0) { omit++; return; }   // solo se pisa lo que el propio CRM escribió (p. ej. «Sin cruce» → «Cruzado»)
     cel.setValue(nom); esc++;
   });
   SpreadsheetApp.flush();

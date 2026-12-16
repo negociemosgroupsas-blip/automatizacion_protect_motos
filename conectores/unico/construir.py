@@ -82,6 +82,24 @@ function AUTORIZAR_TODO() {   // ejecútela UNA vez: pide los permisos de Hojas 
   LockService.getScriptLock();
   return 'Permisos listos. Ya puede publicar la aplicación web.';
 }
+function PRUEBA_ESCRIBIR_BANCO() {   // ejecútela a mano: prueba escribir en la columna H de la hoja del banco y muestra el motivo exacto si falla
+  var r = [];
+  try {
+    var ss = SpreadsheetApp.openById('1RX0Af2Q8dB99JxrvpxDf1Ru23rA0ktbsQA2RLlaNbSg'), hoja = ss.getSheets()[0];
+    r.push('Archivo: ' + ss.getName() + ' · Pestaña: ' + hoja.getName() + ' · Filas: ' + hoja.getLastRow() + ' · Columnas: ' + hoja.getLastColumn());
+    var pr = hoja.getProtections(SpreadsheetApp.ProtectionType.RANGE).concat(hoja.getProtections(SpreadsheetApp.ProtectionType.SHEET));
+    r.push('Protecciones en la pestaña: ' + pr.length + (pr.length ? ' (si dice que no puede editar, ese es el motivo)' : ''));
+    var c = hoja.getRange(1, 8), antes = String(c.getValue() || '');
+    r.push('H1 antes: «' + antes + '»');
+    if (antes === '') { c.setValue('Cruce banco'); }
+    r.push('Escribir en H1: BIEN');
+    var f = hoja.getRange(2, 8), a2 = String(f.getValue() || '');
+    if (a2 === '') { f.setValue('prueba'); f.setValue(''); }
+    r.push('Escribir y limpiar H2: BIEN');
+  } catch (e) { r.push('FALLA: ' + e.message); }
+  Logger.log(r.join('\\n'));
+  return r.join(' | ');
+}
 function COBROS_pruebaDrive() { return PM_Cobros.pruebaDrive(); }
 function OMS_autorizarPermisos() { return PM_OMS.autorizarPermisos(); }
 function CONTRATOS_diagnostico() { return PM_Contratos.diagnostico(); }

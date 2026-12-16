@@ -77,8 +77,8 @@
   .bk-av .aviso{background:#f4f7fb!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:8px!important;padding:9px 14px!important;font-size:.88rem!important}
   @media(max-width:900px){.bt input[type=search]{width:100%}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzk">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzk">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzl">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzl">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -138,7 +138,7 @@
     </section></details>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzk"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzl"></script>
 <script>
 (function(){
   'use strict';
@@ -216,7 +216,7 @@
     }).then(function(r){if(!r||r.ok===false){var m=(r&&r.error)||'Respuesta inválida.';if(/Acción no disponible/.test(m))m='El conector todavía no puede leer la hoja del banco (versión crm-9): pegue el código nuevo (Codigo_UNICO.gs) y publique «Nueva versión».';throw new Error(m)}return r});
   }
   function vivo(ok){var v=$('vivo');v.className='vivo noimp'+(ok?'':' off');var d=new Date(),h=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);$('vivoT').textContent=(ok?'En vivo · actualizado '+h+' · cada minuto':'Sin lectura del banco · último intento '+h+' · reintenta cada minuto')+(ok&&CRUCE_TXT?' · '+CRUCE_TXT:'');var ec=$('estCruce');if(ec&&CRUCE_TXT){ec.textContent='Marcado del cruce en las hojas ('+h+'): '+CRUCE_TXT;ec.className='estado estl '+(/^(no se pudo|para marcar)/.test(CRUCE_TXT)?'er':'ok')}}
-  var CRUCE_TXT='',CRUCE_OFF=false,CRUCE_BUSY=false;
+  var CRUCE_TXT='',CRUCE_OFF=false,CRUCE_BUSY=false,ERR_ANOT='';
   function marcarNuevas(){var K={},c={};ARCH.movs.forEach(function(m){var b=mkey(m);c[b]=(c[b]||0)+1;m.k=b+'#'+c[b];K[m.k]=1;if(SEEN&&!SEEN[m.k])NUEVAS[m.k]=1});SEEN=K}
   function leerHojaBanco(){
     var link=$('bkLink').value.trim(),id=link?idDe(link):'';
@@ -242,14 +242,14 @@
   function diagBanco(){   /* prueba sin tocar la hoja y prueba tocándola, para saber dónde falla */
     return llamarCorto('banco_estado_cruce','&f0=0&s=-&sum=0',true).then(function(){return ' Prueba sin tocar la hoja: bien.'},function(){return ' Prueba sin tocar la hoja: también falla.'}).then(function(t1){
       return llamarCorto('banco_estado_cruce','&f0=2&s=-&sum=0&col='+(colEstado()+1)+'&vc='+(ARCH.vcol+1)+'&hdrFila='+(ARCH.hi+1)+'&hdr='+encodeURIComponent('Cruce banco')+'&sheetId='+encodeURIComponent(LS('pm_banco_sheet')||'')+'&hoja='+encodeURIComponent(LS('pm_banco_tab')||''),true).then(function(){return t1+' Prueba de 1 fila en la hoja del banco: bien.'},function(e){return t1+' Prueba de 1 fila en la hoja del banco: falla ('+e.message.slice(0,60)+').'})})}
-  function diagConector(){return llamarCRM('ping',{}).then(function(r){return ' · Diagnóstico: el conector publicado es la versión «'+(r.version||'?')+'»'+(r.version==='crm-22'?' (es la correcta; falló solo esta acción).':' (debe ser crm-22: pegue Codigo_UNICO.gs y publique «Nueva versión»).')}).catch(function(){return ' · Diagnóstico: el conector tampoco responde a una prueba simple.'})}
+  function diagConector(){return llamarCRM('ping',{}).then(function(r){return ' · Diagnóstico: el conector publicado es la versión «'+(r.version||'?')+'»'+(r.version==='crm-23'?' (es la correcta; falló solo esta acción).':' (debe ser crm-23: pegue Codigo_UNICO.gs y publique «Nueva versión»).')}).catch(function(){return ' · Diagnóstico: el conector tampoco responde a una prueba simple.'})}
   function llamarCorto(accion,extra,sinDiag){
     var url=LS('pm_crm_url'),tok=LS('pm_crm_token')||'PM-CRM-2026';
     return new Promise(function(ok,mal){
       cnt++;var cb='pm_bke_'+Date.now()+'_'+cnt,sc=document.createElement('script'),fin=false;
       var t=setTimeout(function(){if(fin)return;fin=true;lim();mal(new Error('El conector no respondió a tiempo.'))},60000);
       function lim(){clearTimeout(t);window.removeEventListener('error',eh,true);window[cb]=function(){};if(sc.parentNode)sc.parentNode.removeChild(sc)}
-      var gr=null;function eh(ev){if(fin||gr||!esErrPag(ev))return;gr=setTimeout(function(){if(fin)return;fin=true;lim();mal(new Error('el conector devolvió una página de error (revise que publicó «Nueva versión» con Codigo_UNICO.gs crm-22 y que ejecutó AUTORIZAR_TODO)'))},6000)}
+      var gr=null;function eh(ev){if(fin||gr||!esErrPag(ev))return;gr=setTimeout(function(){if(fin)return;fin=true;lim();mal(new Error('el conector devolvió una página de error (revise que publicó «Nueva versión» con Codigo_UNICO.gs crm-23 y que ejecutó AUTORIZAR_TODO)'))},6000)}
       window.addEventListener('error',eh,true);
       window[cb]=function(r){if(fin)return;fin=true;lim();ok(r)};
       sc.onerror=function(){if(fin)return;fin=true;lim();mal(new Error('No se pudo contactar el conector (la dirección puede ser muy larga o hay un bloqueo).'))};
@@ -284,7 +284,7 @@
       return escribirHoja(C.map(function(m){return{fila:filaReal(m),cliente:conNota(m)}})).then(function(r){
         C.forEach(function(m){m.anot=conNota(m);m.est='ya';m.obs=['Nombre escrito en la hoja del banco.']});n+=C.length;return uno(i+12)});
     }
-    return uno(0).catch(function(e){CRUCE_TXT='no se pudo anotar el nombre en la hoja del banco: '+e.message}).then(function(){CRUCE_BUSY=false;if(n){CRUCE_TXT='anotados '+n+' nombres';cruzar()}});
+    return uno(0).catch(function(e){ERR_ANOT='ANOTAR NOMBRES → '+e.message}).then(function(){CRUCE_BUSY=false;if(n){ERR_ANOT='';cruzar()}});
   }
   function escribirEstados(){return anotarAuto().then(escribirEstados2)}
   function escribirEstados2(){
@@ -328,14 +328,28 @@
       return uno(0);
     }
     var prB='&sheetId='+encodeURIComponent(LS('pm_banco_sheet')||'')+'&hoja='+encodeURIComponent(LS('pm_banco_tab')||'')+'&col='+(ce+1)+'&vc='+(ARCH.vcol+1)+'&hdr='+encodeURIComponent('Cruce banco')+'&hdrFila='+(ARCH.hi+1);
-    var errB=null,errP=null;
-    return lotes(bloques(cam,porFila),'banco_estado_cruce',prB,function(x){if(x.m.fila)x.m.fila[ce]=x.nuevo},porFila).catch(function(e){errB=e}).then(function(){
+    var errB=null,errP=null,viaG=false;
+    /* plan B para la columna H: por el mismo camino con el que se escriben los nombres (20 filas por llamada) */
+    function banco2(){
+      var L=cam.slice(),k=0;
+      function uno(){
+        if(k>=L.length)return Promise.resolve();
+        var C=L.slice(k,k+20);
+        return escribirHoja(C.map(function(x){return{fila:x.f,cliente:x.nuevo}}),ce+1,'Cruce banco','Cruzado|Sin cruce').then(function(r){
+          C.forEach(function(x){if(x.m.fila)x.m.fila[ce]=x.nuevo});tot+=r.escritas||0;k+=20;return uno()});
+      }
+      return uno();
+    }
+    return lotes(bloques(cam,porFila),'banco_estado_cruce',prB,function(x){if(x.m.fila)x.m.fila[ce]=x.nuevo},porFila).catch(function(e){
+      if(e.message==='NOCRM'||!cam.length)throw e;
+      return banco2().then(function(){viaG=true},function(e2){throw new Error(e.message+' || Plan B (por el camino de los nombres) también falló: '+e2.message)});
+    }).catch(function(e){errB=e}).then(function(){
       return lotes(bloques(camP,porFilaP),'pagos_estado_banco','',function(x){x.p.cruceBanco=x.nuevo},porFilaP).catch(function(e){errP=e});
     }).then(function(){
       var er=errB||errP;
-      if(er&&er.message==='NOCRM'){CRUCE_OFF=true;CRUCE_TXT='para marcar el cruce en las hojas pegue Codigo_UNICO.gs (versión crm-22)'}
-      else if(errB||errP)CRUCE_TXT='no se pudo marcar el cruce en la hoja: '+(errB?'BANCO → '+errB.message:'')+(errB&&errP?' || ':'')+(errP?'PAGOS → '+errP.message:'');
-      else CRUCE_TXT='hojas marcadas (banco: '+tot+', Pagos: '+totP+(desf+desfP?'; '+(desf+desfP)+' se releerán':'')+(ocup?'; '+ocup+' con texto suyo se respetaron':'')+')';
+      if(er&&er.message==='NOCRM'){CRUCE_OFF=true;CRUCE_TXT='para marcar el cruce en las hojas pegue Codigo_UNICO.gs (versión crm-23)'}
+      else if(errB||errP)CRUCE_TXT='no se pudo marcar el cruce en la hoja: '+(ERR_ANOT?ERR_ANOT+' || ':'')+(errB?'BANCO → '+errB.message:'')+(errB&&errP?' || ':'')+(errP?'PAGOS → '+errP.message:'');
+      else CRUCE_TXT=(viaG?'(banco por el camino de los nombres) ':'')+'hojas marcadas (banco: '+tot+', Pagos: '+totP+(desf+desfP?'; '+(desf+desfP)+' se releerán':'')+(ocup?'; '+ocup+' con texto suyo se respetaron':'')+')';
     }).then(function(){CRUCE_BUSY=false;vivo(true)});
   }
   $('bLeer').addEventListener('click',leerHojaBanco);
@@ -523,7 +537,7 @@
   var MAN={};try{MAN=JSON.parse(LS('pm_banco_manual')||'{}')||{}}catch(e){MAN={}}
   function guardarMAN(){try{localStorage.setItem('pm_banco_manual',JSON.stringify(MAN))}catch(e){}}
   function mkey(m){return m.fecha+'|'+m.valor+'|'+norm(m.desc)}
-  function escribirHoja(items){
+  function escribirHoja(items,colX,hdrX,sobreX){
     var url=LS('pm_crm_url'),tok=LS('pm_crm_token')||'PM-CRM-2026',id=LS('pm_banco_sheet')||'';
     return new Promise(function(ok,mal){
       cnt++;var cb='pm_bkm_'+Date.now()+'_'+cnt,sc=document.createElement('script'),fin=false;
@@ -532,7 +546,7 @@
       window[cb]=function(r){if(fin)return;fin=true;lim();ok(r)};
       sc.onerror=function(){if(fin)return;fin=true;lim();mal(new Error('No se pudo contactar el conector.'))};
       var hf=(ARCH.hi!=null?ARCH.hi+1:0);
-      sc.src=url+(url.indexOf('?')<0?'?':'&')+'action=banco_anotar&token='+encodeURIComponent(tok)+'&sheetId='+encodeURIComponent(id)+'&hoja='+encodeURIComponent(LS('pm_banco_tab')||'')+'&col=7&hdr='+encodeURIComponent('Cliente')+'&hdrFila='+((ARCH.hi!=null&&ARCH.hi<40)?hf:0)+'&items='+encodeURIComponent(JSON.stringify(items))+'&callback='+cb+'&_='+Date.now();
+      sc.src=url+(url.indexOf('?')<0?'?':'&')+'action=banco_anotar&token='+encodeURIComponent(tok)+'&sheetId='+encodeURIComponent(id)+'&hoja='+encodeURIComponent(LS('pm_banco_tab')||'')+'&col='+(colX||7)+'&hdr='+encodeURIComponent(hdrX||'Cliente')+(sobreX?'&sobre='+encodeURIComponent(sobreX):'')+'&hdrFila='+((ARCH.hi!=null&&ARCH.hi<40)?hf:0)+'&items='+encodeURIComponent(JSON.stringify(items))+'&callback='+cb+'&_='+Date.now();
       document.body.appendChild(sc);
     }).then(function(r){if(!r||r.ok===false)throw new Error((r&&r.error)||'Respuesta inválida.');return r});
   }
@@ -799,7 +813,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzk"></script>
-<script src="../assets/corporativo.js?v=20261205zzk"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzl"></script>
+<script src="../assets/corporativo.js?v=20261205zzl"></script>
 </body>
 </html>
