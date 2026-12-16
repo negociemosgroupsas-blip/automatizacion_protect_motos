@@ -483,3 +483,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - **Solo cambia `modulos/banco.html`. El Apps Script NO cambió** (sigue en crm-22).
 - La pantalla vuelve a leer Pagos y la hoja del banco (y marca «Cruce banco») **cada minuto**, igual que el resto del CRM (antes cada 30 s). El indicador dice «cada minuto».
 - Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
+
+## Verificación bancaria: error «página de error en vez de datos» (20261205zza)
+- **Solo cambia `modulos/banco.html`. El Apps Script NO cambió** (sigue en crm-22).
+- Mientras se marca «Cruce banco» (lotes de 120 consignaciones) ya no se vuelve a leer el banco, y el error de una llamada ya no se le atribuye a la otra. Si el conector falla al marcar el cruce, ahora lo dice con su propio mensaje en el indicador de arriba.
+- Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.

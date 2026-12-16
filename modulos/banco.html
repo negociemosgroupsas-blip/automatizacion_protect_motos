@@ -77,8 +77,8 @@
   .bk-av .aviso{background:#f4f7fb!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:8px!important;padding:9px 14px!important;font-size:.88rem!important}
   @media(max-width:900px){.bt input[type=search]{width:100%}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zza">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zza">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -137,7 +137,7 @@
     </section></details>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zz"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zza"></script>
 <script>
 (function(){
   'use strict';
@@ -204,7 +204,7 @@
       if(!url){mal(new Error('Falta la URL del conector (pestaña Conexiones → Conector único).'));return}
       cnt++;var cb='pm_bkh_'+Date.now()+'_'+cnt,s=document.createElement('script'),fin=false;
       var t=setTimeout(function(){if(fin)return;fin=true;limpiar();mal(new Error('El conector no respondió a tiempo (más de 60 segundos). Revise que publicó «Nueva versión» con el código crm-9 y que ejecutó AUTORIZAR_TODO.'))},60000);
-      function eh(ev){if(fin)return;if(ev&&ev.filename&&String(ev.filename).indexOf('script.google')<0&&String(ev.filename).indexOf('googleusercontent')<0)return;fin=true;limpiar();mal(new Error('El conector devolvió una página de error en vez de datos. Casi siempre es porque falta autorizar: en Apps Script ejecute AUTORIZAR_TODO, acepte los permisos y publique «Nueva versión».'))}
+      function eh(ev){if(fin||CRUCE_BUSY)return;if(ev&&ev.filename&&String(ev.filename).indexOf('script.google')<0&&String(ev.filename).indexOf('googleusercontent')<0)return;fin=true;limpiar();mal(new Error('El conector devolvió una página de error en vez de datos (al leer la hoja del banco). Casi siempre es porque falta autorizar: en Apps Script ejecute AUTORIZAR_TODO, acepte los permisos y publique «Nueva versión».'))}
       function limpiar(){clearTimeout(t);window.removeEventListener('error',eh,true);try{delete window[cb]}catch(e){window[cb]=undefined}if(s.parentNode)s.parentNode.removeChild(s)}
       window.addEventListener('error',eh,true);
       window[cb]=function(r){if(fin)return;fin=true;limpiar();ok(r)};
@@ -243,6 +243,8 @@
       function lim(){clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc)}
       window[cb]=function(r){if(fin)return;fin=true;lim();ok(r)};
       sc.onerror=function(){if(fin)return;fin=true;lim();mal(new Error('No se pudo contactar el conector.'))};
+      function eh(ev){if(fin)return;if(ev&&ev.filename&&String(ev.filename).indexOf('script.google')<0&&String(ev.filename).indexOf('googleusercontent')<0)return;fin=true;lim();mal(new Error('el conector devolvió una página de error al marcar el cruce (revise que publicó «Nueva versión» con Codigo_UNICO.gs crm-22 y que ejecutó AUTORIZAR_TODO)'))}
+      window.addEventListener('error',eh,true);var lim0=lim;lim=function(){window.removeEventListener('error',eh,true);lim0()};
       sc.src=url+(url.indexOf('?')<0?'?':'&')+'action=banco_estado_cruce&token='+encodeURIComponent(tok)+'&sheetId='+encodeURIComponent(id)+'&hoja='+encodeURIComponent(LS('pm_banco_tab')||'')+'&col='+(ce+1)+'&vc='+(ARCH.vcol+1)+'&hdr='+encodeURIComponent('Cruce banco')+'&hdrFila='+hf+'&items='+encodeURIComponent(items)+'&callback='+cb+'&_='+Date.now();
       document.body.appendChild(sc);
     });
@@ -262,11 +264,11 @@
     CRUCE_BUSY=true;var tot=0,desf=0,ocup=0;
     function lote(i){
       if(i>=cam.length)return Promise.resolve();
-      var L=cam.slice(i,i+250);
+      var L=cam.slice(i,i+120);
       return llamarEstado(L.map(function(x){return x.t}).join(';'),ce,ARCH.hi+1).then(function(r){
         if(!r||r.ok===false){var e=(r&&r.error)||'Respuesta inválida.';if(/Acción no disponible/.test(e))e='NOCRM';throw new Error(e)}
         L.forEach(function(x){if(x.m.fila)x.m.fila[ce]=x.nuevo});
-        tot+=r.escritas||0;desf+=r.desfasadas||0;ocup+=r.ocupadas||0;return lote(i+250)});
+        tot+=r.escritas||0;desf+=r.desfasadas||0;ocup+=r.ocupadas||0;return lote(i+120)});
     }
     return lote(0).then(function(){
       CRUCE_TXT='hoja marcada ('+tot+' actualizada'+(tot===1?'':'s')+(desf?', '+desf+' se releerán':'')+(ocup?', '+ocup+' con texto suyo se respetaron':'')+')';
@@ -371,7 +373,7 @@
   /* actualización automática cada minuto: vuelve a leer la hoja Pagos y la hoja del banco (sin tocar sus filtros) */
   var AUTO_BANCO=false,ULT_AUTO=Date.now();
   function refrescoAuto(){
-    if(document.hidden||AUTO_BANCO||!PAGOS||!ARCH||ARCH.origen!=='hoja')return;
+    if(document.hidden||AUTO_BANCO||CRUCE_BUSY||!PAGOS||!ARCH||ARCH.origen!=='hoja')return;
     if($('bAnotar')&&$('bAnotar').disabled&&/Escribiendo/.test($('estAnotar').textContent))return;
     if(document.getElementById('mnGua'))return;   /* no refrescar mientras usted asigna una consignación */
     AUTO_BANCO=true;ULT_AUTO=Date.now();
@@ -709,7 +711,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zz"></script>
-<script src="../assets/corporativo.js?v=20261205zz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zza"></script>
+<script src="../assets/corporativo.js?v=20261205zza"></script>
 </body>
 </html>
