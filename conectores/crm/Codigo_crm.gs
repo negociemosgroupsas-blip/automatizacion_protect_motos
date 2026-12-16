@@ -66,6 +66,8 @@ function doGet(e) {
         salida = accionMundialLeer(params);
       } else if (accion === 'banco_anotar') {
         salida = accionBancoAnotar(params);
+      } else if (accion === 'pagos_estado_banco') {
+        salida = accionPagosEstadoBanco(params);
       } else if (accion === 'banco_estado_cruce') {
         salida = accionBancoEstadoCruce(params);
       } else if (accion === 'banco_pago_manual') {
@@ -217,8 +219,8 @@ function leerPagos(hoja) {
   var anc = Math.min(Math.max(hoja.getLastColumn(), 8), 12);
   var datos = hoja.getRange(2, 1, ultimaFila - 1, anc).getValues();
   var encP = hoja.getRange(1, 1, 1, anc).getValues()[0].map(function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); });
-  var cNota = -1, cReg = -1;
-  for (var h = 0; h < encP.length; h++) { if (cNota < 0 && /^nota/.test(encP[h])) cNota = h; if (cReg < 0 && /^registr/.test(encP[h])) cReg = h; }
+  var cNota = -1, cReg = -1, cBan = -1;
+  for (var h = 0; h < encP.length; h++) { if (cNota < 0 && /^nota/.test(encP[h])) cNota = h; if (cReg < 0 && /^registr/.test(encP[h])) cReg = h; if (cBan < 0 && encP[h] === 'crucebanco') cBan = h; }
   if (cNota < 0) cNota = 6; if (cReg < 0) cReg = 7;
   var resultado = [];
   for (var i = 0; i < datos.length; i++) {
@@ -234,7 +236,9 @@ function leerPagos(hoja) {
       cuota: String(fila[4] || ''),
       valorPagado: Number(fila[5] || 0),
       nota: String(fila[cNota] || '') || (/Concepto:/.test(String(fila[6] || '')) ? String(fila[6]) : ''),   // las filas manuales antiguas dejaron la nota en «Comprobante»
-      registradoPor: String(fila[cReg] || '')
+      registradoPor: String(fila[cReg] || ''),
+      fila: i + 2,
+      cruceBanco: cBan >= 0 ? String(fila[cBan] || '').trim() : ''
     });
   }
   return resultado;
@@ -758,19 +762,17 @@ function accionBancoPagoManual(p) {
 }
 
 /* Escribe «Cruzado» / «Sin cruce» al frente de cada consignación, en UNA sola columna que administra el CRM.
-   Nunca toca las columnas del banco ni la del nombre. Solo cambia celdas vacías o que ya dicen «Cruzado» / «Sin cruce»;
-   si la celda tiene algo que usted escribió, la respeta. Verifica que el valor de la fila coincida (por si la hoja se movió). */
+   Formato compacto (para que la dirección sea corta): f0 = primera fila; s = un carácter por fila (C = Cruzado, S = Sin cruce, - = no tocar);
+   sum = suma de los valores de las filas marcadas (el CRM la manda para comprobar que la hoja no se movió).
+   Nunca toca las columnas del banco ni la del nombre. Solo cambia celdas vacías o que ya dicen «Cruzado» / «Sin cruce». */
 function accionBancoEstadoCruce(p) {
   var id = String(p.sheetId || BANCO_SHEET_ID || '').trim();
   if (!/^[A-Za-z0-9_-]{20,}$/.test(id)) return { ok: false, error: 'Falta el ID de la hoja del banco.' };
   var col = Math.max(2, Math.min(Number(p.col) || 8, 40)), vc = Math.max(1, Math.min(Number(p.vc) || 0, 40));
   if (!vc || vc === col) return { ok: false, error: 'Falta la columna del valor.' };
-  var lista = String(p.items || '').split(';').filter(function (x) { return x; });
-  if (!lista.length) return { ok: true, escritas: 0, desfasadas: 0, ocupadas: 0 };
-  if (lista.length > 400) return { ok: false, error: 'Demasiados movimientos de una vez (máximo 400).' };
-  var items = [];
-  lista.forEach(function (t) { var a = t.split('.'); var f = Number(a[0]), v = Number(a[1]), e = a[2] === 'C' ? 'Cruzado' : (a[2] === 'S' ? 'Sin cruce' : ''); if (f > 0 && e) items.push({ f: f, v: v, e: e }); });
-  if (!items.length) return { ok: true, escritas: 0, desfasadas: 0, ocupadas: 0 };
+  var f0 = Number(p.f0) || 0, cad = String(p.s || '').replace(/[^CS\-]/g, '');
+  if (!(f0 >= 2) || !cad) return { ok: true, escritas: 0, desfasadas: 0, ocupadas: 0 };
+  if (cad.length > 2000) return { ok: false, error: 'Demasiadas filas de una vez (máximo 2000).' };
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return { ok: false, error: 'El sistema está ocupado, intenta de nuevo en unos segundos.' };
   try {
@@ -785,23 +787,69 @@ function accionBancoEstadoCruce(p) {
       if (vh === '') { ch.setValue(hdr); try { hoja.getRange(hdrFila, col - 1).copyTo(ch, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false); if (hoja.getColumnWidth(col) < 110) hoja.setColumnWidth(col, 110); } catch (e0) {} }
       else if (vh !== hdr) return { ok: false, error: 'La columna ' + col + ' ya tiene el título «' + vh + '»: el CRM no la usa.' };
     }
-    var minF = items[0].f, maxF = items[0].f;
-    items.forEach(function (x) { if (x.f < minF) minF = x.f; if (x.f > maxF) maxF = x.f; });
-    var n = maxF - minF + 1;
-    var vals = hoja.getRange(minF, vc, n, 1).getValues(), act = hoja.getRange(minF, col, n, 1).getValues();
-    var esc = 0, desf = 0, ocup = 0, cambio = false;
-    items.forEach(function (x) {
-      var i = x.f - minF, v = vals[i] ? Math.round(Number(vals[i][0])) : NaN;
-      if (v !== Math.round(x.v)) { desf++; return; }
-      var a = String(act[i][0] || '').trim();
-      if (a === x.e) return;
-      if (a !== '' && a !== 'Cruzado' && a !== 'Sin cruce') { ocup++; return; }
-      act[i][0] = x.e; esc++; cambio = true;
-    });
-    if (cambio) { hoja.getRange(minF, col, n, 1).setValues(act); SpreadsheetApp.flush(); }
-    return { ok: true, escritas: esc, desfasadas: desf, ocupadas: ocup };
+    var n = Math.min(cad.length, hoja.getLastRow() - f0 + 1);
+    if (n < 1) return { ok: true, escritas: 0, desfasadas: cad.length, ocupadas: 0 };
+    var vals = hoja.getRange(f0, vc, n, 1).getValues(), act = hoja.getRange(f0, col, n, 1).getValues();
+    var sum = 0, marc = 0, i;
+    for (i = 0; i < n; i++) { if (cad.charAt(i) !== '-') { sum += Math.round(Number(vals[i][0]) || 0); marc++; } }
+    if (sum !== Math.round(Number(p.sum))) return { ok: true, escritas: 0, desfasadas: marc, ocupadas: 0 };
+    var esc = 0, ocup = 0, cambio = false;
+    for (i = 0; i < n; i++) {
+      var c = cad.charAt(i); if (c === '-') continue;
+      var e = c === 'C' ? 'Cruzado' : 'Sin cruce', a = String(act[i][0] || '').trim();
+      if (a === e) continue;
+      if (a !== '' && a !== 'Cruzado' && a !== 'Sin cruce') { ocup++; continue; }
+      act[i][0] = e; esc++; cambio = true;
+    }
+    if (cambio) { hoja.getRange(f0, col, n, 1).setValues(act); SpreadsheetApp.flush(); }
+    return { ok: true, escritas: esc, desfasadas: 0, ocupadas: ocup };
   } catch (err) {
     return { ok: false, error: 'No se pudo escribir el estado: ' + err.message };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* En la hoja «Pagos»: columna «Cruce banco» con «En banco» / «No aparece» / «Pendiente» para cada pago.
+   Misma lógica compacta: f0 = primera fila; s = un carácter por fila (E / N / P / -); sum = suma de «Valor pagado» de las filas marcadas.
+   Solo toca esa columna y solo si está vacía o ya tenía una de esas tres palabras. */
+function accionPagosEstadoBanco(p) {
+  var f0 = Number(p.f0) || 0, cad = String(p.s || '').replace(/[^ENP\-]/g, '');
+  if (!(f0 >= 2) || !cad) return { ok: true, escritas: 0, desfasadas: 0, ocupadas: 0 };
+  if (cad.length > 2000) return { ok: false, error: 'Demasiadas filas de una vez (máximo 2000).' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok: false, error: 'El sistema está ocupado, intenta de nuevo en unos segundos.' };
+  try {
+    var hoja = SpreadsheetApp.openById(SHEET_ID).getSheetByName(HOJA_PAGOS);
+    if (!hoja) return { ok: false, error: 'No encontré la pestaña Pagos.' };
+    var anc = Math.max(hoja.getLastColumn(), 8), enc = hoja.getRange(1, 1, 1, anc).getValues()[0].map(function (x) { return String(x || '').trim(); });
+    var col = 0, vc = 0, ult = 0, j;
+    for (j = 0; j < enc.length; j++) {
+      var h = enc[j].toLowerCase();
+      if (h !== '') ult = j + 1;
+      if (!col && h === 'cruce banco') col = j + 1;
+      if (!vc && /^valor/.test(h)) vc = j + 1;
+    }
+    if (!vc) vc = 6;
+    if (!col) { col = ult + 1; var ch = hoja.getRange(1, col); ch.setValue('Cruce banco'); try { hoja.getRange(1, ult).copyTo(ch, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false); if (hoja.getColumnWidth(col) < 110) hoja.setColumnWidth(col, 110); } catch (e0) {} }
+    var n = Math.min(cad.length, hoja.getLastRow() - f0 + 1);
+    if (n < 1) return { ok: true, escritas: 0, desfasadas: cad.length, ocupadas: 0 };
+    var vals = hoja.getRange(f0, vc, n, 1).getValues(), act = hoja.getRange(f0, col, n, 1).getValues();
+    var sum = 0, marc = 0, i;
+    for (i = 0; i < n; i++) { if (cad.charAt(i) !== '-') { sum += Math.round(Number(vals[i][0]) || 0); marc++; } }
+    if (sum !== Math.round(Number(p.sum))) return { ok: true, escritas: 0, desfasadas: marc, ocupadas: 0 };
+    var T = { E: 'En banco', N: 'No aparece', P: 'Pendiente' }, esc = 0, ocup = 0, cambio = false;
+    for (i = 0; i < n; i++) {
+      var c = cad.charAt(i); if (c === '-') continue;
+      var e = T[c], a = String(act[i][0] || '').trim();
+      if (a === e) continue;
+      if (a !== '' && a !== 'En banco' && a !== 'No aparece' && a !== 'Pendiente') { ocup++; continue; }
+      act[i][0] = e; esc++; cambio = true;
+    }
+    if (cambio) { hoja.getRange(f0, col, n, 1).setValues(act); SpreadsheetApp.flush(); }
+    return { ok: true, escritas: esc, desfasadas: 0, ocupadas: ocup };
+  } catch (err) {
+    return { ok: false, error: 'No se pudo escribir el estado en Pagos: ' + err.message };
   } finally {
     lock.releaseLock();
   }

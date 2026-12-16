@@ -488,3 +488,10 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - **Solo cambia `modulos/banco.html`. El Apps Script NO cambió** (sigue en crm-22).
 - Mientras se marca «Cruce banco» (lotes de 120 consignaciones) ya no se vuelve a leer el banco, y el error de una llamada ya no se le atribuye a la otra. Si el conector falla al marcar el cruce, ahora lo dice con su propio mensaje en el indicador de arriba.
 - Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
+
+## «Cruce banco» también en la hoja Pagos y llamadas cortas al conector (20261205zzb)
+- **Cambia el Apps Script (sigue en crm-22: se reescribió `banco_estado_cruce` y se agregó `pagos_estado_banco`) y `modulos/banco.html`.** Hay que publicar `Codigo_UNICO.gs` como «Nueva versión».
+- Causa del aviso «No se pudo contactar el conector»: el marcado enviaba una lista larga en la dirección web y Google la rechazaba. Ahora manda un solo carácter por fila (bloques de hasta 600 filas, direcciones de ~1 000 caracteres) más una suma de valores para comprobar que la hoja no se movió.
+- **Hoja Pagos:** columna nueva «Cruce banco» (la siguiente libre después de «Registrado por») con «En banco» (el pago aparece en el banco), «No aparece» (pasaron más de 2 días y no está) o «Pendiente» (reciente). Solo toca esa columna y respeta lo que usted escriba allí. La hoja Pagos ahora devuelve el número de fila de cada pago.
+- «Verificar la hoja» revisa las dos hojas.
+- Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
