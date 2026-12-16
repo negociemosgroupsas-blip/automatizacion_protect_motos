@@ -456,3 +456,10 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Al asignar un pago a mano, en la hoja del banco (columna G) ahora se escribe «Nombre · Concepto · Observación» (antes quedaba sin la observación). Lo mismo con los botones «Anotar los nombres en la hoja del banco» y «Confirmar» cuando el pago tiene nota.
 - En la tabla, debajo del nombre del cliente se ve en letra pequeña el concepto y la observación (antes solo aparecían al pasar el cursor).
 - Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.
+
+## Verificación bancaria: «Cruce banco» en la hoja de Google y arreglo de la actualización (20261205zv)
+- **Cambia el Apps Script (versión crm-22, acción nueva `banco_estado_cruce`) y `modulos/banco.html`.** Hay que publicar `Codigo_UNICO.gs` como «Nueva versión».
+- Nueva columna **«Cruce banco»** al frente de cada consignación en la hoja del banco (la siguiente columna libre, normalmente la H). Dice **«Cruzado»** (hay pago registrado con ese valor y fecha, o lo asignó usted) o **«Sin cruce»** (no hay pago, es dudoso o la fecha es cercana sin confirmar). Salidas y movimientos ignorados quedan vacíos.
+- Se escribe sola en cada lectura automática (cada 30 s) y solo cuando el estado cambió. Solo toca esa columna: nunca las del banco ni la del nombre (G). Si la celda tiene algo que usted escribió, la respeta. Verifica que el valor de la fila coincida antes de escribir.
+- **Arreglo de la actualización:** si la hoja Pagos fallaba una sola vez (internet o Google lento), la pantalla dejaba de actualizarse sola para siempre. Ahora se recupera en el siguiente intento. Además actualiza apenas se vuelve a la pestaña y no actualiza mientras se está asignando una consignación.
+- Probado con Playwright y datos de ejemplo; las hojas reales NO se probaron.

@@ -77,8 +77,8 @@
   .bk-av .aviso{background:#f4f7fb!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:8px!important;padding:9px 14px!important;font-size:.88rem!important}
   @media(max-width:900px){.bt input[type=search]{width:100%}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zu">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zu">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zv">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zv">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -135,7 +135,7 @@
     </section></details>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zu"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zv"></script>
 <script>
 (function(){
   'use strict';
@@ -166,7 +166,7 @@
   function bonita(iso){var p=String(iso||'').split('-');return p.length===3?(+p[2])+'/'+(+p[1])+'/'+p[0]:''}
 
   /* ---------- pagos registrados (hoja Pagos) ---------- */
-  var cnt=0;
+  var cnt=0,PAGOS_OK=false;
   function llamar(){
     return new Promise(function(ok,mal){
       var url=LS('pm_cobros_url_conector'),tok='PM-COBROS-2026';
@@ -184,12 +184,12 @@
   function cargar(){
     est('Leyendo la hoja Pagos…');$('bRec').disabled=true;
     return llamar().then(function(r){
-      PAGOS=(r.pagos||[]).filter(function(p){return p.fechaPagoISO&&Number(p.valorPagado)>0}).map(function(p,i){return {i:i,fecha:p.fechaPagoISO,valor:Math.round(Number(p.valorPagado)),cliente:p.cliente||'',contrato:p.contrato||'',cuota:p.cuota||'',nota:p.nota||'',usado:false}});
+      PAGOS_OK=true;PAGOS=(r.pagos||[]).filter(function(p){return p.fechaPagoISO&&Number(p.valorPagado)>0}).map(function(p,i){return {i:i,fecha:p.fechaPagoISO,valor:Math.round(Number(p.valorPagado)),cliente:p.cliente||'',contrato:p.contrato||'',cuota:p.cuota||'',nota:p.nota||'',usado:false}});
       CONTR=(r.contratos||[]).filter(function(c){return c.cliente||c.contrato});
       var f=PAGOS.map(function(p){return p.fecha}).sort();
       est('Conectado · '+PAGOS.length+' pagos registrados'+(f.length?' (del '+bonita(f[0])+' al '+bonita(f[f.length-1])+')':''),'ok');
       if(ARCH)cruzar();else leerHojaBanco();
-    }).catch(function(e){PAGOS=null;est(e.message,'er')}).then(function(){$('bRec').disabled=false});
+    }).catch(function(e){PAGOS_OK=false;if(!ARCH)PAGOS=null;est(e.message,'er');if(ARCH)vivo(false)}).then(function(){$('bRec').disabled=false});
   }
   $('bRec').addEventListener('click',cargar);
 
@@ -210,7 +210,8 @@
       s.src=url+(url.indexOf('?')<0?'?':'&')+'action=banco_leer&token='+encodeURIComponent(tok)+'&sheetId='+encodeURIComponent(id)+'&hoja='+encodeURIComponent(hoja||'')+'&callback='+cb+'&_='+Date.now();document.body.appendChild(s);
     }).then(function(r){if(!r||r.ok===false){var m=(r&&r.error)||'Respuesta inválida.';if(/Acción no disponible/.test(m))m='El conector todavía no puede leer la hoja del banco (versión crm-9): pegue el código nuevo (Codigo_UNICO.gs) y publique «Nueva versión».';throw new Error(m)}return r});
   }
-  function vivo(ok){var v=$('vivo');v.className='vivo noimp'+(ok?'':' off');var d=new Date(),h=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);$('vivoT').textContent=ok?'En vivo · actualizado '+h+' · cada 30 s':'Sin lectura del banco · último intento '+h+' · reintenta cada 30 s'}
+  function vivo(ok){var v=$('vivo');v.className='vivo noimp'+(ok?'':' off');var d=new Date(),h=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);$('vivoT').textContent=(ok?'En vivo · actualizado '+h+' · cada 30 s':'Sin lectura del banco · último intento '+h+' · reintenta cada 30 s')+(ok&&CRUCE_TXT?' · '+CRUCE_TXT:'')}
+  var CRUCE_TXT='',CRUCE_OFF=false,CRUCE_BUSY=false;
   function marcarNuevas(){var K={},c={};ARCH.movs.forEach(function(m){var b=mkey(m);c[b]=(c[b]||0)+1;m.k=b+'#'+c[b];K[m.k]=1;if(SEEN&&!SEEN[m.k])NUEVAS[m.k]=1});SEEN=K}
   function leerHojaBanco(){
     var link=$('bkLink').value.trim(),id=link?idDe(link):'';
@@ -220,8 +221,57 @@
     return llamarBanco(id,$('bkTab').value.trim()).then(function(r){
       ARCH=leerMatrices([[r.hoja,r.filas]],r.nombre+' · '+r.hoja);ARCH.origen='hoja';ARCH.recortado=r.recortado;ARCH.desdeCola=r.desdeCola||0;ARCH.hojaNom=r.hoja;marcarNuevas();vivo(true);
       estB('Conectado · «'+r.nombre+'» · pestaña «'+r.hoja+'» · '+ARCH.movs.length+' movimientos leídos'+(r.pestanas&&r.pestanas.length>1?' (otras pestañas: '+r.pestanas.filter(function(x){return x!==r.hoja}).join(', ')+')':''),'ok');
-      if(!PAGOS){est('Esperando la hoja Pagos…','er');return}cruzar();
+      if(!PAGOS){est('Esperando la hoja Pagos…','er');return}cruzar();return escribirEstados();
     }).catch(function(e){estB(e.message,'er');vivo(false)}).then(function(){$('bLeer').disabled=false});
+  }
+
+  /* ---------- marcar en la hoja del banco si cada consignación quedó «Cruzado» o «Sin cruce» ---------- */
+  function estadoHoja(m){
+    if(!m.entra||m.est==='ign'||m.est==='sal')return '';
+    if(m.est==='ok'||m.manual)return 'C';
+    if(m.est==='ya')return (m.ps&&m.ps.length)?'C':'S';
+    return 'S';
+  }
+  function colEstado(){var H=(ARCH.encabezado||[]).map(function(x){return norm(String(x||''))});var i=H.indexOf('cruce banco');return i>=0?i:H.length}
+  function llamarEstado(items,ce,hf){
+    var url=LS('pm_crm_url'),tok=LS('pm_crm_token')||'PM-CRM-2026',id=LS('pm_banco_sheet')||'';
+    return new Promise(function(ok,mal){
+      cnt++;var cb='pm_bke_'+Date.now()+'_'+cnt,sc=document.createElement('script'),fin=false;
+      var t=setTimeout(function(){if(fin)return;fin=true;lim();mal(new Error('El conector no respondió a tiempo.'))},60000);
+      function lim(){clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc)}
+      window[cb]=function(r){if(fin)return;fin=true;lim();ok(r)};
+      sc.onerror=function(){if(fin)return;fin=true;lim();mal(new Error('No se pudo contactar el conector.'))};
+      sc.src=url+(url.indexOf('?')<0?'?':'&')+'action=banco_estado_cruce&token='+encodeURIComponent(tok)+'&sheetId='+encodeURIComponent(id)+'&hoja='+encodeURIComponent(LS('pm_banco_tab')||'')+'&col='+(ce+1)+'&vc='+(ARCH.vcol+1)+'&hdr='+encodeURIComponent('Cruce banco')+'&hdrFila='+hf+'&items='+encodeURIComponent(items)+'&callback='+cb+'&_='+Date.now();
+      document.body.appendChild(sc);
+    });
+  }
+  function escribirEstados(){
+    if(CRUCE_OFF||CRUCE_BUSY||!ARCH||ARCH.origen!=='hoja'||!PAGOS||!PAGOS_OK||!PAGOS.length||ARCH.vcol==null||ARCH.vcol<0||ARCH.hi==null||ARCH.hi>=40||!LS('pm_crm_url'))return Promise.resolve();
+    var ce=colEstado();if(ce>=20)return Promise.resolve();
+    var cam=[];
+    ARCH.todos.forEach(function(m){
+      var q=estadoHoja(m);if(!q)return;
+      var ahora=String((m.fila&&m.fila[ce])||'').trim(),nuevo=q==='C'?'Cruzado':'Sin cruce';
+      if(ahora===nuevo)return;
+      if(ahora!==''&&ahora!=='Cruzado'&&ahora!=='Sin cruce')return;
+      cam.push({m:m,t:filaReal(m)+'.'+m.valor+'.'+q,nuevo:nuevo});
+    });
+    if(!cam.length){CRUCE_TXT='hoja al día';return Promise.resolve()}
+    CRUCE_BUSY=true;var tot=0,desf=0,ocup=0;
+    function lote(i){
+      if(i>=cam.length)return Promise.resolve();
+      var L=cam.slice(i,i+250);
+      return llamarEstado(L.map(function(x){return x.t}).join(';'),ce,ARCH.hi+1).then(function(r){
+        if(!r||r.ok===false){var e=(r&&r.error)||'Respuesta inválida.';if(/Acción no disponible/.test(e))e='NOCRM';throw new Error(e)}
+        L.forEach(function(x){if(x.m.fila)x.m.fila[ce]=x.nuevo});
+        tot+=r.escritas||0;desf+=r.desfasadas||0;ocup+=r.ocupadas||0;return lote(i+250)});
+    }
+    return lote(0).then(function(){
+      CRUCE_TXT='hoja marcada ('+tot+' actualizada'+(tot===1?'':'s')+(desf?', '+desf+' se releerán':'')+(ocup?', '+ocup+' con texto suyo se respetaron':'')+')';
+    }).catch(function(e){
+      if(e.message==='NOCRM'){CRUCE_OFF=true;CRUCE_TXT='para marcar el cruce en la hoja pegue Codigo_UNICO.gs (versión crm-22)'}
+      else CRUCE_TXT='no se pudo marcar el cruce en la hoja: '+e.message;
+    }).then(function(){CRUCE_BUSY=false;vivo(true)});
   }
   $('bLeer').addEventListener('click',leerHojaBanco);
   $('bAj').addEventListener('click',function(){$('pAj').classList.toggle('on')});
@@ -317,13 +367,16 @@
   $('rsAnio').addEventListener('change',function(){RS.anio=this.value;pintarResumen()});
 
   /* actualización automática cada 30 segundos: vuelve a leer la hoja Pagos y la hoja del banco (sin tocar sus filtros) */
-  var AUTO_BANCO=false;
-  setInterval(function(){
+  var AUTO_BANCO=false,ULT_AUTO=Date.now();
+  function refrescoAuto(){
     if(document.hidden||AUTO_BANCO||!PAGOS||!ARCH||ARCH.origen!=='hoja')return;
     if($('bAnotar')&&$('bAnotar').disabled&&/Escribiendo/.test($('estAnotar').textContent))return;
-    AUTO_BANCO=true;
+    if(document.getElementById('mnGua'))return;   /* no refrescar mientras usted asigna una consignación */
+    AUTO_BANCO=true;ULT_AUTO=Date.now();
     cargar().then(function(){return leerHojaBanco()}).then(function(){AUTO_BANCO=false},function(){AUTO_BANCO=false});
-  },30000);
+  }
+  setInterval(refrescoAuto,30000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-ULT_AUTO>30000)refrescoAuto()});
   /* ---------- lectura del archivo del banco ---------- */
   function leerBanco(buf,nombre){
     var wb=XLSX.read(buf,{type:'array',cellDates:true}),mats=[];
@@ -365,7 +418,7 @@
       var descr=dc>=0?String(w[dc]||'').replace(/\s+/g,' ').trim():'';movs.push({n:k+1,fecha:f,desc:descr,valor:entra?Math.round(v):null,fila:w,entra:entra,anot:ac>=0?String(w[ac]==null?'':w[ac]).replace(/\s+/g,' ').trim():'',ign:entra&&(v<1000||/interes/.test(norm(descr)))});
     }
     if(!movs.length)throw new Error('La tabla del banco no tiene movimientos con fecha y valor.');
-    return {nombre:nombre,hoja:best.hoja,encabezado:A[hi],hi:hi,movs:movs,fc:best.fc,dc:dc,ac:ac};
+    return {nombre:nombre,hoja:best.hoja,encabezado:A[hi],hi:hi,movs:movs,fc:best.fc,dc:dc,ac:ac,vcol:(creditoCol>=0?creditoCol:valorCol)};
   }
 
   /* ---------- asignar a mano (cliente de otro nombre, SOAT, otro pago) ---------- */
@@ -624,7 +677,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zu"></script>
-<script src="../assets/corporativo.js?v=20261205zu"></script>
+<script src="../assets/tema_modulo.js?v=20261205zv"></script>
+<script src="../assets/corporativo.js?v=20261205zv"></script>
 </body>
 </html>

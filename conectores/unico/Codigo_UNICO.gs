@@ -834,6 +834,8 @@ function doGet(e) {
         salida = accionMundialLeer(params);
       } else if (accion === 'banco_anotar') {
         salida = accionBancoAnotar(params);
+      } else if (accion === 'banco_estado_cruce') {
+        salida = accionBancoEstadoCruce(params);
       } else if (accion === 'banco_pago_manual') {
         salida = accionBancoPagoManual(params);
       } else if (accion === 'erp_protect') {
@@ -871,7 +873,7 @@ function doGet(e) {
       } else if (accion === 'cliente_cambios') {
         salida = accionClienteCambios(params);
       } else if (accion === 'ping') {
-        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-21' };
+        salida = { ok: true, mensaje: 'Conector del CRM activo', version: 'crm-22' };
       } else {
         salida = { ok: false, error: 'Acción no disponible: ' + accion };
       }
@@ -1505,6 +1507,56 @@ function accionBancoPagoManual(p) {
     return { ok: true, escritas: 1, fila: hoja.getLastRow() };
   } catch (err) {
     return { ok: false, error: 'No se pudo registrar el pago: ' + err.message };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* Escribe «Cruzado» / «Sin cruce» al frente de cada consignación, en UNA sola columna que administra el CRM.
+   Nunca toca las columnas del banco ni la del nombre. Solo cambia celdas vacías o que ya dicen «Cruzado» / «Sin cruce»;
+   si la celda tiene algo que usted escribió, la respeta. Verifica que el valor de la fila coincida (por si la hoja se movió). */
+function accionBancoEstadoCruce(p) {
+  var id = String(p.sheetId || BANCO_SHEET_ID || '').trim();
+  if (!/^[A-Za-z0-9_-]{20,}$/.test(id)) return { ok: false, error: 'Falta el ID de la hoja del banco.' };
+  var col = Math.max(2, Math.min(Number(p.col) || 8, 40)), vc = Math.max(1, Math.min(Number(p.vc) || 0, 40));
+  if (!vc || vc === col) return { ok: false, error: 'Falta la columna del valor.' };
+  var lista = String(p.items || '').split(';').filter(function (x) { return x; });
+  if (!lista.length) return { ok: true, escritas: 0, desfasadas: 0, ocupadas: 0 };
+  if (lista.length > 400) return { ok: false, error: 'Demasiados movimientos de una vez (máximo 400).' };
+  var items = [];
+  lista.forEach(function (t) { var a = t.split('.'); var f = Number(a[0]), v = Number(a[1]), e = a[2] === 'C' ? 'Cruzado' : (a[2] === 'S' ? 'Sin cruce' : ''); if (f > 0 && e) items.push({ f: f, v: v, e: e }); });
+  if (!items.length) return { ok: true, escritas: 0, desfasadas: 0, ocupadas: 0 };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok: false, error: 'El sistema está ocupado, intenta de nuevo en unos segundos.' };
+  try {
+    var ss;
+    try { ss = SpreadsheetApp.openById(id); } catch (e) { return { ok: false, error: 'No pude abrir la hoja del banco.' }; }
+    var nombreHoja = String(p.hoja || BANCO_HOJA || '').trim();
+    var hoja = nombreHoja ? ss.getSheetByName(nombreHoja) : ss.getSheets()[0];
+    if (!hoja) return { ok: false, error: 'No encontré la pestaña del banco.' };
+    var hdrFila = Number(p.hdrFila) || 0, hdr = String(p.hdr || 'Cruce banco');
+    if (hdrFila > 0) {
+      var ch = hoja.getRange(hdrFila, col), vh = String(ch.getValue() || '').trim();
+      if (vh === '') ch.setValue(hdr);
+      else if (vh !== hdr) return { ok: false, error: 'La columna ' + col + ' ya tiene el título «' + vh + '»: el CRM no la usa.' };
+    }
+    var minF = items[0].f, maxF = items[0].f;
+    items.forEach(function (x) { if (x.f < minF) minF = x.f; if (x.f > maxF) maxF = x.f; });
+    var n = maxF - minF + 1;
+    var vals = hoja.getRange(minF, vc, n, 1).getValues(), act = hoja.getRange(minF, col, n, 1).getValues();
+    var esc = 0, desf = 0, ocup = 0, cambio = false;
+    items.forEach(function (x) {
+      var i = x.f - minF, v = vals[i] ? Math.round(Number(vals[i][0])) : NaN;
+      if (v !== Math.round(x.v)) { desf++; return; }
+      var a = String(act[i][0] || '').trim();
+      if (a === x.e) return;
+      if (a !== '' && a !== 'Cruzado' && a !== 'Sin cruce') { ocup++; return; }
+      act[i][0] = x.e; esc++; cambio = true;
+    });
+    if (cambio) { hoja.getRange(minF, col, n, 1).setValues(act); SpreadsheetApp.flush(); }
+    return { ok: true, escritas: esc, desfasadas: desf, ocupadas: ocup };
+  } catch (err) {
+    return { ok: false, error: 'No se pudo escribir el estado: ' + err.message };
   } finally {
     lock.releaseLock();
   }
