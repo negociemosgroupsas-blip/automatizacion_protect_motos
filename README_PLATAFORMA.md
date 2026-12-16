@@ -544,3 +544,9 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Causa: el aviso rojo «el conector devolvió una página de error» salía por cualquier aviso suelto del navegador (por ejemplo «ResizeObserver», que aparece al redibujar la tabla) justo mientras se marcaba la hoja del banco. El diagnóstico de la dueña mostró que el conector sí estaba en crm-22 y que solo fallaba «esta acción».
 - Ahora solo cuenta como error de Google un aviso que venga del propio conector, y aun así se esperan 6 segundos por si llega la respuesta buena.
 - Probado con Playwright (avisos sueltos simulados durante el marcado) y datos de ejemplo; las hojas reales NO se probaron.
+
+## Verificación bancaria: reintento en pedazos pequeños y diagnóstico del marcado del banco (20261205zzk)
+- **Solo cambia `modulos/banco.html`. El Apps Script NO cambió** (sigue en crm-22).
+- Si el conector no recibe una llamada grande al marcar «Cruce banco» (el aviso «No se pudo contactar el conector»), el CRM la reintenta sola en pedazos de 100 filas.
+- Si aun así falla, el aviso rojo agrega dos pruebas: una que no toca la hoja y otra que prueba 1 fila de la hoja del banco, para saber dónde está el problema. La hoja Pagos se marca igual.
+- Probado con Playwright (fallo simulado del conector) y datos de ejemplo; las hojas reales NO se probaron.
