@@ -579,3 +579,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Emparejado: el nombre ya escrito manda sobre el orden (20261205zzq)
 - Cuando hay varias consignaciones con la misma fecha y valor, la que ya tiene un nombre escrito en la hoja se une primero al pago de ese mismo cliente; solo las demás se reparten por orden. Antes el orden podía cruzar mal (caso Jessica Natalia Gómez / Gonzalo Andrés Ruiz, 15 dic, $92.500, que quedaban «Por confirmar»).
 - Si sobra un pago (p. ej. un pago manual «OTRO» repetido), sale en «Pagos registrados que no aparecen en el banco». Solo HTML.
+
+## «Por confirmar» ahora dice el motivo y la pantalla muestra su versión (20261205zzr)
+- Cada fila «Por confirmar» o «Fecha cercana» muestra en vino, debajo del cliente, el motivo (p. ej. «Su hoja ya dice X, pero el pago registrado es de Y»).
+- La línea de resumen de Verificación bancaria empieza con «Versión 20261205zzr» para confirmar que se está usando el archivo nuevo. Solo HTML.

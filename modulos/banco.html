@@ -77,8 +77,8 @@
   .bk-av .aviso{background:#f4f7fb!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:8px!important;padding:9px 14px!important;font-size:.88rem!important}
   @media(max-width:900px){.bt input[type=search]{width:100%}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzq">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzq">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzr">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzr">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -138,7 +138,7 @@
     </section></details>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzq"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzr"></script>
 <script>
 (function(){
   'use strict';
@@ -778,14 +778,15 @@
       var nueva=m.k&&NUEVAS[m.k],e=m.est;
       var st=e==='rep'?'<span class="bk-st s">Fila repetida</span>':e==='sin'?'<span class="bk-st s">Sin identificar</span>':(e==='dud'||e==='cer')?'<span class="bk-st q">Por confirmar</span>':'<span class="bk-st">'+(e==='ya'?'Anotado':'Identificado')+'</span>';
       var sub=[(m.nota&&m.det&&norm(m.nota).indexOf(norm(m.det))>=0)?'':m.det,e==='cer'?'fecha cercana':e==='dud'?'varias opciones':'',m.nota].filter(Boolean).join(' · ');
-      var cli=m.cli?'<b>'+esc(m.cli)+'</b>'+(sub?'<small title="'+esc(sub)+'">'+esc(sub)+'</small>':''):'<span class="bk-mut">Sin cliente</span>';
+      var motivo=(e==='dud'||e==='cer')&&m.obs&&m.obs[0]?'<small class="bk-why" style="white-space:normal;color:#9b2c3f">'+esc(m.obs[0])+'</small>':'';
+      var cli=m.cli?'<b>'+esc(m.cli)+'</b>'+(sub?'<small title="'+esc(sub)+'">'+esc(sub)+'</small>':'')+motivo:'<span class="bk-mut">Sin cliente</span>';
       var ac=m.manual?'<button type="button" class="bb" data-man="'+m.n+'">Cambiar</button>':e==='dud'&&m.ps&&m.ps.length>1?'<button type="button" class="bb" data-pick="'+m.n+'">Elegir</button>':e==='sin'||e==='dud'?'<button type="button" class="bb" data-man="'+m.n+'">Asignar</button>':e==='cer'?'<button type="button" class="bb" data-conf="'+m.n+'">Confirmar</button>':'';
       h+='<tr title="'+esc((m.obs||[]).join(' · '))+'"><td>'+fcorta(m.fecha,!Y)+(nueva?'<br><span class="bk-nw">NUEVA</span>':'')+'</td><td title="'+esc(m.desc)+'">'+esc(m.desc)+'</td><td class="num"><b>'+cop(m.valor)+'</b></td><td>'+cli+'</td><td>'+st+'</td><td class="c nop">'+ac+'</td></tr>';
     });
     $('cuerpo').innerHTML=h;
     $('vacio').style.display=L.length?'none':'block';$('vacio').textContent='Ningún movimiento en esta vista.';
     var sumP=P.reduce(function(s,m){return s+(m.rep?0:m.valor)},0),nEx=Object.keys(EX).length;
-    $('meta').textContent=L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
+    $('meta').textContent='Versión 20261205zzr · '+L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
     $('subSin').textContent=SIN.length?(pe+' pendiente(s) de banco y '+ns+' que no aparecen.'):'Todos los pagos registrados aparecen en el banco.';
     $('cuerpoSin').innerHTML=SIN.map(function(r){var p=r.p;return '<tr><td>'+bonita(p.fecha)+'</td><td class="cli">'+esc(p.cliente)+'</td><td>'+esc([p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · '))+'</td><td class="num"><b>'+cop(p.valor)+'</b></td><td>'+etq(r.est)+'</td><td class="obs">'+r.obs.map(function(o){return '<div>• '+esc(o)+'</div>'}).join('')+'</td></tr>'}).join('');
   }
@@ -829,7 +830,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzq"></script>
-<script src="../assets/corporativo.js?v=20261205zzq"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzr"></script>
+<script src="../assets/corporativo.js?v=20261205zzr"></script>
 </body>
 </html>
