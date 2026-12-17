@@ -635,3 +635,9 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - El campo «Asesor» del contrato ahora es una lista desplegable con los asesores de `assets/asesores.js` (se ve el nombre completo; a la hoja va el nombre corto, como antes). Para agregar un asesor nuevo se agrega en ese archivo.
 - Al cargar un contrato anterior (renovación/recuperado) el asesor se selecciona solo; si no está en la lista se agrega a las opciones.
 - Solo cambió HTML/JS; no cambió Apps Script.
+
+## Venta recuperada: contrato nuevo en secuencia y cualquier asesor (20261205zzzd)
+- El N° del contrato de una venta recuperada ya no sale de «1563-R»: es un contrato totalmente nuevo y se sugiere en secuencia 1, 2, 3… (toma el mayor número chico ya usado + 1; si está usado salta al siguiente). Se puede cambiar a mano.
+- Nueva lista «Asesor que hizo la venta» (Recuperación y Verificación bancaria): el asesor queda en Seguimiento, en la hoja de AP y es a quien se le suma la comisión de Recuperación (antes siempre Kelli).
+- Si el cliente no se encuentra por cédula en Seguimiento, se busca por nombre exacto para copiar sus datos.
+- Solo cambió HTML/JS; no cambió Apps Script.
