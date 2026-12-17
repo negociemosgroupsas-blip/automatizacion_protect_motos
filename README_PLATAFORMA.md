@@ -671,3 +671,9 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Comprobante: pegar la captura con Ctrl+V como en Cobros (20261205zzzk)
 - En la venta recuperada (Recuperación y Verificación bancaria) hay ahora una zona «Haga clic aquí y pegue la captura con Ctrl + V» con vista previa. Pegar funciona con el foco en cualquier campo de la ventana (antes solo dentro del cuadro de la venta).
 - Solo cambió HTML/JS; no cambió Apps Script.
+
+## Venta recuperada: comisión visible, señal «Promoción», placa y letras legibles (20261205zzzl)
+- La fila de Seguimiento ahora trae en «Valor comisión» la comisión real ($20.000 RC+AP · $10.000 solo uno) y en «Plazo» la palabra **Promoción** (esa es la señal; antes era -1). El conector marca esas filas como `promocion` y Comisiones/Inicio no las cuentan como venta de Protect (la comisión sale de Recuperación). Las filas viejas con -1 se siguen ignorando.
+- La placa escrita en la venta se guarda también en Seguimiento y en la hoja de AP (antes quedaba vacía si el cliente ya tenía fila anterior).
+- Ficha del cliente (Cobros): títulos y notas se leen aunque el CRM esté en modo oscuro.
+- **Cambió Apps Script** (`Codigo_UNICO.gs`): publicar «Nueva versión».

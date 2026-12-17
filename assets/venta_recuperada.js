@@ -96,7 +96,7 @@
         var nac=fNac(o.fechaNacISO)||String(R[5]||'');
         var ASE=String(c.asesor||'Kelli').trim(),ASEU=(w.pmAsesorBase?w.pmAsesorBase(ASE):ASE.toUpperCase());
         R[0]='';R[1]=ASE;R[2]='0';R[5]=nac;R[6]=edadDe(o.fechaNacISO)||R[6];R[8]=mes;R[9]=anio;R[10]=fSlash(ini);R[11]=fSlash(fin);R[13]=contrato;
-        R[14]='0';R[15]='';R[16]=0;R[17]='Contado';R[18]='-1';R[19]='CONTADO';R[20]=rc?'SI':'NO';R[21]=rc?vRC:'';R[22]=ap?'SI':'NO';R[23]=ap?'Completo':'';R[24]=ap?'KELLI':'';R[25]=ap?vAP:'';
+        R[14]='0';R[15]='';R[16]=0;R[12]=o.placa||R[12]||'';R[17]='Promoción';R[18]=(w.PM_RECUP&&w.PM_RECUP.tarifas[pr])||(rc&&ap?20000:10000);R[19]='CONTADO';R[20]=rc?'SI':'NO';R[21]=rc?vRC:'';R[22]=ap?'SI':'NO';R[23]=ap?'Completo':'';R[24]=ap?'KELLI':'';R[25]=ap?vAP:'';
         for(var j=34;j<=39;j++)R[j]='';R[40]=rc?'':'N/A';R[41]=ap?'':'N/A';R[42]='';R[43]='ACTIVO';R[44]='Contado';R[45]='';
         var q={action:'save',rc:rc?'SI':'NO',ap:ap?'SI':'NO',row:JSON.stringify(R)};
         var tit=String(R[7]||o.cliente||''),w2=tit.trim().split(/\s+/).filter(Boolean),n1=w2.length>2?w2.slice(0,w2.length-2).join(' '):(w2[0]||''),a1=w2.length>2?w2[w2.length-2]:(w2[1]||''),a2=w2.length>2?w2[w2.length-1]:'';
@@ -107,7 +107,7 @@
           RCr[0]='';RCr[2]=anio;RCr[3]=mes.toUpperCase();RCr[8]=fSlash(ini);RCr[9]=fSlash(fin);RCr[25]=ap?'SI':'NO';q.rcRow=JSON.stringify(RCr)}
         if(ap){var APr=A||[];while(APr.length<29)APr.push('');
           if(!A){APr[3]=a1;APr[4]=a2;APr[5]=n1;APr[6]=nac;APr[7]=(C&&C[13])||((c.moto&&c.moto.sexo)||'');APr[8]=R[3];APr[9]=R[4];APr[19]='PLAN_1_OP_2 MUERTE ACCIDENTAL-PLAN 47000';APr[20]=R[12]}
-          APr[10]=fSlash(ini);APr[11]=fSlash(fin);APr[22]=ASE.toUpperCase();APr[23]=mes;APr[24]=anio;q.apRow=JSON.stringify(APr)}
+          APr[10]=fSlash(ini);APr[11]=fSlash(fin);APr[22]=ASE.toUpperCase();if(!String(APr[20]||'').trim())APr[20]=R[12];APr[23]=mes;APr[24]=anio;q.apRow=JSON.stringify(APr)}
         avisar('Guardando en Seguimiento…');
         llamarX(urlG,tokG,q,function(r){
           if(!r||!r.ok){fallar('No se pudo guardar en Seguimiento: '+((r&&r.error)||'sin respuesta')+'. No se guardó nada más: puede intentarlo de nuevo.');return}

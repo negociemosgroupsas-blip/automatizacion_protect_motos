@@ -205,6 +205,7 @@ function leerContratos(hoja) {
       valorProtect: Number(fila[COL.VALOR_PROTECT - 1] || 0),
       valorCuota: Number(fila[COL.VALOR_CUOTA - 1] || 0),
       plazo: Number(fila[COL.PLAZO - 1] || 0),
+      promocion: /^\s*promoci/i.test(String(fila[COL.PLAZO - 1] || '')),   // venta de Recuperación (solo RC/AP): la comisión sale de Recuperación
       forma: String(fila[COL.FORMA - 1] || '').trim().toUpperCase(),
       celular: String(fila[COL.CELULAR - 1] || ''),
       correo: String(fila[COL.CORREO - 1] || ''),
@@ -990,6 +991,7 @@ function leerContratos(hoja) {
       valorProtect: Number(fila[COL.VALOR_PROTECT - 1] || 0),
       valorCuota: Number(fila[COL.VALOR_CUOTA - 1] || 0),
       plazo: Number(fila[COL.PLAZO - 1] || 0),
+      promocion: /^\s*promoci/i.test(String(fila[COL.PLAZO - 1] || '')),   // venta de Recuperación (solo RC/AP): la comisión sale de Recuperación
       forma: String(fila[COL.FORMA - 1] || '').trim().toUpperCase(),
       celular: String(fila[COL.CELULAR - 1] || ''),
       correo: String(fila[COL.CORREO - 1] || ''),

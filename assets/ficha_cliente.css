@@ -48,3 +48,10 @@ body.tema-inicio .fx-win .bd.a{background:#dbe6ff;color:#1e3a8a}
 .fx-otros{background:#f1f4fa;border:1px solid #d6dcea;border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.88rem;color:#13223f!important}
 .fx-otros b{color:#13223f!important}
 .fx-otros button{background:#fff!important;color:#13223f!important;border:2px solid #13223f!important;border-radius:9px;padding:6px 12px;font-weight:700;cursor:pointer;font-size:.85rem}
+
+/* Letras legibles dentro de la ventana clara del cliente aunque el CRM esté en modo oscuro */
+.fx-win h3{color:#13223f!important}
+.fx-win .fx-band h3{color:#fff!important}
+.fx-win td{color:#1f2430!important}
+.fx-win td a{color:#1e3a8a!important}
+.fx-win th{color:#52617f!important}

@@ -90,8 +90,8 @@
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzk">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzk">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzl">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzl">
 </head>
 <body>
 <header><h1>💵 Comisiones de asesores</h1><p>Informe de bonificaciones del mes, calculado con la hoja Protect · los anulados y cancelados no generan comisión</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Comisiones · versión del sistema: <b>SC-04dic-G</b></p></header>
@@ -274,7 +274,7 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
     var filas=[],sinAs=0,canc=0,cancK=0;
     (datos.contratos||[]).forEach(function(x){
       if(!String(x.cliente||'').trim()||anulado(x))return;
-      if(Number(x.comision)===-1)return; /* venta de Recuperación (solo RC/AP): su comisión sale de Recuperación, no se cuenta como venta de Protect */
+      if(Number(x.comision)===-1||x.promocion)return; /* venta de Recuperación (solo RC/AP): su comisión sale de Recuperación, no se cuenta como venta de Protect */
       var r=mesAnio(x);if(r.m!==mes||r.a!==anio)return;
       if(String(x.estado||'').trim().toUpperCase()==='CANCELADO'){if(esKelli(x.asesor))cancK++;else canc++;return}
       var cl=clasificar(x),k=clave(x),as=(x.asesor||'').trim().toUpperCase()||'SIN ASESOR';
@@ -752,11 +752,11 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
   cargar();
 })();
 </script>
-<script src="../assets/zip_simple.js?v=20261205zzzk"></script>
-<script src="../assets/docx_cuenta.js?v=20261205zzzk"></script>
-<script src="../assets/asesores.js?v=20261205zzzk"></script>
-<script src="../assets/recup_core.js?v=20261205zzzk"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzk"></script>
-<script src="../assets/corporativo.js?v=20261205zzzk"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzl"></script>
+<script src="../assets/docx_cuenta.js?v=20261205zzzl"></script>
+<script src="../assets/asesores.js?v=20261205zzzl"></script>
+<script src="../assets/recup_core.js?v=20261205zzzl"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzl"></script>
+<script src="../assets/corporativo.js?v=20261205zzzl"></script>
 </body>
 </html>
