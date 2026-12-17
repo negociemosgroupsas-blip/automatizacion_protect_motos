@@ -650,5 +650,5 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Ganancia de promociones: línea acumulada en el Inicio y en el informe de Don Camilo (20261205zzzf)
 - La gráfica «Ganancia de las promociones (RC y AP)» del Inicio es ahora una línea con la ganancia que va sumando en el año (elegida por la dueña, ejemplo 3). Se dibuja con `PM_RECUP.lineaSvg` (`assets/recup_core.js`).
-- El informe diario para Don Camilo (imagen y PDF) trae el bloque «Promociones» con las dos cifras y esta misma línea, hasta la fecha de corte. El texto copiable solo lleva la línea de cifras.
+- El informe diario para Don Camilo (imagen, PDF y texto) trae las promociones solo como DATOS (vendidas, vendido y ganancia), sin gráfica, a pedido de la dueña.
 - Solo cambió HTML/JS; no cambió Apps Script.
