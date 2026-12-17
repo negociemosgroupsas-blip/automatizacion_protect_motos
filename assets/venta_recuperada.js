@@ -1,0 +1,87 @@
+/* PROTECT MOTOS — Venta de un cliente recuperado (solo RC y/o asistencias, sin Protect Motos).
+   La usan «Recuperación de clientes» y «Verificación bancaria».
+   Hace, en orden y sin borrar nada: 1) busca los datos del cliente y de su moto en Seguimiento (por cédula);
+   2) agrega una fila nueva en Seguimiento (Protect Motos en $0) y las filas de RC y/o AP; 3) registra la consignación en Pagos;
+   4) (opcional) guarda la gestión «Recuperado» con la comisión de Kelli.
+   Si algo falla se puede volver a guardar: contrato y pago repetidos se detectan y no se duplican. */
+(function(w){
+  function lsg(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+  function valorCO(t){t=String(t==null?'':t).replace(/[^0-9.,]/g,'');if(!t)return 0;if(/^\d{1,3}([.,]\d{3})+$/.test(t))t=t.replace(/[.,]/g,'');else if(/,\d{1,2}$/.test(t))t=t.replace(/\./g,'').replace(',','.');else t=t.replace(/,/g,'');return Number(t)||0}
+  function pesos(n){return '$ '+Math.round(n||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+  function llamarX(url,tok,params,cb){
+    if(!url){cb({ok:false,sinUrl:true,error:'Falta la URL del conector. Pégala en «Conexiones».'});return}
+    var n='pmVen'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script'),t;
+    function fin(){clearTimeout(t);delete w[n];s.remove()}
+    w[n]=function(r){fin();cb(r)};
+    t=setTimeout(function(){if(w[n]){fin();cb({ok:false,error:'El conector tardó demasiado en responder.'})}},45000);
+    s.onerror=function(){if(w[n]){fin();cb({ok:false,error:'No se pudo conectar. Revisa la URL en «Conexiones».'})}};
+    s.onload=function(){if(w[n]){fin();cb({ok:false,error:'El conector no devolvió datos.'})}};
+    var q='?';for(var k in params){q+=encodeURIComponent(k)+'='+encodeURIComponent(params[k])+'&'}
+    s.src=url+(url.indexOf('?')<0?q:'&'+q.slice(1))+'token='+encodeURIComponent(tok)+'&callback='+n+'&_='+Date.now();
+    document.head.appendChild(s);
+  }
+  function fSlash(iso){var p=String(iso||'').split('-');return p.length===3?(+p[2])+'/'+(+p[1])+'/'+p[0]:''}
+  function fNac(iso){var p=String(iso||'').slice(0,10).split('-');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:''}
+  function masAnio(iso){var p=iso.split('-');return (+p[0]+1)+'-'+p[1]+'-'+p[2]}
+  function edadDe(iso){if(!iso)return '';var d=new Date(iso),t=new Date(),a=t.getFullYear()-d.getFullYear(),m=t.getMonth()-d.getMonth();if(m<0||(m===0&&t.getDate()<d.getDate()))a--;return a>=0?a:''}
+  /* siguiente N° de contrato libre: 1563-R → 1563-R2 → 1563-R3… */
+  function contratoSugerido(base,existentes){
+    base=String(base||'').replace(/-R\d*$/i,'');if(!base)return '';
+    var cs=(existentes||[]).map(function(c){return String(c||'').trim().toLowerCase()});
+    for(var i=1;i<50;i++){var c=base+(i===1?'-R':'-R'+i);if(cs.indexOf(c.toLowerCase())<0)return c}return ''}
+  function validar(c){
+    var rc=/RC/.test(c.producto),ap=/AP/.test(c.producto);
+    if(!/^(RC \+ AP juntos|Solo RC|Solo AP)$/.test(c.producto))return 'Elija el producto: RC + AP juntos, Solo RC o Solo AP.';
+    if(!String(c.contrato||'').trim())return 'Escriba el N° del contrato nuevo (por ejemplo 1563-R2). No puede ser uno que ya exista en Seguimiento.';
+    if((c.existentes||[]).some(function(x){return String(x||'').trim().toLowerCase()===String(c.contrato).trim().toLowerCase()}))return 'El contrato «'+String(c.contrato).trim()+'» ya existe en Seguimiento. Escriba otro número.';
+    if(!c.ini)return 'Elija la fecha de inicio.';
+    if(rc&&!(valorCO(c.vRC)>0))return 'Escriba el valor de la RC.';
+    if(ap&&!(valorCO(c.vAP)>0))return 'Escriba el valor de las asistencias.';
+    if(!(valorCO(c.cons)>0))return 'Escriba el valor que consignó el cliente.';
+    if(!c.fcons)return 'Elija la fecha de la consignación.';
+    if(!String(c.cliente&&c.cliente.cedula||'').replace(/\D/g,''))return 'El cliente no tiene cédula registrada.';
+    return '';
+  }
+  function registrar(c,avisar,fallar,listo){
+    var o=c.cliente||{},pr=c.producto,rc=/RC/.test(pr),ap=/AP/.test(pr),contrato=String(c.contrato).trim(),ini=c.ini,fin=masAnio(ini),
+      vRC=rc?Math.round(valorCO(c.vRC)):0,vAP=ap?Math.round(valorCO(c.vAP)):0,cons=Math.round(valorCO(c.cons)),fcons=c.fcons,
+      MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],mes=MES[+ini.split('-')[1]-1],anio=ini.split('-')[0],
+      urlG=c.urlG||lsg('pm_gsurl')||lsg('pm_crm_url'),tokG='PM-9K3ZQ-2026',urlC=c.urlCRM||lsg('pm_crm_url'),tokC=c.tokCRM||lsg('pm_crm_token')||'PM-CRM-2026',avisos=[];
+    function crm(p,cb){llamarX(urlC,tokC,p,cb)}
+    avisar('Buscando los datos del cliente en Seguimiento…');
+    llamarX(urlG,tokG,{action:'contrato_buscar',q:o.cedula},function(b){
+      var fila=0;if(b&&b.ok&&b.resultados&&b.resultados.length){var ced=String(o.cedula||'').replace(/\D/g,'');b.resultados.forEach(function(x){if(!fila&&String(x.cedula||'').replace(/\D/g,'')===ced)fila=x.fila})}
+      var seguir=function(T){
+        var R=T&&T.row?T.row.slice():null,C=T&&T.rc?T.rc.slice():null,A=T&&T.ap?T.ap.slice():null;
+        if(!R){R=[];for(var i=0;i<46;i++)R.push('');R[3]='CC';R[4]=o.cedula||'';R[5]=fNac(o.fechaNacISO);R[7]=o.cliente||'';R[12]=o.placa||'';R[30]=o.celular||'';R[31]=o.correo||'';R[32]=o.direccion||'';avisos.push('no se encontraron los datos de la moto en Seguimiento: complete modelo, motor y chasis')}
+        while(R.length<46)R.push('');
+        var nac=fNac(o.fechaNacISO)||String(R[5]||'');
+        R[0]='';R[1]='Kelli';R[2]='0';R[5]=nac;R[6]=edadDe(o.fechaNacISO)||R[6];R[8]=mes;R[9]=anio;R[10]=fSlash(ini);R[11]=fSlash(fin);R[13]=contrato;
+        R[14]='0';R[15]='';R[16]=0;R[17]='Contado';R[18]='';R[19]='CONTADO';R[20]=rc?'SI':'NO';R[21]=rc?vRC:'';R[22]=ap?'SI':'NO';R[23]=ap?'Completo':'';R[24]=ap?'KELLI':'';R[25]=ap?vAP:'';
+        for(var j=34;j<=39;j++)R[j]='';R[40]=rc?'':'N/A';R[41]=ap?'':'N/A';R[42]='';R[43]='ACTIVO';R[44]='Contado';R[45]='';
+        var q={action:'save',rc:rc?'SI':'NO',ap:ap?'SI':'NO',row:JSON.stringify(R)};
+        var tit=String(R[7]||o.cliente||''),w2=tit.trim().split(/\s+/).filter(Boolean),n1=w2.length>2?w2.slice(0,w2.length-2).join(' '):(w2[0]||''),a1=w2.length>2?w2[w2.length-2]:(w2[1]||''),a2=w2.length>2?w2[w2.length-1]:'';
+        if(rc){var RCr=C||[];while(RCr.length<27)RCr.push('');
+          if(!C){RCr[4]=tit;RCr[5]=R[3];RCr[6]=R[4];RCr[7]=nac;RCr[10]=R[32];RCr[11]=R[30];RCr[15]=R[12];RCr[23]=R[29]||'';RCr[24]='SI';avisos.push('en RC faltan ciudad, sexo, Fasecolda, modelo, motor, chasis y color')}
+          RCr[0]='';RCr[2]=anio;RCr[3]=mes.toUpperCase();RCr[8]=fSlash(ini);RCr[9]=fSlash(fin);RCr[25]=ap?'SI':'NO';q.rcRow=JSON.stringify(RCr)}
+        if(ap){var APr=A||[];while(APr.length<29)APr.push('');
+          if(!A){APr[3]=a1;APr[4]=a2;APr[5]=n1;APr[6]=nac;APr[7]=(C&&C[13])||'';APr[8]=R[3];APr[9]=R[4];APr[19]='PLAN_1_OP_2 MUERTE ACCIDENTAL-PLAN 47000';APr[20]=R[12]}
+          APr[10]=fSlash(ini);APr[11]=fSlash(fin);APr[22]='KELLI';APr[23]=mes;APr[24]=anio;q.apRow=JSON.stringify(APr)}
+        avisar('Guardando en Seguimiento…');
+        llamarX(urlG,tokG,q,function(r){
+          if(!r||!r.ok){fallar('No se pudo guardar en Seguimiento: '+((r&&r.error)||'sin respuesta')+'. No se guardó nada más: puede intentarlo de nuevo.');return}
+          var hecho=r.duplicado?'El contrato ya estaba en Seguimiento (fila '+r.fila+').':'Guardado en Seguimiento (fila '+r.fila+(r.fila2?' · RC fila '+r.fila2:'')+(r.fila3?' · asistencias fila '+r.fila3:'')+').';
+          if(r.rcError)avisos.push('RC no se guardó: '+r.rcError);if(r.apError)avisos.push('asistencias no se guardó: '+r.apError);
+          avisar(hecho+' Registrando la consignación…');
+          crm({action:'banco_pago_manual',fecha:fcons,valor:String(cons),contrato:contrato,cedula:o.cedula||'',cliente:o.cliente||'',cuota:'1',nota:'Venta recuperada · '+pr+' · Concepto: '+pr},function(p){
+            if(!p||!p.ok){fallar(hecho+' Pero la consignación NO se registró: '+((p&&p.error)||'sin respuesta')+'. Vuelva a guardar: lo ya hecho no se repite.');return}
+            var fin2=function(extra){listo(hecho+' '+(p.repetido?'La consignación ya estaba en Pagos.':'Consignación registrada en Pagos ('+pesos(cons)+').')+(extra||'')+(avisos.length?' Ojo: '+avisos.join('; ')+'.':''),{repetido:!!p.repetido,contrato:contrato,valor:cons,fecha:fcons})};
+            if(!c.gestion){fin2();return}
+            var ced2=String(o.cedula||'').replace(/\D/g,''),tar=(w.PM_RECUP&&w.PM_RECUP.tarifas[pr])||0;
+            avisar('Guardando la comisión de Kelli…');
+            crm({action:'recup_guardar',tipo:'gestion',clave:ced2?('c'+ced2):'',cliente:o.cliente||'',cedula:o.cedula||'',celular:o.celular||'',placa:o.placa||'',resultado:'Recuperado',motivo:'',proximo:'',valor:String(cons),producto:pr,vendedor:'KELLI',comision:String(tar||''),nota:c.notaGestion||'Venta registrada desde Verificación bancaria',por:lsg('pm_cobros_registrado_por')},function(g){
+              fin2(g&&g.ok?' Comisión de Kelli guardada.':' (La comisión de Kelli NO se guardó: márquelo «Recuperado» en Recuperación.)')})})})};
+      if(fila)llamarX(urlG,tokG,{action:'contrato_traer',fila:fila},function(T){seguir(T&&T.ok?T:null)});else seguir(null)})
+  }
+  w.PM_VENTA={registrar:registrar,validar:validar,contratoSugerido:contratoSugerido,valorCO:valorCO};
+})(window);
