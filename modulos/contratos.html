@@ -286,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzb">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzb">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzc">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzc">
 </head>
 <body>
 <header class="app no-print">
@@ -417,7 +417,7 @@ body.print-otrosi #panel-otrosi{display:block !important;}
       </div></div>
 
       <div class="card"><h2>6 · Contrato y vigencia</h2><div class="body">
-        <div class="f"><label>Asesor</label><input autocomplete="off" id="asesor" placeholder="Natalia"></div>
+        <div class="f"><label>Asesor</label><select id="asesor"><option value="">— Escoja el asesor —</option></select></div>
         <div class="f"><label>N° de garantía / contrato</label><input autocomplete="off" id="contrato" placeholder="1526"></div>
         <div class="f"><label>Aseguradora</label><select autocomplete="off" id="aseguradora"><option>Protect Motos</option><option>OMS</option><option>Progreser</option></select></div>
         <div class="f"><label>Fecha de inicio</label><input autocomplete="off" id="fechaInicio" type="date"></div>
@@ -1296,7 +1296,7 @@ applyForma();
       try{llenar(r);}catch(e){msg("No se pudo llenar el contrato: "+e.message,"er");}});});
   function digitos(v){if(typeof v==="number")return String(Math.round(v));return String(v==null?"":v).replace(/[^\d]/g,"");}
   function iso(v){return /^\d{4}-\d{2}-\d{2}/.test(String(v||""))?String(v).slice(0,10):"";}
-  function set(id,v){var e=$(id);if(!e||v==null||String(v).trim()==="")return;if(e.tagName==="SELECT"){var ok=[].some.call(e.options,function(o){return o.value===String(v)||o.text===String(v)});if(!ok)return;}e.value=String(v).trim();}
+  function set(id,v){var e=$(id);if(!e||v==null||String(v).trim()==="")return;if(e.tagName==="SELECT"){if(id==="asesor"){var b=window.pmAsesorBase?window.pmAsesorBase(v):String(v).toUpperCase(),m=[].filter.call(e.options,function(o){return o.value&&(window.pmAsesorBase?window.pmAsesorBase(o.value):o.value.toUpperCase())===b})[0];if(!m){m=document.createElement("option");m.value=m.text=String(v).trim();e.appendChild(m)}e.value=m.value;return}var ok=[].some.call(e.options,function(o){return o.value===String(v)||o.text===String(v)});if(!ok)return;}e.value=String(v).trim();}
   function llenar(r,renov){
     var R=r.row,C=r.rc,A=r.ap,falt=[];
     if(window.pmReiniciar)window.pmReiniciar();
@@ -1734,7 +1734,15 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/corporativo.js?v=20261205zzzb"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzb"></script>
+<script src="../assets/asesores.js?v=20261205zzzc"></script>
+<script>
+/* Lista de asesores para escoger (sale de assets/asesores.js; para agregar uno nuevo se agrega allí) */
+(function(){var e=document.getElementById("asesor");if(!e||!window.PM_ASESORES)return;var vistos={};
+Object.keys(PM_ASESORES).forEach(function(k){var n=PM_ASESORES[k];if(vistos[n])return;vistos[n]=1;
+var corto=(k==="NATALIA ALVAREZ"?"NATALIA":k).toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});
+var o=document.createElement("option");o.value=corto;o.text=n;e.appendChild(o)})})();
+</script>
+<script src="../assets/corporativo.js?v=20261205zzzc"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzc"></script>
 </body>
 </html>
