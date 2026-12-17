@@ -610,3 +610,9 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Lectura (Cobros y CRM): ahora se acomoda al leer: el texto de G es la nota/comprobante y el nombre corto de H pasa a «Registrado por» (si I está vacía). No se cambia nada en la hoja.
 - Escritura (Registrar pago de Cobros): cada dato va bajo el título de su columna: texto/comprobante en G, quien registró en I. El pago manual del banco ya escribía por título.
 - **Cambió Apps Script** (`Codigo_UNICO.gs`): publicar como «Nueva versión». La fila 1, columna A (fecha) de Pagos tiene el título vacío; el CRM no la toca.
+
+## Recuperación: botón «Ya compró / aceptó el plan», modo oscuro y placa (20261205zzy)
+- La ventana «Gestionar» de Recuperación ya se lee en modo oscuro (antes salía blanca con letra clara).
+- Botón nuevo «Ya compró / aceptó el plan» dentro de la ventana: marca la calificación (ahora se llama «Ya compró / aceptó el plan (Recuperado)»), abre el bloque de la venta y lleva a él. Al guardar se llena Seguimiento (solo RC y/o asistencias), las hojas RC/AP y la consignación en Pagos.
+- Se pide la **placa de la moto** (viene prellenada si el cliente la tiene; en Verificación bancaria también). Sin placa avisa y no guarda.
+- Solo cambió HTML/JS; no cambió Apps Script.

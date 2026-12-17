@@ -49,9 +49,16 @@
   .mg{border:1px solid var(--borde);border-radius:12px;padding:12px 14px;margin-bottom:12px}
   .mg h4{margin:0 0 6px;color:var(--azul);font-size:.95rem}
   @media(max-width:900px){.kp{grid-template-columns:repeat(2,1fr)} .gr{grid-template-columns:1fr}}
+  /* modo oscuro: la ventana de gestión era blanca con letra clara y no se leía */
+  body.pm-oscuro .mod{background:#131d38;color:#e8eefc;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+  body.pm-oscuro .mod h3,body.pm-oscuro .mod h4{color:#aebff0}
+  body.pm-oscuro .mod .dat,body.pm-oscuro .mod .msg,body.pm-oscuro .mod #gVenta{background:#0d1530!important;color:#e8eefc;border-color:#2a3b70!important}
+  body.pm-oscuro .mod .hist{border-color:#2a3b70} body.pm-oscuro .mod .hist div{border-bottom-color:#2a3b70}
+  body.pm-oscuro .mod label,body.pm-oscuro .mod .sm,body.pm-oscuro .mod small,body.pm-oscuro .mod .sub{color:#a3b4d8}
+  body.pm-oscuro .mod input,body.pm-oscuro .mod select,body.pm-oscuro .mod textarea{background:#0d1530;color:#e8eefc;border:1px solid #2a3b70}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzx">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzx">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzy">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzy">
 </head>
 <body>
 <header><div><h1>🤝 Recuperación de clientes</h1><p>Clientes que tuvieron garantía extendida con nosotros y hoy están cancelados o vencidos: a quién llamar primero, qué decirle y qué pasó cada vez.</p></div></header>
@@ -369,12 +376,12 @@
     var hist=o.h.slice().reverse().map(function(x){return '<div><b>'+fechaLarga(x.fecha.slice(0,10))+'</b> · '+(x.tipo==='motivo'?'Motivo: '+esc(x.motivo):'<span class="et '+(CLASE[x.resultado]||'')+'">'+esc(x.resultado)+'</span>'+(x.producto?' · '+esc(x.producto):'')+(x.valor?' · '+pesos(x.valor):'')+(x.proximo?' · próximo '+fechaLarga(x.proximo):''))+(x.nota?'<br>'+esc(x.nota):'')+(x.por?' <span class="sm">— '+esc(x.por)+'</span>':'')+'</div>'}).join('')||'<span class="sm">Todavía no hay gestiones con este cliente.</span>';
     $('mod').innerHTML='<h3>'+esc(bonito(o.cliente))+'</h3><div class="sm">CC '+esc(o.cedula)+' · '+esc(o.celular||'sin celular')+(o.correo?' · '+esc(o.correo):'')+'</div>'+
       '<div class="dat"><span><b>Placa:</b> '+esc(o.placa||'—')+'</span><span><b>Asesor:</b> '+esc(bonito(nc(o.asesor)))+'</span><span><b>Última garantía:</b> '+esc(u.forma||'—')+(u.rc==='SI'?' + RC':'')+(u.ap==='SI'?' + AP':'')+'</span><span><b>Firmó:</b> '+fechaLarga(u.fechaFirmaISO)+'</span><span><b>Tenía:</b> '+(u.rc==='SI'?'RC ':'sin RC ')+(u.ap==='SI'?'y AP':'y sin AP')+'</span><span><b>Estado en la hoja:</b> '+esc(o.estadoHoja)+'</span><span><b>Se fue hace:</b> '+haceTxt(o.dias)+'</span><span><b>Garantías que ha tenido:</b> '+o.n+'</span><span><b>Prioridad:</b> '+etiquetaPri(o.pri)[1]+' ('+o.pri+')</span></div>'+
-      '<b>Mensaje listo para WhatsApp</b><div class="msg">'+esc(textoMsg(o))+'</div><div style="margin-bottom:12px"><button class="btn v" data-a="wa" data-k="'+esc(o.clave)+'">💬 Abrir WhatsApp</button> <button class="btn g" data-a="cot">🧮 Abrir el Cotizador</button> <button class="btn g" data-a="edit" data-k="'+esc(o.clave)+'">✏️ Editar datos del cliente</button></div>'+
+      '<b>Mensaje listo para WhatsApp</b><div class="msg">'+esc(textoMsg(o))+'</div><div style="margin-bottom:12px"><button class="btn v" data-a="wa" data-k="'+esc(o.clave)+'">💬 Abrir WhatsApp</button> <button class="btn g" data-a="cot">🧮 Abrir el Cotizador</button> <button class="btn g" data-a="edit" data-k="'+esc(o.clave)+'">✏️ Editar datos del cliente</button> <button class="btn d" type="button" id="gCompro" style="background:#2f6f57;color:#fff">✅ Ya compró / aceptó el plan</button></div>'+
       '<b>Historial</b><div class="hist">'+hist+'</div>'+
-      '<div class="fg"><label>Calificación del cliente <select id="gRes">'+RESULTADOS.map(function(r){return '<option>'+r+'</option>'}).join('')+'</select></label><label>Próximo contacto <input type="date" id="gPro"></label>'+
+      '<div class="fg"><label>Calificación del cliente <select id="gRes">'+RESULTADOS.map(function(r){return '<option value="'+r+'">'+(r==='Recuperado'?'Ya compró / aceptó el plan (Recuperado)':r)+'</option>'}).join('')+'</select></label><label>Próximo contacto <input type="date" id="gPro"></label>'+
       '<label>Motivo de cancelación <select id="gMot"><option value="">Sin clasificar</option>'+MOTIVOS.map(function(x){return '<option'+(o.motivo===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label><label>Producto que le interesa o compró <select id="gProd"><option value="">—</option>'+PRODUCTOS.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></label><label id="gValL" style="display:none">Valor que consignó el cliente ($) <input type="text" inputmode="numeric" id="gVal" placeholder="Ej. 199.000"></label><label id="gComL" style="display:none">Valor de la comisión de Kelli ($) <input type="text" inputmode="numeric" id="gCom"></label>'+
       '<div class="w" id="gVenta" style="display:none;grid-column:1/-1;border:1px solid #e1e7f2;border-radius:10px;padding:12px;background:#f4f7fb"><label style="display:flex !important;flex-direction:row !important;gap:8px;align-items:center;font-weight:700;text-align:left"><input type="checkbox" id="gVReg" checked style="width:auto;flex:none"> Registrar la venta en Seguimiento (solo RC y/o asistencia, sin Protect Motos) y guardar la consignación</label>'+
-      '<div class="fg" style="margin-top:8px"><label>N° del contrato nuevo <input type="text" id="gVCon"></label><label>Fecha de inicio <input type="date" id="gVIni"></label><label id="gVRCL">Valor de la RC ($) <input type="text" inputmode="numeric" id="gVRC"></label><label id="gVAPL">Valor de las asistencias ($) <input type="text" inputmode="numeric" id="gVAP" value="47.000"></label><label>Fecha de la consignación <input type="date" id="gVFec"></label></div>'+
+      '<div class="fg" style="margin-top:8px"><label>N° del contrato nuevo <input type="text" id="gVCon"></label><label>Fecha de inicio <input type="date" id="gVIni"></label><label id="gVRCL">Valor de la RC ($) <input type="text" inputmode="numeric" id="gVRC"></label><label id="gVAPL">Valor de las asistencias ($) <input type="text" inputmode="numeric" id="gVAP" value="47.000"></label><label>Fecha de la consignación <input type="date" id="gVFec"></label><label>Placa de la moto <input type="text" id="gVPla" style="text-transform:uppercase"></label></div>'+
       '<p class="sub" style="margin:6px 0 0">Se agrega una fila nueva en Seguimiento (Protect Motos en $0) y en las hojas de RC y/o asistencias; y el pago en la hoja Pagos. En Verificación bancaria se une solo con la consignación del banco (misma fecha y valor). No se borra ni cambia nada existente.</p></div>'+
       '<label class="w" id="gTelL" style="display:none">Celular correcto (si lo consiguió) <input type="text" id="gTel" placeholder="Ej.: 3105551234" style="max-width:240px"></label><label class="w">Nota (opcional)<textarea id="gNota" placeholder="Ej.: dijo que lo llama el viernes; quiere pagar de contado…"></textarea></label></div>'+
       '<div class="fil"><button class="btn d" id="gGuardar" type="button">Guardar gestión</button><button class="btn g" id="gCerrar" type="button">Cerrar</button><span class="estado" id="gEst"></span></div>';
@@ -382,10 +389,11 @@
     var sel=$('gRes');function pre(){var r=sel.value,d=DIAS_PROX[r]||0;$('gPro').value=d?sumaDias(HOY,d):'';$('gValL').style.display=r==='Recuperado'?'':'none';$('gTelL').style.display=(r==='Número errado'||o.telMal)?'':'none';$('gComL').style.display=r==='Recuperado'?'':'none';$('gVenta').style.display=r==='Recuperado'?'':'none';comiTxt()}
     function comiTxt(){var pr=$('gProd').value,t=window.PM_RECUP.tarifas[pr];$('gCom').value=t||'';$('gEst').className='estado';$('gEst').textContent=sel.value==='Número errado'?'El cliente pasa a «Teléfono por corregir» (en Mi lista de hoy). Si ya tiene el número correcto, escríbalo arriba y vuelve a la lista.':sel.value==='Recuperado'&&t?'Comisión sugerida: RC + AP juntos $20.000 · solo RC o solo AP $10.000. Puede cambiar el valor. Se suma al informe de Comisiones de Kelli del mes.':''}
     function ventaIni(){var pr=$('gProd').value,rc=/RC/.test(pr),ap=/AP/.test(pr);$('gVRCL').style.display=rc?'':'none';$('gVAPL').style.display=ap?'':'none';
-      if(!$('gVIni').value)$('gVIni').value=HOY;if(!$('gVFec').value)$('gVFec').value=HOY;
+      if(!$('gVIni').value)$('gVIni').value=HOY;if(!$('gVFec').value)$('gVFec').value=HOY;if(!$('gVPla').value)$('gVPla').value=(o.placa&&o.placa!=='—')?o.placa:'';
       if(!$('gVCon').value)$('gVCon').value=window.PM_VENTA.contratoSugerido(o.u&&o.u.contrato,(datos&&datos.contratos||[]).map(function(c){return c.contrato}))}
     $('gProd').addEventListener('change',function(){comiTxt();ventaIni()});ventaIni();
     sel.addEventListener('change',pre);pre();
+    $('gCompro').addEventListener('click',function(){sel.value='Recuperado';pre();var pr=$('gProd');if(!pr.value){pr.focus()}var v=$('gVenta');if(v&&v.scrollIntoView)v.scrollIntoView({behavior:'smooth',block:'center'});$('gEst').className='estado';$('gEst').textContent='Elija el producto que compró, revise los valores y toque «Guardar gestión».'});
   }
   function asesoresLista(){var m={};(datos&&datos.contratos||[]).forEach(function(c){var a=window.normAses?window.normAses(c.asesor):String(c.asesor||'').trim().toUpperCase();if(a)m[window.pmAsesorBase?window.pmAsesorBase(a):a]=1});return Object.keys(m).sort()}
   function guardarGestion(){
@@ -412,7 +420,7 @@
   }
   /* ---------- venta del cliente recuperado: Seguimiento (solo RC y/o asistencia) + consignación en Pagos (assets/venta_recuperada.js) ---------- */
   function cfgVenta(o){var u=o.u||{};return {producto:$('gProd').value,contrato:$('gVCon').value,ini:$('gVIni').value,vRC:$('gVRC').value,vAP:$('gVAP').value,cons:$('gVal').value,fcons:$('gVFec').value,
-    existentes:(datos&&datos.contratos||[]).map(function(c){return c.contrato}),cliente:{cedula:o.cedula,cliente:o.cliente,celular:o.celular,correo:o.correo,placa:o.placa,fechaNacISO:u.fechaNacISO,direccion:u.direccion}}}
+    existentes:(datos&&datos.contratos||[]).map(function(c){return c.contrato}),cliente:{cedula:o.cedula,cliente:o.cliente,celular:o.celular,correo:o.correo,placa:($('gVPla')&&$('gVPla').value.trim().toUpperCase())||'',fechaNacISO:u.fechaNacISO,direccion:u.direccion}}}
   function validarVenta(pr){return window.PM_VENTA.validar(cfgVenta(actual))}
   function registrarVenta(o,avisar,fallar,listo){window.PM_VENTA.registrar(cfgVenta(o),avisar,fallar,listo)}
   function clasificar(k,mot){
@@ -497,12 +505,12 @@
   cargar();
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzx"></script>
-<script src="../assets/asesores.js?v=20261205zzx"></script>
-<script src="../assets/recup_core.js?v=20261205zzx"></script>
-<script src="../assets/venta_recuperada.js?v=20261205zzx"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzx"></script>
-<script src="../assets/editar_cliente.js?v=20261205zzx"></script>
-<script src="../assets/corporativo.js?v=20261205zzx"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzy"></script>
+<script src="../assets/asesores.js?v=20261205zzy"></script>
+<script src="../assets/recup_core.js?v=20261205zzy"></script>
+<script src="../assets/venta_recuperada.js?v=20261205zzy"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzy"></script>
+<script src="../assets/editar_cliente.js?v=20261205zzy"></script>
+<script src="../assets/corporativo.js?v=20261205zzy"></script>
 </body>
 </html>

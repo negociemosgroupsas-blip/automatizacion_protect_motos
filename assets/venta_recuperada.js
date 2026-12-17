@@ -40,6 +40,7 @@
     if(!(valorCO(c.cons)>0))return 'Escriba el valor que consignó el cliente.';
     if(!c.fcons)return 'Elija la fecha de la consignación.';
     if(!String(c.cliente&&c.cliente.cedula||'').replace(/\D/g,''))return 'El cliente no tiene cédula registrada.';
+    if(!String(c.cliente&&c.cliente.placa||'').trim())return 'Escriba la placa de la moto (la RC y las asistencias la necesitan).';
     return '';
   }
   function registrar(c,avisar,fallar,listo){
