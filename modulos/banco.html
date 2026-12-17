@@ -77,8 +77,8 @@
   .bk-av .aviso{background:#f4f7fb!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:8px!important;padding:9px 14px!important;font-size:.88rem!important}
   @media(max-width:900px){.bt input[type=search]{width:100%}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzu">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzu">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzv">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzv">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -138,9 +138,9 @@
     </section></details>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzu"></script>
-<script src="../assets/recup_core.js?v=20261205zzu"></script>
-<script src="../assets/venta_recuperada.js?v=20261205zzu"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzv"></script>
+<script src="../assets/recup_core.js?v=20261205zzv"></script>
+<script src="../assets/venta_recuperada.js?v=20261205zzv"></script>
 <script>
 (function(){
   'use strict';
@@ -593,7 +593,7 @@
     ov.innerHTML='<div style="background:#fff;color:#13223f;border-radius:14px;max-width:480px;width:100%;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.3);margin:auto">'+
       '<h3 style="margin:0 0 4px">'+(libre?'Registrar un pago que no es de un cliente':'¿De quién es esta consignación?')+'</h3>'+
       (libre?'<p style="margin:0 0 10px;font-size:.85rem;color:#5f6f93">Para SOAT, un cliente que pagó mal o cualquier otro motivo. Queda en la hoja Pagos y el cruce lo une solo con la consignación del banco (misma fecha y valor).</p><div style="display:flex;gap:8px;margin-bottom:10px"><label style="flex:1;font-size:.85rem;font-weight:700">Fecha de la consignación<input id="mnFec" type="date" value="'+m.fecha+'" style="'+I+'"></label><label style="flex:1;font-size:.85rem;font-weight:700">Valor<input id="mnVal" type="text" inputmode="numeric" placeholder="$" style="'+I+'"></label></div>':'<p style="margin:0 0 12px;font-size:.9rem;color:#5f6f93">'+bonita(m.fecha)+' · <b>'+cop(m.valor)+'</b><br>'+esc(m.desc)+'</p>')+
-      '<label style="'+L+'">¿Bajo qué concepto la hizo?<select id="mnTipo" style="'+I+'"><option value="Cuota Negociemos">Cuota de un cliente de Negociemos (consignó a esta cuenta por error)</option><option value="Cuota Protect Motos">Cuota de un cliente de Protect Motos (consignó mal)</option><option value="SOAT">SOAT</option><option value="Otro">Otro</option><option value="Venta recuperada">Venta de un cliente recuperado (RC y/o asistencias, sin Protect Motos)</option></select></label>'+
+      '<label style="'+L+'">¿Bajo qué concepto la hizo?<select id="mnTipo" style="'+I+'"><option value="Cuota Negociemos">Cuota de un cliente de Negociemos (consignó a esta cuenta por error)</option><option value="Cuota Protect Motos">Cuota de un cliente de Protect Motos (consignó mal)</option><option value="SOAT">SOAT</option><option value="Otro">Otro (escribir el concepto)</option><option value="Venta recuperada">Venta de un cliente recuperado (RC y/o asistencias, sin Protect Motos)</option></select><input id="mnTipoOtro" type="text" maxlength="80" placeholder="Escriba el concepto, ej. Arreglo de moto, Traspaso, Devolución…" style="'+I+';display:none"></label>'+
       '<label style="'+L+'">Cliente (escriba el nombre, la cédula o el contrato para buscarlo)<input id="mnTxt" list="mnLista" type="text" autocomplete="off" placeholder="ej. Juan Pérez" style="'+I+'"><datalist id="mnLista">'+dl+'</datalist></label>'+
       '<div id="mnVen" style="display:none;border:1px solid #e1e7f2;border-radius:10px;padding:10px;background:#f4f7fb;margin-bottom:10px"><div style="font-size:.85rem;margin-bottom:6px;color:#5f6f93">Se agrega una fila nueva en Seguimiento (Protect Motos en $0) y en RC / asistencias, y esta consignación queda como pago del cliente. No se borra nada.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><label style="flex:1 1 100%;font-size:.85rem;font-weight:700">Producto que compró<select id="mnPro" style="'+I+'"><option value="RC + AP juntos">RC + AP juntos</option><option value="Solo RC">Solo RC</option><option value="Solo AP">Solo AP</option></select></label><label style="flex:1;font-size:.85rem;font-weight:700">N° del contrato nuevo<input id="mnVCon" type="text" style="'+I+'"></label><label style="flex:1;font-size:.85rem;font-weight:700">Fecha de inicio<input id="mnVIni" type="date" value="'+iso(new Date())+'" style="'+I+'"></label><label id="mnRCL" style="flex:1;font-size:.85rem;font-weight:700">Valor de la RC ($)<input id="mnVRC" type="text" inputmode="numeric" style="'+I+'"></label><label id="mnAPL" style="flex:1;font-size:.85rem;font-weight:700">Valor de asistencias ($)<input id="mnVAP" type="text" inputmode="numeric" value="47.000" style="'+I+'"></label></div><label style="display:flex !important;flex-direction:row !important;gap:8px;align-items:center;font-size:.85rem;margin-top:6px;text-align:left"><input type="checkbox" id="mnVCom" checked style="width:auto;flex:none"> Guardar también la comisión de Kelli (queda en «Recuperación»)</label></div>'+
       '<div id="mnFil" style="display:flex;gap:8px;margin-bottom:10px"><label style="flex:2;font-size:.85rem;font-weight:700">N° de contrato (si lo tiene)<input id="mnCon" type="text" placeholder="ej. 1342" style="'+I+'"></label><label style="flex:2;font-size:.85rem;font-weight:700">Cédula (si la tiene)<input id="mnCed" type="text" style="'+I+'"></label><label style="flex:1;font-size:.85rem;font-weight:700">Cuota<input id="mnCuo" type="text" placeholder="4" style="'+I+'"></label></div>'+
@@ -606,11 +606,11 @@
     var T=ov.querySelector('#mnTipo'),X=ov.querySelector('#mnTxt'),E=ov.querySelector('#mnEst'),K=ov.querySelector('#mnCon'),CE=ov.querySelector('#mnCed'),Q=ov.querySelector('#mnCuo'),O=ov.querySelector('#mnObs'),PG=ov.querySelector('#mnPag');
     var SELC=null;X.addEventListener('input',function(){var c=MAP[X.value];if(c){SELC=c;X.value=c.cliente;K.value=c.contrato||'';CE.value=c.cedula||''}});
     function esVenta(){return T.value==='Venta recuperada'}
-    function verVenta(){var v=esVenta(),pr=ov.querySelector('#mnPro').value;ov.querySelector('#mnVen').style.display=v?'':'none';ov.querySelector('#mnFil').style.display=v?'none':'flex';ov.querySelector('#mnPagL').style.display=v?'none':'flex';
+    function verVenta(){var v=esVenta(),pr=ov.querySelector('#mnPro').value,TO=ov.querySelector('#mnTipoOtro');TO.style.display=T.value==='Otro'?'':'none';if(T.value==='Otro'&&!TO.dataset.f){TO.dataset.f=1;setTimeout(function(){TO.focus()},0)}pr=ov.querySelector('#mnPro').value;ov.querySelector('#mnVen').style.display=v?'':'none';ov.querySelector('#mnFil').style.display=v?'none':'flex';ov.querySelector('#mnPagL').style.display=v?'none':'flex';
       ov.querySelector('#mnRCL').style.display=/RC/.test(pr)?'':'none';ov.querySelector('#mnAPL').style.display=/AP/.test(pr)?'':'none'}
     function sugerir(){var c=SELC;if(!c&&X.value)(CONTR||[]).forEach(function(x){if(!c&&norm(x.cliente)===norm(X.value))c=x});var VC=ov.querySelector('#mnVCon');if(c&&!VC.dataset.man)VC.value=window.PM_VENTA.contratoSugerido(c.contrato,(CONTR||[]).map(function(x){return x.contrato}))}
     T.addEventListener('change',function(){verVenta();sugerir()});ov.querySelector('#mnPro').addEventListener('change',verVenta);X.addEventListener('change',sugerir);X.addEventListener('input',function(){setTimeout(sugerir,0)});ov.querySelector('#mnVCon').addEventListener('input',function(){this.dataset.man=1});verVenta();
-    if(ex){T.value=ex.tipo;X.value=ex.detalle||'';O.value=ex.obs||'';PG.checked=false}if(libre){PG.checked=true;PG.disabled=true}X.focus();
+    if(ex){T.value=ex.tipo;if(T.value!==ex.tipo){T.value='Otro';ov.querySelector('#mnTipoOtro').value=ex.tipo}X.value=ex.detalle||'';O.value=ex.obs||'';PG.checked=false}if(libre){PG.checked=true;PG.disabled=true}X.focus();
     function cerrar(){ov.remove()}
     ov.querySelector('#mnCan').onclick=cerrar;
     if(ex)ov.querySelector('#mnQui').onclick=function(){delete MAN[mkey(m)];guardarMAN();cerrar();cruzar()};
@@ -632,8 +632,9 @@
     ov.querySelector('#mnGua').onclick=function(){
       if(libre){var vv=num(ov.querySelector('#mnVal').value),ff=ov.querySelector('#mnFec').value;if(!ff||!(vv>0)){E.textContent='Escriba la fecha y el valor de la consignación.';return}m.fecha=ff;m.valor=Math.round(vv)}
       var d=X.value.trim();if(!d){E.textContent='Escriba el nombre del cliente (o el detalle) para saber de quién es.';return}
+      if(T.value==='Otro'&&!ov.querySelector('#mnTipoOtro').value.trim()){E.textContent='Escriba el concepto (por ejemplo: Arreglo de moto).';return}
       if(esVenta()){ventaRecuperada(d);return}
-      var tipo=T.value,con=K.value.trim()||(tipo==='SOAT'?'SOAT':tipo==='Otro'?'OTRO':tipo==='Cuota Negociemos'?'NEGOCIEMOS':'');
+      var tipo=T.value==='Otro'?(ov.querySelector('#mnTipoOtro').value.trim()||'Otro'):T.value,con=K.value.trim()||(tipo==='SOAT'?'SOAT':T.value==='Otro'?'OTRO':tipo==='Cuota Negociemos'?'NEGOCIEMOS':'');
       if(PG.checked&&!con){E.textContent='Para una cuota de Protect Motos escriba el número de contrato (o desmarque «Registrarlo como pago»).';return}
       var obs=O.value.trim(),texto=d+' · '+tipo+(obs?' · '+obs:''),h=ov.querySelector('#mnHoja'),quiere=h&&h.checked,reg={tipo:tipo,detalle:d,obs:obs,texto:texto,hoja:false},enPagos=false;
       var G=ov.querySelector('#mnGua');G.disabled=true;E.style.color='#5f6f93';
@@ -810,7 +811,7 @@
     $('cuerpo').innerHTML=h;
     $('vacio').style.display=L.length?'none':'block';$('vacio').textContent='Ningún movimiento en esta vista.';
     var sumP=P.reduce(function(s,m){return s+(m.rep?0:m.valor)},0),nEx=Object.keys(EX).length;
-    $('meta').textContent='Versión 20261205zzu · '+L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
+    $('meta').textContent='Versión 20261205zzv · '+L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
     $('subSin').textContent=SIN.length?(pe+' pendiente(s) de banco y '+ns+' que no aparecen.'):'Todos los pagos registrados aparecen en el banco.';
     $('cuerpoSin').innerHTML=SIN.map(function(r){var p=r.p;return '<tr><td>'+bonita(p.fecha)+'</td><td class="cli">'+esc(p.cliente)+'</td><td>'+esc([p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · '))+'</td><td class="num"><b>'+cop(p.valor)+'</b></td><td>'+etq(r.est)+'</td><td class="obs">'+r.obs.map(function(o){return '<div>• '+esc(o)+'</div>'}).join('')+'</td></tr>'}).join('');
   }
@@ -854,7 +855,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzu"></script>
-<script src="../assets/corporativo.js?v=20261205zzu"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzv"></script>
+<script src="../assets/corporativo.js?v=20261205zzv"></script>
 </body>
 </html>

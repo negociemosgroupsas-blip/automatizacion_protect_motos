@@ -598,3 +598,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - La lógica quedó en un solo archivo, `assets/venta_recuperada.js`, que usan Recuperación y Verificación bancaria (así las dos hacen exactamente lo mismo).
 - En Verificación bancaria: botón **Asignar** (o «Registrar pago que no es de un cliente») → concepto **«Venta de un cliente recuperado (RC y/o asistencias, sin Protect Motos)»** → escoger el cliente de la lista, producto, contrato nuevo (sugerido), fecha de inicio y valores de RC / asistencias. La fecha y el valor de la consignación salen de la fila del banco. Guarda: fila nueva en Seguimiento (Protect en $0) + RC/AP, pago en Pagos, nombre en la hoja del banco (si la celda está vacía) y, si deja marcada la casilla, la comisión de Kelli en Recuperación (no se cuenta doble si luego se marca en Recuperación el mismo mes y producto).
 - Solo HTML/JS; no cambió Apps Script.
+
+## Registrar un pago que no es de un cliente: concepto libre (20261205zzv)
+- En «¿Bajo qué concepto la hizo?» la opción «Otro (escribir el concepto)» abre una caja para escribir cualquier concepto (p. ej. «Arreglo de moto»). Ese texto queda en la nota del pago en la hoja Pagos («Concepto: …») y en la hoja del banco, columna «Nombre del cliente», como «Nombre · concepto». Solo HTML.
