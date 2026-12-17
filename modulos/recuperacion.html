@@ -50,8 +50,8 @@
   .mg h4{margin:0 0 6px;color:var(--azul);font-size:.95rem}
   @media(max-width:900px){.kp{grid-template-columns:repeat(2,1fr)} .gr{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzs">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzs">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzt">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzt">
 </head>
 <body>
 <header><div><h1>🤝 Recuperación de clientes</h1><p>Clientes que tuvieron garantía extendida con nosotros y hoy están cancelados o vencidos: a quién llamar primero, qué decirle y qué pasó cada vez.</p></div></header>
@@ -147,8 +147,8 @@
   var datos=null,gest=[],clientes=[],tab='t',pagL=0;
 
   /* ---------- conexión (igual que Comisiones) ---------- */
-  function llamar(params,cb){
-    var url=lsg('pm_crm_url'),tok=lsg('pm_crm_token')||'PM-CRM-2026';
+  function llamar(params,cb){llamarX(lsg('pm_crm_url'),lsg('pm_crm_token')||'PM-CRM-2026',params,cb)}
+  function llamarX(url,tok,params,cb){
     if(!url){cb({ok:false,sinUrl:true,error:'Falta la URL del conector del CRM. Pégala en «Conexiones».'});return}
     var n='pmRec'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script'),t;
     function fin(){clearTimeout(t);delete window[n];s.remove()}
@@ -221,7 +221,8 @@
   var PROMO0={nombre:'Vuelve a protegerte',normal:'',precio:'290000',hasta:'',costo:199857,comision:20000,margen:15};
   function promo(){var p={};try{p=JSON.parse(lsg('pm_recup_promo2')||'{}')}catch(e){}for(var k in PROMO0)if(p[k]==null||p[k]==='')p[k]=PROMO0[k];return p}
   function guardaPromo(){var o={};['nombre','normal','precio','hasta','costo','comision','margen'].forEach(function(k){var e=$('pr_'+k);if(e)o[k]=e.value});lss('pm_recup_promo2',JSON.stringify(o))}
-  function num(v){return Number(String(v||'').replace(/[^0-9.]/g,''))||0}
+  function valorCO(t){t=String(t==null?'':t).replace(/[^0-9.,]/g,'');if(!t)return 0;if(/^\d{1,3}([.,]\d{3})+$/.test(t))t=t.replace(/[.,]/g,'');else if(/,\d{1,2}$/.test(t))t=t.replace(/\./g,'').replace(',','.');else t=t.replace(/,/g,'');return Number(t)||0}
+  function num(v){return valorCO(v)}
   function oferta(){var p=promo(),pr=num(p.precio);if(!pr)return OFERTA0;
     var t='en un único pago de '+pesos(pr)+' queda cubierto todo el año con RC y AP'+(num(p.normal)>pr?' (antes '+pesos(num(p.normal))+')':'')
     if(p.hasta)t+='. Vigente hasta el '+fechaLarga(p.hasta);return t}
@@ -371,13 +372,20 @@
       '<b>Mensaje listo para WhatsApp</b><div class="msg">'+esc(textoMsg(o))+'</div><div style="margin-bottom:12px"><button class="btn v" data-a="wa" data-k="'+esc(o.clave)+'">💬 Abrir WhatsApp</button> <button class="btn g" data-a="cot">🧮 Abrir el Cotizador</button> <button class="btn g" data-a="edit" data-k="'+esc(o.clave)+'">✏️ Editar datos del cliente</button></div>'+
       '<b>Historial</b><div class="hist">'+hist+'</div>'+
       '<div class="fg"><label>Calificación del cliente <select id="gRes">'+RESULTADOS.map(function(r){return '<option>'+r+'</option>'}).join('')+'</select></label><label>Próximo contacto <input type="date" id="gPro"></label>'+
-      '<label>Motivo de cancelación <select id="gMot"><option value="">Sin clasificar</option>'+MOTIVOS.map(function(x){return '<option'+(o.motivo===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label><label>Producto que le interesa o compró <select id="gProd"><option value="">—</option>'+PRODUCTOS.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></label><label id="gValL" style="display:none">Valor cobrado al cliente ($) <input type="number" id="gVal" min="0" step="1000"></label><label id="gComL" style="display:none">Valor de la comisión de Kelli ($) <input type="number" id="gCom" min="0" step="1000"></label>'+
+      '<label>Motivo de cancelación <select id="gMot"><option value="">Sin clasificar</option>'+MOTIVOS.map(function(x){return '<option'+(o.motivo===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label><label>Producto que le interesa o compró <select id="gProd"><option value="">—</option>'+PRODUCTOS.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></label><label id="gValL" style="display:none">Valor que consignó el cliente ($) <input type="text" inputmode="numeric" id="gVal" placeholder="Ej. 199.000"></label><label id="gComL" style="display:none">Valor de la comisión de Kelli ($) <input type="text" inputmode="numeric" id="gCom"></label>'+
+      '<div class="w" id="gVenta" style="display:none;grid-column:1/-1;border:1px solid #e1e7f2;border-radius:10px;padding:12px;background:#f4f7fb"><label style="display:flex !important;flex-direction:row !important;gap:8px;align-items:center;font-weight:700;text-align:left"><input type="checkbox" id="gVReg" checked style="width:auto;flex:none"> Registrar la venta en Seguimiento (solo RC y/o asistencia, sin Protect Motos) y guardar la consignación</label>'+
+      '<div class="fg" style="margin-top:8px"><label>N° del contrato nuevo <input type="text" id="gVCon"></label><label>Fecha de inicio <input type="date" id="gVIni"></label><label id="gVRCL">Valor de la RC ($) <input type="text" inputmode="numeric" id="gVRC"></label><label id="gVAPL">Valor de las asistencias ($) <input type="text" inputmode="numeric" id="gVAP" value="47.000"></label><label>Fecha de la consignación <input type="date" id="gVFec"></label></div>'+
+      '<p class="sub" style="margin:6px 0 0">Se agrega una fila nueva en Seguimiento (Protect Motos en $0) y en las hojas de RC y/o asistencias; y el pago en la hoja Pagos. En Verificación bancaria se une solo con la consignación del banco (misma fecha y valor). No se borra ni cambia nada existente.</p></div>'+
       '<label class="w" id="gTelL" style="display:none">Celular correcto (si lo consiguió) <input type="text" id="gTel" placeholder="Ej.: 3105551234" style="max-width:240px"></label><label class="w">Nota (opcional)<textarea id="gNota" placeholder="Ej.: dijo que lo llama el viernes; quiere pagar de contado…"></textarea></label></div>'+
       '<div class="fil"><button class="btn d" id="gGuardar" type="button">Guardar gestión</button><button class="btn g" id="gCerrar" type="button">Cerrar</button><span class="estado" id="gEst"></span></div>';
     $('vel').classList.add('on');
-    var sel=$('gRes');function pre(){var r=sel.value,d=DIAS_PROX[r]||0;$('gPro').value=d?sumaDias(HOY,d):'';$('gValL').style.display=r==='Recuperado'?'':'none';$('gTelL').style.display=(r==='Número errado'||o.telMal)?'':'none';$('gComL').style.display=r==='Recuperado'?'':'none';comiTxt()}
+    var sel=$('gRes');function pre(){var r=sel.value,d=DIAS_PROX[r]||0;$('gPro').value=d?sumaDias(HOY,d):'';$('gValL').style.display=r==='Recuperado'?'':'none';$('gTelL').style.display=(r==='Número errado'||o.telMal)?'':'none';$('gComL').style.display=r==='Recuperado'?'':'none';$('gVenta').style.display=r==='Recuperado'?'':'none';comiTxt()}
     function comiTxt(){var pr=$('gProd').value,t=window.PM_RECUP.tarifas[pr];$('gCom').value=t||'';$('gEst').className='estado';$('gEst').textContent=sel.value==='Número errado'?'El cliente pasa a «Teléfono por corregir» (en Mi lista de hoy). Si ya tiene el número correcto, escríbalo arriba y vuelve a la lista.':sel.value==='Recuperado'&&t?'Comisión sugerida: RC + AP juntos $20.000 · solo RC o solo AP $10.000. Puede cambiar el valor. Se suma al informe de Comisiones de Kelli del mes.':''}
-    $('gProd').addEventListener('change',comiTxt)
+    function ventaIni(){var pr=$('gProd').value,rc=/RC/.test(pr),ap=/AP/.test(pr);$('gVRCL').style.display=rc?'':'none';$('gVAPL').style.display=ap?'':'none';
+      if(!$('gVIni').value)$('gVIni').value=HOY;if(!$('gVFec').value)$('gVFec').value=HOY;
+      if(!$('gVCon').value){var cs=(datos&&datos.contratos||[]).map(function(c){return String(c.contrato||'').trim()}),base=String(o.u&&o.u.contrato||'').replace(/-R\d*$/i,''),n='',i;
+        if(base){for(i=1;i<50;i++){var c=base+(i===1?'-R':'-R'+i);if(cs.indexOf(c)<0){n=c;break}}}$('gVCon').value=n}}
+    $('gProd').addEventListener('change',function(){comiTxt();ventaIni()});ventaIni();
     sel.addEventListener('change',pre);pre();
   }
   function asesoresLista(){var m={};(datos&&datos.contratos||[]).forEach(function(c){var a=window.normAses?window.normAses(c.asesor):String(c.asesor||'').trim().toUpperCase();if(a)m[window.pmAsesorBase?window.pmAsesorBase(a):a]=1});return Object.keys(m).sort()}
@@ -386,8 +394,9 @@
     if(r==='Recuperado'){
       var pr0=$('gProd').value;
       if(!window.PM_RECUP.tarifas[pr0]){window.alert('Para marcarlo como recuperado elija el producto que compró: RC + AP juntos, Solo RC o Solo AP.');return}
-      if(!(+$('gCom').value>0)){window.alert('Escriba el valor de la comisión de esta venta.');return}
+      if(!(valorCO($('gCom').value)>0)){window.alert('Escriba el valor de la comisión de esta venta.');return}
       if(o.recup&&!window.confirm('Este cliente ya aparece como recuperado. ¿Es una venta nueva? (si no, no la guarde otra vez: la comisión se pagaría dos veces)'))return;
+      if($('gVReg').checked){var er=validarVenta(pr0);if(er){window.alert(er);return}}
     }
     var base={clave:o.clave,cliente:o.cliente,cedula:o.cedula,celular:o.celular,placa:o.placa,por:lsg('pm_cobros_registrado_por')};
     var telNuevo=($('gTel').value||'').replace(/\D/g,'');
@@ -397,8 +406,61 @@
       if(rr&&/no disponible/i.test(rr.error||''))window.alert('El conector del CRM es una versión vieja: hay que pegar el código nuevo y publicar «Nueva versión».');return}
       $('vel').classList.remove('on');cargar(true)};
     var fin2=function(rr){if(!rr||!rr.ok){fin(rr);return}if(telNuevo.length>=10){env({tipo:'telefono',celular:$('gTel').value,nota:'Corrección de teléfono (antes: '+(o.celular||'—')+')'},fin)}else fin(rr)};
-    var go=function(){env({tipo:'gestion',resultado:r,motivo:mot,proximo:$('gPro').value,valor:r==='Recuperado'?($('gVal').value||''):'',producto:$('gProd').value,vendedor:r==='Recuperado'?'KELLI':'',comision:r==='Recuperado'?($('gCom').value||''):'',nota:$('gNota').value},fin2)};
-    if(mot&&mot!==o.motivo)env({tipo:'motivo',motivo:mot},function(rr){if(!rr||!rr.ok){fin(rr);return}go()});else go();
+    var go=function(){env({tipo:'gestion',resultado:r,motivo:mot,proximo:$('gPro').value,valor:r==='Recuperado'?String(valorCO($('gVal').value)||''):'',producto:$('gProd').value,vendedor:r==='Recuperado'?'KELLI':'',comision:r==='Recuperado'?String(valorCO($('gCom').value)||''):'',nota:$('gNota').value},fin2)};
+    var vender=function(sig){if(r!=='Recuperado'||!$('gVReg').checked){sig();return}
+      registrarVenta(o,function(t){$('gEst').className='estado';$('gEst').textContent=t},function(er){$('gGuardar').disabled=false;$('gEst').className='estado er';$('gEst').textContent=er},function(resumen){$('gEst').textContent=resumen+' Guardando la gestión…';window.alert(resumen);sig()})};
+    vender(function(){if(mot&&mot!==o.motivo)env({tipo:'motivo',motivo:mot},function(rr){if(!rr||!rr.ok){fin(rr);return}go()});else go()});
+  }
+  /* ---------- venta del cliente recuperado: Seguimiento (solo RC y/o asistencia) + consignación en Pagos ---------- */
+  function validarVenta(pr){
+    var rc=/RC/.test(pr),ap=/AP/.test(pr);
+    if(!$('gVCon').value.trim())return 'Escriba el N° del contrato nuevo (por ejemplo 1563-R2). No puede ser uno que ya exista en Seguimiento.';
+    if((datos&&datos.contratos||[]).some(function(c){return String(c.contrato||'').trim().toLowerCase()===$('gVCon').value.trim().toLowerCase()}))return 'El contrato «'+$('gVCon').value.trim()+'» ya existe en Seguimiento. Escriba otro número.';
+    if(!$('gVIni').value)return 'Elija la fecha de inicio.';
+    if(rc&&!(valorCO($('gVRC').value)>0))return 'Escriba el valor de la RC.';
+    if(ap&&!(valorCO($('gVAP').value)>0))return 'Escriba el valor de las asistencias.';
+    if(!(valorCO($('gVal').value)>0))return 'Escriba el valor que consignó el cliente.';
+    if(!$('gVFec').value)return 'Elija la fecha de la consignación.';
+    return '';
+  }
+  function fSlash(iso){var p=String(iso||'').split('-');return p.length===3?(+p[2])+'/'+(+p[1])+'/'+p[0]:''}
+  function fNac(iso){var p=String(iso||'').slice(0,10).split('-');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:''}
+  function masAnio(iso){var p=iso.split('-');return (+p[0]+1)+'-'+p[1]+'-'+p[2]}
+  function edadDe(iso){if(!iso)return '';var d=new Date(iso),t=new Date(),a=t.getFullYear()-d.getFullYear(),m=t.getMonth()-d.getMonth();if(m<0||(m===0&&t.getDate()<d.getDate()))a--;return a>=0?a:''}
+  function registrarVenta(o,avisar,fallar,listo){
+    var pr=$('gProd').value,rc=/RC/.test(pr),ap=/AP/.test(pr),u=o.u||{},contrato=$('gVCon').value.trim(),ini=$('gVIni').value,fin=masAnio(ini),
+      vRC=rc?Math.round(valorCO($('gVRC').value)):0,vAP=ap?Math.round(valorCO($('gVAP').value)):0,cons=Math.round(valorCO($('gVal').value)),fcons=$('gVFec').value,
+      MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],mes=MES[+ini.split('-')[1]-1],anio=ini.split('-')[0],
+      urlG=lsg('pm_gsurl')||lsg('pm_crm_url'),tokG='PM-9K3ZQ-2026',avisos=[];
+    $('gGuardar').disabled=true;avisar('Buscando los datos del cliente en Seguimiento…');
+    llamarX(urlG,tokG,{action:'contrato_buscar',q:o.cedula},function(b){
+      var fila=0;if(b&&b.ok&&b.resultados&&b.resultados.length){var ced=String(o.cedula||'').replace(/\D/g,'');b.resultados.forEach(function(x){if(!fila&&String(x.cedula||'').replace(/\D/g,'')===ced)fila=x.fila})}
+      var seguir=function(T){
+        var R=T&&T.row?T.row.slice():null,C=T&&T.rc?T.rc.slice():null,A=T&&T.ap?T.ap.slice():null;
+        if(!R){R=[];for(var i=0;i<46;i++)R.push('');R[3]='CC';R[4]=o.cedula||'';R[5]=fNac(u.fechaNacISO);R[7]=o.cliente||'';R[12]=o.placa||'';R[30]=o.celular||'';R[31]=o.correo||'';R[32]=u.direccion||'';avisos.push('no se encontraron los datos de la moto en Seguimiento: complete modelo, motor y chasis')}
+        while(R.length<46)R.push('');
+        var nac=fNac(u.fechaNacISO)||String(R[5]||'');
+        R[0]='';R[1]='Kelli';R[2]='0';R[5]=nac;R[6]=edadDe(u.fechaNacISO)||R[6];R[8]=mes;R[9]=anio;R[10]=fSlash(ini);R[11]=fSlash(fin);R[13]=contrato;
+        R[14]='0';R[15]='';R[16]=0;R[17]='Contado';R[18]='';R[19]='CONTADO';R[20]=rc?'SI':'NO';R[21]=rc?vRC:'';R[22]=ap?'SI':'NO';R[23]=ap?'Completo':'';R[24]=ap?'KELLI':'';R[25]=ap?vAP:'';
+        for(var j=34;j<=39;j++)R[j]='';R[40]=rc?'':'N/A';R[41]=ap?'':'N/A';R[42]='';R[43]='ACTIVO';R[44]='Contado';R[45]='';
+        var q={action:'save',rc:rc?'SI':'NO',ap:ap?'SI':'NO',row:JSON.stringify(R)};
+        var tit=String(R[7]||o.cliente||''),w=tit.trim().split(/\s+/).filter(Boolean),n1=w.length>2?w.slice(0,w.length-2).join(' '):(w[0]||''),a1=w.length>2?w[w.length-2]:(w[1]||''),a2=w.length>2?w[w.length-1]:'';
+        if(rc){var RCr=C||[];while(RCr.length<27)RCr.push('');
+          if(!C){RCr[4]=tit;RCr[5]=R[3];RCr[6]=R[4];RCr[7]=nac;RCr[10]=R[32];RCr[11]=R[30];RCr[15]=R[12];RCr[23]=R[29]||'';RCr[24]='SI';avisos.push('en RC faltan ciudad, sexo, Fasecolda, modelo, motor, chasis y color')}
+          RCr[0]='';RCr[2]=anio;RCr[3]=mes.toUpperCase();RCr[8]=fSlash(ini);RCr[9]=fSlash(fin);RCr[25]=ap?'SI':'NO';q.rcRow=JSON.stringify(RCr)}
+        if(ap){var APr=A||[];while(APr.length<29)APr.push('');
+          if(!A){APr[3]=a1;APr[4]=a2;APr[5]=n1;APr[6]=nac;APr[7]=(C&&C[13])||'';APr[8]=R[3];APr[9]=R[4];APr[19]='PLAN_1_OP_2 MUERTE ACCIDENTAL-PLAN 47000';APr[20]=R[12]}
+          APr[10]=fSlash(ini);APr[11]=fSlash(fin);APr[22]='KELLI';APr[23]=mes;APr[24]=anio;q.apRow=JSON.stringify(APr)}
+        avisar('Guardando en Seguimiento…');
+        llamarX(urlG,tokG,q,function(r){
+          if(!r||!r.ok){fallar('No se pudo guardar en Seguimiento: '+((r&&(r.error||'')) ||'sin respuesta')+'. No se guardó nada más: puede intentarlo de nuevo.');return}
+          var hecho=r.duplicado?'El contrato ya estaba en Seguimiento (fila '+r.fila+').':'Guardado en Seguimiento (fila '+r.fila+(r.fila2?' · RC fila '+r.fila2:'')+(r.fila3?' · asistencias fila '+r.fila3:'')+').';
+          if(r.rcError)avisos.push('RC no se guardó: '+r.rcError);if(r.apError)avisos.push('asistencias no se guardó: '+r.apError);
+          avisar(hecho+' Registrando la consignación…');
+          llamar({action:'banco_pago_manual',fecha:fcons,valor:String(cons),contrato:contrato,cedula:o.cedula||'',cliente:o.cliente||'',cuota:'1',nota:'Venta recuperada · '+pr+' · Concepto: '+pr},function(p){
+            if(!p||!p.ok){fallar(hecho+' Pero la consignación NO se registró: '+((p&&p.error)||'sin respuesta')+'. Vuelva a guardar: lo ya hecho no se repite.');return}
+            listo(hecho+' '+(p.repetido?'La consignación ya estaba en Pagos.':'Consignación registrada en Pagos ('+pesos(cons)+').')+(avisos.length?' Ojo: '+avisos.join('; ')+'.':''))})})};
+      if(fila)llamarX(urlG,tokG,{action:'contrato_traer',fila:fila},function(T){seguir(T&&T.ok?T:null)});else seguir(null)})
   }
   function clasificar(k,mot){
     var o=clientes.filter(function(x){return x.clave===k})[0];if(!o||!mot)return;
@@ -482,11 +544,11 @@
   cargar();
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzs"></script>
-<script src="../assets/asesores.js?v=20261205zzs"></script>
-<script src="../assets/recup_core.js?v=20261205zzs"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzs"></script>
-<script src="../assets/editar_cliente.js?v=20261205zzs"></script>
-<script src="../assets/corporativo.js?v=20261205zzs"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzt"></script>
+<script src="../assets/asesores.js?v=20261205zzt"></script>
+<script src="../assets/recup_core.js?v=20261205zzt"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzt"></script>
+<script src="../assets/editar_cliente.js?v=20261205zzt"></script>
+<script src="../assets/corporativo.js?v=20261205zzt"></script>
 </body>
 </html>
