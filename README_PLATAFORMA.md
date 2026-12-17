@@ -604,3 +604,9 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Nombre del cliente y observaciones en columnas separadas de la hoja del banco (20261205zzw)
 - Al registrar/asignar un pago a mano: la columna «Nombre del cliente» lleva SOLO el nombre; el concepto y la observación (lo que escriba) van en la columna **«Observaciones»** de la hoja del banco (se crea al lado de «Cruce banco» si no existe; si ya hay una columna con ese título, se usa). Solo se escribe en celdas vacías. En Pagos la nota sigue llevando todo. Solo HTML.
+
+## Hoja Pagos acomodada: Comprobante · nota · Registrado por (20261205zzx)
+- Problema: la hoja Pagos tiene las columnas G «Comprobante», H «nota», I «Registrado por», pero las filas de siempre dejaron el texto/comprobante en G y el nombre de quien registró («kelli») en H; así, la ficha del cliente mostraba «kelli» como comprobante y «Registrado por» vacío.
+- Lectura (Cobros y CRM): ahora se acomoda al leer: el texto de G es la nota/comprobante y el nombre corto de H pasa a «Registrado por» (si I está vacía). No se cambia nada en la hoja.
+- Escritura (Registrar pago de Cobros): cada dato va bajo el título de su columna: texto/comprobante en G, quien registró en I. El pago manual del banco ya escribía por título.
+- **Cambió Apps Script** (`Codigo_UNICO.gs`): publicar como «Nueva versión». La fila 1, columna A (fecha) de Pagos tiene el título vacío; el CRM no la toca.

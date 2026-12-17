@@ -211,6 +211,15 @@ function leerContratos(hoja) {
   return resultado;
 }
 
+// «Comprobante» (G), «nota» (H) y «Registrado por» (I): las filas de siempre dejaron el nombre de quien registró («kelli») bajo «nota» y nada en «Registrado por».
+// Aquí se acomodan al leer: el nombre corto va como «registrado por» y el texto largo como nota/comprobante. No se cambia nada en la hoja.
+function notaYRegistro_(fila, cCom, cNota, cReg) {
+  var g = String(fila[cCom] || '').trim(), h = cNota >= 0 ? String(fila[cNota] || '').trim() : '', r = String(fila[cReg] || '').trim();
+  if (!r && h && g && h.length <= 30 && !/http|·|:/.test(h) && !/\d{4,}/.test(h)) { r = h; h = ''; }
+  var nota = g; if (h && g.indexOf(h) < 0) nota = g ? g + ' · ' + h : h;
+  return { nota: nota, registradoPor: r };
+}
+
 function leerPagos(hoja) {
   if (!hoja) return [];
   var ultimaFila = hoja.getLastRow();
@@ -219,14 +228,15 @@ function leerPagos(hoja) {
   var anc = Math.min(Math.max(hoja.getLastColumn(), 8), 12);
   var datos = hoja.getRange(2, 1, ultimaFila - 1, anc).getValues();
   var encP = hoja.getRange(1, 1, 1, anc).getValues()[0].map(function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); });
-  var cNota = -1, cReg = -1, cBan = -1;
-  for (var h = 0; h < encP.length; h++) { if (cNota < 0 && /^nota/.test(encP[h])) cNota = h; if (cReg < 0 && /^registr/.test(encP[h])) cReg = h; if (cBan < 0 && encP[h] === 'crucebanco') cBan = h; }
-  if (cNota < 0) cNota = 6; if (cReg < 0) cReg = 7;
+  var cCom = -1, cNota = -1, cReg = -1, cBan = -1;
+  for (var h = 0; h < encP.length; h++) { if (cCom < 0 && /^comprobante/.test(encP[h])) cCom = h; if (cNota < 0 && /^nota/.test(encP[h])) cNota = h; if (cReg < 0 && /^registr/.test(encP[h])) cReg = h; if (cBan < 0 && encP[h] === 'crucebanco') cBan = h; }
+  if (cCom < 0) cCom = 6; if (cNota < 0 || cNota === cCom) cNota = -1; if (cReg < 0) cReg = 7;
   var resultado = [];
   for (var i = 0; i < datos.length; i++) {
     var fila = datos[i];
     var contrato = String(fila[1] || '').trim();
     if (!contrato) continue;
+    var nr = notaYRegistro_(fila, cCom, cNota, cReg);
     resultado.push({
       fechaPago: formatoFecha(fila[0]),
       fechaPagoISO: formatoISO(fila[0]),
@@ -235,8 +245,8 @@ function leerPagos(hoja) {
       cliente: String(fila[3] || ''),
       cuota: String(fila[4] || ''),
       valorPagado: Number(fila[5] || 0),
-      nota: String(fila[cNota] || '') || (/Concepto:/.test(String(fila[6] || '')) ? String(fila[6]) : ''),   // las filas manuales antiguas dejaron la nota en «Comprobante»
-      registradoPor: String(fila[cReg] || ''),
+      nota: nr.nota,
+      registradoPor: nr.registradoPor,
       fila: i + 2,
       cruceBanco: cBan >= 0 ? String(fila[cBan] || '').trim() : ''
     });
