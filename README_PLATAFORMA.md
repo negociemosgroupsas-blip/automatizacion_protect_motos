@@ -652,3 +652,9 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - La gráfica «Ganancia de las promociones (RC y AP)» del Inicio es ahora una línea con la ganancia que va sumando en el año (elegida por la dueña, ejemplo 3). Se dibuja con `PM_RECUP.lineaSvg` (`assets/recup_core.js`).
 - El informe diario para Don Camilo (imagen, PDF y texto) trae las promociones solo como DATOS (vendidas, vendido y ganancia), sin gráfica, a pedido de la dueña.
 - Solo cambió HTML/JS; no cambió Apps Script.
+
+## N° de contrato automático + comprobante de la consignación (20261205zzzh)
+- Contratos y la venta recuperada (Recuperación y Verificación bancaria) ponen solos el N° de contrato: el que sigue en consecutivo en la hoja Protect (mayor número + 1). Si la persona lo cambia: alerta si **ya está en la hoja Protect** (se pone el siguiente) o aviso si **no es el que sigue** (puede usar el suyo o volver al consecutivo). Solo LEE la hoja.
+- Nueva acción de Apps Script `contrato_siguiente` (en `Codigo_conector.gs` / `Codigo_UNICO.gs`): **hay que publicar «Nueva versión»**. Sin eso el número queda para escribir a mano y se avisa.
+- En la venta recuperada se puede subir la foto/captura del comprobante (botón o Ctrl+V); se guarda en Drive (misma carpeta de Cobros) y su enlace queda en la nota del pago (Pagos y banco). Si falla la subida no se guarda nada.
+- `assets/contrato_auto.js` es el ayudante compartido.

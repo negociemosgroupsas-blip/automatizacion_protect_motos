@@ -286,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzg">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzg">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzh">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzh">
 </head>
 <body>
 <header class="app no-print">
@@ -418,7 +418,7 @@ body.print-otrosi #panel-otrosi{display:block !important;}
 
       <div class="card"><h2>6 · Contrato y vigencia</h2><div class="body">
         <div class="f"><label>Asesor</label><select id="asesor"><option value="">— Escoja el asesor —</option></select></div>
-        <div class="f"><label>N° de garantía / contrato</label><input autocomplete="off" id="contrato" placeholder="1526"></div>
+        <div class="f"><label>N° de garantía / contrato</label><input autocomplete="off" id="contrato" placeholder="Automático"><span id="contratoAuto" style="display:block;font-size:.78rem;color:#5f6f93;margin-top:3px"></span></div>
         <div class="f"><label>Aseguradora</label><select autocomplete="off" id="aseguradora"><option>Protect Motos</option><option>OMS</option><option>Progreser</option></select></div>
         <div class="f"><label>Fecha de inicio</label><input autocomplete="off" id="fechaInicio" type="date"></div>
         <div class="f"><label>Fecha fin (auto +1 año)</label><input autocomplete="off" id="fechaFin" class="calc" readonly></div>
@@ -1726,6 +1726,7 @@ render();
     ["saveMsg","copyMsg"].forEach(function(i){ var m=document.getElementById(i); if(m){ if(i==="saveMsg") m.textContent=""; else m.style.display="none"; } });
     var t=document.querySelector('.tabs [data-tab="sheet"]'); if(t) t.click();
     window.scrollTo(0,0);
+    try{ if(window.__pmCA) window.__pmCA.recargar(); }catch(e){}
     var f=document.getElementById("valorMoto"); if(f) try{f.focus();}catch(e){}
   }
   window.pmReiniciar=reiniciar;
@@ -1734,7 +1735,9 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/asesores.js?v=20261205zzzg"></script>
+<script src="../assets/asesores.js?v=20261205zzzh"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzh"></script>
+<script>window.addEventListener("load",function(){var i=document.getElementById("contrato");if(i&&window.PM_CONTRATO)window.__pmCA=PM_CONTRATO.conectar(i,{estado:function(t,mal){var e=document.getElementById("contratoAuto");if(e){e.textContent=t;e.style.color=mal?"#9b2c3f":"#5f6f93"}}})});</script>
 <script>
 /* Lista de asesores para escoger (sale de assets/asesores.js; para agregar uno nuevo se agrega allí) */
 (function(){var e=document.getElementById("asesor");if(!e||!window.PM_ASESORES)return;var vistos={};
@@ -1742,7 +1745,7 @@ Object.keys(PM_ASESORES).forEach(function(k){var n=PM_ASESORES[k];if(vistos[n])r
 var corto=(k==="NATALIA ALVAREZ"?"NATALIA":k).toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});
 var o=document.createElement("option");o.value=corto;o.text=n;e.appendChild(o)})})();
 </script>
-<script src="../assets/corporativo.js?v=20261205zzzg"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzg"></script>
+<script src="../assets/corporativo.js?v=20261205zzzh"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzh"></script>
 </body>
 </html>

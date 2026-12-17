@@ -50,7 +50,18 @@
     if(!String(c.cliente&&c.cliente.placa||'').trim())return 'Escriba la placa de la moto (la RC y las asistencias la necesitan).';
     return '';
   }
+  function comprobanteHTML(id,est){return '<label style="font-size:.85rem;font-weight:700;display:block;margin-top:8px">Comprobante de la consignación (foto o captura, opcional)<input type="file" id="'+id+'" accept="image/*" style="'+(est||'')+'"></label><span style="font-size:.78rem;color:#5f6f93">También puede copiar la captura y pegarla aquí con Ctrl + V.</span>'}
+  function pegarComprobante(root,id){root.addEventListener('paste',function(e){var it=(e.clipboardData&&e.clipboardData.items)||[];for(var i=0;i<it.length;i++){if(it[i].type&&it[i].type.indexOf('image/')===0){var f=it[i].getAsFile();try{var dt=new DataTransfer();dt.items.add(f);root.querySelector('#'+id).files=dt.files;var ev=new Event('change',{bubbles:true});root.querySelector('#'+id).dispatchEvent(ev)}catch(x){}e.preventDefault();break}}})}
+  function subirComprobante(archivo,datos,cb){
+    var url=lsg('pm_cobros_url_conector')||lsg('pm_crm_url');if(!url){cb(null,'Falta la URL del conector.');return}
+    if(archivo.size>8*1024*1024){cb(null,'La imagen es muy pesada (máximo 8 MB).');return}
+    var L=new FileReader();L.onerror=function(){cb(null,'No se pudo leer el archivo.')};
+    L.onload=function(){var b64=String(L.result).split(',')[1]||'';
+      fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:'PM-COBROS-2026',action:'subirComprobante',contrato:datos.contrato,cedula:datos.cedula,cliente:datos.cliente,cuota:'1',fecha:datos.fecha,nombreArchivo:archivo.name,tipoMime:archivo.type||'image/jpeg',datosBase64:b64})})
+        .then(function(r){return r.json()}).then(function(d){d&&d.ok?cb(d.url):cb(null,(d&&d.error)||'El conector rechazó la imagen.')}).catch(function(e){cb(null,String(e&&e.message||e))})};
+    L.readAsDataURL(archivo)}
   function registrar(c,avisar,fallar,listo){
+    if(c.archivo&&!c._urlComp){avisar('Subiendo el comprobante…');subirComprobante(c.archivo,{contrato:c.contrato,cedula:(c.cliente&&c.cliente.cedula)||'',cliente:(c.cliente&&c.cliente.cliente)||'',fecha:c.fcons},function(u,er){if(!u){fallar('No se pudo subir el comprobante: '+er+'. No se guardó nada. Quite la foto y guarde sin ella, o intente de nuevo.');return}c._urlComp=u;registrar(c,avisar,fallar,listo)});return}
     var o=c.cliente||{},pr=c.producto,rc=/RC/.test(pr),ap=/AP/.test(pr),contrato=String(c.contrato).trim(),ini=c.ini,fin=masAnio(ini),
       vRC=rc?Math.round(valorCO(c.vRC)):0,vAP=ap?Math.round(valorCO(c.vAP)):0,cons=Math.round(valorCO(c.cons)),fcons=c.fcons,
       MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],mes=MES[+ini.split('-')[1]-1],anio=ini.split('-')[0],
@@ -85,7 +96,7 @@
           var hecho=r.duplicado?'El contrato ya estaba en Seguimiento (fila '+r.fila+').':'Guardado en Seguimiento (fila '+r.fila+(r.fila2?' · RC fila '+r.fila2:'')+(r.fila3?' · asistencias fila '+r.fila3:'')+').';
           if(r.rcError)avisos.push('RC no se guardó: '+r.rcError);if(r.apError)avisos.push('asistencias no se guardó: '+r.apError);
           avisar(hecho+' Registrando la consignación…');
-          crm({action:'banco_pago_manual',fecha:fcons,valor:String(cons),contrato:contrato,cedula:o.cedula||'',cliente:o.cliente||'',cuota:'1',nota:'Venta recuperada · '+pr+' · Concepto: '+pr},function(p){
+          crm({action:'banco_pago_manual',fecha:fcons,valor:String(cons),contrato:contrato,cedula:o.cedula||'',cliente:o.cliente||'',cuota:'1',nota:'Venta recuperada · '+pr+' · Concepto: '+pr+(c._urlComp?' · Comprobante: '+c._urlComp:'')},function(p){
             if(!p||!p.ok){fallar(hecho+' Pero la consignación NO se registró: '+((p&&p.error)||'sin respuesta')+'. Vuelva a guardar: lo ya hecho no se repite.');return}
             var fin2=function(extra){listo(hecho+' '+(p.repetido?'La consignación ya estaba en Pagos.':'Consignación registrada en Pagos ('+pesos(cons)+').')+(extra||'')+(avisos.length?' Ojo: '+avisos.join('; ')+'.':''),{repetido:!!p.repetido,contrato:contrato,valor:cons,fecha:fcons})};
             if(!c.gestion){fin2();return}
@@ -100,5 +111,5 @@
   var MC=[['Ciu','ciudad','Ciudad'],['Sex','sexo','Sexo (M o F)'],['Fas','fasecolda','Código Fasecolda'],['Mod','modelo','Modelo (año)'],['Mot','motor','N° de motor'],['Cha','chasis','N° de chasis'],['Col','color','Color'],['Cil','cilindraje','Cilindraje']];
   function motoHTML(pref,est){return '<details style="margin-top:8px" open><summary style="cursor:pointer;font-weight:700;font-size:.85rem">Datos de la moto para las hojas de RC y asistencias (los que sepa)</summary><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px">'+MC.map(function(m){return '<label style="font-size:.85rem;font-weight:700">'+m[2]+'<input type="text" id="'+pref+m[0]+'" style="'+(est||'')+'"></label>'}).join('')+'</div></details>'}
   function leerMoto(root,pref){var o={};MC.forEach(function(m){var e=root.querySelector('#'+pref+m[0]);o[m[1]]=e?e.value.trim():''});return o}
-  w.PM_VENTA={contratoSiguiente:contratoSiguiente,asesorHTML:asesorHTML,motoHTML:motoHTML,leerMoto:leerMoto,registrar:registrar,validar:validar,contratoSugerido:contratoSugerido,valorCO:valorCO};
+  w.PM_VENTA={comprobanteHTML:comprobanteHTML,pegarComprobante:pegarComprobante,contratoSiguiente:contratoSiguiente,asesorHTML:asesorHTML,motoHTML:motoHTML,leerMoto:leerMoto,registrar:registrar,validar:validar,contratoSugerido:contratoSugerido,valorCO:valorCO};
 })(window);

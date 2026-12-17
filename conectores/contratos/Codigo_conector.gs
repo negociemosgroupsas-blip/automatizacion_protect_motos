@@ -113,6 +113,11 @@ function doGet(e) {
       if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
       return out_(cb, contratoBuscar_(e.parameter));
     }
+    // ===== N° de contrato automático: el siguiente en consecutivo y si un número ya está en la hoja Protect (solo lee) =====
+    if (accion === 'contrato_siguiente') {
+      if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
+      return out_(cb, contratoSiguiente_(e.parameter));
+    }
     if (accion === 'contrato_traer') {
       if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
       return out_(cb, contratoTraer_(e.parameter));
@@ -515,6 +520,20 @@ function contratoBuscar_(p) {
     if (res.length >= 25) break;
   }
   return { ok:true, resultados:res };
+}
+
+function contratoSiguiente_(p) {
+  var sh = getSheet_(), last = sh.getLastRow(), mx = 0, filaMx = 0, existe = null;
+  var q = String(p.c || '').trim().toLowerCase();
+  if (last >= 2) {
+    var vals = sh.getRange(2, 14, last - 1, 1).getValues(), tit = sh.getRange(2, 8, last - 1, 1).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      var t = String(vals[i][0] || '').trim(); if (!t) continue;
+      var m = /^(\d+)/.exec(t); if (m && +m[1] > mx && +m[1] < 100000) { mx = +m[1]; filaMx = i + 2; }
+      if (q && t.toLowerCase() === q) existe = { fila: i + 2, contrato: t, cliente: String(tit[i][0] || '').trim() };
+    }
+  }
+  return { ok: true, siguiente: String(mx + 1), ultimo: String(mx), filaUltimo: filaMx, existe: existe };
 }
 
 function contratoTraer_(p) {
