@@ -50,8 +50,26 @@
     if(!String(c.cliente&&c.cliente.placa||'').trim())return 'Escriba la placa de la moto (la RC y las asistencias la necesitan).';
     return '';
   }
-  function comprobanteHTML(id,est){return '<label style="font-size:.85rem;font-weight:700;display:block;margin-top:8px">Comprobante de la consignación (foto o captura, opcional)<input type="file" id="'+id+'" accept="image/*" style="'+(est||'')+'"></label><span style="font-size:.78rem;color:#5f6f93">También puede copiar la captura y pegarla aquí con Ctrl + V.</span>'}
-  function pegarComprobante(root,id){root.addEventListener('paste',function(e){var it=(e.clipboardData&&e.clipboardData.items)||[];for(var i=0;i<it.length;i++){if(it[i].type&&it[i].type.indexOf('image/')===0){var f=it[i].getAsFile();try{var dt=new DataTransfer();dt.items.add(f);root.querySelector('#'+id).files=dt.files;var ev=new Event('change',{bubbles:true});root.querySelector('#'+id).dispatchEvent(ev)}catch(x){}e.preventDefault();break}}})}
+  function comprobanteHTML(id,est){return '<label style="font-size:.85rem;font-weight:700;display:block;margin-top:8px">Comprobante de la consignación (opcional)<input type="file" id="'+id+'" accept="image/*" style="'+(est||'')+'"></label>'+
+    '<div id="'+id+'Zona" tabindex="0" style="margin-top:6px;border:2px dashed #9fb0d6;border-radius:10px;padding:14px;text-align:center;cursor:pointer;font-size:.88rem;color:#5f6f93;background:rgba(95,111,147,.08)">Haga clic aquí y pegue la captura con Ctrl + V</div>'+
+    '<img id="'+id+'Img" alt="" style="display:none;max-width:100%;max-height:160px;margin-top:8px;border-radius:8px;border:1px solid #9fb0d6"><span id="'+id+'Ayuda" style="display:block;font-size:.78rem;color:#5f6f93;margin-top:4px"></span>'}
+  /* Pegar la captura (Ctrl+V) en cualquier parte de la ventana abierta, igual que en Cobros */
+  var PEGAR=[];
+  function ponerArchivo(id,f){var inp=document.getElementById(id);if(!inp)return;
+    try{var dt=new DataTransfer();dt.items.add(f);inp.files=dt.files}catch(x){}
+    mostrar(id,f)}
+  function mostrar(id,f){var im=document.getElementById(id+'Img'),ay=document.getElementById(id+'Ayuda');
+    if(!f){if(im)im.style.display='none';if(ay)ay.textContent='';return}
+    if(im){im.src=URL.createObjectURL(f);im.style.display='block'}if(ay)ay.textContent='Imagen lista: '+(f.name||'captura pegada')}
+  function pegarComprobante(root,id){
+    var inp=root.ownerDocument.getElementById(id),zona=document.getElementById(id+'Zona');
+    if(inp)inp.addEventListener('change',function(){mostrar(id,this.files[0]||null)});
+    if(zona)zona.addEventListener('click',function(){zona.focus();zona.style.borderColor='#1e3a8a'});
+    PEGAR.push(id);
+    if(!PEGAR.hecho){PEGAR.hecho=true;document.addEventListener('paste',function(e){
+      var id2=null;for(var k=PEGAR.length-1;k>=0;k--){var el=document.getElementById(PEGAR[k]);if(el&&el.getClientRects().length){id2=PEGAR[k];break}}
+      if(!id2)return;var it=(e.clipboardData&&e.clipboardData.items)||[];
+      for(var i=0;i<it.length;i++){if(it[i].type&&it[i].type.indexOf('image/')===0){var f=it[i].getAsFile();if(f){e.preventDefault();ponerArchivo(id2,f)}return}}})}}
   function subirComprobante(archivo,datos,cb){
     var url=lsg('pm_cobros_url_conector')||lsg('pm_crm_url');if(!url){cb(null,'Falta la URL del conector.');return}
     if(archivo.size>8*1024*1024){cb(null,'La imagen es muy pesada (máximo 8 MB).');return}

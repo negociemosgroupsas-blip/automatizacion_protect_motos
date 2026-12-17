@@ -667,3 +667,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## N° de contrato automático: plan B sin publicar el código (20261205zzzj)
 - Si el conector todavía no tiene la acción nueva `contrato_siguiente` (versión sin publicar), el número se calcula con la lista de contratos del CRM (acción `datos`) y se avisa. Con la versión nueva publicada se lee directo de la hoja Protect. Si ninguna responde, el mensaje dice qué revisar.
 - Solo cambió HTML/JS; no cambió Apps Script.
+
+## Comprobante: pegar la captura con Ctrl+V como en Cobros (20261205zzzk)
+- En la venta recuperada (Recuperación y Verificación bancaria) hay ahora una zona «Haga clic aquí y pegue la captura con Ctrl + V» con vista previa. Pegar funciona con el foco en cualquier campo de la ventana (antes solo dentro del cuadro de la venta).
+- Solo cambió HTML/JS; no cambió Apps Script.
