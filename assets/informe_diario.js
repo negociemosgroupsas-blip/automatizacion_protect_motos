@@ -48,7 +48,7 @@
       '<p class="sec">Seguros</p><div class="dos">'+
       '<div class="mini"><span>SOAT vendidos</span><b>'+num(d.soat)+'</b><small>Ganancia '+cop(d.gan)+'</small></div>'+
       '<div class="mini"><span>Pólizas OMS vendidas</span><b>'+num(d.oms)+'</b><small>Ventas SURA del mes</small></div></div>'+
-      '<p class="sec">Promociones (RC + AP a clientes recuperados)</p><div class="dos"><div class="mini"><span>Promociones vendidas</span><b>'+num(d.promo)+'</b><small>Vendido '+cop(d.promoV)+'</small></div><div class="mini"><span>Ganancia de promociones</span><b>'+cop(d.promoG)+'</b><small>vendido menos comisión</small></div></div>'+
+      '<p class="sec">Promociones (RC + AP a clientes recuperados)</p><div class="dos"><div class="mini"><span>Promociones vendidas</span><b>'+num(d.promo)+'</b><small>Vendido '+cop(d.promoV)+'</small></div><div class="mini"><span>Ganancia de promociones</span><b>'+cop(d.promoG)+'</b><small>vendido menos el costo de RC y AP</small></div></div>'+
       '<div class="saldo"><span>Dinero en banco · saldo del día</span><b>'+(d.saldo?cop(d.saldo):'—')+'</b></div></div>'+
       '<div class="nota">Los valores y totales pueden presentar variaciones, debido a que algunos clientes desisten de adquirir Protect Motos directamente en caja.<br>Protect Motos · Negociemos Group S.A.S. · Documento de uso interno</div></div>';
   }

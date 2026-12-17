@@ -5,6 +5,9 @@
 (function(w){
   var TAR={'RC + AP juntos':20000,'Solo RC':10000,'Solo AP':10000};
   function base(a){var x=String(a==null?'':a).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim().toUpperCase();return (w.PM_ALIAS&&w.PM_ALIAS[x])||x}
+  /* costo del producto: RC $152.857 y asistencias $47.000 (la ganancia = lo consignado − ese costo) */
+  var COSTO={RC:152857,AP:47000};
+  function costo(pr){pr=String(pr||'');return (/RC/.test(pr)?COSTO.RC:0)+(/AP/.test(pr)?COSTO.AP:0)}
   function ventas(gest){
     var seen={},out=[];
     (gest||[]).forEach(function(g){
@@ -13,12 +16,12 @@
       var y=+g.fecha.slice(0,4),m=+g.fecha.slice(5,7),k=g.clave+'|'+g.producto+'|'+y+'-'+m;
       if(seen[k])return;seen[k]=1;
       var as=base(g.vendedor);if(/KELLI/.test(as))as='KELLI';
-      out.push({y:y,m:m,as:as,pay:pay,val:Number(g.valor)||0,prod:g.producto,cli:g.cliente||'',fecha:g.fecha.slice(0,10),clave:g.clave,t:'REC'})});
+      out.push({y:y,m:m,as:as,pay:pay,val:Number(g.valor)||0,cost:costo(g.producto),prod:g.producto,cli:g.cliente||'',fecha:g.fecha.slice(0,10),clave:g.clave,t:'REC'})});
     return out}
   /* Ganancia de las promociones = lo que consignó el cliente − la comisión del asesor. Serie mes a mes de un año (hasta una fecha de corte opcional). */
-  function serieGanancia(V,y,corte){var M=[];for(var i=0;i<12;i++)M.push({n:0,v:0,c:0,g:0,acc:0});
-    (V||[]).forEach(function(r){if(r.y!==y||(corte&&String(r.fecha||'')>corte))return;var o=M[r.m-1];o.n++;o.v+=r.val||0;o.c+=r.pay||0});
-    var a=0;M.forEach(function(o){o.g=o.v-o.c;a+=o.g;o.acc=a});return M}
+  function serieGanancia(V,y,corte){var M=[];for(var i=0;i<12;i++)M.push({n:0,v:0,c:0,k:0,g:0,acc:0});
+    (V||[]).forEach(function(r){if(r.y!==y||(corte&&String(r.fecha||'')>corte))return;var o=M[r.m-1];o.n++;o.v+=r.val||0;o.c+=r.pay||0;o.k+=r.cost||0});
+    var a=0;M.forEach(function(o){o.g=o.v-o.k;a+=o.g;o.acc=a});return M}
   var MC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
   /* Línea de la ganancia que va sumando en el año (SVG). hasta = último mes con dato a dibujar (1-12) */
   function lineaSvg(M,hasta,ancho,alto){ancho=ancho||860;alto=alto||220;hasta=hasta||12;

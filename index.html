@@ -628,13 +628,13 @@
   #inKpis .k-cian{background:linear-gradient(135deg,#1d4f91,#3b82c4)} #inKpis .k-vio{background:linear-gradient(135deg,#17406f,#2d6fa8)}
   #inKpis .k-azu{background:linear-gradient(135deg,#27407f,#4a64b0)} #inKpis .k-nar{background:linear-gradient(135deg,#7a4a12,#c58a1b)}
 </style>
-<script src="assets/dash_oms.js?v=20261205zzzl"></script>
-<script src="assets/logo_data.js?v=20261205zzzl"></script><script src="assets/informe_diario.js?v=20261205zzzl"></script><script src="assets/mundial_core.js?v=20261205zzzl"></script>
-<script src="assets/pptxgen.bundle.js?v=20261205zzzl"></script>
-<script src="assets/zip_simple.js?v=20261205zzzl"></script>
-<link rel="stylesheet" href="assets/tipografia.css?v=20261205zzzl">
-<link rel="stylesheet" href="assets/ficha_cliente.css?v=20261205zzzl">
-<link rel="stylesheet" href="assets/corporativo.css?v=20261205zzzl">
+<script src="assets/dash_oms.js?v=20261205zzzm"></script>
+<script src="assets/logo_data.js?v=20261205zzzm"></script><script src="assets/informe_diario.js?v=20261205zzzm"></script><script src="assets/mundial_core.js?v=20261205zzzm"></script>
+<script src="assets/pptxgen.bundle.js?v=20261205zzzm"></script>
+<script src="assets/zip_simple.js?v=20261205zzzm"></script>
+<link rel="stylesheet" href="assets/tipografia.css?v=20261205zzzm">
+<link rel="stylesheet" href="assets/ficha_cliente.css?v=20261205zzzm">
+<link rel="stylesheet" href="assets/corporativo.css?v=20261205zzzm">
 </head>
 <body>
 <nav>
@@ -1203,11 +1203,11 @@
     if(!V){tot.textContent='Sin datos: conecte el CRM en Conexiones para ver esta gráfica.';b.innerHTML='';return}
     var ys={};ys[new Date().getFullYear()]=1;V.forEach(function(r){ys[r.y]=1});var lst=Object.keys(ys).map(Number).sort(function(a,c){return c-a});
     sa.innerHTML=lst.map(function(y){return '<option value="'+y+'">'+y+'</option>'}).join('');if(!ys[pmY])pmY=String(lst[0]);sa.value=pmY;
-    var P=function(n){return '$'+Math.round(n||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')},M=PM_RECUP.serieGanancia(V,+pmY),TN=0,TV=0,TC=0;
-    M.forEach(function(o){TN+=o.n;TV+=o.v;TC+=o.c});
-    tot.innerHTML='En '+pmY+': <b>'+TN+'</b> promoción(es) vendida(s) · vendido <b>'+P(TV)+'</b> · comisiones <b>'+P(TC)+'</b> · <b>ganancia '+P(TV-TC)+'</b> (vendido menos comisión)';
+    var P=function(n){return '$'+Math.round(n||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')},M=PM_RECUP.serieGanancia(V,+pmY),TN=0,TV=0,TC=0,TK=0;
+    M.forEach(function(o){TN+=o.n;TV+=o.v;TC+=o.c;TK+=o.k});
+    tot.innerHTML='En '+pmY+': <b>'+TN+'</b> promoción(es) vendida(s) · vendido <b>'+P(TV)+'</b> · costo de la RC y AP <b>'+P(TK)+'</b> · <b>ganancia '+P(TV-TK)+'</b> (comisiones aparte: '+P(TC)+')';
     var hoy=new Date(),hasta=(+pmY===hoy.getFullYear())?hoy.getMonth()+1:12;
-    b.innerHTML=PM_RECUP.lineaSvg(M,hasta)+'<p class="tot" style="margin-top:6px">Ganancia que va sumando en el año (lo que consignó el cliente menos la comisión del asesor).</p>';
+    b.innerHTML=PM_RECUP.lineaSvg(M,hasta)+'<p class="tot" style="margin-top:6px">Ganancia que va sumando en el año (lo que consignó el cliente menos el costo de la RC y las asistencias).</p>';
   }
   window.pintarPromo=pintarPromo;
   /* ===== Dinero consolidado por mes y por año (hoja Consolidado: columnas J = Mes y K = Año) ===== */
@@ -1467,7 +1467,7 @@
     var v=document.getElementById('v-'+m.id);
     if(m.src && !v.dataset.cargado){            // carga perezosa; luego queda viva al cambiar de módulo
       v.dataset.cargado='1';
-      if(m.disponible){var f=document.createElement('iframe');f.title=m.nombre;f.addEventListener('load',function(){f.dataset.l='1'});f.src=m.src+(m.src.indexOf('?')<0?'?':'&')+'v=20261205zzzl';v.appendChild(f)}
+      if(m.disponible){var f=document.createElement('iframe');f.title=m.nombre;f.addEventListener('load',function(){f.dataset.l='1'});f.src=m.src+(m.src.indexOf('?')<0?'?':'&')+'v=20261205zzzm';v.appendChild(f)}
       else v.innerHTML=pendiente(m);
     }
     var so=document.getElementById('solo');so.style.display=m.src&&m.disponible?'inline':'none';if(m.src)so.href=m.src;
@@ -1503,7 +1503,7 @@
   });
   mostrar(location.hash.slice(1)||'inicio');
   /* Verificación bancaria se abre sola en segundo plano: así las hojas del banco y de Pagos se leen y se marcan cada minuto aunque usted esté en otra pantalla */
-  setTimeout(function(){try{var v=document.getElementById('v-banco');if(v&&!v.dataset.cargado&&localStorage.getItem('pm_crm_url')){v.dataset.cargado='1';var f=document.createElement('iframe');f.title='Verificación bancaria';f.addEventListener('load',function(){f.dataset.l='1'});f.src='modulos/banco.html?v=20261205zzzl';v.appendChild(f)}}catch(e){}},3000);
+  setTimeout(function(){try{var v=document.getElementById('v-banco');if(v&&!v.dataset.cargado&&localStorage.getItem('pm_crm_url')){v.dataset.cargado='1';var f=document.createElement('iframe');f.title='Verificación bancaria';f.addEventListener('load',function(){f.dataset.l='1'});f.src='modulos/banco.html?v=20261205zzzm';v.appendChild(f)}}catch(e){}},3000);
 
   var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   function numMes(v){v=String(v).trim().toLowerCase();if(!v)return 0;if(/^\d+$/.test(v))return +v;
@@ -1706,7 +1706,7 @@
     if(window.PM_SOAT&&PM_SOAT.soat&&PM_SOAT.soat.length){d.soat=0;var pre=y+'-'+('0'+m).slice(-2);   /* SOAT del mes según la fecha de venta (columna «Fecha» de la hoja Soat) */
       PM_SOAT.soat.forEach(function(x){if(String(x.fechaISO||'').slice(0,7)===pre){d.soat++;d.gan+=Number(x.ganancia)||0}})}
     if(window.PM_OMS&&PM_OMS.contratos){d.oms=0;PM_OMS.contratos.forEach(function(c){var f=c.fechaFirmaISO||'';if(f.slice(0,4)==String(y)&&+f.slice(5,7)===m&&f<=K&&String(c.cliente||'').trim())d.oms++})}
-    if(window.PM_RECV){d.promo=0;d.promoV=0;d.promoC=0;var pre2=y+'-'+('0'+m).slice(-2);PM_RECV.forEach(function(r){if(String(r.fecha||'').slice(0,7)===pre2&&r.fecha<=K){d.promo++;d.promoV+=r.val||0;d.promoC+=r.pay||0}});d.promoSerie=PM_RECUP.serieGanancia(PM_RECV,y,K)}
+    if(window.PM_RECV){d.promo=0;d.promoV=0;d.promoC=0;d.promoK=0;var pre2=y+'-'+('0'+m).slice(-2);PM_RECV.forEach(function(r){if(String(r.fecha||'').slice(0,7)===pre2&&r.fecha<=K){d.promo++;d.promoV+=r.val||0;d.promoC+=r.pay||0;d.promoK+=r.cost||0}});d.promoSerie=PM_RECUP.serieGanancia(PM_RECV,y,K)}
     if(window.PM_CONFILAS){d.cxc=0;PM_CONFILAS.forEach(function(f){if(f.estado==='Falta por consolidar')d.cxc+=Number(f.pagado)||0})}
     if(BK&&BK.filas&&BK.filas.length){d.banco=0;BK.filas.forEach(function(o){if(o.y===y&&o.m===m&&o.d<=+K.slice(8,10))d.banco+=o.v})}
     if(window.PM_CONS&&PM_CONS.meses){PM_CONS.meses.forEach(function(o){if(o.anio===y&&o.mes===m)d.dugo=(o.auto!=null?o.auto:(o.c||o.d||0))});if(d.dugo===null)d.dugo=0}
@@ -1732,11 +1732,11 @@
       '* Valor cobrado a Dugo Motos – '+MS+': '+(d.dugo===null?pend:rpCop(d.dugo)),
       '* SOAT vendidos: '+(d.soat===null?pend:d.soat)+' — Ganancia: '+(d.soat===null?pend:rpCop(d.gan)),
       '* Pólizas OMS vendidas: '+(d.oms===null?pend:d.oms),
-      '* Promociones RC + AP vendidas: '+(d.promo===undefined?pend:d.promo)+' — Vendido: '+(d.promo===undefined?pend:rpCop(d.promoV))+' — Ganancia: '+(d.promo===undefined?pend:rpCop(d.promoV-d.promoC)),
+      '* Promociones RC + AP vendidas: '+(d.promo===undefined?pend:d.promo)+' — Vendido: '+(d.promo===undefined?pend:rpCop(d.promoV))+' — Ganancia: '+(d.promo===undefined?pend:rpCop(d.promoV-d.promoK)),
       '* Dinero que entró al banco por consignaciones – '+MS+': '+(d.banco===null?pend:rpCop(d.banco)),
       '* Dinero en banco (saldo del día): '+(saldoEl.value?rpCop(sn):'[escriba el saldo]'),'',
       'Nota: Los valores y totales pueden presentar variaciones, debido a que algunos clientes desisten de adquirir Protect Motos directamente en caja.','Feliz noche.'];
-    RP.d={corte:K,n:d.ok?d.n:null,nc:d.ok?d.nc:null,vc:d.ok?d.vc:null,nf:d.ok?d.nf:null,vf:d.ok?d.vf:null,banco:d.banco,dugo:d.dugo,soat:d.soat,gan:d.soat===null?null:d.gan,oms:d.oms,promo:d.promo===undefined?null:d.promo,promoV:d.promo===undefined?null:d.promoV,promoG:d.promo===undefined?null:d.promoV-d.promoC,promoSerie:d.promoSerie||null,saldo:saldoEl.value?sn:0};
+    RP.d={corte:K,n:d.ok?d.n:null,nc:d.ok?d.nc:null,vc:d.ok?d.vc:null,nf:d.ok?d.nf:null,vf:d.ok?d.vf:null,banco:d.banco,dugo:d.dugo,soat:d.soat,gan:d.soat===null?null:d.gan,oms:d.oms,promo:d.promo===undefined?null:d.promo,promoV:d.promo===undefined?null:d.promoV,promoG:d.promo===undefined?null:d.promoV-d.promoK,promoSerie:d.promoSerie||null,saldo:saldoEl.value?sn:0};
     document.getElementById('rpdTxt').value=T.join('\n');
     var falt=[];if(!d.ok)falt.push('Protect');if(d.dugo===null)falt.push('Valor cobrado a Dugo Motos');if(d.soat===null)falt.push('SOAT');if(d.oms===null)falt.push('Clientes OMS');if(d.banco===null)falt.push('Verificación bancaria (hoja del banco)');if(!saldoEl.value)falt.push('el saldo (escríbalo en la casilla)');
     var aviso=(d.ok&&(d.no||d.sinValor))?' Ojo: '+(d.no?d.no+' contrato(s) sin forma de pago CONTADO/FINANCIADO se cuentan en el total pero no en contado ni financiados. ':'')+(d.sinValor?d.sinValor+' contrato(s) tienen vacío el valor de la columna P. ':''):'';
@@ -2612,7 +2612,7 @@
     // cargar en segundo plano los botones que tengan su conector configurado
     var pedir=[];
     MODS.forEach(function(m){if(!/^https:\/\/script\.google\.com\//.test(url(m[2])))return;repRespuestas[m[0]]=null;pedir.push(m);
-      var v=$('v-'+m[0]);if(v&&!v.dataset.cargado){v.dataset.cargado='1';var f=document.createElement('iframe');f.title=m[1];f.src='modulos/'+m[0]+'.html?v=20261205zzzl';v.appendChild(f)}});
+      var v=$('v-'+m[0]);if(v&&!v.dataset.cargado){v.dataset.cargado='1';var f=document.createElement('iframe');f.title=m[1];f.src='modulos/'+m[0]+'.html?v=20261205zzzm';v.appendChild(f)}});
     var t0=Date.now(),espera=Math.min(40000,0+40000);
     (function ciclo(){
       var faltan=pedir.filter(function(m){return !repRespuestas[m[0]]});
@@ -2793,10 +2793,10 @@
   /* El módulo Contratos nombra sus PDF con el título de la página: lo recibimos y lo ponemos mientras se imprime */
   (function(){var base=null;window.addEventListener('message',function(ev){var d=ev.data;if(!d||typeof d!=='object'||!('pmTitulo' in d))return;if(typeof d.pmTitulo==='string'&&d.pmTitulo){if(base===null)base=document.title;document.title=d.pmTitulo}else if(base!==null){document.title=base;base=null}})})();
 </script>
-<script src="assets/asesores.js?v=20261205zzzl"></script>
-<script src="assets/recup_core.js?v=20261205zzzl"></script>
-<script src="assets/dashboard.js?v=20261205zzzl"></script>
-<script src="assets/editar_cliente.js?v=20261205zzzl"></script>
-<script src="assets/corporativo.js?v=20261205zzzl"></script>
+<script src="assets/asesores.js?v=20261205zzzm"></script>
+<script src="assets/recup_core.js?v=20261205zzzm"></script>
+<script src="assets/dashboard.js?v=20261205zzzm"></script>
+<script src="assets/editar_cliente.js?v=20261205zzzm"></script>
+<script src="assets/corporativo.js?v=20261205zzzm"></script>
 </body>
 </html>
