@@ -626,3 +626,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - La fila que la venta recuperada deja en Seguimiento (asesor Kelli, contado, con RC/AP) se contaba como venta de Protect ($40.000) además de la comisión de Recuperación ($20.000/$10.000). Ahora la fila queda con la comisión (columna S) en **-1** y Comisiones (y el Inicio) la ignoran como venta de Protect; la comisión sale solo de Recuperación.
 - La fila trae fecha de fin a un año y estado ACTIVO, así que entra a Renovaciones de Cobros al acercarse el vencimiento.
 - Solo cambió HTML/JS; no cambió Apps Script.
+
+## Cobros: aviso «Promoción de cliente recuperado» (20261205zzzb)
+- En la ficha del cliente (Cobros → buscar cliente), si el contrato no lleva valor de Protect pero sí RC y/o AP, sale un aviso dorado «Promoción de cliente recuperado: … NO lleva Protect Motos» y se ocultan «Plazo» y «Cuotas pagadas».
+- Solo cambió HTML; no cambió Apps Script.
