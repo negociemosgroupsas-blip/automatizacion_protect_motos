@@ -647,3 +647,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Inicio: nueva gráfica «Ganancia de las promociones (RC y AP)», mes a mes por año: vendido, comisión pagada y ganancia. **Ganancia = lo que consignó el cliente menos la comisión del asesor** (si hay otros costos, avisar para restarlos).
 - Informe diario para Don Camilo (texto, imagen y PDF): nueva línea/bloque «Promociones RC + AP vendidas · Vendido · Ganancia» del mes hasta la fecha de corte.
 - Solo cambió HTML/JS; no cambió Apps Script.
+
+## Ganancia de promociones: línea acumulada en el Inicio y en el informe de Don Camilo (20261205zzzf)
+- La gráfica «Ganancia de las promociones (RC y AP)» del Inicio es ahora una línea con la ganancia que va sumando en el año (elegida por la dueña, ejemplo 3). Se dibuja con `PM_RECUP.lineaSvg` (`assets/recup_core.js`).
+- El informe diario para Don Camilo (imagen y PDF) trae el bloque «Promociones» con las dos cifras y esta misma línea, hasta la fecha de corte. El texto copiable solo lleva la línea de cifras.
+- Solo cambió HTML/JS; no cambió Apps Script.
