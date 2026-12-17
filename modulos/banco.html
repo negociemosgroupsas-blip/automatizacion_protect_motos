@@ -77,8 +77,8 @@
   .bk-av .aviso{background:#f4f7fb!important;border:1px solid #e1e7f2!important;border-left:4px solid #13223f!important;border-radius:8px!important;padding:9px 14px!important;font-size:.88rem!important}
   @media(max-width:900px){.bt input[type=search]{width:100%}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzza">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzza">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -138,9 +138,9 @@
     </section></details>
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzz"></script>
-<script src="../assets/recup_core.js?v=20261205zzz"></script>
-<script src="../assets/venta_recuperada.js?v=20261205zzz"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzza"></script>
+<script src="../assets/recup_core.js?v=20261205zzza"></script>
+<script src="../assets/venta_recuperada.js?v=20261205zzza"></script>
 <script>
 (function(){
   'use strict';
@@ -814,7 +814,7 @@
     $('cuerpo').innerHTML=h;
     $('vacio').style.display=L.length?'none':'block';$('vacio').textContent='Ningún movimiento en esta vista.';
     var sumP=P.reduce(function(s,m){return s+(m.rep?0:m.valor)},0),nEx=Object.keys(EX).length;
-    $('meta').textContent='Versión 20261205zzz · '+L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
+    $('meta').textContent='Versión 20261205zzza · '+L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
     $('subSin').textContent=SIN.length?(pe+' pendiente(s) de banco y '+ns+' que no aparecen.'):'Todos los pagos registrados aparecen en el banco.';
     $('cuerpoSin').innerHTML=SIN.map(function(r){var p=r.p;return '<tr><td>'+bonita(p.fecha)+'</td><td class="cli">'+esc(p.cliente)+'</td><td>'+esc([p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · '))+'</td><td class="num"><b>'+cop(p.valor)+'</b></td><td>'+etq(r.est)+'</td><td class="obs">'+r.obs.map(function(o){return '<div>• '+esc(o)+'</div>'}).join('')+'</td></tr>'}).join('');
   }
@@ -858,7 +858,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzza"></script>
+<script src="../assets/corporativo.js?v=20261205zzza"></script>
 </body>
 </html>

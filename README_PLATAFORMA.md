@@ -621,3 +621,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - En Recuperación y en Verificación bancaria (venta recuperada) hay un cuadro «Datos de la moto»: ciudad, sexo, Fasecolda, modelo, motor, chasis, color y cilindraje. Lo que se escriba va a la hoja de RC (y el sexo a la de AP). La placa también va a RC.
 - Solo se escriben celdas que estén vacías; si el cliente ya tenía fila de RC/AP anterior, se copian sus datos. Al terminar avisa qué quedó vacío en RC.
 - Solo cambió HTML/JS; no cambió Apps Script.
+
+## Venta recuperada: sin doble comisión (20261205zzza)
+- La fila que la venta recuperada deja en Seguimiento (asesor Kelli, contado, con RC/AP) se contaba como venta de Protect ($40.000) además de la comisión de Recuperación ($20.000/$10.000). Ahora la fila queda con la comisión (columna S) en **-1** y Comisiones (y el Inicio) la ignoran como venta de Protect; la comisión sale solo de Recuperación.
+- La fila trae fecha de fin a un año y estado ACTIVO, así que entra a Renovaciones de Cobros al acercarse el vencimiento.
+- Solo cambió HTML/JS; no cambió Apps Script.
