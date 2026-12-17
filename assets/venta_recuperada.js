@@ -102,7 +102,7 @@
             if(!c.gestion){fin2();return}
             var ced2=String(o.cedula||'').replace(/\D/g,''),tar=(w.PM_RECUP&&w.PM_RECUP.tarifas[pr])||0;
             avisar('Guardando la comisión de Kelli…');
-            crm({action:'recup_guardar',tipo:'gestion',clave:ced2?('c'+ced2):'',cliente:o.cliente||'',cedula:o.cedula||'',celular:o.celular||'',placa:o.placa||'',resultado:'Recuperado',motivo:'',proximo:'',valor:String(cons),producto:pr,vendedor:ASEU,comision:String(tar||''),nota:c.notaGestion||'Venta registrada desde Verificación bancaria',por:lsg('pm_cobros_registrado_por')},function(g){
+            crm({action:'recup_guardar',tipo:'gestion',clave:ced2?('c'+ced2):'',cliente:o.cliente||'',cedula:o.cedula||'',celular:o.celular||'',placa:o.placa||'',resultado:'Recuperado',motivo:'',proximo:(function(){var d=new Date(ini+'T12:00:00');d.setFullYear(d.getFullYear()+1);d.setDate(d.getDate()-8);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)})(),valor:String(cons),producto:pr,vendedor:ASEU,comision:String(tar||''),nota:c.notaGestion||'Venta registrada desde Verificación bancaria',por:lsg('pm_cobros_registrado_por')},function(g){
               fin2(g&&g.ok?' Comisión de Kelli guardada.':' (La comisión de Kelli NO se guardó: márquelo «Recuperado» en Recuperación.)')})})})};
       var nm=function(x){return String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim().toUpperCase()};
       var sinCed=function(cb){if(fila||!o.cliente||String(o.cliente).length<3){cb();return}llamarX(urlG,tokG,{action:'contrato_buscar',q:o.cliente},function(b2){if(b2&&b2.ok&&b2.resultados)b2.resultados.forEach(function(x){if(!fila&&nm(x.titular)===nm(o.cliente))fila=x.fila});cb()})};

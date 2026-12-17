@@ -658,3 +658,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Nueva acción de Apps Script `contrato_siguiente` (en `Codigo_conector.gs` / `Codigo_UNICO.gs`): **hay que publicar «Nueva versión»**. Sin eso el número queda para escribir a mano y se avisa.
 - En la venta recuperada se puede subir la foto/captura del comprobante (botón o Ctrl+V); se guarda en Drive (misma carpeta de Cobros) y su enlace queda en la nota del pago (Pagos y banco). Si falla la subida no se guarda nada.
 - `assets/contrato_auto.js` es el ayudante compartido.
+
+## Recuperación: próximo contacto de renovación y sin «motivo de cancelación» (20261205zzzi)
+- Al marcar «Ya compró / aceptó el plan», el «Próximo contacto» se pone solo: 8 días antes de que venza (un año exacto desde la fecha de inicio de la venta). Si cambia la fecha de inicio, se recalcula. También se guarda así cuando la venta se registra desde Verificación bancaria.
+- En ese caso se oculta «Motivo de cancelación» (no se está cancelando, se está activando).
+- Solo cambió HTML/JS; no cambió Apps Script.
