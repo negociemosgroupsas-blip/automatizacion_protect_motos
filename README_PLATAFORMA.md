@@ -601,3 +601,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Registrar un pago que no es de un cliente: concepto libre (20261205zzv)
 - En «¿Bajo qué concepto la hizo?» la opción «Otro (escribir el concepto)» abre una caja para escribir cualquier concepto (p. ej. «Arreglo de moto»). Ese texto queda en la nota del pago en la hoja Pagos («Concepto: …») y en la hoja del banco, columna «Nombre del cliente», como «Nombre · concepto». Solo HTML.
+
+## Nombre del cliente y observaciones en columnas separadas de la hoja del banco (20261205zzw)
+- Al registrar/asignar un pago a mano: la columna «Nombre del cliente» lleva SOLO el nombre; el concepto y la observación (lo que escriba) van en la columna **«Observaciones»** de la hoja del banco (se crea al lado de «Cruce banco» si no existe; si ya hay una columna con ese título, se usa). Solo se escribe en celdas vacías. En Pagos la nota sigue llevando todo. Solo HTML.
