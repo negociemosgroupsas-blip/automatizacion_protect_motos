@@ -663,3 +663,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Al marcar «Ya compró / aceptó el plan», el «Próximo contacto» se pone solo: 8 días antes de que venza (un año exacto desde la fecha de inicio de la venta). Si cambia la fecha de inicio, se recalcula. También se guarda así cuando la venta se registra desde Verificación bancaria.
 - En ese caso se oculta «Motivo de cancelación» (no se está cancelando, se está activando).
 - Solo cambió HTML/JS; no cambió Apps Script.
+
+## N° de contrato automático: plan B sin publicar el código (20261205zzzj)
+- Si el conector todavía no tiene la acción nueva `contrato_siguiente` (versión sin publicar), el número se calcula con la lista de contratos del CRM (acción `datos`) y se avisa. Con la versión nueva publicada se lee directo de la hoja Protect. Si ninguna responde, el mensaje dice qué revisar.
+- Solo cambió HTML/JS; no cambió Apps Script.
