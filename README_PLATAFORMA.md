@@ -616,3 +616,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Botón nuevo «Ya compró / aceptó el plan» dentro de la ventana: marca la calificación (ahora se llama «Ya compró / aceptó el plan (Recuperado)»), abre el bloque de la venta y lleva a él. Al guardar se llena Seguimiento (solo RC y/o asistencias), las hojas RC/AP y la consignación en Pagos.
 - Se pide la **placa de la moto** (viene prellenada si el cliente la tiene; en Verificación bancaria también). Sin placa avisa y no guarda.
 - Solo cambió HTML/JS; no cambió Apps Script.
+
+## Venta recuperada: más datos para las hojas de RC y AP (20261205zzz)
+- En Recuperación y en Verificación bancaria (venta recuperada) hay un cuadro «Datos de la moto»: ciudad, sexo, Fasecolda, modelo, motor, chasis, color y cilindraje. Lo que se escriba va a la hoja de RC (y el sexo a la de AP). La placa también va a RC.
+- Solo se escriben celdas que estén vacías; si el cliente ya tenía fila de RC/AP anterior, se copian sus datos. Al terminar avisa qué quedó vacío en RC.
+- Solo cambió HTML/JS; no cambió Apps Script.

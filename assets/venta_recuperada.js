@@ -49,6 +49,7 @@
       MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],mes=MES[+ini.split('-')[1]-1],anio=ini.split('-')[0],
       urlG=c.urlG||lsg('pm_gsurl')||lsg('pm_crm_url'),tokG='PM-9K3ZQ-2026',urlC=c.urlCRM||lsg('pm_crm_url'),tokC=c.tokCRM||lsg('pm_crm_token')||'PM-CRM-2026',avisos=[];
     function crm(p,cb){llamarX(urlC,tokC,p,cb)}
+    c.moto=c.moto||o.moto||{};
     avisar('Buscando los datos del cliente en Seguimiento…');
     llamarX(urlG,tokG,{action:'contrato_buscar',q:o.cedula},function(b){
       var fila=0;if(b&&b.ok&&b.resultados&&b.resultados.length){var ced=String(o.cedula||'').replace(/\D/g,'');b.resultados.forEach(function(x){if(!fila&&String(x.cedula||'').replace(/\D/g,'')===ced)fila=x.fila})}
@@ -63,10 +64,12 @@
         var q={action:'save',rc:rc?'SI':'NO',ap:ap?'SI':'NO',row:JSON.stringify(R)};
         var tit=String(R[7]||o.cliente||''),w2=tit.trim().split(/\s+/).filter(Boolean),n1=w2.length>2?w2.slice(0,w2.length-2).join(' '):(w2[0]||''),a1=w2.length>2?w2[w2.length-2]:(w2[1]||''),a2=w2.length>2?w2[w2.length-1]:'';
         if(rc){var RCr=C||[];while(RCr.length<27)RCr.push('');
-          if(!C){RCr[4]=tit;RCr[5]=R[3];RCr[6]=R[4];RCr[7]=nac;RCr[10]=R[32];RCr[11]=R[30];RCr[15]=R[12];RCr[23]=R[29]||'';RCr[24]='SI';avisos.push('en RC faltan ciudad, sexo, Fasecolda, modelo, motor, chasis y color')}
+          if(!C){RCr[4]=tit;RCr[5]=R[3];RCr[6]=R[4];RCr[7]=nac;RCr[10]=R[32];RCr[11]=R[30];RCr[15]=R[12];RCr[23]=R[29]||'';RCr[24]='SI';}
+          var mt=Object.assign({placa:o.placa||''},c.moto||{});[[15,'placa'],[12,'ciudad'],[13,'sexo'],[14,'fasecolda'],[16,'modelo'],[17,'motor'],[18,'chasis'],[19,'color'],[20,'cilindraje']].forEach(function(p){if(mt[p[1]]&&!String(RCr[p[0]]||'').trim())RCr[p[0]]=mt[p[1]]});
+          var fal=[[12,'ciudad'],[13,'sexo'],[14,'Fasecolda'],[16,'modelo'],[17,'motor'],[18,'chasis'],[19,'color']].filter(function(p){return !String(RCr[p[0]]||'').trim()}).map(function(p){return p[1]});if(fal.length)avisos.push('en la hoja de RC quedaron vacíos: '+fal.join(', '));
           RCr[0]='';RCr[2]=anio;RCr[3]=mes.toUpperCase();RCr[8]=fSlash(ini);RCr[9]=fSlash(fin);RCr[25]=ap?'SI':'NO';q.rcRow=JSON.stringify(RCr)}
         if(ap){var APr=A||[];while(APr.length<29)APr.push('');
-          if(!A){APr[3]=a1;APr[4]=a2;APr[5]=n1;APr[6]=nac;APr[7]=(C&&C[13])||'';APr[8]=R[3];APr[9]=R[4];APr[19]='PLAN_1_OP_2 MUERTE ACCIDENTAL-PLAN 47000';APr[20]=R[12]}
+          if(!A){APr[3]=a1;APr[4]=a2;APr[5]=n1;APr[6]=nac;APr[7]=(C&&C[13])||((c.moto&&c.moto.sexo)||'');APr[8]=R[3];APr[9]=R[4];APr[19]='PLAN_1_OP_2 MUERTE ACCIDENTAL-PLAN 47000';APr[20]=R[12]}
           APr[10]=fSlash(ini);APr[11]=fSlash(fin);APr[22]='KELLI';APr[23]=mes;APr[24]=anio;q.apRow=JSON.stringify(APr)}
         avisar('Guardando en Seguimiento…');
         llamarX(urlG,tokG,q,function(r){
@@ -84,5 +87,8 @@
               fin2(g&&g.ok?' Comisión de Kelli guardada.':' (La comisión de Kelli NO se guardó: márquelo «Recuperado» en Recuperación.)')})})})};
       if(fila)llamarX(urlG,tokG,{action:'contrato_traer',fila:fila},function(T){seguir(T&&T.ok?T:null)});else seguir(null)})
   }
-  w.PM_VENTA={registrar:registrar,validar:validar,contratoSugerido:contratoSugerido,valorCO:valorCO};
+  var MC=[['Ciu','ciudad','Ciudad'],['Sex','sexo','Sexo (M o F)'],['Fas','fasecolda','Código Fasecolda'],['Mod','modelo','Modelo (año)'],['Mot','motor','N° de motor'],['Cha','chasis','N° de chasis'],['Col','color','Color'],['Cil','cilindraje','Cilindraje']];
+  function motoHTML(pref,est){return '<details style="margin-top:8px" open><summary style="cursor:pointer;font-weight:700;font-size:.85rem">Datos de la moto para las hojas de RC y asistencias (los que sepa)</summary><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px">'+MC.map(function(m){return '<label style="font-size:.85rem;font-weight:700">'+m[2]+'<input type="text" id="'+pref+m[0]+'" style="'+(est||'')+'"></label>'}).join('')+'</div></details>'}
+  function leerMoto(root,pref){var o={};MC.forEach(function(m){var e=root.querySelector('#'+pref+m[0]);o[m[1]]=e?e.value.trim():''});return o}
+  w.PM_VENTA={motoHTML:motoHTML,leerMoto:leerMoto,registrar:registrar,validar:validar,contratoSugerido:contratoSugerido,valorCO:valorCO};
 })(window);
