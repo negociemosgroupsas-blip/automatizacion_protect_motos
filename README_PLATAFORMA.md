@@ -641,3 +641,9 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Nueva lista «Asesor que hizo la venta» (Recuperación y Verificación bancaria): el asesor queda en Seguimiento, en la hoja de AP y es a quien se le suma la comisión de Recuperación (antes siempre Kelli).
 - Si el cliente no se encuentra por cédula en Seguimiento, se busca por nombre exacto para copiar sus datos.
 - Solo cambió HTML/JS; no cambió Apps Script.
+
+## Ganancia de las promociones: gráfica del Inicio e informe de Don Camilo (20261205zzze)
+- El valor de la RC en la venta recuperada sale ya escrito en **152.857** (asistencias 47.000); se puede cambiar.
+- Inicio: nueva gráfica «Ganancia de las promociones (RC y AP)», mes a mes por año: vendido, comisión pagada y ganancia. **Ganancia = lo que consignó el cliente menos la comisión del asesor** (si hay otros costos, avisar para restarlos).
+- Informe diario para Don Camilo (texto, imagen y PDF): nueva línea/bloque «Promociones RC + AP vendidas · Vendido · Ganancia» del mes hasta la fecha de corte.
+- Solo cambió HTML/JS; no cambió Apps Script.

@@ -13,7 +13,7 @@
       var y=+g.fecha.slice(0,4),m=+g.fecha.slice(5,7),k=g.clave+'|'+g.producto+'|'+y+'-'+m;
       if(seen[k])return;seen[k]=1;
       var as=base(g.vendedor);if(/KELLI/.test(as))as='KELLI';
-      out.push({y:y,m:m,as:as,pay:pay,prod:g.producto,cli:g.cliente||'',fecha:g.fecha.slice(0,10),clave:g.clave,t:'REC'})});
+      out.push({y:y,m:m,as:as,pay:pay,val:Number(g.valor)||0,prod:g.producto,cli:g.cliente||'',fecha:g.fecha.slice(0,10),clave:g.clave,t:'REC'})});
     return out}
   w.PM_RECUP={tarifas:TAR,ventas:ventas};
 })(window);
