@@ -43,8 +43,8 @@
     #hoja.sin-obs .col-obs{display:none} input.man,.lapiz{display:none!important} .imp{display:inline!important} .imp.vacio{color:#b42318;font-weight:700}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzr">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzr">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzs">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzs">
 </head>
 <body>
 <header><h1>🧾 Precobro del proveedor</h1><p>Suba el archivo que le envía el proveedor cada mes: el sistema busca a cada cliente por su cédula y le pone el asesor y el número de contrato. Listo para imprimir.</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Cobros y precobros · versión del sistema: <b>PC-12nov-H</b></p></header>
@@ -100,7 +100,7 @@
 </main>
 
 <datalist id="dlAs"></datalist>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzzr"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzzs"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -109,14 +109,14 @@
   function pesosC(n){return pesos(n)+' COP'}
   function lsg(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
   function est(t,c){var e=$('est');e.textContent=t;e.className='estado '+(c||'')}
-  var CRM=null,OMS=null,ARCH=null,ARCHS=[],FILAS=[];
+  var PZ=null,PZMSG='',CRM=null,OMS=null,ARCH=null,ARCHS=[],FILAS=[];
   function manLoad(){try{return JSON.parse(localStorage.getItem('pm_pre_manual')||'{}')}catch(e){return {}}}
   function manSave(m){try{localStorage.setItem('pm_pre_manual',JSON.stringify(m))}catch(e){}}
   var MAN=manLoad();
 
   // ---------- conexión (mismo conector del CRM; OMS opcional) ----------
   function llamar(src,params,cb){
-    var url,tok;if(src==='oms'){url=lsg('pm_oms_url_conector');tok='PM-OMS-2026'}else{url=lsg('pm_crm_url');tok=lsg('pm_crm_token')||'PM-CRM-2026'}
+    var url,tok;if(src==='oms'){url=lsg('pm_oms_url_conector');tok='PM-OMS-2026'}else if(src==='cob'){url=lsg('pm_cobros_url_conector')||lsg('pm_crm_url');tok='PM-COBROS-2026'}else{url=lsg('pm_crm_url');tok=lsg('pm_crm_token')||'PM-CRM-2026'}
     if(!url){cb({ok:false,sinUrl:true,error:'Falta la URL del conector ('+(src==='oms'?'Clientes OMS':'CRM')+'). Pégala en «Conexiones».'});return}
     var n='pmPre'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script'),t;
     function fin(){clearTimeout(t);delete window[n];s.remove()}
@@ -133,6 +133,10 @@
     llamar('crm',{action:'datos'},function(r){
       if(!r||!r.ok){CRM=null;est((r&&r.error)||'No se pudo leer.','er');return}
       CRM=r.contratos||[];est('Conectado · '+CRM.length+' contratos de Protect leídos','ok');
+      PZ=null;PZMSG='';llamar('cob',{action:'precobro_polizas'},function(z){
+        if(z&&z.ok&&z.polizas){PZ={RC:{},AP:{}};['RC','AP'].forEach(function(t){(z.polizas[t]||[]).forEach(function(x){(PZ[t][x.ced]=PZ[t][x.ced]||[]).push(x)})});if(z.avisos&&z.avisos.length)PZMSG=z.avisos.join(' ')}
+        else PZMSG='No se pudo leer la fecha de las hojas de AP y RC (falta publicar la «Nueva versión» de Apps Script): se usa la fecha de la hoja Protect.';
+        if(ARCH)procesar()});
       llamar('oms',{action:'datos'},function(o){if(o&&o.ok){OMS=o.contratos||[];est($('est').textContent+' · '+OMS.length+' clientes OMS','ok')}else OMS=[];if(ARCH)procesar()});
       if(ARCH)procesar();
     });
@@ -191,6 +195,19 @@
     var mes=buenos.filter(function(x){var d=x.fechaFirmaISO||'';return d&&d>=ini&&d<=fin}).sort(function(a,b){return a.fechaFirmaISO<b.fechaFirmaISO?1:-1});
     if(mes.length)return {m:mes[0],dudoso:''};
     return {m:mejor(buenos,f.desde),dudoso:'Ningún contrato firmado en el mes del cobro'}}
+  // Con la hoja de AP o de RC: la póliza que cubre el período del cobro dice la fecha exacta; el contrato es el de esa misma fecha.
+  function elegirPol(cands,f,D){
+    var t=tipoArch(D);if(!PZ||!t||!PZ[t])return null;
+    var buenos=cands.filter(function(x){return !anulado(x)});if(!buenos.length)buenos=cands;
+    var ps=(PZ[t][f.ced]||[]).filter(function(x){return x.ini&&x.ini<=(f.hasta||'9999-12-31')&&(!x.fin||x.fin>=(f.desde||''))}).sort(function(a,b){return a.ini<b.ini?1:-1});
+    if(!ps.length)return null;
+    var pol=ps[0],pl=function(x){return String(x.placa||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase()};
+    var ex=buenos.filter(function(x){return x.fechaFirmaISO===pol.ini});
+    if(ex.length>1){var xp=ex.filter(function(x){return pol.placa&&pl(x)===pol.placa});if(xp.length)ex=xp}
+    if(ex.length)return {m:ex[0],dudoso:'',via:t,polIni:pol.ini};
+    var pp=buenos.filter(function(x){return pol.placa&&pl(x)===pol.placa}).sort(function(a,b){return dias(a.fechaFirmaISO,pol.ini)-dias(b.fechaFirmaISO,pol.ini)});
+    if(pp.length)return {m:pp[0],dudoso:dias(pp[0].fechaFirmaISO,pol.ini)>5?'La fecha de Protect ('+fCO(pp[0].fechaFirmaISO)+') no coincide con la de la hoja de '+t+' ('+fCO(pol.ini)+')':'',via:t,polIni:pol.ini};
+    return null}
   function siNo(v){var t=String(v==null?'':v).trim().toUpperCase();return t==='SI'||t==='SÍ'?'SI':t==='NO'?'NO':''}
   function chipSN(v){return v==='SI'?'<b style="color:#166534">SÍ</b>':v==='NO'?'<span style="color:#6b7280">NO</span>':'<span style="color:#9ca3af">—</span>'}
   function txtSN(v){return v==='SI'?'SI':v==='NO'?'NO':''}
@@ -198,13 +215,13 @@
     var idx={},idxO={};(CRM||[]).forEach(function(x){var k=cedula(x.cedula);if(k)(idx[k]=idx[k]||[]).push(x)});(OMS||[]).forEach(function(x){var k=cedula(x.cedula);if(k)(idxO[k]=idxO[k]||[]).push(x)});
     var cnt={};D.filas.forEach(function(f){var k=String(Math.round(f.prima));cnt[k]=(cnt[k]||0)+1});var moda=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]})[0];moda=+moda;
     D.filas.forEach(function(f,i){
-      f.n=i+1;f.rev=[];f.fuente='';f.asesor='';f.contrato='';f.placa='';f.estadoC='';f.firma='';f.varios=0;f.dudoso='';f.otros=[];f.rc='';f.ap='';
+      f.n=i+1;f.rev=[];f.fuente='';f.asesor='';f.contrato='';f.placa='';f.estadoC='';f.firma='';f.varios=0;f.dudoso='';f.via='';f.polIni='';f.otros=[];f.rc='';f.ap='';
       var c=idx[f.ced];
-      if(c&&c.length){var el=elegir(c,f),m=el.m;f.dudoso=el.dudoso;f.fuente='Protect';f.rc=siNo(m.rc);f.ap=siNo(m.ap);f.asesor=String(m.asesor||'').trim();f.contrato=String(m.contrato||'').trim();f.placa=String(m.placa||'').trim();f.estadoC=anulado(m)?'ANULADO':String(m.estado||'').trim();f.firma=m.fechaFirmaISO||'';f.varios=c.length;f.otros=c.filter(function(x){return x!==m}).map(function(x){return String(x.contrato||'s/n').trim()+' ('+fCO(x.fechaFirmaISO)+')'});
+      if(c&&c.length){var el=elegirPol(c,f,D)||elegir(c,f),m=el.m;f.dudoso=el.dudoso;f.via=el.via||'';f.polIni=el.polIni||'';f.fuente='Protect';f.rc=siNo(m.rc);f.ap=siNo(m.ap);f.asesor=String(m.asesor||'').trim();f.contrato=String(m.contrato||'').trim();f.placa=String(m.placa||'').trim();f.estadoC=anulado(m)?'ANULADO':String(m.estado||'').trim();f.firma=m.fechaFirmaISO||'';f.varios=c.length;f.otros=c.filter(function(x){return x!==m}).map(function(x){return String(x.contrato||'s/n').trim()+' ('+fCO(x.fechaFirmaISO)+')'});
         if(!f.asesor)f.rev.push(['ta','Sin asesor en la hoja']);
         if(m.ap!==undefined&&m.ap!=='SI')f.rev.push(['ta','Sin AP en Protect']);
         if(f.estadoC==='ANULADO'||f.estadoC==='CANCELADO')f.rev.push(['ta','Contrato '+f.estadoC.toLowerCase()]);
-        if(f.dudoso)f.rev.push(['ta','REVISAR: '+f.dudoso+' (se tomó el '+f.contrato+', '+fCO(f.firma)+')']);else if(c.length>1)f.rev.push(['tb',c.length+' contratos con esta cédula: se tomó el del mes ('+f.contrato+')'])}
+        if(PZ&&tipoArch(D)&&!f.via)f.rev.push(['tb','No aparece en la hoja de '+tipoArch(D)+' con póliza de este período: se usó la fecha de Protect']);if(f.dudoso)f.rev.push(['ta','REVISAR: '+f.dudoso+' (se tomó el '+f.contrato+', '+fCO(f.firma)+')']);else if(c.length>1)f.rev.push(['tb',c.length+' contratos con esta cédula: se tomó el del mes ('+f.contrato+')'])}
       else if(idxO[f.ced]&&idxO[f.ced].length){var el=elegir(idxO[f.ced],f),o=el.m;f.dudoso=el.dudoso;f.fuente='Clientes OMS';f.asesor=String(o.asesor||'').trim();f.contrato=String(o.contrato||'').trim();f.placa=String(o.placa||'').trim();f.estadoC=String(o.estado||'').trim();f.firma=o.fechaFirmaISO||'';f.varios=idxO[f.ced].length;f.otros=idxO[f.ced].filter(function(x){return x!==o}).map(function(x){return String(x.contrato||'s/n').trim()+' ('+fCO(x.fechaFirmaISO)+')'});
         if(!f.asesor)f.rev.push(['ta','Sin asesor en la hoja OMS']);f.rev.push(['tb','Está en Clientes OMS, no en Protect']);if(f.dudoso)f.rev.push(['ta','REVISAR: '+f.dudoso+' (se tomó el '+f.contrato+', '+fCO(f.firma)+')'])}
       else f.rev.push(['tr','No está en Protect ni en OMS']);
@@ -225,7 +242,7 @@
   function celda(f,k,ph){var v=f[k]||'',ed=!v||f.edit;
     if(ed)return '<input class="man" data-c="'+esc(f.ced)+'" data-k="'+k+'" value="'+esc(v)+'" placeholder="'+ph+'"'+(k==='asesor'?' list="dlAs"':'')+' autocomplete="off"><span class="imp'+(v?'':' vacio')+'">'+(v?esc(v):(k==='asesor'?'NO ENCONTRADO':'—'))+'</span>';
     return '<b>'+esc(v)+'</b>'+(k==='contrato'&&f.manual?' <span class="tag tb nop">a mano</span>':'')+' <button class="lapiz nop" type="button" data-c="'+esc(f.ced)+'" data-a="ed" title="Cambiar a mano">✎</button>'+(f.manual&&k==='contrato'?' <button class="lapiz nop" type="button" data-c="'+esc(f.ced)+'" data-a="rest" title="Volver a lo que dice Protect">↺</button>':'')}
-  function celdaFecha(f){if(!f.fuente)return '<td></td>';var meses=f.firma&&f.desde?Math.round(dias(f.firma,f.desde)/30):0,lej=f.firma&&meses>=2;var t='<td style="white-space:nowrap"><b>'+fCO(f.firma)+'</b>';if(f.dudoso)t+='<div style="font-size:.72rem;color:#9b2c3f;white-space:normal;max-width:210px;margin-top:2px"><b>REVISAR:</b> '+esc(f.dudoso)+'. Otros: '+esc((f.otros||[]).join(', '))+'</div>';else if(f.varios>1)t+='<div style="font-size:.72rem;color:#6b7280;white-space:normal;max-width:210px;margin-top:2px">'+f.varios+' contratos; se tomó el más reciente del mes. Otros: '+esc((f.otros||[]).join(', '))+'</div>';else if(lej)t+='<div style="font-size:.72rem;color:#6b7280">hace '+meses+' meses</div>';return t+'</td>'}
+  function celdaFecha(f){if(!f.fuente)return '<td></td>';var meses=f.firma&&f.desde?Math.round(dias(f.firma,f.desde)/30):0,lej=f.firma&&meses>=2;var t='<td style="white-space:nowrap"><b>'+fCO(f.firma)+'</b>'+(f.via?' <span class="tag tb nop" title="Fecha confirmada con la hoja de '+f.via+'">hoja '+f.via+'</span>':'');if(f.dudoso)t+='<div style="font-size:.72rem;color:#9b2c3f;white-space:normal;max-width:210px;margin-top:2px"><b>REVISAR:</b> '+esc(f.dudoso)+'. Otros: '+esc((f.otros||[]).join(', '))+'</div>';else if(f.varios>1)t+='<div style="font-size:.72rem;color:#6b7280;white-space:normal;max-width:210px;margin-top:2px">'+f.varios+' contratos; '+(f.via?'este es el de la póliza que cubre el cobro':'se tomó el más reciente del mes')+'. Otros: '+esc((f.otros||[]).join(', '))+'</div>';else if(lej)t+='<div style="font-size:.72rem;color:#6b7280">hace '+meses+' meses</div>';return t+'</td>'}
   function nomAsesor(f){return f.asesor?f.asesor.toUpperCase():'SIN ASESOR'}
   function miniTxt(){var F=ARCH?ARCH.filas:[],ok=F.filter(function(f){return f.asesor&&f.contrato}).length,falta=F.length-ok,man=F.filter(function(f){return f.manual}).length;
     $('mini').innerHTML='<b>'+ok+' de '+F.length+'</b> clientes con asesor y contrato'+(falta?' · <span style="color:#b42318"><b>'+falta+' faltan</b>: escríbalos a mano en la tabla (casillas rojas)</span>':'')+(man?' · '+man+' escrito(s) a mano':'')+' · <b>'+F.filter(function(f){return f.rc==='SI'}).length+'</b> llevan RC · <b>'+F.filter(function(f){return f.ap==='SI'}).length+'</b> llevan AP'}
@@ -238,6 +255,7 @@
     if(F.some(function(f){return f.fuente==='Protect'&&f.rev.some(function(r){return r[1]==='Sin AP en Protect'})}))av.push('<div class="aviso">Hay clientes que el proveedor cobra, pero que en Protect <b>no figuran con AP</b>. Puede ser un error de la hoja o un cobro que no corresponde.</div>');
     if(pag&&Math.abs(dif)>1)av.push('<div class="aviso">La suma de las primas de la lista ('+pesosC(tot)+') no coincide con el total del proveedor ('+pesosC(pag)+'): diferencia de '+pesosC(Math.abs(dif))+'.</div>');
     else if(pag)av.push('<div class="okb">La suma de las primas ('+pesosC(tot)+') coincide con el total del proveedor</div>');
+    if(PZMSG)av.push('<div class="aviso">'+esc(PZMSG)+'</div>');
     $('avisos').innerHTML=av.join('');
     $('tiles').innerHTML='<div class="t" style="--c:#13223f"><span>Asegurados</span><b>'+F.length+'</b><small>en el archivo</small></div><div class="t" style="--c:#1f9d55"><span>Con asesor y contrato</span><b>'+conAs+'</b><small>'+Math.round(conAs/F.length*100)+' % encontrados</small></div><div class="t" style="--c:#dc2626"><span>No encontrados</span><b>'+noEnc+'</b><small>sin coincidir cédula</small></div><div class="t" style="--c:#d97706"><span>Para revisar</span><b>'+rev+'</b><small>sin asesor, sin AP o anulados</small></div><div class="t" style="--c:#d6a417"><span>Total a pagar al proveedor</span><b>'+pesosC(pag||tot)+'</b><small>suma de primas: '+pesosC(tot)+'</small></div>';
     hoja()}
@@ -247,12 +265,12 @@
     if(ord==='asesor')F.sort(function(a,b){return nomAsesor(a)<nomAsesor(b)?-1:nomAsesor(a)>nomAsesor(b)?1:a.nombre<b.nombre?-1:1});else if(ord==='nombre')F.sort(function(a,b){return a.nombre<b.nombre?-1:1});
     var simple=$('fSimple').checked;
     if(simple){var ps=M.desde?fCO(M.desde)+' al '+fCO(M.hasta):'';
-      $('hoja').className='';$('hoja').innerHTML='<div class="tt">CLIENTES DEL PRECOBRO — ASESOR Y N° DE CONTRATO</div><div class="meta"><div><span>Aseguradora</span>'+esc(M.compania||'—')+'</div><div><span>Póliza</span>'+esc(M.poliza||'—')+'</div><div><span>Período de cobro</span>'+(ps||'—')+'</div><div><span>Clientes</span>'+F.length+'</div></div><div class="wrap"><table><thead><tr><th>#</th><th>Cédula</th><th>Cliente</th><th>Asesor que lo vendió</th><th>N° de contrato</th><th>Fecha del contrato</th><th>¿Lleva RC?</th><th>¿Lleva AP?</th>'+(ARCH.num?'<th>'+esc(numLabel(ARCH))+'</th>':'')+'</tr></thead><tbody>'+F.map(function(f,i){return '<tr class="'+((f.asesor&&f.contrato)?(f.dudoso?'alerta':''):'noenc')+'" data-c="'+esc(f.ced)+'"><td>'+(i+1)+'</td><td>'+esc(f.cedTxt)+'</td><td>'+esc(f.nombre)+'</td><td>'+celda(f,'asesor','Asesor')+'</td><td>'+celda(f,'contrato','N° de contrato')+(f.fuente==='Clientes OMS'?' <span class="tag tb">OMS</span>':'')+'</td>'+celdaFecha(f)+'<td style="text-align:center">'+chipSN(f.rc)+'</td><td style="text-align:center">'+chipSN(f.ap)+'</td>'+(ARCH.num?celdaNum(f):'')+'</tr>'}).join('')+'</tbody></table></div><div class="pie-imp">Impreso el '+new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})+' · Cruce con la hoja Protect de Negociemos Group S.A.S.</div>';return}
+      $('hoja').className='';$('hoja').innerHTML='<div class="tt">CLIENTES DEL PRECOBRO — ASESOR Y N° DE CONTRATO</div><div class="meta"><div><span>Aseguradora</span>'+esc(M.compania||'—')+'</div><div><span>Póliza</span>'+esc(M.poliza||'—')+'</div><div><span>Período de cobro</span>'+(ps||'—')+'</div><div><span>Clientes</span>'+F.length+'</div></div><div class="wrap"><table><thead><tr><th>#</th><th>Cédula</th><th>Cliente</th><th>Asesor que lo vendió</th><th>N° de contrato</th><th>Fecha del contrato</th><th>Placa</th><th>¿Lleva RC?</th><th>¿Lleva AP?</th>'+(ARCH.num?'<th>'+esc(numLabel(ARCH))+'</th>':'')+'</tr></thead><tbody>'+F.map(function(f,i){return '<tr class="'+((f.asesor&&f.contrato)?(f.dudoso?'alerta':''):'noenc')+'" data-c="'+esc(f.ced)+'"><td>'+(i+1)+'</td><td>'+esc(f.cedTxt)+'</td><td>'+esc(f.nombre)+'</td><td>'+celda(f,'asesor','Asesor')+'</td><td>'+celda(f,'contrato','N° de contrato')+(f.fuente==='Clientes OMS'?' <span class="tag tb">OMS</span>':'')+'</td>'+celdaFecha(f)+'<td style="white-space:nowrap">'+esc(f.placa||'')+'</td><td style="text-align:center">'+chipSN(f.rc)+'</td><td style="text-align:center">'+chipSN(f.ap)+'</td>'+(ARCH.num?celdaNum(f):'')+'</tr>'}).join('')+'</tbody></table></div><div class="pie-imp">Impreso el '+new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})+' · Cruce con la hoja Protect de Negociemos Group S.A.S.</div>';return}
     var tot=F.reduce(function(a,f){return a+f.prima},0),periodo=M.desde?fCO(M.desde)+' al '+fCO(M.hasta):'—';
     var titulo='PRECOBRO — '+(M.compania||'Aseguradora');
     var h='<div class="tt">'+esc(titulo)+'</div><div class="meta"><div><span>Tomador</span>'+esc(M.tomador||'—')+'</div><div><span>Póliza</span>'+esc(M.poliza||'—')+'</div><div><span>Contrato del proveedor</span>'+esc(M.contratoProv||'—')+'</div><div><span>Período de cobro</span>'+periodo+'</div><div><span>Producto</span>'+esc((M.producto||'')+(M.sub?' · '+M.sub:'')||'—')+'</div><div><span>Asegurados en esta lista</span>'+F.length+' de '+D.filas.length+'</div></div>';
-    h+='<div class="wrap"><table><thead><tr><th>#</th><th>Asegurado</th><th>Cédula</th><th>Período desde</th><th>Período hasta</th><th class="num">Prima (COP)</th><th>Asesor que lo vendió</th><th>N° de contrato</th>'+(D.num?'<th>'+esc(numLabel(D))+'</th>':'')+'<th>Placa</th><th>RC</th><th>AP</th>'+(obs?'<th class="col-obs">Revisar</th>':'')+'</tr></thead><tbody>'+F.map(function(f){var grave=!f.fuente,al=f.rev.some(function(r){return r[0]==='ta'});
-      return '<tr class="'+(grave?'noenc':al?'alerta':'')+'"><td>'+f.n+'</td><td><b>'+esc(f.nombre)+'</b></td><td>'+esc(f.cedTxt)+'</td><td>'+fCO(f.desde)+'</td><td>'+fCO(f.hasta)+'</td><td class="num">'+pesos(f.prima)+'</td><td><b>'+(f.asesor?esc(f.asesor):'<span style="color:#b42318">—</span>')+'</b></td><td>'+(f.contrato?esc(f.contrato):'—')+(f.fuente==='Clientes OMS'?' <span class="tag tb">OMS</span>':'')+'</td>'+(D.num?celdaNum(f):'')+'<td>'+esc(f.placa||'')+'</td><td style="text-align:center">'+chipSN(f.rc)+'</td><td style="text-align:center">'+chipSN(f.ap)+'</td>'+(obs?'<td class="col-obs">'+f.rev.map(function(r){return '<span class="tag '+r[0]+'">'+esc(r[1])+'</span>'}).join('')+'</td>':'')+'</tr>'}).join('')+'<tr class="tot"><td colspan="5">TOTAL DE ESTA LISTA</td><td class="num">'+pesos(tot)+'</td><td colspan="'+((obs?4:3)+(D.num?1:0)+2)+'"></td></tr></tbody></table></div>';
+    h+='<div class="wrap"><table><thead><tr><th>#</th><th>Asegurado</th><th>Cédula</th><th>Período desde</th><th>Período hasta</th><th class="num">Prima (COP)</th><th>Asesor que lo vendió</th><th>N° de contrato</th><th>Fecha del contrato</th>'+(D.num?'<th>'+esc(numLabel(D))+'</th>':'')+'<th>Placa</th><th>RC</th><th>AP</th>'+(obs?'<th class="col-obs">Revisar</th>':'')+'</tr></thead><tbody>'+F.map(function(f){var grave=!f.fuente,al=f.rev.some(function(r){return r[0]==='ta'});
+      return '<tr class="'+(grave?'noenc':al?'alerta':'')+'"><td>'+f.n+'</td><td><b>'+esc(f.nombre)+'</b></td><td>'+esc(f.cedTxt)+'</td><td>'+fCO(f.desde)+'</td><td>'+fCO(f.hasta)+'</td><td class="num">'+pesos(f.prima)+'</td><td><b>'+(f.asesor?esc(f.asesor):'<span style="color:#b42318">—</span>')+'</b></td><td>'+(f.contrato?esc(f.contrato):'—')+(f.fuente==='Clientes OMS'?' <span class="tag tb">OMS</span>':'')+'</td>'+celdaFecha(f)+(D.num?celdaNum(f):'')+'<td>'+esc(f.placa||'')+'</td><td style="text-align:center">'+chipSN(f.rc)+'</td><td style="text-align:center">'+chipSN(f.ap)+'</td>'+(obs?'<td class="col-obs">'+f.rev.map(function(r){return '<span class="tag '+r[0]+'">'+esc(r[1])+'</span>'}).join('')+'</td>':'')+'</tr>'}).join('')+'<tr class="tot"><td colspan="5">TOTAL DE ESTA LISTA</td><td class="num">'+pesos(tot)+'</td><td colspan="'+((obs?4:3)+(D.num?1:0)+3)+'"></td></tr></tbody></table></div>';
     if(res){var A={};F.forEach(function(f){var k=nomAsesor(f),o=A[k]=A[k]||{n:0,v:0};o.n++;o.v+=f.prima});var L=Object.keys(A).sort(function(a,b){return A[b].v-A[a].v});
       h+='<h3>Resumen por asesor</h3><div class="wrap"><table style="max-width:620px"><thead><tr><th>Asesor</th><th>Asegurados</th><th class="num">Prima (COP)</th></tr></thead><tbody>'+L.map(function(k){return '<tr><td><b>'+esc(k)+'</b></td><td>'+A[k].n+'</td><td class="num">'+pesos(A[k].v)+'</td></tr>'}).join('')+'<tr class="tot"><td>TOTAL</td><td>'+F.length+'</td><td class="num">'+pesos(tot)+'</td></tr></tbody></table></div>'}
     h+='<div class="pie-imp">Impreso el '+new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})+' · Cruce hecho con la hoja Protect de Negociemos Group S.A.S. · Valores en pesos colombianos (COP)</div>';
@@ -281,7 +299,7 @@
     $('numTxt').innerHTML=t?('La póliza <b>'+esc(A.meta.poliza||'')+'</b> es de <b>'+(t==='AP'?'Accidentes Personales (AP)':'Responsabilidad Civil (RC)')+'</b>: el número se escribe en la <b>columna '+colTxt(t)+'</b>, en la fila de cada cliente (se busca por cédula). Un solo número para todos los clientes de este archivo.'):('No reconozco la póliza <b>'+esc(A.meta.poliza||'—')+'</b>. Elija si este precobro es de AP o de RC.');
     $('numRes').innerHTML=A.escr?('<div class="okb">Ya se escribió el número <b>'+esc(A.escr.numero)+'</b> en la hoja el '+esc(A.escr.fecha)+' ('+A.escr.escritos+' cliente(s)).'+(A.escr.noEnc&&A.escr.noEnc.length?'<br><b>Ojo: este es el recuerdo de ESE día.</b> En ese momento no estaban en la hoja ('+A.escr.noEnc.length+'): '+esc(A.escr.noEnc.join(', '))+'. Si ya los agregó a la hoja, pulse «Ver qué se va a escribir» para revisar con la hoja de hoy y luego «Poner número».<br>':'')+' Lo que ya escribió no se borra al subir otro precobro.</div>'):''}
   function guardarNum(){var A=ARCH;if(!A)return;var g=jget('pm_pre_num');g[claveArch(A)]={num:A.num||'',escr:A.escr||null,nc:A.nc||{},conf:A.conf||{}};jset('pm_pre_num',g)}
-  $('numTipo').addEventListener('change',function(){if(!ARCH||!this.value)return;var m=jget('pm_pre_pol');m[String(ARCH.meta.poliza||'').trim()]=this.value;jset('pm_pre_pol',m);pintarNum();hoja()});
+  $('numTipo').addEventListener('change',function(){if(!ARCH||!this.value)return;var m=jget('pm_pre_pol');m[String(ARCH.meta.poliza||'').trim()]=this.value;jset('pm_pre_pol',m);procesar()});
   $('numPre').addEventListener('input',function(){if(!ARCH)return;ARCH.num=this.value.trim();guardarNum();hoja()});
   function llamarC(params,cb){
     var url=lsg('pm_gsurl')||URL_C_DEF,n='pmNum'+Date.now()+Math.floor(Math.random()*1e4),sc=document.createElement('script'),t;
@@ -370,7 +388,7 @@
   function csv(filas){return '﻿'+filas.map(function(r){return r.map(function(v){v=v==null?'':String(v);return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')}).join('\r\n')}
   function ordenado(A){var F=A.filas.slice(),ord=$('fOrden').value;if(ord==='asesor')F.sort(function(a,b){return nomAsesor(a)<nomAsesor(b)?-1:nomAsesor(a)>nomAsesor(b)?1:a.nombre<b.nombre?-1:1});else if(ord==='nombre')F.sort(function(a,b){return a.nombre<b.nombre?-1:1});return F}
   function filasExcel(A){var M=A.meta,F=ordenado(A);
-    if($('fSimple').checked){var o=[['CLIENTES DEL PRECOBRO — ASESOR Y N° DE CONTRATO'],['Aseguradora',M.compania||''],['Póliza',M.poliza||''],['Período de cobro',M.desde?fCO(M.desde)+' al '+fCO(M.hasta):''],[],['#','Cédula','Cliente','ASESOR QUE LO VENDIÓ','N° DE CONTRATO','FECHA DEL CONTRATO','¿LLEVA RC?','¿LLEVA AP?','OTROS CONTRATOS DEL CLIENTE','REVISAR']],ini0=o.length;F.forEach(function(x,i){o.push([i+1,x.cedTxt,x.nombre,x.asesor||(x.fuente?'':'NO ENCONTRADO'),x.contrato||'',x.fuente?fCO(x.firma):'',txtSN(x.rc),txtSN(x.ap),(x.otros||[]).join(', '),x.dudoso?'REVISAR: '+x.dudoso:''])});
+    if($('fSimple').checked){var o=[['CLIENTES DEL PRECOBRO — ASESOR Y N° DE CONTRATO'],['Aseguradora',M.compania||''],['Póliza',M.poliza||''],['Período de cobro',M.desde?fCO(M.desde)+' al '+fCO(M.hasta):''],[],['#','Cédula','Cliente','ASESOR QUE LO VENDIÓ','N° DE CONTRATO','FECHA DEL CONTRATO','PLACA','¿LLEVA RC?','¿LLEVA AP?','OTROS CONTRATOS DEL CLIENTE','REVISAR']],ini0=o.length;F.forEach(function(x,i){o.push([i+1,x.cedTxt,x.nombre,x.asesor||(x.fuente?'':'NO ENCONTRADO'),x.contrato||'',x.fuente?fCO(x.firma):'',x.placa||'',txtSN(x.rc),txtSN(x.ap),(x.otros||[]).join(', '),x.dudoso?'REVISAR: '+x.dudoso:''])});
       colNumExcel(A,o,ini0-1,F,ini0);
       return {filas:o,ini:ini0,n:F.length,simple:true}}
     var tot=F.reduce(function(a,f){return a+f.prima},0),pag=A.pagador?A.pagador.total||A.pagador.prima:0;
@@ -379,7 +397,7 @@
     F.forEach(function(x){out.push([x.n,x.nombre,x.cedTxt,fCO(x.desde),fCO(x.hasta),Math.round(x.prima),x.asesor||'',x.contrato||'',x.fuente?fCO(x.firma):'',x.placa||'',txtSN(x.rc),txtSN(x.ap),x.estadoC||'',x.fuente||'No encontrado',x.rev.map(function(r){return r[1]}).join(' | ')])});
     out.push(['','TOTAL DE LA LISTA','','','',Math.round(tot),'','','','','','',pag?'Total del proveedor: '+pesos(pag):'']);colNumExcel(A,out,ini-1,F,ini);
     return {filas:out,ini:ini,n:F.length}}
-  function hojaXlsx(A){var R=filasExcel(A),ws=XLSX.utils.aoa_to_sheet(R.filas);if(R.simple){ws['!cols']=[{wch:5},{wch:14},{wch:40},{wch:26},{wch:18},{wch:16},{wch:12},{wch:12},{wch:40},{wch:44},{wch:14},{wch:40}];return ws}ws['!cols']=[{wch:5},{wch:38},{wch:14},{wch:13},{wch:13},{wch:13},{wch:24},{wch:16},{wch:16},{wch:10},{wch:11},{wch:11},{wch:14},{wch:13},{wch:46}];
+  function hojaXlsx(A){var R=filasExcel(A),ws=XLSX.utils.aoa_to_sheet(R.filas);if(R.simple){ws['!cols']=[{wch:5},{wch:14},{wch:40},{wch:26},{wch:18},{wch:16},{wch:11},{wch:12},{wch:12},{wch:40},{wch:44},{wch:14},{wch:40}];return ws}ws['!cols']=[{wch:5},{wch:38},{wch:14},{wch:13},{wch:13},{wch:13},{wch:24},{wch:16},{wch:16},{wch:10},{wch:11},{wch:11},{wch:14},{wch:13},{wch:46}];
     for(var i=R.ini;i<R.filas.length;i++){var c=XLSX.utils.encode_cell({r:i,c:5});if(ws[c]){ws[c].t='n';ws[c].z='$ #,##0'}}return ws}
   function nombreHoja(A,i){var t=('Precobro '+(A.meta.desde||i+1)).replace(/[\\\/?*\[\]:]/g,'-');return t.slice(0,31)}
   function bajarXlsx(archs,nombre){var wb=XLSX.utils.book_new(),usados={};archs.forEach(function(A,i){var n=nombreHoja(A,i);if(usados[n])n=n.slice(0,28)+'-'+(i+1);usados[n]=1;XLSX.utils.book_append_sheet(wb,hojaXlsx(A),n)});
@@ -392,7 +410,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzzr"></script>
-<script src="../assets/corporativo.js?v=20261205zzzr"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzs"></script>
+<script src="../assets/corporativo.js?v=20261205zzzs"></script>
 </body>
 </html>

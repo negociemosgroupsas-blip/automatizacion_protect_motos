@@ -98,6 +98,8 @@ function doGet(e) {
         salida = accionRegistrarGestion(params);
       } else if (accion === 'vigencias') {
         salida = accionVigencias();
+      } else if (accion === 'precobro_polizas') {
+        salida = accionPrecobroPolizas();
       } else if (accion === 'maestro_leer') {
         salida = accionMaestroLeer(params);
       } else if (accion === 'maestro_guardar') {
@@ -623,6 +625,42 @@ function accionVigencias() {
     }
   });
   return { ok: true, vigencias: salida, avisos: avisos, encabezados: enc };
+}
+
+// ==================== ACCIÓN: PÓLIZAS DE RC Y AP PARA EL PRECOBRO ====================
+// SOLO LECTURA: no escribe ni borra nada. Devuelve, de la hoja de RC y de la de AP, cada póliza del cliente con su
+// fecha de inicio, fecha de fin y placa. El Precobro las usa para saber de qué contrato (y de qué fecha) es cada cobro.
+// Columnas (la primera es 1): RC  → cédula G(7), inicio I(9), fin J(10), placa P(16).
+//                              AP  → cédula J(10), inicio K(11), fin L(12), placa U(21).
+var PRE_POL_CFG = {
+  RC: { id: SHEET_RC_ID, colCed: 7,  colIni: 9,  colFin: 10, colPlaca: 16, nombre: 'Responsabilidad Civil' },
+  AP: { id: SHEET_AP_ID, colCed: 10, colIni: 11, colFin: 12, colPlaca: 21, nombre: 'Accidentes Personales' }
+};
+function accionPrecobroPolizas() {
+  var salida = { RC: [], AP: [] }, avisos = [];
+  ['RC', 'AP'].forEach(function (tipo) {
+    var cfg = PRE_POL_CFG[tipo];
+    try {
+      var sh = SpreadsheetApp.openById(cfg.id).getSheets()[0], ult = sh.getLastRow();
+      if (ult < 2) return;
+      var ancho = Math.max(cfg.colCed, cfg.colIni, cfg.colFin, cfg.colPlaca);
+      var datos = sh.getRange(2, 1, ult - 1, ancho).getValues();
+      for (var i = 0; i < datos.length; i++) {
+        var f = datos[i];
+        var ced = String(f[cfg.colCed - 1] == null ? '' : f[cfg.colCed - 1]).replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, '');
+        if (!ced) continue;
+        var vi = f[cfg.colIni - 1], vf = f[cfg.colFin - 1], di = null, df = null;
+        if (vi instanceof Date) di = vi; else if (vi) di = parsearFecha(String(vi).trim());
+        if (vf instanceof Date) df = vf; else if (vf) df = parsearFecha(String(vf).trim());
+        var ini = (di && !isNaN(di.getTime())) ? formatoISO(di) : '', fin = (df && !isNaN(df.getTime())) ? formatoISO(df) : '';
+        if (!ini && !fin) continue;
+        salida[tipo].push({ ced: ced, ini: ini, fin: fin, placa: String(f[cfg.colPlaca - 1] || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(), fila: i + 2 });
+      }
+    } catch (e) {
+      avisos.push('No pude leer la hoja de ' + cfg.nombre + ': ' + e.message);
+    }
+  });
+  return { ok: true, polizas: salida, avisos: avisos };
 }
 
 // ==================== UTILIDADES ====================
