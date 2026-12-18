@@ -95,7 +95,7 @@
         while(R.length<46)R.push('');
         var nac=fNac(o.fechaNacISO)||String(R[5]||'');
         var ASE=String(c.asesor||'Kelli').trim(),ASEU=(w.pmAsesorBase?w.pmAsesorBase(ASE):ASE.toUpperCase());
-        R[0]='';R[1]=ASE;R[2]='0';R[5]=nac;R[6]=edadDe(o.fechaNacISO)||R[6];R[8]=mes;R[9]=anio;R[10]=fSlash(ini);R[11]=fSlash(fin);R[13]=contrato;
+        R[0]=rc&&ap?'RECUPERACIÓN RC+AP':rc?'RECUPERACIÓN RC':'RECUPERACIÓN AP';R[1]=ASE;R[2]='0';R[5]=nac;R[6]=edadDe(o.fechaNacISO)||R[6];R[8]=mes;R[9]=anio;R[10]=fSlash(ini);R[11]=fSlash(fin);R[13]=contrato;
         R[14]='0';R[15]='';R[16]=0;R[12]=o.placa||R[12]||'';R[17]='Promoción';R[18]=(w.PM_RECUP&&w.PM_RECUP.tarifas[pr])||(rc&&ap?20000:10000);R[19]='CONTADO';R[20]=rc?'SI':'NO';R[21]=rc?vRC:'';R[22]=ap?'SI':'NO';R[23]=ap?'Completo':'';R[24]=ap?'KELLI':'';R[25]=ap?vAP:'';
         for(var j=34;j<=39;j++)R[j]='';R[40]=rc?'':'N/A';R[41]=ap?'':'N/A';R[42]='';R[43]='ACTIVO';R[44]='Contado';R[45]='';
         var q={action:'save',rc:rc?'SI':'NO',ap:ap?'SI':'NO',row:JSON.stringify(R)};

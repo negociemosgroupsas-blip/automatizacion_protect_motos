@@ -701,3 +701,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Cobros: aviso de «Promoción» solo cuando de verdad es promoción (20261205zzzv)
 - El aviso «Promoción de cliente recuperado… NO lleva Protect Motos» salía también a clientes con Protect financiado cuando la celda «valor Protect» de la hoja estaba vacía o con texto. Ahora solo sale si el contrato es de promoción (plazo «Promoción») o si no tiene valor Protect **ni** valor de cuota **ni** plazo.
 - Solo cambió HTML; Apps Script no cambió.
+
+## Columna A «PROMOCIONES» automática (20261205zzzw)
+- Al registrar la venta de un cliente recuperado (desde Recuperación o desde Verificación bancaria), la fila nueva de Protect lleva en la columna A el texto **RECUPERACIÓN RC+AP**, **RECUPERACIÓN RC** o **RECUPERACIÓN AP** según lo vendido.
+- Solo se escribe en la fila nueva (no toca filas existentes). Los registros hechos antes de este cambio no se actualizan solos.
+- Solo cambió JS/HTML; Apps Script no cambió.
