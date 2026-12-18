@@ -694,7 +694,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - El documento del contrato (.sheet) no tuvo cambios frente al aprobado.
 - Solo cambió HTML/JS; no cambió Apps Script.
 
-## Fecha del contrato en el Precobro (20261205zzzp)
-- En «Solo cédula, asesor y contrato» y en los Excel se agregó la columna **Fecha del contrato** (la fecha de firma en la hoja Protect).
-- Si el cliente tiene varios contratos, se muestra en rojo cuántos son y los otros números con su fecha; en el Excel salen en «Otros contratos del cliente». Se sigue eligiendo el contrato más cercano al período del cobro.
+## Fecha del contrato en el Precobro (20261205zzzq)
+- En «Solo cédula, asesor y contrato» y en los Excel hay una columna **Fecha del contrato** (fecha de firma en la hoja Protect).
+- **Qué contrato se elige:** si el cliente tiene uno solo, ese. Si tiene varios, el **firmado en el mes del cobro** (desde 31 días antes del período hasta su fin; contratos anulados no cuentan).
+- Si no hay ninguno firmado en ese mes, o hay más de uno, la fila sale con **REVISAR** en rojo y el motivo; el filtro «Solo los que hay que revisar» los muestra. Los otros contratos del cliente salen con su fecha (y en el Excel, columnas «Otros contratos del cliente» y «Revisar»).
 - Solo cambió HTML; Apps Script no cambió.
