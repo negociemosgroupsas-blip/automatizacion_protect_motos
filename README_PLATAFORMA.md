@@ -693,3 +693,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - El N° de contrato automático ya no muestra «undefined» si el conector responde sin número: pasa al plan B.
 - El documento del contrato (.sheet) no tuvo cambios frente al aprobado.
 - Solo cambió HTML/JS; no cambió Apps Script.
+
+## Fecha del contrato en el Precobro (20261205zzzp)
+- En «Solo cédula, asesor y contrato» y en los Excel se agregó la columna **Fecha del contrato** (la fecha de firma en la hoja Protect).
+- Si el cliente tiene varios contratos, se muestra en rojo cuántos son y los otros números con su fecha; en el Excel salen en «Otros contratos del cliente». Se sigue eligiendo el contrato más cercano al período del cobro.
+- Solo cambió HTML; Apps Script no cambió.
