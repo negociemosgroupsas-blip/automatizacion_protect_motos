@@ -54,4 +54,13 @@ body.tema-inicio .fx-win .bd.a{background:#dbe6ff;color:#1e3a8a}
 .fx-win .fx-band h3{color:#fff!important}
 .fx-win td{color:#1f2430!important}
 .fx-win td a{color:#1e3a8a!important}
-.fx-win th{color:#52617f!important}
+/* Filas de la tabla de pagos: siempre claras (en modo oscuro quedaban azul marino con letra oscura) */
+.fx-win tbody tr,.fx-win tbody tr:nth-child(even),.fx-win tbody tr:nth-child(odd),.fx-win tbody tr:hover{background:#fff!important;background-color:#fff!important}
+.fx-win tbody tr:nth-child(even){background:#f7f9fd!important;background-color:#f7f9fd!important}
+.fx-win tbody tr:hover{background:#eef2fb!important;background-color:#eef2fb!important}
+body.pm-oscuro:not(:has(#v-inicio)) .fx-win .fx-cuerpo h3,html body .fx-win .fx-cuerpo h3{color:#13223f!important}
+body.pm-oscuro:not(:has(#v-inicio)) .fx-win tbody tr,html body .fx-win tbody tr{border:0!important;border-bottom:1px solid #e3e8f2!important}
+/* Modo oscuro: la ventana del cliente es clara; se sube la fuerza de estas reglas para ganarle al tema oscuro */
+body.pm-oscuro:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win .fx-cuerpo h3{color:#13223f!important}
+body.pm-oscuro:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win td{color:#1f2430!important;border-color:#e3e8f2!important;border-bottom:1px solid #e3e8f2!important}
+body.pm-oscuro:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win td a{color:#1e3a8a!important}

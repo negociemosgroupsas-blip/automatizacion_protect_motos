@@ -682,3 +682,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Antes: ganancia = consignado − comisión (daba $270.000 en un caso de $290.000). Ahora: **ganancia = lo que consignó el cliente − el costo del producto** (RC $152.857 y asistencias $47.000; RC + AP = $199.857). Ejemplo: $290.000 − $199.857 = $90.143. La comisión del asesor no se resta aquí; se muestra aparte («comisiones aparte»).
 - Cambia en la gráfica del Inicio, en el informe de Don Camilo (imagen, PDF y texto). Costos fijos en `assets/recup_core.js` (`COSTO`).
 - Solo cambió HTML/JS; no cambió Apps Script.
+
+## Ficha del cliente (Cobros): se arregla la tabla de pagos en modo oscuro (20261205zzzn)
+- Arreglo de mi cambio anterior: la letra oscura quedó sobre filas azul marino (invisibles). Ahora la ventana del cliente tiene filas claras y letras oscuras aunque el CRM esté en modo oscuro (`assets/ficha_cliente.css`). Solo cambió ese CSS; no se tocó nada de la lógica ni el contrato.
+- Solo cambió CSS; no cambió Apps Script.
