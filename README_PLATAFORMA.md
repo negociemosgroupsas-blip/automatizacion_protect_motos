@@ -697,3 +697,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Precobro vuelto a como estaba (20261205zzzu)
 - Se probó agregar una columna «Fecha del contrato», una regla de «contrato del mes» y leer las hojas de AP/RC; la dueña decidió **dejar el Precobro exactamente como estaba** (fechas «Período desde / hasta», contrato elegido por cercanía a la fecha del cobro, RC y AP de la hoja Protect).
 - Apps Script no cambió respecto a lo ya publicado.
+
+## Cobros: aviso de «Promoción» solo cuando de verdad es promoción (20261205zzzv)
+- El aviso «Promoción de cliente recuperado… NO lleva Protect Motos» salía también a clientes con Protect financiado cuando la celda «valor Protect» de la hoja estaba vacía o con texto. Ahora solo sale si el contrato es de promoción (plazo «Promoción») o si no tiene valor Protect **ni** valor de cuota **ni** plazo.
+- Solo cambió HTML; Apps Script no cambió.
