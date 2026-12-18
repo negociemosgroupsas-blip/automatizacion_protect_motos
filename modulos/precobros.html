@@ -43,8 +43,8 @@
     #hoja.sin-obs .col-obs{display:none} input.man,.lapiz{display:none!important} .imp{display:inline!important} .imp.vacio{color:#b42318;font-weight:700}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzq">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzq">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzr">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzr">
 </head>
 <body>
 <header><h1>🧾 Precobro del proveedor</h1><p>Suba el archivo que le envía el proveedor cada mes: el sistema busca a cada cliente por su cédula y le pone el asesor y el número de contrato. Listo para imprimir.</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Cobros y precobros · versión del sistema: <b>PC-12nov-H</b></p></header>
@@ -100,7 +100,7 @@
 </main>
 
 <datalist id="dlAs"></datalist>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzzq"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzzr"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -189,8 +189,7 @@
     if(buenos.length===1)return {m:buenos[0],dudoso:''};
     var ini=f.desde?new Date(new Date(f.desde).getTime()-31*86400000).toISOString().slice(0,10):'',fin=f.hasta||'9999-12-31';
     var mes=buenos.filter(function(x){var d=x.fechaFirmaISO||'';return d&&d>=ini&&d<=fin}).sort(function(a,b){return a.fechaFirmaISO<b.fechaFirmaISO?1:-1});
-    if(mes.length===1)return {m:mes[0],dudoso:''};
-    if(mes.length>1)return {m:mes[0],dudoso:mes.length+' contratos firmados en el mes del cobro'};
+    if(mes.length)return {m:mes[0],dudoso:''};
     return {m:mejor(buenos,f.desde),dudoso:'Ningún contrato firmado en el mes del cobro'}}
   function siNo(v){var t=String(v==null?'':v).trim().toUpperCase();return t==='SI'||t==='SÍ'?'SI':t==='NO'?'NO':''}
   function chipSN(v){return v==='SI'?'<b style="color:#166534">SÍ</b>':v==='NO'?'<span style="color:#6b7280">NO</span>':'<span style="color:#9ca3af">—</span>'}
@@ -226,7 +225,7 @@
   function celda(f,k,ph){var v=f[k]||'',ed=!v||f.edit;
     if(ed)return '<input class="man" data-c="'+esc(f.ced)+'" data-k="'+k+'" value="'+esc(v)+'" placeholder="'+ph+'"'+(k==='asesor'?' list="dlAs"':'')+' autocomplete="off"><span class="imp'+(v?'':' vacio')+'">'+(v?esc(v):(k==='asesor'?'NO ENCONTRADO':'—'))+'</span>';
     return '<b>'+esc(v)+'</b>'+(k==='contrato'&&f.manual?' <span class="tag tb nop">a mano</span>':'')+' <button class="lapiz nop" type="button" data-c="'+esc(f.ced)+'" data-a="ed" title="Cambiar a mano">✎</button>'+(f.manual&&k==='contrato'?' <button class="lapiz nop" type="button" data-c="'+esc(f.ced)+'" data-a="rest" title="Volver a lo que dice Protect">↺</button>':'')}
-  function celdaFecha(f){if(!f.fuente)return '<td></td>';var meses=f.firma&&f.desde?Math.round(dias(f.firma,f.desde)/30):0,lej=f.firma&&meses>=2;var t='<td style="white-space:nowrap"><b>'+fCO(f.firma)+'</b>';if(f.dudoso)t+='<div style="font-size:.72rem;color:#9b2c3f;white-space:normal;max-width:210px;margin-top:2px"><b>REVISAR:</b> '+esc(f.dudoso)+'. Otros: '+esc((f.otros||[]).join(', '))+'</div>';else if(f.varios>1)t+='<div style="font-size:.72rem;color:#6b7280;white-space:normal;max-width:210px;margin-top:2px">'+f.varios+' contratos; este es el del mes. Otros: '+esc((f.otros||[]).join(', '))+'</div>';else if(lej)t+='<div style="font-size:.72rem;color:#6b7280">hace '+meses+' meses</div>';return t+'</td>'}
+  function celdaFecha(f){if(!f.fuente)return '<td></td>';var meses=f.firma&&f.desde?Math.round(dias(f.firma,f.desde)/30):0,lej=f.firma&&meses>=2;var t='<td style="white-space:nowrap"><b>'+fCO(f.firma)+'</b>';if(f.dudoso)t+='<div style="font-size:.72rem;color:#9b2c3f;white-space:normal;max-width:210px;margin-top:2px"><b>REVISAR:</b> '+esc(f.dudoso)+'. Otros: '+esc((f.otros||[]).join(', '))+'</div>';else if(f.varios>1)t+='<div style="font-size:.72rem;color:#6b7280;white-space:normal;max-width:210px;margin-top:2px">'+f.varios+' contratos; se tomó el más reciente del mes. Otros: '+esc((f.otros||[]).join(', '))+'</div>';else if(lej)t+='<div style="font-size:.72rem;color:#6b7280">hace '+meses+' meses</div>';return t+'</td>'}
   function nomAsesor(f){return f.asesor?f.asesor.toUpperCase():'SIN ASESOR'}
   function miniTxt(){var F=ARCH?ARCH.filas:[],ok=F.filter(function(f){return f.asesor&&f.contrato}).length,falta=F.length-ok,man=F.filter(function(f){return f.manual}).length;
     $('mini').innerHTML='<b>'+ok+' de '+F.length+'</b> clientes con asesor y contrato'+(falta?' · <span style="color:#b42318"><b>'+falta+' faltan</b>: escríbalos a mano en la tabla (casillas rojas)</span>':'')+(man?' · '+man+' escrito(s) a mano':'')+' · <b>'+F.filter(function(f){return f.rc==='SI'}).length+'</b> llevan RC · <b>'+F.filter(function(f){return f.ap==='SI'}).length+'</b> llevan AP'}
@@ -393,7 +392,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzzq"></script>
-<script src="../assets/corporativo.js?v=20261205zzzq"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzr"></script>
+<script src="../assets/corporativo.js?v=20261205zzzr"></script>
 </body>
 </html>
