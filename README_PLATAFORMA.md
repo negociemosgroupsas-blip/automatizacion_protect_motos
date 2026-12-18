@@ -700,8 +700,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Si hay más de uno firmado en ese mes se toma el más reciente (sin alerta). Si no hay ninguno firmado en ese mes, la fila sale con **REVISAR** en rojo y el motivo; el filtro «Solo los que hay que revisar» los muestra. Los otros contratos del cliente salen con su fecha (y en el Excel, columnas «Otros contratos del cliente» y «Revisar»).
 - Solo cambió HTML; Apps Script no cambió.
 
-## Precobro: fecha exacta con la hoja de AP o de RC (20261205zzzs)
-- **Apps Script (cambió):** acción nueva `precobro_polizas` en el conector de Cobros (solo lectura): de la hoja de RC y de AP devuelve cédula, fecha de inicio, fecha de fin y placa de cada póliza. No escribe ni borra nada.
-- El Precobro, según sea de AP o de RC (la casilla «Este precobro es de»), busca la póliza del cliente que cubre el período del cobro y toma el contrato de Protect con esa misma fecha (o, si no, el de la misma placa). Sale la etiqueta «hoja AP» / «hoja RC» junto a la fecha.
-- Si no se encuentra en la hoja (o aún no se publicó la nueva versión de Apps Script), se usa la regla anterior con la fecha de Protect y se avisa.
-- Las dos vistas muestran contrato, fecha del contrato, placa, RC y AP (la vista simple ahora también trae la placa; el Excel simple también).
+## Precobro: se queda con la hoja Protect (20261205zzzt)
+- Se **quitó** la idea de leer las hojas de AP y de RC para el Precobro: el «¿Lleva RC?» y «¿Lleva AP?» y la fecha salen solo de la hoja Protect. **Apps Script no cambió** respecto a lo ya publicado.
+- Se conserva: columna «Fecha del contrato», regla «con varios contratos vale el firmado en el mes del cobro; REVISAR si no hay ninguno», y la placa también en la vista simple y en el Excel simple.
