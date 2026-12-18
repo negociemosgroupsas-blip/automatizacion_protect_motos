@@ -7,7 +7,7 @@
     var url=lsg('pm_gsurl')||lsg('pm_crm_url');if(!url){cb(null);return}
     var n='pmCA'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script'),t;
     function fin(){clearTimeout(t);delete w[n];s.remove()}
-    w[n]=function(r){fin();cb(r&&r.ok?r:null)};t=setTimeout(function(){if(w[n]){fin();cb(null)}},8000);
+    w[n]=function(r){fin();cb(r&&r.ok&&r.siguiente?r:null)};t=setTimeout(function(){if(w[n]){fin();cb(null)}},8000);
     s.onerror=function(){if(w[n]){fin();cb(null)}};
     s.src=url+(url.indexOf('?')<0?'?':'&')+'action=contrato_siguiente&token=PM-9K3ZQ-2026&c='+encodeURIComponent(c||'')+'&callback='+n+'&_='+Date.now();
     document.head.appendChild(s)}

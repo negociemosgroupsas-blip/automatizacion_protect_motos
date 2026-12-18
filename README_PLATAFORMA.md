@@ -686,3 +686,10 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Ficha del cliente (Cobros): se arregla la tabla de pagos en modo oscuro (20261205zzzn)
 - Arreglo de mi cambio anterior: la letra oscura quedó sobre filas azul marino (invisibles). Ahora la ventana del cliente tiene filas claras y letras oscuras aunque el CRM esté en modo oscuro (`assets/ficha_cliente.css`). Solo cambió ese CSS; no se tocó nada de la lógica ni el contrato.
 - Solo cambió CSS; no cambió Apps Script.
+
+## Revisión general de daños y arreglos (20261205zzzo)
+- Se revisaron las 19 pantallas en modo claro y oscuro: sin errores de programa. Se probaron las ventanas que se cambiaron (Cobros ficha del cliente, Recuperación, Verificación bancaria).
+- Arreglado en Verificación bancaria → «Venta de un cliente recuperado»: los cuadros salían apretados (asesor, contrato, fecha, valores en una sola fila) y en modo oscuro el cuadro quedaba claro con letra clara. Ahora van en filas ordenadas y se leen en ambos modos. La casilla ya dice «comisión del asesor» (no «de Kelli»).
+- El N° de contrato automático ya no muestra «undefined» si el conector responde sin número: pasa al plan B.
+- El documento del contrato (.sheet) no tuvo cambios frente al aprobado.
+- Solo cambió HTML/JS; no cambió Apps Script.
