@@ -694,12 +694,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - El documento del contrato (.sheet) no tuvo cambios frente al aprobado.
 - Solo cambió HTML/JS; no cambió Apps Script.
 
-## Fecha del contrato en el Precobro (20261205zzzq)
-- En «Solo cédula, asesor y contrato» y en los Excel hay una columna **Fecha del contrato** (fecha de firma en la hoja Protect).
-- **Qué contrato se elige:** si el cliente tiene uno solo, ese. Si tiene varios, el **firmado en el mes del cobro** (desde 31 días antes del período hasta su fin; contratos anulados no cuentan).
-- Si hay más de uno firmado en ese mes se toma el más reciente (sin alerta). Si no hay ninguno firmado en ese mes, la fila sale con **REVISAR** en rojo y el motivo; el filtro «Solo los que hay que revisar» los muestra. Los otros contratos del cliente salen con su fecha (y en el Excel, columnas «Otros contratos del cliente» y «Revisar»).
-- Solo cambió HTML; Apps Script no cambió.
-
-## Precobro: se queda con la hoja Protect (20261205zzzt)
-- Se **quitó** la idea de leer las hojas de AP y de RC para el Precobro: el «¿Lleva RC?» y «¿Lleva AP?» y la fecha salen solo de la hoja Protect. **Apps Script no cambió** respecto a lo ya publicado.
-- Se conserva: columna «Fecha del contrato», regla «con varios contratos vale el firmado en el mes del cobro; REVISAR si no hay ninguno», y la placa también en la vista simple y en el Excel simple.
+## Precobro vuelto a como estaba (20261205zzzu)
+- Se probó agregar una columna «Fecha del contrato», una regla de «contrato del mes» y leer las hojas de AP/RC; la dueña decidió **dejar el Precobro exactamente como estaba** (fechas «Período desde / hasta», contrato elegido por cercanía a la fecha del cobro, RC y AP de la hoja Protect).
+- Apps Script no cambió respecto a lo ya publicado.
