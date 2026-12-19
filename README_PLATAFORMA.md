@@ -726,3 +726,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Otro Sí del día de pago: fecha de firma solo arriba (20261205zzzzb)
 - Se quitó la línea «Fecha de firma» que estaba sobre las firmas (quedaba sola al cortarse la hoja). La fecha queda en el recuadro de arriba y en el último párrafo. Solo HTML.
+
+## Otro Sí: buscar por cédula, nombre, placa o contrato (20261205zzzzc)
+- En Contratos → Otro Sí el buscador ya no pide solo el número de contrato: acepta **cédula, nombre, placa o N° de contrato**. Si el cliente tiene varios contratos sale una lista (contrato, fecha, titular, placa, estado) para elegir el correcto. Usa la acción que ya existía (contrato_buscar); **Apps Script no cambió**.
