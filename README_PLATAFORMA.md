@@ -717,3 +717,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - En la hoja Protect la columna AS «DÍA DE COBRO» trae números sueltos (10, 11, 29…). El sistema escribe el día nuevo **como número suelto** en ese caso (y como «04 de cada mes» solo si la celda ya tenía ese formato).
 - El documento siempre dice «15 de cada mes → 20 de cada mes»; el aviso de confirmación muestra el dato como está en la hoja («Antes: 15 / Después: 20»).
 - Solo cambió HTML; Apps Script igual que en zzzx.
+
+## Otro Sí del día de pago sin nombre del asesor (20261205zzzz)
+- La firma de Protect Motos en el Otro Sí de cambio del día de pago ya no lleva el nombre del asesor (solo «Protect Motos — Asesor»). El Otro Sí de adición de RC/AP no se tocó. Solo HTML.
