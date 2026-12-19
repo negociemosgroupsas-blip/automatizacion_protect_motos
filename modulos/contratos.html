@@ -286,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzza">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzza">
 </head>
 <body>
 <header class="app no-print">
@@ -827,16 +827,18 @@ function buildOtroSiDia(d,o){
   var h="";
   if(/^\s*\d{1,2}\s*$/.test(o.antes||""))o={antes:("0"+parseInt(o.antes,10)).slice(-2)+" de cada mes",nuevo:o.nuevo};
   h+=docHeader("Otro S\u00ed \u2014 Cambio de la fecha de pago","Modificaci\u00f3n al contrato Protect Motos \u00b7 d\u00eda de pago de la cuota");
-  h+='<div class="metastrip" style="grid-template-columns:repeat(4,1fr)">'
+  h+='<div class="metastrip" style="grid-template-columns:repeat(5,1fr)">'
      +ms("Contrato Protect Motos N\u00b0",d.contrato)
      +ms("Titular",d.titular)
      +ms("Identificaci\u00f3n",(d.tipoDoc||"CC")+" "+(d.cedula||""))
-     +ms("Placa",d.placa)+'</div>';
+     +ms("Placa",d.placa)
+     +ms("Fecha de firma",d.fechaFirma||"__/__/____")+'</div>';
   h+='<div class="letter-body">';
   h+='<p>Por medio del presente <b>Otro S\u00ed</b>, el titular del contrato de Protect Motos identificado arriba solicita, y Protect Motos acepta, modificar \u00daNICAMENTE la <b>fecha de pago de la cuota mensual</b> del contrato. La fecha pactada era <b>'+esc(o.antes||"__________")+'</b> y, a partir de la pr\u00f3xima cuota por pagar, ser\u00e1 <b>'+esc(o.nuevo||"__________")+'</b>.</p>';
   h+='<p><b>Alcance:</b> este cambio <b>NO modifica, NO reemplaza, NO reinicia ni prorroga</b> la fecha de inicio ni la fecha de terminaci\u00f3n del contrato'+((d.fechaInicio||d.fechaFin)?(' (inicio: <b>'+esc(d.fechaInicio||"\u2014")+'</b> \u00b7 terminaci\u00f3n: <b>'+esc(d.fechaFin||"\u2014")+'</b>)'):'')+', ni el valor de la cuota, ni el plazo, ni las coberturas contratadas. Todo lo dem\u00e1s conserva las condiciones del contrato original, del cual este documento hace parte integral.</p>';
   h+='<p>El cliente se compromete a pagar cada cuota a m\u00e1s tardar en la nueva fecha. El pago fuera de t\u00e9rmino tendr\u00e1 las consecuencias previstas en el contrato original. El cliente declara que recibi\u00f3 informaci\u00f3n clara sobre este cambio y lo acepta voluntariamente. Firma en '+esc(d.ciudad||"Medell\u00edn")+(d.fechaFirma?(", el "+d.fechaFirma):"")+'.</p>';
   h+='</div>';
+  h+='<p style="text-align:right;margin:14px 0 0"><b>Fecha de firma: '+esc(d.fechaFirma||"__/__/____")+'</b></p>';
   h+='<div class="signs"><div class="sign"><div class="ln"></div><div class="who">Titular \u2014 Firma y huella<br>C.C.: '+esc(d.cedula)+'</div></div>'
      +'<div class="sign"><div class="ln"></div><div class="who">Protect Motos \u2014 Asesor</div></div></div>';
   h+=contact();
@@ -1799,8 +1801,8 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/asesores.js?v=20261205zzzz"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzz"></script>
+<script src="../assets/asesores.js?v=20261205zzzza"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzza"></script>
 <script>window.addEventListener("load",function(){var i=document.getElementById("contrato");if(i&&window.PM_CONTRATO)window.__pmCA=PM_CONTRATO.conectar(i,{estado:function(t,mal){var e=document.getElementById("contratoAuto");if(e){e.textContent=t;e.style.color=mal?"#9b2c3f":"#5f6f93"}}})});</script>
 <script>
 /* Lista de asesores para escoger (sale de assets/asesores.js; para agregar uno nuevo se agrega allí) */
@@ -1809,7 +1811,7 @@ Object.keys(PM_ASESORES).forEach(function(k){var n=PM_ASESORES[k];if(vistos[n])r
 var corto=(k==="NATALIA ALVAREZ"?"NATALIA":k).toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});
 var o=document.createElement("option");o.value=corto;o.text=n;e.appendChild(o)})})();
 </script>
-<script src="../assets/corporativo.js?v=20261205zzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzza"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzza"></script>
 </body>
 </html>

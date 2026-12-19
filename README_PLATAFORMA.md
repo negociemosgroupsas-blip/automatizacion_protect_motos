@@ -720,3 +720,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Otro Sí del día de pago sin nombre del asesor (20261205zzzz)
 - La firma de Protect Motos en el Otro Sí de cambio del día de pago ya no lleva el nombre del asesor (solo «Protect Motos — Asesor»). El Otro Sí de adición de RC/AP no se tocó. Solo HTML.
+
+## Otro Sí del día de pago: fecha de firma visible (20261205zzzza)
+- El documento ahora muestra la **Fecha de firma** en un recuadro arriba (junto a contrato, titular, identificación y placa) y también sobre las firmas. Toma la fecha de hoy. Solo HTML.
