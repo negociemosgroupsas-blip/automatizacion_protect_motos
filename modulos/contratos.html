@@ -286,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzw">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzw">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzx">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzx">
 </head>
 <body>
 <header class="app no-print">
@@ -337,6 +337,12 @@ body.print-otrosi #panel-otrosi{display:block !important;}
       <div class="os-msg" id="osMsg"></div>
       <div id="osFicha" style="display:none">
         <div class="os-found" id="osDatos"></div>
+        <div class="hint" style="margin-top:12px"><b>¿Qué hace este Otro Sí?</b></div>
+        <div class="os-pick" id="osTipo">
+          <label class="on" id="osTA"><input autocomplete="off" type="radio" name="osT" value="cob" checked> Adicionar RC / AP</label>
+          <label id="osTF"><input autocomplete="off" type="radio" name="osT" value="dia"> Cambiar el día de pago de la cuota</label>
+        </div>
+        <div id="osBoxCob">
         <div class="hint" style="margin-top:12px"><b>¿Qué se adiciona en este Otro Sí?</b></div>
         <div class="os-pick">
           <label id="osLRC"><input autocomplete="off" type="checkbox" id="osRC"> Responsabilidad Civil (RC)</label>
@@ -347,6 +353,16 @@ body.print-otrosi #panel-otrosi{display:block !important;}
           <button type="button" class="btn" id="osSolo">Solo descargar PDF (sin tocar la hoja)</button>
         </div>
         <div class="hint" style="margin-top:8px">Con RC, el PDF incluye al final las políticas de Seguros Mundial (Conduce Tranquilo).</div>
+        </div>
+        <div id="osBoxDia" style="display:none">
+          <div class="hint" style="margin-top:12px">Hoy en la hoja Protect (<span id="osDiaTit">día de pago</span>): <b id="osDiaAct">—</b>. Solo cambia el día de pago de la cuota; las fechas del contrato, el valor y las coberturas quedan igual.</div>
+          <div class="os-row">
+            <div class="f"><label>Nuevo día de pago (1 a 31)</label><input autocomplete="off" id="osDiaNuevo" type="number" min="1" max="31" placeholder="Ej. 20"></div>
+            <button type="button" class="btn gold big" id="osDiaDesc">Descargar PDF y cambiar el día en la hoja</button>
+            <button type="button" class="btn" id="osDiaSolo">Solo descargar PDF (sin tocar la hoja)</button>
+          </div>
+          <div class="hint" style="margin-top:8px">Al cambiar la hoja, el dato anterior queda anotado en la pestaña «Cambios_Clientes» (fecha, cliente, antes y después).</div>
+        </div>
       </div>
     </div>
     <div class="doc-scroll"><div class="sheet wm" id="osPrev"></div><div id="osPol"></div></div>
@@ -806,6 +822,26 @@ function buildOtroSi(d,forzar){
   return h;
 }
 
+/* ---------- Otro Sí: cambio del día de pago de la cuota ---------- */
+function buildOtroSiDia(d,o){
+  var h="";
+  h+=docHeader("Otro S\u00ed \u2014 Cambio de la fecha de pago","Modificaci\u00f3n al contrato Protect Motos \u00b7 d\u00eda de pago de la cuota");
+  h+='<div class="metastrip" style="grid-template-columns:repeat(4,1fr)">'
+     +ms("Contrato Protect Motos N\u00b0",d.contrato)
+     +ms("Titular",d.titular)
+     +ms("Identificaci\u00f3n",(d.tipoDoc||"CC")+" "+(d.cedula||""))
+     +ms("Placa",d.placa)+'</div>';
+  h+='<div class="letter-body">';
+  h+='<p>Por medio del presente <b>Otro S\u00ed</b>, el titular del contrato de Protect Motos identificado arriba solicita, y Protect Motos acepta, modificar \u00daNICAMENTE la <b>fecha de pago de la cuota mensual</b> del contrato. La fecha pactada era <b>'+esc(o.antes||"__________")+'</b> y, a partir de la pr\u00f3xima cuota por pagar, ser\u00e1 <b>'+esc(o.nuevo||"__________")+'</b>.</p>';
+  h+='<p><b>Alcance:</b> este cambio <b>NO modifica, NO reemplaza, NO reinicia ni prorroga</b> la fecha de inicio ni la fecha de terminaci\u00f3n del contrato'+((d.fechaInicio||d.fechaFin)?(' (inicio: <b>'+esc(d.fechaInicio||"\u2014")+'</b> \u00b7 terminaci\u00f3n: <b>'+esc(d.fechaFin||"\u2014")+'</b>)'):'')+', ni el valor de la cuota, ni el plazo, ni las coberturas contratadas. Todo lo dem\u00e1s conserva las condiciones del contrato original, del cual este documento hace parte integral.</p>';
+  h+='<p>El cliente se compromete a pagar cada cuota a m\u00e1s tardar en la nueva fecha. El pago fuera de t\u00e9rmino tendr\u00e1 las consecuencias previstas en el contrato original. El cliente declara que recibi\u00f3 informaci\u00f3n clara sobre este cambio y lo acepta voluntariamente. Firma en '+esc(d.ciudad||"Medell\u00edn")+(d.fechaFirma?(", el "+d.fechaFirma):"")+'.</p>';
+  h+='</div>';
+  h+='<div class="signs"><div class="sign"><div class="ln"></div><div class="who">Titular \u2014 Firma y huella<br>C.C.: '+esc(d.cedula)+'</div></div>'
+     +'<div class="sign"><div class="ln"></div><div class="who">Protect Motos \u2014 Asesor'+(d.asesor?("<br>"+esc(d.asesor)):"")+'</div></div></div>';
+  h+=contact();
+  return h;
+}
+
 /* ---------- Cuerpo completo del contrato (páginas 2 a 10) ---------- */
 function ctP(t){return '<p class="ct-p">'+t+'</p>';}
 function buildContractBody(d){
@@ -1194,10 +1230,14 @@ applyForma();
     return {contrato:D.contrato,titular:D.titular,tipoDoc:D.tipoDoc||"CC",cedula:D.cedula,placa:D.placa,asesor:D.asesor,
       aliada:"Seguros Mundial S.A.",planAsist:"Completo",ciudad:"Medell\u00edn",fechaInicio:hoyFmt(),radicadoRC:"",radicadoAP:"",rc:$("osRC").checked?"SI":"NO",asistencias:$("osAP").checked?"SI":"NO"};
   }
+  var MODO="cob";
+  function diaTxt(n){n=parseInt(n,10);return(n>=1&&n<=31)?(("0"+n).slice(-2)+" de cada mes"):"";}
+  function datosDia(){var d=datos();d.fechaInicio=D.fechaInicio||"";d.fechaFin=D.fechaFin||"";d.fechaFirma=hoyFmt();return d;}
   function pintar(){
     var prev=$("osPrev"),pol=$("osPol");
     if(!D){prev.innerHTML="";pol.innerHTML="";prev.style.display="none";return;}
     prev.style.display="";
+    if(MODO==="dia"){prev.innerHTML=buildOtroSiDia(datosDia(),{antes:(D.dia&&D.dia.valor)||"",nuevo:diaTxt($("osDiaNuevo").value)});pol.innerHTML="";return;}
     var rc=$("osRC").checked,ap=$("osAP").checked,d=datos();
     $("osLRC").className=rc?"on":"";$("osLAP").className=ap?"on":"";
     prev.innerHTML=buildOtroSi(d,{rc:rc,ap:ap});
@@ -1222,12 +1262,34 @@ applyForma();
       var caja=function(l,v){return "<div><small>"+l+"</small><b>"+esc(v||"\u2014")+"</b></div>";};
       $("osDatos").innerHTML=caja("Titular",D.titular)+caja("Identificaci\u00f3n",(D.tipoDoc||"CC")+" "+(D.cedula||""))+caja("Placa",D.placa)+caja("Asesor",D.asesor)+caja("Estado del cliente",D.estado)+caja("Hoy en la hoja",(D.rc==="SI"?"Lleva RC":"Sin RC")+" \u00b7 "+(D.ap==="SI"?"Lleva AP":"Sin AP"));
       $("osRC").checked=false;$("osAP").checked=false;$("osFicha").style.display="";
+      var di=D.dia||{};$("osDiaTit").textContent=di.titulo||"día de pago";$("osDiaAct").textContent=di.valor||(di.error?"(no se pudo leer)":"(vacío)");$("osDiaNuevo").value="";
+      document.querySelector('input[name="osT"][value="cob"]').checked=true;cambiarModo("cob");
       msg("Cliente encontrado (fila "+r.fila+"). Elige qu\u00e9 se adiciona.","ok");pintar();
     });
   }
   $("osBuscar").addEventListener("click",buscar);
   $("osNum").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();buscar();}});
   $("osRC").addEventListener("change",pintar);$("osAP").addEventListener("change",pintar);
+  function cambiarModo(m){MODO=m;$("osBoxCob").style.display=m==="cob"?"":"none";$("osBoxDia").style.display=m==="dia"?"":"none";$("osTA").className=m==="cob"?"on":"";$("osTF").className=m==="dia"?"on":"";pintar();}
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="osT"]'),function(r){r.addEventListener("change",function(){cambiarModo(this.value);});});
+  $("osDiaNuevo").addEventListener("input",pintar);
+  function diaOk(){var n=parseInt($("osDiaNuevo").value,10);if(!(n>=1&&n<=31)){msg("Escribe el nuevo día de pago, un número de 1 a 31.","er");return 0;}return n;}
+  function imprimirDia(){var t=document.title;document.title="OTRO SI DIA DE PAGO-"+D.contrato+"-"+D.titular;printDoc("osiapp");setTimeout(function(){document.title=t;},1500);}
+  $("osDiaSolo").addEventListener("click",function(){if(!D||!diaOk())return;imprimirDia();});
+  $("osDiaDesc").addEventListener("click",function(){
+    if(!D)return;var n=diaOk();if(!n)return;
+    var di=D.dia||{};if(di.error){msg("No se puede cambiar la hoja: "+di.error,"er");return;}
+    if(!confirm("Se cambiará en la hoja Protect «"+(di.titulo||"día de pago")+"»:\n\nAntes: "+(di.valor||"(vacío)")+"\nDespués: "+diaTxt(n)+"\n\nEl dato anterior quedará anotado en «Cambios_Clientes». ¿Continuar?"))return;
+    var b=$("osDiaDesc");b.disabled=true;msg("Cambiando el día en la hoja Protect\u2026","");
+    var por="";try{por=localStorage.getItem("pm_cobros_registrado_por")||"";}catch(e){}
+    llamar({action:"otrosi_dia_aplicar",contrato:D.contrato,dia:String(n),antes:di.valor||"",cliente:D.titular||"",por:por||"Otro Sí"},function(r,err){
+      b.disabled=false;
+      if(err||!r||!r.ok){var m=err||(r&&r.error)||"Error del conector.";msg("No se pudo cambiar la hoja: "+m,"er");if(confirm("No se pudo actualizar la hoja ("+m+").\n\n\u00bfDescargar el PDF de todos modos?"))imprimirDia();return;}
+      D.dia.valor=r.nuevo;$("osDiaAct").textContent=r.nuevo;
+      msg(r.sinCambios?"La hoja ya decía "+r.nuevo+". Abriendo el PDF\u2026":"Hoja actualizada \u2713 (fila "+r.fila+"): «"+r.titulo+"» de "+(r.antes||"vacío")+" a "+r.nuevo+". Abriendo el PDF\u2026","ok");
+      imprimirDia();
+    });
+  });
   function imprimir(){
     var t=document.title;document.title="OTRO SI-"+D.contrato+"-"+D.titular;
     printDoc("osiapp");setTimeout(function(){document.title=t;},1500);
@@ -1735,8 +1797,8 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/asesores.js?v=20261205zzzw"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzw"></script>
+<script src="../assets/asesores.js?v=20261205zzzx"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzx"></script>
 <script>window.addEventListener("load",function(){var i=document.getElementById("contrato");if(i&&window.PM_CONTRATO)window.__pmCA=PM_CONTRATO.conectar(i,{estado:function(t,mal){var e=document.getElementById("contratoAuto");if(e){e.textContent=t;e.style.color=mal?"#9b2c3f":"#5f6f93"}}})});</script>
 <script>
 /* Lista de asesores para escoger (sale de assets/asesores.js; para agregar uno nuevo se agrega allí) */
@@ -1745,7 +1807,7 @@ Object.keys(PM_ASESORES).forEach(function(k){var n=PM_ASESORES[k];if(vistos[n])r
 var corto=(k==="NATALIA ALVAREZ"?"NATALIA":k).toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});
 var o=document.createElement("option");o.value=corto;o.text=n;e.appendChild(o)})})();
 </script>
-<script src="../assets/corporativo.js?v=20261205zzzw"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzw"></script>
+<script src="../assets/corporativo.js?v=20261205zzzx"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzx"></script>
 </body>
 </html>

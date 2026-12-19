@@ -3203,6 +3203,10 @@ function doGet(e) {
       if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
       return out_(cb, otroSiAplicar_(e.parameter));
     }
+    if (accion === 'otrosi_dia_aplicar') {      // Otro Sí de cambio del día de pago de la cuota
+      if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
+      return out_(cb, otroSiDiaAplicar_(e.parameter));
+    }
 
     return ContentService.createTextOutput('Conector Protect Motos activo ✔');
   } catch (err) {
@@ -3537,8 +3541,57 @@ function otroSiBuscar_(p) {
   var t = function (i) { return String(r[i] == null ? '' : r[i]).trim(); };
   return { ok:true, encontrado:true, fila:fila, datos:{
     contrato:contrato, asesor:t(1), tipoDoc:t(3), cedula:t(4), titular:t(7), fechaInicio:otroSiFecha_(r[10]), fechaFin:otroSiFecha_(r[11]),
-    placa:t(12), rc:t(20).toUpperCase(), ap:t(22).toUpperCase(), estado:t(43).toUpperCase()
+    placa:t(12), rc:t(20).toUpperCase(), ap:t(22).toUpperCase(), estado:t(43).toUpperCase(), forma:t(19).toUpperCase(),
+    dia: otroSiDiaInfo_(sh, fila)
   } };
+}
+
+// ===== OTRO SÍ: CAMBIO DEL DÍA DE PAGO DE LA CUOTA =====
+// La columna se busca por su TÍTULO («Día de cobro», «Fecha de pago cuota»…), no por su posición, para no escribir en una columna equivocada.
+// Solo cambia ESA celda de ESA fila, comprueba que siga diciendo lo que la pantalla mostró, y deja el registro en «Cambios_Clientes».
+function otroSiColDia_(sh) {
+  var ancho = sh.getLastColumn(), filas = Math.min(3, sh.getLastRow());
+  if (!filas || !ancho) return { error: 'La hoja está vacía.' };
+  var enc = sh.getRange(1, 1, filas, ancho).getDisplayValues(), cand = [], vistos = {};
+  for (var f = 0; f < enc.length; f++) for (var c = 0; c < ancho; c++) {
+    var t = String(enc[f][c] || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    if (/(^| )(dia|fecha)( de)? (cobro|pago)/.test(t) && !vistos[c]) { vistos[c] = 1; cand.push({ col: c + 1, titulo: String(enc[f][c]).trim(), cobro: /cobro/.test(t) }); }
+  }
+  if (!cand.length) return { error: 'No encontré en la hoja Protect una columna llamada «Día de cobro» o «Fecha de pago». Dígame el título exacto.' };
+  var cobro = cand.filter(function (x) { return x.cobro; });
+  if (cobro.length === 1) return cobro[0];
+  if (cand.length === 1) return cand[0];
+  return { error: 'Hay varias columnas que podrían ser el día de cobro (' + cand.map(function (x) { return '«' + x.titulo + '»'; }).join(', ') + '). Dígame cuál es.' };
+}
+function otroSiDiaInfo_(sh, fila) {
+  try {
+    var c = otroSiColDia_(sh);
+    if (c.error) return { error: c.error };
+    return { col: c.col, titulo: c.titulo, valor: String(sh.getRange(fila, c.col).getDisplayValue() || '').trim() };
+  } catch (x) { return { error: String(x) }; }
+}
+function otroSiDiaAplicar_(p) {
+  var contrato = String(p.contrato || '').trim(), dia = Number(p.dia);
+  if (!contrato) return { ok:false, error:'Falta el número de contrato.' };
+  if (!(dia >= 1 && dia <= 31) || Math.floor(dia) !== dia) return { ok:false, error:'El día debe ser un número entero de 1 a 31.' };
+  var sh = getSheet_(), fila = buscarContrato_(sh, contrato);
+  if (!fila) return { ok:false, error:'No encontré el contrato ' + contrato + ' en la hoja Protect.' };
+  var col = otroSiColDia_(sh);
+  if (col.error) return { ok:false, error:col.error };
+  var celda = sh.getRange(fila, col.col);
+  if (celda.getFormula()) return { ok:false, error:'La celda «' + col.titulo + '» tiene una fórmula; no se cambia desde aquí.' };
+  var antes = String(celda.getDisplayValue() || '').trim(), esperado = String(p.antes == null ? '' : p.antes).trim();
+  if (antes !== esperado) return { ok:false, error:'El dato «' + col.titulo + '» ya cambió en la hoja (ahora dice «' + antes + '»). Busque de nuevo al cliente y vuelva a intentarlo.' };
+  var dd = ('0' + dia).slice(-2), nuevo;
+  if (/^\s*\d{1,2}\s*$/.test(antes)) nuevo = dia;                           // la celda solo trae el número
+  else nuevo = dd + ' de cada mes';                                           // formato «04 de cada mes»
+  if (String(nuevo) === antes) return { ok:true, sinCambios:true, fila:fila, titulo:col.titulo, antes:antes, nuevo:String(nuevo) };
+  celda.setValue(nuevo);
+  var ss = sh.getParent(), log = ss.getSheetByName('Cambios_Clientes');
+  if (!log) { log = ss.insertSheet('Cambios_Clientes'); log.appendRow(['Fecha', 'Hoja', 'Cliente', 'Dato', 'Antes', 'Después', 'Hecho por']); log.setFrozenRows(1); }
+  log.appendRow([new Date(), 'Protect (fila ' + fila + ') · Otro Sí', String(p.cliente || '').slice(0, 120), col.titulo, antes, String(nuevo), String(p.por || 'Otro Sí').slice(0, 60)]);
+  SpreadsheetApp.flush();
+  return { ok:true, fila:fila, titulo:col.titulo, antes:antes, nuevo:String(nuevo) };
 }
 function otroSiAplicar_(p) {
   var contrato = String(p.contrato || '').trim();

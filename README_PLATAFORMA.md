@@ -706,3 +706,9 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Al registrar la venta de un cliente recuperado (desde Recuperación o desde Verificación bancaria), la fila nueva de Protect lleva en la columna A el texto **RECUPERACIÓN RC+AP**, **RECUPERACIÓN RC** o **RECUPERACIÓN AP** según lo vendido.
 - Solo se escribe en la fila nueva (no toca filas existentes). Los registros hechos antes de este cambio no se actualizan solos.
 - Solo cambió JS/HTML; Apps Script no cambió.
+
+## Otro Sí: cambio del día de pago de la cuota (20261205zzzx)
+- En Contratos → Otro Sí (cliente que ya tiene contrato) hay una opción nueva: **«Cambiar el día de pago de la cuota»**. Se busca el contrato, se escribe el nuevo día (1 a 31) y sale el documento «Otro Sí — Cambio de la fecha de pago» (no cambia inicio, vencimiento, valor, plazo ni coberturas).
+- **Apps Script (cambió):** acción nueva `otrosi_dia_aplicar` y `otrosi_buscar` ahora devuelve el día de pago actual. La columna se busca por su **título** («Día de cobro» / «Fecha de pago…»), no por posición. Solo cambia esa celda de esa fila, solo si sigue diciendo lo mismo que mostró la pantalla (si no, avisa), no toca celdas con fórmula, y anota antes/después en «Cambios_Clientes».
+- Antes de escribir en la hoja la pantalla pide confirmar mostrando «Antes / Después». También se puede descargar el PDF sin tocar la hoja.
+- El Otro Sí de adición de RC/AP y el documento del contrato no se tocaron.
