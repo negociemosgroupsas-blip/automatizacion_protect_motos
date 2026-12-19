@@ -723,3 +723,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Otro Sí del día de pago: fecha de firma visible (20261205zzzza)
 - El documento ahora muestra la **Fecha de firma** en un recuadro arriba (junto a contrato, titular, identificación y placa) y también sobre las firmas. Toma la fecha de hoy. Solo HTML.
+
+## Otro Sí del día de pago: fecha de firma solo arriba (20261205zzzzb)
+- Se quitó la línea «Fecha de firma» que estaba sobre las firmas (quedaba sola al cortarse la hoja). La fecha queda en el recuadro de arriba y en el último párrafo. Solo HTML.
