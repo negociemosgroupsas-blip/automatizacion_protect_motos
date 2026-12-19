@@ -286,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzx">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzx">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzy">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzy">
 </head>
 <body>
 <header class="app no-print">
@@ -825,6 +825,7 @@ function buildOtroSi(d,forzar){
 /* ---------- Otro Sí: cambio del día de pago de la cuota ---------- */
 function buildOtroSiDia(d,o){
   var h="";
+  if(/^\s*\d{1,2}\s*$/.test(o.antes||""))o={antes:("0"+parseInt(o.antes,10)).slice(-2)+" de cada mes",nuevo:o.nuevo};
   h+=docHeader("Otro S\u00ed \u2014 Cambio de la fecha de pago","Modificaci\u00f3n al contrato Protect Motos \u00b7 d\u00eda de pago de la cuota");
   h+='<div class="metastrip" style="grid-template-columns:repeat(4,1fr)">'
      +ms("Contrato Protect Motos N\u00b0",d.contrato)
@@ -1232,6 +1233,7 @@ applyForma();
   }
   var MODO="cob";
   function diaTxt(n){n=parseInt(n,10);return(n>=1&&n<=31)?(("0"+n).slice(-2)+" de cada mes"):"";}
+  function diaHoja(antes,n){return /^\s*\d{1,2}\s*$/.test(antes||"")?String(parseInt(n,10)):diaTxt(n);}
   function datosDia(){var d=datos();d.fechaInicio=D.fechaInicio||"";d.fechaFin=D.fechaFin||"";d.fechaFirma=hoyFmt();return d;}
   function pintar(){
     var prev=$("osPrev"),pol=$("osPol");
@@ -1279,7 +1281,7 @@ applyForma();
   $("osDiaDesc").addEventListener("click",function(){
     if(!D)return;var n=diaOk();if(!n)return;
     var di=D.dia||{};if(di.error){msg("No se puede cambiar la hoja: "+di.error,"er");return;}
-    if(!confirm("Se cambiará en la hoja Protect «"+(di.titulo||"día de pago")+"»:\n\nAntes: "+(di.valor||"(vacío)")+"\nDespués: "+diaTxt(n)+"\n\nEl dato anterior quedará anotado en «Cambios_Clientes». ¿Continuar?"))return;
+    if(!confirm("Se cambiará en la hoja Protect «"+(di.titulo||"día de pago")+"»:\n\nAntes: "+(di.valor||"(vacío)")+"\nDespués: "+diaHoja(di.valor,n)+"\n\nEl dato anterior quedará anotado en «Cambios_Clientes». ¿Continuar?"))return;
     var b=$("osDiaDesc");b.disabled=true;msg("Cambiando el día en la hoja Protect\u2026","");
     var por="";try{por=localStorage.getItem("pm_cobros_registrado_por")||"";}catch(e){}
     llamar({action:"otrosi_dia_aplicar",contrato:D.contrato,dia:String(n),antes:di.valor||"",cliente:D.titular||"",por:por||"Otro Sí"},function(r,err){
@@ -1797,8 +1799,8 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/asesores.js?v=20261205zzzx"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzx"></script>
+<script src="../assets/asesores.js?v=20261205zzzy"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzy"></script>
 <script>window.addEventListener("load",function(){var i=document.getElementById("contrato");if(i&&window.PM_CONTRATO)window.__pmCA=PM_CONTRATO.conectar(i,{estado:function(t,mal){var e=document.getElementById("contratoAuto");if(e){e.textContent=t;e.style.color=mal?"#9b2c3f":"#5f6f93"}}})});</script>
 <script>
 /* Lista de asesores para escoger (sale de assets/asesores.js; para agregar uno nuevo se agrega allí) */
@@ -1807,7 +1809,7 @@ Object.keys(PM_ASESORES).forEach(function(k){var n=PM_ASESORES[k];if(vistos[n])r
 var corto=(k==="NATALIA ALVAREZ"?"NATALIA":k).toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});
 var o=document.createElement("option");o.value=corto;o.text=n;e.appendChild(o)})})();
 </script>
-<script src="../assets/corporativo.js?v=20261205zzzx"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzx"></script>
+<script src="../assets/corporativo.js?v=20261205zzzy"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzy"></script>
 </body>
 </html>

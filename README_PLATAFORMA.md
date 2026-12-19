@@ -712,3 +712,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - **Apps Script (cambió):** acción nueva `otrosi_dia_aplicar` y `otrosi_buscar` ahora devuelve el día de pago actual. La columna se busca por su **título** («Día de cobro» / «Fecha de pago…»), no por posición. Solo cambia esa celda de esa fila, solo si sigue diciendo lo mismo que mostró la pantalla (si no, avisa), no toca celdas con fórmula, y anota antes/después en «Cambios_Clientes».
 - Antes de escribir en la hoja la pantalla pide confirmar mostrando «Antes / Después». También se puede descargar el PDF sin tocar la hoja.
 - El Otro Sí de adición de RC/AP y el documento del contrato no se tocaron.
+
+## Otro Sí del día de pago: columna «DÍA DE COBRO» con números sueltos (20261205zzzy)
+- En la hoja Protect la columna AS «DÍA DE COBRO» trae números sueltos (10, 11, 29…). El sistema escribe el día nuevo **como número suelto** en ese caso (y como «04 de cada mes» solo si la celda ya tenía ese formato).
+- El documento siempre dice «15 de cada mes → 20 de cada mes»; el aviso de confirmación muestra el dato como está en la hoja («Antes: 15 / Después: 20»).
+- Solo cambió HTML; Apps Script igual que en zzzx.
