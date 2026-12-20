@@ -811,3 +811,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Carpeta de Drive también para clientes sin RC (20261205zzzzt)
 - Al guardar un contrato SIN RC se crea (si no existe) «CLIENTES-protect-motos» / año / cédula. Con RC sigue siendo «Clientes RC» / año / cédula. Solo crea; nunca borra ni renombra. Constantes opcionales `CARPETA_PROTECT_ID` y `CARPETA_RC_ID` en el conector de Contratos.
 - Cambia Apps Script (`Codigo_UNICO.gs`) y el mensaje de `contratos.html`.
+
+## Carpeta de Drive: buscar antes de crear (20261205zzzzu)
+- Antes de crear la carpeta de un cliente, el conector de Contratos la BUSCA en las dos rutas («Clientes RC» y «CLIENTES-protect-motos») y en todos los años: por la cédula dentro del nombre de la carpeta o por el nombre del cliente (reconoce «175 Paola Andrea Agudelo Quiroz» y «(ANULADO)»). Si la encuentra la usa y dice dónde está; solo si no existe en ninguna la crea (con RC en «Clientes RC», sin RC en «CLIENTES-protect-motos», año de la firma, nombre = cédula). Nunca borra, mueve ni renombra.
+- Cambia Apps Script (`Codigo_UNICO.gs`) y el mensaje de `contratos.html`.

@@ -100,8 +100,8 @@ function doGet(e) {
         var cedRc = String(row[4] || rcFila[6] || '');
         var anioRc = (String(recISO_(row[10])).match(/^(\d{4})-/) || [])[1] || String(new Date().getFullYear());
         var conRc = e.parameter.rc === 'SI';
-        var cr = carpetaRcCliente_(cedRc, anioRc, conRc);
-        if (cr.ok) { res.carpetaRc = cr.url; res.carpetaRcNueva = cr.nueva; res.carpetaTipo = conRc ? 'Clientes RC' : 'CLIENTES-protect-motos'; } else res.carpetaRcError = cr.error;
+        var cr = carpetaRcCliente_(cedRc, anioRc, conRc, String(row[7] || ''));
+        if (cr.ok) { res.carpetaRc = cr.url; res.carpetaRcNueva = cr.nueva; res.carpetaRuta = cr.ruta; res.carpetaTipo = conRc ? 'Clientes RC' : 'CLIENTES-protect-motos'; } else res.carpetaRcError = cr.error;
       } catch (e4) { res.carpetaRcError = String(e4); }
 
       // 3) Accidentes Personales (solo si lleva AP)
@@ -625,7 +625,7 @@ var CARPETA_RC_NOMBRE = 'Clientes RC';
 var CARPETA_PROTECT_NOMBRE = 'CLIENTES-protect-motos';   // clientes SIN RC
 var CARPETA_PROTECT_ID = '';   // opcional: ID de esa carpeta
 var CARPETA_RC_ID = '';   // opcional: ID de la carpeta «Clientes RC» (lo que va en la URL después de /folders/). Vacío = se busca sola.
-function carpetaRcBase_(conRc) {
+function carpetaRcBase_(conRc, soloBuscar) {
   var idC = conRc ? CARPETA_RC_ID : CARPETA_PROTECT_ID, nomC = conRc ? CARPETA_RC_NOMBRE : CARPETA_PROTECT_NOMBRE;
   if (idC) return DriveApp.getFolderById(idC);
   var it = DriveApp.getFoldersByName(nomC), mejor = null, primera = null;
@@ -634,19 +634,45 @@ function carpetaRcBase_(conRc) {
     try { var pd = f.getParents(); if (pd.hasNext() && /protect/i.test(pd.next().getName())) { mejor = f; break; } } catch (x) {}
   }
   if (mejor || primera) return mejor || primera;
+  if (soloBuscar) return null;
   var padres = null; try { padres = DriveApp.getFileById(conRc ? SHEET2_ID : SHEET_ID).getParents(); } catch (x2) {}
   var base = (padres && padres.hasNext()) ? padres.next() : DriveApp.getRootFolder();
   return base.createFolder(nomC);
 }
-function carpetaRcCliente_(cedula, anio, conRc) {
+// Palabras de un nombre sin tildes, sin números ni «(ANULADO)»: sirve para reconocer «175 Paola Andrea Agudelo Quiroz» como la misma persona que «Paola Andrea Agudelo Quiroz».
+function carpetaPalabras_(t) {
+  return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\(anulad[oa]\)/g, ' ').replace(/[^a-zñ ]+/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1; });
+}
+function carpetaMismoNombre_(a, b) {
+  if (a.length < 2 || b.length < 2) return false;
+  var sa = a.slice().sort().join(' '), sb = b.slice().sort().join(' ');
+  if (sa === sb) return true;
+  var menor = a.length <= b.length ? a : b, mayor = a.length <= b.length ? b : a;   // uno contiene al otro (ej. falta el segundo apellido), mínimo 3 palabras
+  return menor.length >= 3 && menor.every(function (w) { return mayor.indexOf(w) >= 0; });
+}
+// Antes de crear, BUSCA si el cliente ya tiene carpeta en cualquiera de las dos rutas («Clientes RC» o «CLIENTES-protect-motos») y en cualquier año
+// (por cédula en el nombre de la carpeta o por el nombre del cliente). Si la encuentra, la usa; solo si no existe en ninguna la crea.
+function carpetaRcCliente_(cedula, anio, conRc, nombre) {
   var ced = String(cedula == null ? '' : cedula).replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, '');
   if (!ced) return { ok:false, error:'El contrato no trae cédula; no se creó la carpeta.' };
-  var base = carpetaRcBase_(conRc), ya = base.getFoldersByName(String(anio)), carpAnio = ya.hasNext() ? ya.next() : base.createFolder(String(anio));
-  var subs = carpAnio.getFolders();
-  while (subs.hasNext()) {
-    var sf = subs.next(), partes = sf.getName().split(/[^0-9A-Za-z]+/).map(function (x) { return x.replace(/^0+/, ''); });
-    if (partes.indexOf(ced) >= 0) return { ok:true, url: sf.getUrl(), nueva:false };
+  var pal = carpetaPalabras_(nombre), bases = [carpetaRcBase_(conRc)], otra = null;
+  try { otra = carpetaRcBase_(!conRc, true); } catch (x) {}
+  if (otra) bases.push(otra);
+  for (var b = 0; b < bases.length; b++) {
+    var anios = [], ia = bases[b].getFolders();
+    while (ia.hasNext()) { var fa = ia.next(); if (/^\d{4}$/.test(fa.getName().trim())) anios.push(fa); }
+    anios.sort(function (x, y) { return (y.getName() > x.getName()) ? 1 : -1; });   // el año más reciente primero
+    for (var i = 0; i < anios.length; i++) {
+      var subs = anios[i].getFolders();
+      while (subs.hasNext()) {
+        var sf = subs.next(), nom = sf.getName();
+        var partes = nom.split(/[^0-9A-Za-z]+/).map(function (x) { return x.replace(/^0+/, ''); });
+        if (partes.indexOf(ced) >= 0 || (pal.length && carpetaMismoNombre_(pal, carpetaPalabras_(nom))))
+          return { ok:true, url: sf.getUrl(), nueva:false, ruta: bases[b].getName() + ' / ' + anios[i].getName() + ' / ' + nom };
+      }
+    }
   }
+  var base = bases[0], ya = base.getFoldersByName(String(anio)), carpAnio = ya.hasNext() ? ya.next() : base.createFolder(String(anio));
   var nueva = carpAnio.createFolder(ced);
-  return { ok:true, url: nueva.getUrl(), nueva:true };
+  return { ok:true, url: nueva.getUrl(), nueva:true, ruta: base.getName() + ' / ' + anio + ' / ' + ced };
 }
