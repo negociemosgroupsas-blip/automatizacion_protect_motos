@@ -800,3 +800,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Menú lateral con opciones desplegables (20261205zzzzq)
 - Cobro a clientes, SOAT, Comisiones y Recuperación de clientes se despliegan debajo del botón (acordeón) con sus opciones; al elegir una, se abre esa sección de la pantalla. Se define en `SUBMENU` de `index.html` y las pantallas lo reciben con el mensaje `pmAccion` (`assets/corporativo.js`: `tab:`, `sel:`, `selx:`, `ir:`).
 - Diseño recto, sin esquinas redondeadas en el menú; funciona en modo claro y oscuro. Solo HTML/JS; no cambia Apps Script.
+
+## Color al pasar el mouse en el menú (20261205zzzzr)
+- Al poner el mouse sobre un botón del menú o de sus opciones se pinta de color (azul marino con barra dorada en modo claro; dorado suave en modo oscuro). Solo CSS en `index.html`; no cambia Apps Script.
