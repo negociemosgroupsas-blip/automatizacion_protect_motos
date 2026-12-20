@@ -744,3 +744,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - En la ventana «Documentos del cliente» (SOAT), cada documento (Cédula, Matrícula, SOAT) tiene un cuadro punteado: se hace clic y se pega la captura con Ctrl + V; luego se pulsa «Subir».
 - Si se pega con Ctrl + V sin hacer clic en ningún cuadro, la captura va al primer documento que falta.
 - Solo cambió HTML (`modulos/soat.html`). Apps Script sin cambios respecto a la versión anterior (con `docs_estado`).
+
+## SOAT: cuadro «Clientes con documentos faltantes» (20261205zzzzg)
+- Nueva tarjeta arriba (junto a los contadores) con el número de clientes a los que les falta algún documento; al pulsarla baja al panel «Documentos faltantes».
+- El panel lista cliente, cédula, placa y qué documentos faltan (Cédula, Matrícula, SOAT, Consignación), con el botón «Editar documentos» que abre la ventana para subir o pegar captura.
+- Solo HTML (`modulos/soat.html`). Apps Script sin cambios.

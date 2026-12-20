@@ -366,10 +366,10 @@
   .acciones-top .rep-w .btn{padding:10px 16px}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/zip_simple.js?v=20261205zzzzf"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzf"></script><script src="../assets/informe_diario.js?v=20261205zzzzf"></script><script src="../assets/informe_soat.js?v=20261205zzzzf"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzf">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzf">
+<script src="../assets/zip_simple.js?v=20261205zzzzg"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzg"></script><script src="../assets/informe_diario.js?v=20261205zzzzg"></script><script src="../assets/informe_soat.js?v=20261205zzzzg"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzg">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzg">
 </head>
 <body>
 
@@ -400,9 +400,18 @@
     <div class="tarjeta-contador alerta" data-ir="panelRenovar" title="Ver los SOAT por renovar"><div class="valor" id="cRenovar">–</div><div class="etiqueta">SOAT por renovar (≤8 días)</div></div>
     <div class="tarjeta-contador" data-ir="panelEnviadas" title="Ver renovaciones con mensaje enviado"><div class="valor" id="cEnviadas">–</div><div class="etiqueta">Mensajes enviados, esperando respuesta</div></div>
     <div class="tarjeta-contador" data-ir="panelTodos" title="Ver todos los SOAT"><div class="valor" id="cVigentes">–</div><div class="etiqueta">SOAT vigentes</div></div>
+    <div class="tarjeta-contador alerta" data-ir="panelDocs" title="Ver qué clientes tienen documentos faltantes"><div class="valor" id="cDocs">–</div><div class="etiqueta">Clientes con documentos faltantes</div></div>
     <div class="tarjeta-contador destacado"><div class="valor" id="cVentasMes">–</div><div class="etiqueta">Vendidos este mes</div></div>
     <div class="tarjeta-contador destacado"><div class="valor" id="cGananciaMes">–</div><div class="etiqueta">Ganancia del mes</div></div>
   </div>
+
+  <section class="panel" id="panelDocs">
+    <div class="cabecera"><h2>Documentos faltantes</h2><span class="sub" id="docsSub">Clientes a los que les falta cédula, matrícula, SOAT o consignación</span></div>
+    <div class="contenido-panel">
+      <table><thead><tr><th>Cliente</th><th>Cédula</th><th>Placa</th><th>Qué falta</th><th>Acciones</th></tr></thead><tbody id="cuerpoDocs"></tbody></table>
+      <div class="vacio" id="vacioDocs" style="display:none;"></div>
+    </div>
+  </section>
 
   <div class="dash-top"><h2>Tablero de SOAT</h2><label>Año <select id="dashAnio"></select></label></div>
   <div class="dash">
@@ -693,7 +702,20 @@
     var f=faltanDocs(d),k=esc(claveSoat(s));
     if(!f.length)return '<button type="button" class="docs-b docs-ok" data-docs="'+k+'" title="Cédula, matrícula, SOAT y consignación: todo está en la carpeta">'+SVG_OK+' Completos</button>';
     return '<button type="button" class="docs-b docs-falta" data-docs="'+k+'" title="Falta: '+esc(f.join(', '))+'">'+SVG_AL+' Faltan '+f.length+'</button>'}
+  function pintarDocsFaltantes(){
+    var cb=document.getElementById('cuerpoDocs'),v=document.getElementById('vacioDocs'),c=document.getElementById('cDocs');if(!cb)return;
+    var seen={},L=[];
+    estado.soat.slice().sort(function(a,b){return (b.venceISO||'').localeCompare(a.venceISO||'')}).slice(0,300).forEach(function(x){
+      var k=ncd(x.cedula);if(!k||seen[k])return;seen[k]=1;var d=(estado.docs||{})[k];if(!d)return;var f=faltanDocs(d);if(f.length)L.push({s:x,f:f})});
+    var revisados=Object.keys(estado.docs||{}).length;
+    c.textContent=(!estado.url||(!revisados&&!estado.docsError))?'–':L.length;
+    cb.innerHTML=L.map(function(o){var x=o.s;
+      return '<tr><td data-etiqueta="Cliente"><strong>'+esc(x.cliente)+'</strong></td><td data-etiqueta="Cédula">'+esc(x.cedula)+'</td><td data-etiqueta="Placa">'+esc(x.placa)+'</td><td data-etiqueta="Qué falta">'+o.f.map(function(n){return '<span class="docs-b docs-falta" style="margin:0 4px 4px 0">'+esc(n)+'</span>'}).join('')+'</td><td data-etiqueta="Acciones"><button type="button" class="btn btn-azul btn-sm" data-docs="'+esc(claveSoat(x))+'">Editar documentos</button></td></tr>'}).join('');
+    v.style.display=(L.length||!revisados)?'none':'block';
+    v.textContent=estado.docsError?'No se pudieron revisar los documentos.':'Todos los clientes revisados tienen sus documentos completos.';
+  }
   function pintarTodos(){
+    pintarDocsFaltantes();
     var q = estado.q.toLowerCase().trim(), cuerpo = document.getElementById('cuerpoTodos'), tot = 0, mostrados = 0, filas = [];
     estado.soat.forEach(function(s){
       var i = infoSoat(s), f = estado.filtro;
@@ -1178,8 +1200,8 @@
 /* Desde la pantalla «Informes»: abre el informe para el jefe */
 window.addEventListener('message',function(ev){var d=ev.data;if(d&&d.pmAccion==='informe'){var b=document.getElementById('btnInfJefe');if(b)b.click()}});
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzf"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzf"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzf"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzg"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzg"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzg"></script>
 </body>
 </html>
