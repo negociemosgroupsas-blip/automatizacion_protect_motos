@@ -84,6 +84,19 @@
     procesar(); logoEnEncabezado();
     try{ new MutationObserver(programar).observe(d.body, {childList:true, subtree:true, characterData:true}); }catch(e){}
   }
+  /* Submenú del menú lateral: el CRM pide abrir una sección de la pantalla (tab:x, sel:css, selx:css, ir:id) */
+  w.addEventListener('message', function(ev){
+    var a = ev.data && ev.data.pmAccion; if(typeof a !== 'string') return;
+    var k = a.indexOf(':'); if(k < 0) return; var t = a.slice(0,k), v = a.slice(k+1), e = null;
+    try{
+      if(t === 'tab') e = d.querySelector('.tab[data-t="'+v+'"]');
+      else if(t === 'sel' || t === 'selx') e = d.querySelector(v);
+      else if(t === 'ir'){ e = d.getElementById(v); if(e){ e.hidden = false; e.scrollIntoView({behavior:'smooth', block:'start'}); } return; }
+      if(!e) return;
+      if(t === 'selx' && e.classList.contains('activo')) return;
+      if(t !== 'tab' || !e.classList.contains('on')) e.click();
+    }catch(x){}
+  });
   w.PMCorp = { procesar:procesar, iconos:I };
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })(window, document);

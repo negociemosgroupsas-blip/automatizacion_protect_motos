@@ -796,3 +796,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Comisiones con estilo profesional (20261205zzzzp)
 - La pestaña «Resumen» de Comisiones usa el mismo tablero profesional (`assets/tablero.js`): 4 indicadores (Total pagado, Promedio por mes, Mejor mes, Mayor comisión), gráfica principal según «Ver» (mes a mes / por asesor / año a año), contado frente a financiado, comisión por tipo de póliza, costo de venta y rendimiento de cada asesor. Sigue el modo claro/oscuro.
 - Solo HTML/JS; no cambia Apps Script. Los cálculos y los demás informes no se tocaron.
+
+## Menú lateral con opciones desplegables (20261205zzzzq)
+- Cobro a clientes, SOAT, Comisiones y Recuperación de clientes se despliegan debajo del botón (acordeón) con sus opciones; al elegir una, se abre esa sección de la pantalla. Se define en `SUBMENU` de `index.html` y las pantallas lo reciben con el mensaje `pmAccion` (`assets/corporativo.js`: `tab:`, `sel:`, `selx:`, `ir:`).
+- Diseño recto, sin esquinas redondeadas en el menú; funciona en modo claro y oscuro. Solo HTML/JS; no cambia Apps Script.
