@@ -838,3 +838,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Documentos faltantes solo desde la fecha de corte (20261205zzzzz)
 - En la ficha de Cobros, junto al estado aparece la etiqueta «Faltan N documento(s)» (roja) o «Documentos completos» (verde). Solo se exige a contratos con fecha de firma desde el 20/12/2026 (`DOCS_DESDE_ISO` en `cobros.html`). Los contratos anteriores muestran una nota «no se exige la documentación» con un enlace para ver o subir documentos de todos modos (sin alerta).
 - Solo HTML/JS; Apps Script sin cambios en esta entrega.
+
+## Íconos del menú sin cuadrito (20261205zzzzzz)
+- Los íconos del menú lateral quedan solo como dibujo de línea fina, sin el cuadrito de fondo, en modo claro (azul marino) y modo oscuro (claro/blanco). Solo CSS en `index.html`; Apps Script sin cambios.
