@@ -758,3 +758,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## SOAT: «Documentos faltantes» se abre solo con el botón (20261205zzzzi)
 - El panel de clientes con documentos faltantes ya no se muestra al abrir la pantalla: queda oculto y se abre al pulsar la tarjeta «Clientes con documentos faltantes» (o se oculta con ella o con «Ocultar»).
 - Solo HTML (`modulos/soat.html`). Apps Script sin cambios.
+
+## SOAT: paneles ocultos hasta pulsar su tarjeta (20261205zzzzj)
+- «Por renovar», «Mensajes enviados» y «Todos los SOAT» ya no se ven al abrir SOAT. Se abren al pulsar su tarjeta de arriba (SOAT por renovar, Mensajes enviados, SOAT vigentes) y se ocultan con la misma tarjeta o con «Ocultar».
+- «Ver todos en la tabla de abajo» (buscador) abre «Todos los SOAT».
+- Solo HTML (`modulos/soat.html`). Apps Script sin cambios.
