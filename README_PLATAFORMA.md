@@ -739,3 +739,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - **Pantalla SOAT:** nueva columna «Documentos» en «Todos los SOAT»: chulito verde «Completos» o alerta vino «Faltan N» (con el detalle al pasar el mouse); clic para abrir la ventana «Documentos del cliente» (4 filas con estado y botón Subir; la consignación abre la ventana de consignación que ya existía). Chip «Documentos incompletos» y resumen de cuántos clientes están completos.
 - Al **registrar un SOAT nuevo**, tras guardarlo se abre sola esa ventana para adjuntar los documentos (y al cerrarla sigue el informe de la venta como antes).
 - Si aún no se publicó la nueva versión de Apps Script, la pantalla lo avisa y todo lo demás sigue funcionando.
+
+## SOAT: subir documentos pegando una captura de pantalla (20261205zzzzf)
+- En la ventana «Documentos del cliente» (SOAT), cada documento (Cédula, Matrícula, SOAT) tiene un cuadro punteado: se hace clic y se pega la captura con Ctrl + V; luego se pulsa «Subir».
+- Si se pega con Ctrl + V sin hacer clic en ningún cuadro, la captura va al primer documento que falta.
+- Solo cambió HTML (`modulos/soat.html`). Apps Script sin cambios respecto a la versión anterior (con `docs_estado`).

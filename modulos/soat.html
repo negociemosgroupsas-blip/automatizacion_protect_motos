@@ -304,6 +304,10 @@
   .dc-fila .dc-e a{font-weight:600;margin-left:6px}
   .dc-fila .dc-a{display:flex;gap:6px;align-items:center;flex:1 1 260px;flex-wrap:wrap}
   .dc-fila .dc-a input[type=file]{font-size:.78rem;max-width:230px}
+  .dc-p{flex:1 1 100%;border:1.5px dashed #b8c2d6;border-radius:8px;padding:8px 10px;font-size:.8rem;color:#6b7280;cursor:text;text-align:center}
+  .dc-p:focus{outline:none;border-color:var(--azul);color:var(--azul);background:#f4f7fb}
+  .dc-p.lista{border-style:solid;border-color:#2f6f57;color:#2f6f57;background:#f6fbf8;font-weight:700}
+  .dc-v{max-height:110px;border:1px solid var(--borde);border-radius:6px}
   .dc-fila.ok{border-color:#bcdccb;background:#f6fbf8}
   .chips button.act{background:var(--azul);color:#fff;border-color:var(--azul)}
   .tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:700}
@@ -362,10 +366,10 @@
   .acciones-top .rep-w .btn{padding:10px 16px}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/zip_simple.js?v=20261205zzzze"></script>
-<script src="../assets/logo_data.js?v=20261205zzzze"></script><script src="../assets/informe_diario.js?v=20261205zzzze"></script><script src="../assets/informe_soat.js?v=20261205zzzze"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzze">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzze">
+<script src="../assets/zip_simple.js?v=20261205zzzzf"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzf"></script><script src="../assets/informe_diario.js?v=20261205zzzzf"></script><script src="../assets/informe_soat.js?v=20261205zzzzf"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzf">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzf">
 </head>
 <body>
 
@@ -1002,7 +1006,7 @@
     function fila(x,d,primero){
       var a=d&&d[x[0]],ok=!!a,sub=x[0]==='consignacion'
         ?'<button type="button" class="btn btn-verde btn-sm" data-dcons="1">'+(ok?'Agregar otra consignación':'Registrar consignación')+'</button>'
-        :'<input type="file" accept="image/*,application/pdf" data-dcf="'+x[0]+'"><button type="button" class="btn btn-verde btn-sm" data-dcs="'+x[0]+'">'+(ok?'Reemplazar':'Subir')+'</button>';
+        :'<input type="file" accept="image/*,application/pdf" data-dcf="'+x[0]+'"><button type="button" class="btn btn-verde btn-sm" data-dcs="'+x[0]+'">'+(ok?'Reemplazar':'Subir')+'</button><div class="dc-p" tabindex="0" data-dcp="'+x[0]+'">Haga clic aquí y pegue la captura con Ctrl + V</div><img class="dc-v" alt="" data-dcv="'+x[0]+'" style="display:none">';
       return '<div class="dc-fila'+(ok?' ok':'')+'"><div class="dc-t"><b>'+x[1]+'</b><small>'+x[2]+'</small></div><div class="dc-e '+(ok?'ok':'falta')+'">'+(ok?SVG_OK+' Adjunto <a href="'+esc(a.url)+'" target="_blank" rel="noopener">Ver</a>':SVG_AL+' Falta')+'</div><div class="dc-a">'+sub+'</div></div>'}
     function pintarModal(){
       var d=estado.docs[ncd(S.cedula)]||{},f=faltanDocs(d);
@@ -1029,6 +1033,24 @@
       PMComp.subir(f,S,iso(new Date()),k).then(function(sub){subiendo=false;marcar(S,k,{nombre:f.name,url:sub.url});if(sub.carpeta){(estado.docs[ncd(S.cedula)]||{}).carpeta=sub.carpeta}pintarModal();pintarTodos();resumen();msg('Guardado ✓ Quedó en Drive: '+(sub.ruta||'carpeta del cliente'),'ok')})
         .catch(function(e){subiendo=false;b.disabled=false;msg('No se pudo subir: '+e.message,'error')});
     });
+    function poner(k,f){
+      var inp=modal.querySelector('input[data-dcf="'+k+'"]');if(!inp)return;
+      var dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;
+      var z=modal.querySelector('[data-dcp="'+k+'"]'),im=modal.querySelector('[data-dcv="'+k+'"]');
+      if(z){z.classList.add('lista');z.textContent='Captura lista. Ahora pulse «Subir» o «Reemplazar».'}
+      if(im){var r=new FileReader();r.onload=function(){im.src=r.result;im.style.display='block'};r.readAsDataURL(f)}
+      msg('');
+    }
+    function imagenDe(ev){var it=(ev.clipboardData||{}).items||[];for(var i=0;i<it.length;i++){if(/^image\//.test(it[i].type)){var f=it[i].getAsFile();if(f)return new File([f],'captura-'+Date.now()+'.png',{type:f.type||'image/png'})}}return null}
+    modal.addEventListener('paste',function(ev){
+      var z=ev.target.closest&&ev.target.closest('[data-dcp]');if(!z)return;
+      var f=imagenDe(ev);if(!f)return;ev.preventDefault();poner(z.getAttribute('data-dcp'),f)});
+    /* Ctrl+V en cualquier parte de la ventana: la captura va al primer documento que falta (cédula, matrícula o SOAT) */
+    document.addEventListener('paste',function(ev){
+      if(!modal.classList.contains('abierto')||!S)return;if(ev.target.closest&&ev.target.closest('[data-dcp]'))return;
+      var f=imagenDe(ev);if(!f)return;var d=estado.docs[ncd(S.cedula)]||{},k=null;
+      ['cedula','matricula','soat'].forEach(function(x){if(!k&&!d[x])k=x});if(!k)return;
+      ev.preventDefault();poner(k,f);msg('La captura se puso en «'+DOCS.filter(function(x){return x[0]===k})[0][1]+'». Pulse «Subir» (o pegue dentro del cuadro de otro documento).','nota')});
     function marcar(s,k,v){var c=ncd(s.cedula),d=estado.docs[c]=estado.docs[c]||{carpeta:'',cedula:null,matricula:null,soat:null,consignacion:null};d[k]=v;if(modal.classList.contains('abierto')&&S&&ncd(S.cedula)===c)pintarModal()}
     document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-docs]');if(!b)return;
       var k=b.getAttribute('data-docs'),s=null;estado.soat.forEach(function(x){if(claveSoat(x)===k)s=x});if(s)abrir(s)});
@@ -1156,8 +1178,8 @@
 /* Desde la pantalla «Informes»: abre el informe para el jefe */
 window.addEventListener('message',function(ev){var d=ev.data;if(d&&d.pmAccion==='informe'){var b=document.getElementById('btnInfJefe');if(b)b.click()}});
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzze"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzze"></script>
-<script src="../assets/corporativo.js?v=20261205zzzze"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzf"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzf"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzf"></script>
 </body>
 </html>
