@@ -749,3 +749,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Nueva tarjeta arriba (junto a los contadores) con el número de clientes a los que les falta algún documento; al pulsarla baja al panel «Documentos faltantes».
 - El panel lista cliente, cédula, placa y qué documentos faltan (Cédula, Matrícula, SOAT, Consignación), con el botón «Editar documentos» que abre la ventana para subir o pegar captura.
 - Solo HTML (`modulos/soat.html`). Apps Script sin cambios.
+
+## SOAT: buscador de clientes arriba (20261205zzzzh)
+- El buscador (cédula, placa, nombre o celular) pasó de «Todos los SOAT» a la parte de arriba de la pantalla SOAT.
+- Al escribir, debajo de la barra salen los clientes que coinciden (hasta 8) con cédula, placa, vence, estado y botón «Documentos»; enlace «Ver todos en la tabla de abajo». La tabla de abajo sigue filtrándose con la misma búsqueda.
+- Solo HTML (`modulos/soat.html`). Apps Script sin cambios.
