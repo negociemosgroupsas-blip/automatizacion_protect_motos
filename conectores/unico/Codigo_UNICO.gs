@@ -2228,7 +2228,8 @@ function doGet(e) {
       else if (accion === 'registrarGestion') salida = accionRegistrarGestion(params);
       else if (accion === 'agregar') salida = accionAgregar(params);
       else if (accion === 'registrarPago') salida = accionRegistrarPago(params);
-      else if (accion === 'ping') salida = { ok: true, mensaje: 'Conector de Clientes OMS activo', version: 'oms-7' };
+      else if (accion === 'docs_estado') salida = accionDocsEstado(params);
+      else if (accion === 'ping') salida = { ok: true, mensaje: 'Conector de Clientes OMS activo', version: 'oms-8' };
       else salida = { ok: false, error: 'Acción desconocida: ' + accion };
     }
   } catch (err) {
@@ -2545,7 +2546,9 @@ function accionSubirComprobante(b) {
   try {
     var ext = (nombreArchivo.match(/\.[a-zA-Z0-9]+$/) || [''])[0];
     var partes = []; if (concepto) partes.push(concepto); var f = fechaParaNombre(texto(b.fecha)); if (f) partes.push(f);
-    var nombre = (partes.length ? partes.join(' - ') : 'comprobante') + ext;
+    var doc = texto(b.doc), etq = { cedula: 'Cédula', matricula: 'Matrícula', factura: 'Factura', poliza: 'Póliza' };
+    var nombre = etq[doc] ? (etq[doc] + ' ' + (ced || ref) + (doc === 'poliza' || doc === 'factura' ? (f ? ' ' + f : '') : '') + ext)
+      : (doc === 'consignacion' ? 'Consignación ' + (f ? f : '') : (partes.length ? partes.join(' - ') : 'comprobante')) + ext;
     var blob = Utilities.newBlob(Utilities.base64Decode(b.datosBase64), tipo, nombre);
     var carp = carpetaCliente(ced || ref, cliente), archivo = carp.createFile(blob), ruta = '';
     archivo.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -2570,7 +2573,52 @@ function carpetaCliente(clave, nombre) {
   var base = carpetaBase(), nom = String(clave).replace(/[\\\/:*?"<>|]/g, ' ').trim();
   var existentes = base.getFoldersByName(nom);
   if (existentes.hasNext()) return existentes.next();     // la carpeta de la cédula que ya tiene
+  var ced = nom.replace(/\D/g, '').replace(/^0+/, '');   // también sirve una carpeta como «4175780-177281664» que contenga la cédula
+  if (ced) {
+    var subs = base.getFolders();
+    while (subs.hasNext()) {
+      var sf = subs.next(), partes = sf.getName().split(/[^0-9A-Za-z]+/).map(function (x) { return x.replace(/^0+/, ''); });
+      if (partes.indexOf(ced) >= 0) return sf;
+    }
+  }
   return base.createFolder(nom);
+}
+
+// ==================== DOCUMENTOS DEL CLIENTE (cédula, matrícula, factura, póliza y consignación) ====================
+// SOLO LEE. Mira la carpeta de cada cédula (dentro de la carpeta de la hoja, p. ej. «11.Polizas OMS sura / SURA») y dice cuáles documentos ya están,
+// reconociéndolos por el NOMBRE del archivo (sirve también para los subidos a mano). Máximo 40 cédulas por llamada. No crea ni borra nada.
+function docTipoPorNombre_(nombre) {
+  var t = String(nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (/consign|comprobante|transferencia|recibo de pago|\bpago\b/.test(t)) return 'consignacion';
+  if (/cedula|identificaci|\bcc\b/.test(t)) return 'cedula';
+  if (/matricula|tarjeta de propiedad|licencia de transito/.test(t)) return 'matricula';
+  if (/factura/.test(t)) return 'factura';
+  if (/poliza|sura|caratula/.test(t)) return 'poliza';
+  return '';
+}
+function accionDocsEstado(p) {
+  var lista = String(p.cedulas || '').split(',').map(function (x) { return String(x).replace(/\D/g, '').replace(/^0+/, ''); }).filter(Boolean).slice(0, 40);
+  if (!lista.length) return { ok: false, error: 'Faltan las cédulas.' };
+  var quiero = {}; lista.forEach(function (c) { quiero[c] = true; });
+  var base = carpetaBase(), subs = base.getFolders(), carpetas = {};
+  while (subs.hasNext()) {
+    var sf = subs.next(), partes = sf.getName().split(/[^0-9A-Za-z]+/).map(function (x) { return x.replace(/^0+/, ''); });
+    for (var i = 0; i < partes.length; i++) if (quiero[partes[i]] && !carpetas[partes[i]]) carpetas[partes[i]] = sf;
+  }
+  var docs = {};
+  lista.forEach(function (c) {
+    var r = { carpeta: '', cedula: null, matricula: null, factura: null, poliza: null, consignacion: null }; docs[c] = r;
+    var f0 = carpetas[c]; if (!f0) return;
+    r.carpeta = f0.getUrl();
+    var fs = f0.getFiles();
+    while (fs.hasNext()) {
+      var f = fs.next(); if (f.isTrashed()) continue;
+      var t = docTipoPorNombre_(f.getName()); if (!t) continue;
+      var ms = f.getLastUpdated().getTime();
+      if (!r[t] || ms > r[t].t) r[t] = { nombre: f.getName(), url: f.getUrl(), t: ms };
+    }
+  });
+  return { ok: true, docs: docs };
 }
 
 // Ejecútela UNA vez desde el editor (▶) para aceptar los permisos de Drive y Sheets que necesitan los comprobantes.
