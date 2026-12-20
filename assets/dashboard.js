@@ -36,6 +36,34 @@ body:not(.inicio-claro) #v-dashboard .dl.up{color:#5eead4} body:not(.inicio-clar
 #v-dashboard .rk .nm{color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600} #v-dashboard .rk .br{height:11px;background:var(--gl);border-radius:6px;overflow:hidden} #v-dashboard .rk .br i{display:block;height:100%;border-radius:6px} #v-dashboard .rk b{text-align:right;color:var(--tx)}\
 #v-dashboard .seg{display:flex;height:22px;border-radius:11px;overflow:hidden;margin:10px 0 14px;background:var(--gl)} #v-dashboard .seg i{display:block;height:100%}\
 #v-dashboard .sg-l{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center} #v-dashboard .sg-l div{background:var(--gl);border-radius:10px;padding:9px 4px} #v-dashboard .sg-l b{display:block;font-size:1.25rem;color:var(--tx)} #v-dashboard .sg-l span{font-size:.74rem;color:var(--sb)}\
+#v-dashboard{--a1:#6aa9ff;--a2:#fdc33e;--a3:#4fd1a5;--a4:#ff7a90;--vc:#2a3f7a}\
+body.inicio-claro #v-dashboard{--a1:#1e3a8a;--a2:#d6a417;--a3:#2f6f57;--a4:#9b2c3f;--vc:#e1e7f2}\
+#v-dashboard .n-c{background:var(--cd);border:1px solid var(--bd);border-radius:14px;display:flex;flex-direction:column;min-width:0;overflow:hidden;min-height:250px}\
+#v-dashboard .n-c h3{margin:0;font-size:.82rem;text-transform:uppercase;letter-spacing:.4px;text-align:center;padding:10px 14px;color:var(--tx);background:var(--gl);border-bottom:1px solid var(--bd)}\
+#v-dashboard .n-b{flex:1;padding:12px 16px 14px;display:flex;flex-direction:column;justify-content:center;align-items:stretch;color:var(--tx)}\
+#v-dashboard .n3{grid-column:span 3}#v-dashboard .n4{grid-column:span 3}#v-dashboard .n5{grid-column:span 6}\
+#v-dashboard .f1{min-height:290px}#v-dashboard .f2{min-height:250px}\
+@media(max-width:1200px){#v-dashboard .n3,#v-dashboard .n4{grid-column:span 6}#v-dashboard .n5{grid-column:span 12}}@media(max-width:700px){#v-dashboard .n-c{grid-column:span 12!important}}\
+#v-dashboard .n-b svg{display:block;width:100%;height:auto}#v-dashboard .n-b svg text{fill:var(--sb)}\
+#v-dashboard .n-b .vac{color:var(--sb);text-align:center}\
+#v-dashboard .n-big{font-size:2.1rem;font-weight:700;text-align:center;line-height:1.1}\
+#v-dashboard .n-g{max-height:150px;margin:2px auto 0}#v-dashboard .n-sub{text-align:center;font-size:.8rem;color:var(--sb);margin-top:4px}\
+#v-dashboard .n-par{display:flex;justify-content:center;gap:40px;font-size:1.3rem}\
+#v-dashboard .z-r{stroke:var(--a4)}#v-dashboard .z-a{stroke:var(--a2)}#v-dashboard .z-g{stroke:var(--a3)}#v-dashboard .nd{fill:var(--tx)}\
+#v-dashboard .gl{stroke:var(--gl);stroke-width:1}#v-dashboard .f1{}\
+#v-dashboard rect.f1{fill:var(--a1)}#v-dashboard .s1{stroke:var(--a1)}#v-dashboard .s2{stroke:var(--a2)}#v-dashboard .s4{stroke:var(--a4)}#v-dashboard .sg{stroke:var(--vc)}\
+#v-dashboard circle.pt{fill:var(--cd);stroke-width:2}\
+#v-dashboard .n-leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:.76rem;color:var(--sb);margin-top:4px}#v-dashboard .n-leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}\
+#v-dashboard .b1{background:var(--a1);fill:var(--a1)}#v-dashboard .b2{background:var(--a2)}#v-dashboard .b3{background:var(--a3)}#v-dashboard .b4{background:var(--a4)}\
+#v-dashboard .n-top{display:flex;flex-direction:column;gap:12px}#v-dashboard .n-top>div,#v-dashboard .n-fun>div{display:flex;align-items:center;gap:10px;font-size:.82rem}\
+#v-dashboard .nm{width:78px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--tx)}\
+#v-dashboard .tr{flex:1}#v-dashboard .bb{background:var(--a1);color:#fff;font-size:.74rem;text-align:right;padding:4px 8px;border-radius:3px;font-weight:700}\
+#v-dashboard .n-cils{display:flex;justify-content:space-around;align-items:center}#v-dashboard .n-cil{text-align:center;font-size:.82rem}#v-dashboard .n-cil svg{width:84px;margin:0 auto}\
+#v-dashboard .vc{fill:var(--vc)}#v-dashboard .c1{fill:var(--a1)}#v-dashboard .c2{fill:var(--a2)}#v-dashboard .tp{filter:brightness(1.2)}#v-dashboard .n-cil text.bl{fill:#13223f!important}#v-dashboard .n-cil text.bl.w{fill:#fff!important}body:not(.inicio-claro) #v-dashboard .n-cil text.bl.w{fill:#0b1226!important}\
+#v-dashboard .n-r{width:170px!important;margin:0 auto}#v-dashboard .n-r text.bl2{fill:var(--tx)!important}\
+#v-dashboard .n-fun{display:flex;flex-direction:column;gap:12px}#v-dashboard .n-fun .tr{display:flex;justify-content:center}\
+#v-dashboard .fb{color:#fff;text-align:center;padding:8px 4px;font-weight:700;clip-path:polygon(0 0,100% 0,96% 100%,4% 100%)}#v-dashboard .fb.b3,#v-dashboard .fb.b1,#v-dashboard .fb.b4{color:#fff}\
+body:not(.inicio-claro) #v-dashboard .fb.b1,body:not(.inicio-claro) #v-dashboard .bb,body:not(.inicio-claro) #v-dashboard .fb.b3,body:not(.inicio-claro) #v-dashboard .fb.b4{color:#0b1226}\
 #v-dashboard .vac{display:grid;place-items:center;color:var(--sb);min-height:110px}';
   function curva(pts){if(pts.length<2)return '';var d='M'+pts[0][0]+','+pts[0][1];for(var i=0;i<pts.length-1;i++){var p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;d+=' C'+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+','+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+' '+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+','+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+' '+p2[0]+','+p2[1]}return d}
   var EJE={l:10,r:10,t:22,b:24};
@@ -89,6 +117,25 @@ body:not(.inicio-claro) #v-dashboard .dl.up{color:#5eead4} body:not(.inicio-clar
     d.soat=ceros();var S=w.PM_SOAT;if(S&&S.soat)S.soat.forEach(function(x){var m=/^(\d{4})-(\d{2})/.exec(x.fechaISO||'');if(!m)return;d.anios[+m[1]]=1;if(+m[1]===Y)d.soat[+m[2]-1]++});
     d.oms=ceros();var O=w.PM_OMS;if(O&&O.contratos)O.contratos.forEach(function(c){var m=/^(\d{4})-(\d{2})/.exec(c.fechaFirmaISO||'');if(!m||!String(c.cliente||'').trim())return;d.anios[+m[1]]=1;if(+m[1]===Y)d.oms[+m[2]-1]++});
     return d}
+  /* ===== Estructura nueva del tablero (medidor, combinada, top 5, cilindros, columnas, anillo, embudo). Colores por modo con variables --a1..--a4 ===== */
+  function nT(cls,t,c){return '<div class="n-c '+cls+'"><h3>'+esc(t)+'</h3><div class="n-b">'+c+'</div></div>'}
+  function nGauge(p){var cx=130,cy=128,r=100;function pt(a,rr){return (cx+rr*Math.cos(Math.PI-a)).toFixed(1)+','+(cy-rr*Math.sin(Math.PI-a)).toFixed(1)}
+    var z=[[0,.4,'z-r'],[.4,.75,'z-a'],[.75,1,'z-g']],o='';z.forEach(function(q){o+='<path class="'+q[2]+'" d="M'+pt(q[0]*Math.PI,r)+' A'+r+','+r+' 0 0 1 '+pt(q[1]*Math.PI,r)+'" fill="none" stroke-width="22"/>'});
+    var a=Math.min(100,Math.max(0,p))/100*Math.PI;o+='<polygon class="nd" points="'+pt(a,80)+' '+pt(a+Math.PI/2,7)+' '+pt(a-Math.PI/2,7)+'"/><circle class="nd" cx="'+cx+'" cy="'+cy+'" r="10"/>';
+    return '<svg class="n-g" viewBox="0 0 260 148"><g>'+o+'</g><text x="22" y="146" font-size="11">0</text><text x="228" y="146" font-size="11">100</text></svg>'}
+  function nMax(m){var e=Math.pow(10,Math.floor(Math.log10(Math.max(m,1)))),f=m/e;return (f<=1?1:f<=2?2:f<=5?5:10)*e}
+  function nCombo(bars,l1,l2,mAct){var W=700,H=215,L=40,R=46,B=24,iw=W-L-R,ih=H-B-12,mb=nMax(Math.max.apply(null,bars.concat([1]))*1.1),m1=Math.max.apply(null,l1.concat([1]))*1.1,m2=Math.max.apply(null,l2.concat([1]))*1.1,o='',i,q;
+    for(q=0;q<=4;q++){var y=12+ih*q/4;o+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="10">'+Math.round(mb-mb*q/4)+'</text>'}
+    bars.forEach(function(v,k){var cx=L+iw*(k+.5)/12,h=v/mb*ih;o+='<rect class="f1" x="'+(cx-9)+'" y="'+(12+ih-h)+'" width="18" height="'+h+'" rx="2" opacity="'+(k===mAct?1:.85)+'"/><text x="'+cx+'" y="'+(H-7)+'" text-anchor="middle" font-size="10">'+MES[k]+'</text>'});
+    function ln(a,c,mm){var last=-1;a.forEach(function(x,k){if(x>0)last=k});if(last<0)return '';var P=a.slice(0,last+1).map(function(x,k){return [L+iw*(k+.5)/12,12+ih-x/mm*ih]});return '<polyline class="'+c+'" fill="none" stroke-width="2.6" stroke-linejoin="round" points="'+P.map(function(z){return z[0].toFixed(1)+','+z[1].toFixed(1)}).join(' ')+'"/>'+P.map(function(z){return '<circle class="'+c+' pt" cx="'+z[0].toFixed(1)+'" cy="'+z[1].toFixed(1)+'" r="3"/>'}).join('')}
+    o+=ln(l1,'s2',m1)+ln(l2,'s4',m2);
+    return '<svg class="n-s" viewBox="0 0 '+W+' '+H+'">'+o+'</svg><div class="n-leg"><span><i class="b1"></i>Contratos</span><span><i class="b2"></i>Entró al banco: '+corto(suma(l1))+'</span><span><i class="b4"></i>Cobrado a Dugo: '+corto(suma(l2))+'</span></div><div class="n-sub">Las líneas usan cada una su propia escala</div>'}
+  function nTop(a){var m=a[0][1]||1;return '<div class="n-top">'+a.map(function(x){return '<div><span class="nm">'+esc(x[0])+'</span><div class="tr"><div class="bb" style="width:'+Math.max(10,Math.round(x[1]/m*100))+'%">'+x[1]+'</div></div></div>'}).join('')+'</div>'}
+  function nCil(p,c,t){var h=120,y=14+h*(1-p/100);return '<div class="n-cil"><svg viewBox="0 0 90 150"><rect class="vc" x="10" y="14" width="70" height="'+h+'"/><ellipse class="vc" cx="45" cy="14" rx="35" ry="9"/><rect class="'+c+'" x="10" y="'+y+'" width="70" height="'+(h*p/100)+'"/><ellipse class="'+c+'" cx="45" cy="'+(14+h)+'" rx="35" ry="9"/><ellipse class="'+c+' tp" cx="45" cy="'+y+'" rx="35" ry="9"/><text class="bl'+(c==='c1'?' w':'')+'" x="45" y="'+(y+h*p/200+5)+'" text-anchor="middle" font-size="14" font-weight="700">'+p+'%</text></svg><span>'+t+'</span></div>'}
+  function nCols(v){var W=320,H=150,mx=Math.max.apply(null,v.concat([1]))*1.15,o='';v.forEach(function(x,k){var cx=18+k*(W-26)/12+9,h=x/mx*(H-30);o+='<rect class="f1" x="'+(cx-9)+'" y="'+(H-18-h)+'" width="18" height="'+h+'" rx="2"/><text x="'+cx+'" y="'+(H-5)+'" text-anchor="middle" font-size="10">'+MES[k]+'</text>'});return '<svg class="n-s" viewBox="0 0 '+W+' '+H+'">'+o+'</svg>'}
+  function nRing(p){var n=36,r=52,o='',k;for(k=0;k<n;k++){var a0=k/n*2*Math.PI-Math.PI/2,a1=(k+.8)/n*2*Math.PI-Math.PI/2;o+='<path class="'+(k/n<p/100?'s1':'sg')+'" fill="none" stroke-width="14" d="M'+(65+r*Math.cos(a0)).toFixed(1)+','+(65+r*Math.sin(a0)).toFixed(1)+' A'+r+','+r+' 0 0 1 '+(65+r*Math.cos(a1)).toFixed(1)+','+(65+r*Math.sin(a1)).toFixed(1)+'"/>'}
+    return '<svg class="n-r" viewBox="0 0 130 130">'+o+'<text class="bl2" x="65" y="74" text-anchor="middle" font-size="26" font-weight="700">'+p+'%</text></svg>'}
+  function nFun(a){var m=Math.max.apply(null,a.map(function(x){return x[1]}).concat([1]));return '<div class="n-fun">'+a.map(function(x){return '<div><span class="nm">'+x[0]+'</span><div class="tr"><div class="fb '+x[2]+'" style="width:'+Math.max(30,Math.round(x[1]/m*100))+'%">'+x[1]+'</div></div></div>'}).join('')+'</div>'}
   var PAL=[BL,TE,AM,'#7c6bb0','#f97316','#64748b'];
   function pintar(){
     var v=$('v-dashboard');if(!v)return;if(!montado){montado=true;var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);v.innerHTML='<div class="d-top"><span class="pt"></span><div><h1>Dashboard</h1><p>Resumen del año: contratos, cobros, comisiones y seguros</p></div><select id="dbAnio" aria-label="Año"></select></div><div class="d-grid" id="dbGrid"></div>';$('dbAnio').addEventListener('change',function(){Y=+this.value;FIRMA='';pintar()})}
@@ -99,22 +146,16 @@ body:not(.inicio-claro) #v-dashboard .dl.up{color:#5eead4} body:not(.inicio-clar
     var K=w.PMK||{},esAct=Y===hoy.getFullYear(),mAct=esAct?hoy.getMonth():-1,meta=105;try{meta=+localStorage.getItem('pm_meta_contratos')||105}catch(e){}
     var tot=d.cont.map(function(x,i){return x+d.fin[i]}),acum=0,dugoAc=d.dugo.map(function(x){acum+=x;return acum});
     var h='';
-    h+=kpi('s3','Contratos del año',BL,suma(tot)||'—','vendidos en '+Y,tot,miniBarras(tot,BL,240,46));
-    h+=kpi('s3','Entró al banco',TE,suma(d.banco)?corto(suma(d.banco)):'—','consignaciones',d.banco,miniLinea(d.banco,TE,240,46));
-    h+=kpi('s3','Cobrado a Dugo Motos',AM,suma(d.dugo)?corto(suma(d.dugo)):'—','valor consolidado',d.dugo,miniBarras(d.dugo,AM,240,46));
-    h+=kpi('s3','Retorno de Mundial','#7c6bb0',suma(d.munR)?corto(suma(d.munR)):'—','comisión',d.munR,miniLinea(d.munR,'#7c6bb0',240,46));
-    h+=tarjeta('s8','Contratos por mes',BL,suma(tot)+' contratos','<div class="ley"><span><i style="background:'+AM+'"></i>De contado</span><span><i style="background:'+BL+'"></i>Financiados</span></div>'+apiladas(d.cont,d.fin,AM,BL,760,250,mAct));
     var pm=esAct&&K.contratos!=null?Math.round(K.contratos/meta*100):null;
-    h+=tarjeta('s4','Meta del mes',TE,pm===null?'':K.contratos+' de '+meta,pm===null?'<div class="vac">—</div>':gauge(pm,K.contratos,'meta '+meta+' contratos'));
-    h+=tarjeta('s7','Dinero que entra al banco',TE,suma(d.banco)?cop2(suma(d.banco)):'',area(d.banco,TE,760,230,mAct,corto));
-    var as=Object.keys(d.ases).map(function(a){return [a,d.ases[a]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,6),amax=as.length?as[0][1]:1;
-    h+=tarjeta('s5','Ranking de asesores',BL,'contratos '+Y,as.length?'<div class="rk">'+as.map(function(x,i){return '<div class="f"><span class="nm">'+esc(x[0])+'</span><span class="br"><i style="width:'+Math.round(x[1]/amax*100)+'%;background:'+PAL[i%PAL.length]+'"></i></span><b>'+x[1]+'</b></div>'}).join('')+'</div>':'<div class="vac">—</div>');
-    h+=tarjeta('s6','Valor cobrado a Dugo Motos',AM,suma(d.dugo)?cop2(suma(d.dugo)):'','<div class="ley"><span><i style="background:'+AM+'"></i>Por mes</span><span><i class="l" style="background:'+NV+'"></i>Acumulado: <b>'+corto(suma(d.dugo))+'</b></span></div>'+combo(d.dugo,dugoAc,AM,BL2,700,240,mAct,corto,corto));
-    h+=tarjeta('s6','Mundial: consignado y retorno','#7c6bb0',suma(d.munR)?corto(suma(d.munR)):'','<div class="ley"><span><i style="background:'+BL+'"></i>Consignado: <b>'+corto(suma(d.mun))+'</b></span><span><i class="l" style="background:#7c6bb0"></i>Retorno: <b>'+corto(suma(d.munR))+'</b></span></div>'+combo(d.mun,d.munR,BL,'#7c6bb0',700,240,mAct,corto,corto));
-    h+=tarjeta('s4','Contratos con RC',AM,Math.round(d.rc/Math.max(1,d.rc+d.sinrc)*100)+' %',aro([{n:'Con RC',v:d.rc,c:AM},{n:'Sin RC',v:d.sinrc,c:SL}],Math.round(d.rc/Math.max(1,d.rc+d.sinrc)*100)+'%'));
-    h+=tarjeta('s4','Estado de los clientes',TE,suma([d.est.ACTIVO,d.est.FINALIZADO,d.est.CANCELADO])+' clientes',segmentos([{n:'Activos',v:d.est.ACTIVO,c:TE},{n:'Finalizados',v:d.est.FINALIZADO,c:BL},{n:'Cancelados',v:d.est.CANCELADO,c:RJ}]));
-    h+=tarjeta('s4','SOAT vendidos',BL2,suma(d.soat)+' en '+Y,palitos(d.soat,BL2,420,200,mAct));
-    h+=tarjeta('s12','Pólizas OMS: acumulado del año','#7c6bb0',suma(d.oms)+' pólizas',escalera(d.oms,'#7c6bb0',1200,170,mAct));
+    var as=Object.keys(d.ases).map(function(a){return [a,d.ases[a]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,5);
+    var sc=suma(d.cont),sf=suma(d.fin),pc=Math.round(sc/Math.max(1,sc+sf)*100),prc=Math.round(d.rc/Math.max(1,d.rc+d.sinrc)*100);
+    h+=nT('n4 f1','Meta del mes',pm===null?'<div class="vac">—</div>':'<div class="n-big">'+pm+' %</div>'+nGauge(pm)+'<div class="n-sub">Contratos / Meta</div><div class="n-par"><b>'+K.contratos+'</b><b>'+meta+'</b></div>');
+    h+=nT('n5 f1','Contratos, entradas al banco y cobros a Dugo Motos, por mes',nCombo(tot,d.banco,d.dugo,mAct));
+    h+=nT('n3 f1','Top 5 asesores',as.length?nTop(as):'<div class="vac">—</div>');
+    h+=nT('n3 f2','Forma de pago',(sc+sf)?'<div class="n-cils">'+nCil(100-pc,'c1','Financiado')+nCil(pc,'c2','De contado')+'</div>':'<div class="vac">—</div>');
+    h+=nT('n3 f2','SOAT vendidos por mes',suma(d.soat)?nCols(d.soat)+'<div class="n-sub">'+suma(d.soat)+' en '+Y+'</div>':'<div class="vac">—</div>');
+    h+=nT('n3 f2','Contratos con RC',(d.rc+d.sinrc)?nRing(prc)+'<div class="n-sub">'+d.rc+' con RC · '+d.sinrc+' sin RC</div>':'<div class="vac">—</div>');
+    h+=nT('n3 f2','Estado de los clientes',nFun([['Activos',d.est.ACTIVO,'b1'],['Finalizados',d.est.FINALIZADO,'b3'],['Cancelados',d.est.CANCELADO,'b4']]));
     $('dbGrid').innerHTML=h;
   }
   function cop2(n){return '$ '+Math.round(n||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')}

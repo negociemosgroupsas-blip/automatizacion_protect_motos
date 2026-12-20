@@ -773,3 +773,9 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## SOAT: gráficas ocultas hasta pulsar «SOAT gráficas» (20261205zzzzl)
 - Al entrar a SOAT ya no se muestra el Tablero de SOAT (gráficas). Aparece al pulsar el botón «SOAT gráficas» (junto a «Informe para el jefe») y se oculta pulsándolo otra vez.
 - Solo HTML (`modulos/soat.html`). Apps Script sin cambios.
+
+## Dashboard con la estructura nueva, según modo claro/oscuro (20261205zzzzm)
+- El Dashboard (`assets/dashboard.js`) se rehízo con 7 cuadros: Meta del mes (medidor con aguja), Contratos/entradas al banco/cobros a Dugo por mes (columnas + 2 líneas), Top 5 asesores, Forma de pago (cilindros), SOAT vendidos por mes, Contratos con RC (anillo) y Estado de los clientes (embudo).
+- Sigue el modo del CRM (fondo oscuro / fondo claro, `pm_tema_inicio`) con variables `--a1..--a4`; encabezado oficial sin cambios.
+- Siguiente paso pedido: usar esta misma estructura como tablero en cada módulo (uno por uno).
+- Solo JS (`assets/dashboard.js`). Apps Script sin cambios.
