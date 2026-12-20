@@ -324,6 +324,18 @@
   table th{background:#f4f7fb}
   .caja-busqueda input{border:1px solid #c5cfe3;border-radius:10px;padding:11px 14px}
   .caja-busqueda input:focus{outline:2px solid #2f6f57;border-color:#2f6f57}
+
+  /* Documentos del cliente (dentro de la ficha) */
+  .dcl{margin:0 0 16px;border:1px solid #e1e7f2;background:#fff}
+  .dcl h4{margin:0;padding:9px 14px;background:#f4f7fb;border-bottom:1px solid #e1e7f2;font-size:.95rem;text-transform:uppercase;color:#13223f;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .dcl h4 span{margin-left:auto;font-size:.78rem;font-weight:500;text-transform:none;color:#4a5878}
+  .dcl .dcl-av{padding:9px 14px;font-size:.9rem;font-weight:700;border-bottom:1px solid #e1e7f2}
+  .dcl .dcl-av.mal{background:#fbeef0;color:#9b2c3f;border-left:4px solid #9b2c3f} .dcl .dcl-av.bien{background:#edf6f1;color:#2f6f57;border-left:4px solid #2f6f57}
+  .dcl .dcl-f{display:grid;grid-template-columns:24px 1fr auto auto;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid #eef1f7;font-size:.9rem}
+  .dcl .dcl-f:last-child{border-bottom:0} .dcl .dcl-f.act{background:#fdf9ee}
+  .dcl .ok{color:#2f6f57;font-weight:700} .dcl .no{color:#9b2c3f;font-weight:700} .dcl small{color:#6b7794}
+  .dcl .dcl-b{display:flex;gap:6px} .dcl .dcl-pie{padding:8px 14px;font-size:.8rem;color:#6b7794;background:#fafbfd}
+  .dcl label.us{display:flex;gap:6px;align-items:center;padding:8px 14px;font-size:.88rem;border-bottom:1px solid #eef1f7}
 </style>
 <style>
   .rep-w{position:relative;display:inline-block} .rep-m{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:290px;background:#13223f;color:#eef2ff;border:1px solid #3b4f8f;border-radius:12px;padding:8px;box-shadow:0 12px 30px rgba(0,0,0,.4);display:grid;gap:2px}
@@ -332,16 +344,16 @@
   .rep-per{margin:2px 0 4px;padding:6px 8px;background:#0d1530;border-radius:10px} .rep-per label{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#a3b4d8} .rep-per select{flex:1;background:#13223f;color:#eef2ff;border:1px solid #3b4f8f;border-radius:8px;padding:5px 8px;font-size:.85rem}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/tablero.js?v=20261205zzzzw"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzw"></script>
-<script src="../assets/cotizador_core.js?v=20261205zzzzw"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzw"></script>
-<script src="../assets/lato_b64.js?v=20261205zzzzw"></script>
-<script src="../assets/cotizacion_doc.js?v=20261205zzzzw"></script>
-<script src="../assets/cotizacion_renov.js?v=20261205zzzzw"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzw">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzw">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzw">
+<script src="../assets/tablero.js?v=20261205zzzzx"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzx"></script>
+<script src="../assets/cotizador_core.js?v=20261205zzzzx"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzx"></script>
+<script src="../assets/lato_b64.js?v=20261205zzzzx"></script>
+<script src="../assets/cotizacion_doc.js?v=20261205zzzzx"></script>
+<script src="../assets/cotizacion_renov.js?v=20261205zzzzx"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzx">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzx">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzx">
 </head>
 <body>
 
@@ -827,6 +839,80 @@
       else { if(pestana) pestana.close(); alert((r && r.error) ? ('No se pudo buscar la carpeta: '+r.error+'\n\nPublica la versión nueva del Apps Script.') : 'Este cliente todavía no tiene carpeta en Drive. Se crea sola al guardar su próximo contrato.'); }
     }).catch(function(err){ listo(); if(pestana) pestana.close(); alert('No se pudo buscar la carpeta: '+err.message); });
   }
+
+
+  // ==================== DOCUMENTOS DEL CLIENTE (carpeta de Drive) ====================
+  // Muestra cuáles documentos tiene el cliente en su carpeta y cuáles faltan; permite subir (archivo o captura pegada con Ctrl+V) y cambiar.
+  var PMDocsCli = (function(){
+    var DOCS = [['cedula','Cédula'],['matricula','Matrícula'],['factura','Factura'],['soat','SOAT'],['pedido','Pedido'],['mat_ant','Matrícula del propietario anterior',1],['mat_nueva','Matrícula nueva',1]];
+    var CTOKEN = 'PM-9K3ZQ-2026', C = null, R = null, el = null, activo = '', usada = false, msg = '', ocupado = false;
+    var input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*,application/pdf'; input.style.display = 'none'; document.body.appendChild(input);
+    function esc(t){ return escapeHtml(String(t==null?'':t)); }
+    function lista(){ return DOCS.filter(function(d){ return !d[2] || usada; }); }
+    function faltan(){ return lista().filter(function(d){ return !(R && R.docs && R.docs[d[0]]); }); }
+    function pintar(){
+      if(!el) return;
+      var falt = faltan(), h = '<h4>Documentos del cliente'+(R&&R.encontrada&&R.url?'<span><a href="'+esc(R.url)+'" target="_blank" rel="noopener">Abrir carpeta en Drive</a></span>':'')+'</h4>';
+      if(!R){ el.innerHTML = h+'<div class="dcl-av">Revisando la carpeta del cliente…</div>'; return; }
+      if(R.error){ el.innerHTML = h+'<div class="dcl-av mal">No se pudo revisar: '+esc(R.error)+'<br><small>Publica la versión nueva del Apps Script.</small></div>'; return; }
+      h += falt.length
+        ? '<div class="dcl-av mal">⚠ Faltan '+falt.length+' documento(s): '+falt.map(function(d){return esc(d[1]);}).join(', ')+'</div>'
+        : '<div class="dcl-av bien">✓ El cliente tiene todos los documentos.</div>';
+      if(!R.encontrada) h += '<div class="dcl-pie" style="border-top:0">Este cliente aún no tiene carpeta: se crea sola al subir el primer documento.</div>';
+      h += '<label class="us"><input type="checkbox" id="dclUsada"'+(usada?' checked':'')+'> La moto es usada (pide matrícula del propietario anterior y matrícula nueva)</label>';
+      lista().forEach(function(d){
+        var x = R.docs && R.docs[d[0]];
+        h += '<div class="dcl-f'+(activo===d[0]?' act':'')+'" data-doc="'+d[0]+'"><span class="'+(x?'ok':'no')+'">'+(x?'✓':'⚠')+'</span>'+
+          '<span><b>'+esc(d[1])+'</b><br><small>'+(x?esc(x.nombre)+' · '+esc(x.fecha):'Falta')+'</small></span>'+
+          '<span class="dcl-b">'+(x?'<a class="btn btn-gris btn-sm" href="'+esc(x.url)+'" target="_blank" rel="noopener">Ver</a>':'')+'</span>'+
+          '<span class="dcl-b"><button class="btn '+(x?'btn-gris':'btn-azul')+' btn-sm" data-subir="'+d[0]+'"'+(ocupado?' disabled':'')+'>'+(x?'Cambiar':'Subir')+'</button></span></div>';
+      });
+      h += '<div class="dcl-pie">'+(msg?'<b>'+esc(msg)+'</b><br>':'')+'Pulsa «Subir» y elige la foto o PDF, o copia la captura de pantalla y pulsa Ctrl + V (va al documento marcado o, si no hay, al primero que falte). Al cambiar un documento, el anterior se queda en la carpeta (no se borra).</div>';
+      el.innerHTML = h;
+    }
+    function leer(file){ return new Promise(function(ok,fail){ var r = new FileReader(); r.onerror = function(){ fail(new Error('No se pudo leer el archivo.')); }; r.onload = function(){ ok(String(r.result)); }; r.readAsDataURL(file); }); }
+    function reducir(dataUrl, tipo){   // las fotos grandes se achican para que suban rápido
+      if(!/^image\//.test(tipo) || /gif|svg/.test(tipo)) return Promise.resolve({data:dataUrl, tipo:tipo});
+      return new Promise(function(ok){ var im = new Image(); im.onerror = function(){ ok({data:dataUrl, tipo:tipo}); };
+        im.onload = function(){ var m = 1800, k = Math.min(1, m/Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width*k); cv.height = Math.round(im.height*k);
+          var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,cv.width,cv.height); g.drawImage(im,0,0,cv.width,cv.height); ok({data:cv.toDataURL('image/jpeg',0.85), tipo:'image/jpeg'}); };
+        im.src = dataUrl; });
+    }
+    function subir(doc, file){
+      if(ocupado || !C) return; ocupado = true; msg = 'Subiendo '+(DOCS.filter(function(d){return d[0]===doc;})[0]||[,doc])[1]+'…'; pintar();
+      var quien=''; try{ quien = localStorage.getItem('pm_cobros_registrado_por')||''; }catch(e){}
+      leer(file).then(function(u){ return reducir(u, file.type||'image/jpeg'); }).then(function(r){
+        var ext = r.tipo==='application/pdf' ? '.pdf' : (r.tipo==='image/png' ? '.png' : '.jpg');
+        return fetch(estado.urlConector, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({token:CTOKEN, action:'doc_cliente_subir', cedula:C.cedula, nombre:C.cliente, doc:doc, conRc:valorExtra(C,'rc')==='SI', nombreArchivo:'doc'+ext, tipoMime:r.tipo, datosBase64:r.data.split(',')[1]||'', subidoPor:quien})}).then(function(x){ return x.json(); });
+      }).then(function(r){
+        if(!r || !r.ok) throw new Error((r && r.error) || 'El conector rechazó el archivo.');
+        ocupado = false; activo = ''; msg = 'Guardado ✓ '+r.nombre+(r.repetido?' (ya había uno; el anterior sigue en la carpeta)':'')+'. Quedó anotado en la pestaña «Documentos_Clientes».'; cargar();
+      }).catch(function(e){ ocupado = false; msg = 'No se pudo subir: '+e.message; pintar(); });
+    }
+    function cargar(){
+      llamarConector({token:CTOKEN, action:'docs_cliente_estado', cedula:C.cedula||'', nombre:C.cliente||''}).then(function(r){
+        if(r && r.ok){ R = r; if(!usadaManual) usada = !!r.usada; } else R = {error:(r&&r.error)||'Sin respuesta'};
+        pintar();
+      }).catch(function(e){ R = {error:e.message}; pintar(); });
+    }
+    var usadaManual = false;
+    document.addEventListener('click', function(ev){
+      if(!el || !el.contains(ev.target)) return;
+      var b = ev.target.closest && ev.target.closest('[data-subir]');
+      if(b){ activo = b.getAttribute('data-subir'); input.value = ''; input.click(); pintar(); return; }
+      var u = ev.target.closest && ev.target.closest('#dclUsada'); if(u){ usada = u.checked; usadaManual = true; pintar(); }
+    });
+    input.addEventListener('change', function(){ if(input.files && input.files[0] && activo) subir(activo, input.files[0]); });
+    document.addEventListener('paste', function(ev){
+      if(!el || !document.body.contains(el) || !C) return;
+      var items = (ev.clipboardData && ev.clipboardData.items) || [], f = null;
+      for(var i=0;i<items.length;i++){ if(items[i].kind==='file'){ f = items[i].getAsFile(); break; } }
+      if(!f) return;
+      var d = activo || (faltan()[0] || [])[0]; if(!d){ msg = 'Ya están todos los documentos. Usa «Cambiar» en el que quieras reemplazar y pega ahí.'; pintar(); return; }
+      ev.preventDefault(); subir(d, f);
+    });
+    return { abrir:function(cliente, caja){ C = cliente; el = caja; R = null; activo = ''; msg = ''; usada = false; usadaManual = false; ocupado = false; pintar(); cargar(); } };
+  })();
 
   // ==================== ESTADO DE CONEXIÓN (UI) ====================
   var elEstadoConexion = document.getElementById('estadoConexion');
@@ -2984,6 +3070,8 @@
       html += '</div>';
     }
 
+    html += '<div class="dcl" id="docsCliente"></div>';
+
     if(info.pagos.length===0){
       html += '<div class="vacio">Este cliente aún no tiene pagos registrados.</div>';
     } else {
@@ -3078,6 +3166,7 @@
     if(accNoAceptoRenovacion) accNoAceptoRenovacion.addEventListener('click', function(e){
       marcarRenovacion(encontrado, false, e.currentTarget);
     });
+    try{ PMDocsCli.abrir(encontrado, tarjeta.querySelector('#docsCliente')); }catch(e){}
     var accCarpeta = tarjeta.querySelector('[data-accion="carpeta-cliente"]');
     if(accCarpeta) accCarpeta.addEventListener('click', function(e){
       abrirCarpetaCliente(encontrado, e.currentTarget);
@@ -3278,9 +3367,9 @@
   }
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzw"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzw"></script>
-<script src="../assets/editar_cliente.js?v=20261205zzzzw"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzw"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzx"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzx"></script>
+<script src="../assets/editar_cliente.js?v=20261205zzzzx"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzx"></script>
 </body>
 </html>

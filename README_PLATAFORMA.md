@@ -824,3 +824,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Botón «Carpeta del cliente» en la ficha de Cobros (20261205zzzzw)
 - En la ficha del cliente (Cobro a clientes) hay un botón «Carpeta del cliente» que abre en otra pestaña su carpeta de Drive. La busca (solo lee, no crea nada) en «Clientes RC» y «CLIENTES-protect-motos», en todos los años, por cédula o por nombre. Si no hay carpeta lo avisa.
 - Cambia Apps Script (`Codigo_UNICO.gs`: acción `carpeta_buscar` del módulo Contratos; la búsqueda se reutiliza al guardar contratos) y `cobros.html`. Usa la misma URL del conector de Cobros (conector único).
+
+## Documentos del cliente en su ficha de Cobros (20261205zzzzx)
+- La ficha del cliente (Cobro a clientes) tiene el panel «Documentos del cliente»: Cédula, Matrícula, Factura, SOAT y Pedido; y si la moto es usada (se lee de la hoja Protect, o se marca a mano) también Matrícula del propietario anterior y Matrícula nueva. Muestra ✓ con «Ver» y fecha, o ⚠ «Falta», y una alerta roja con los que faltan.
+- Se sube con «Subir» (foto o PDF) o pegando la captura con Ctrl+V; «Cambiar» sube uno nuevo y el anterior se queda en la carpeta (no se borra). Cada subida queda anotada en la pestaña nueva «Documentos_Clientes» (fecha, cédula, cliente, documento, archivo, enlace, quién). Si el cliente no tiene carpeta, se crea al subir el primer documento. También se miran las subcarpetas «Renovación».
+- Cambia Apps Script (`Codigo_UNICO.gs`: `docs_cliente_estado` y `doc_cliente_subir` del módulo Contratos) y `cobros.html`.

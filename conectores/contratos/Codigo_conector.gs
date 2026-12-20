@@ -125,6 +125,11 @@ function doGet(e) {
       return out_(cb, contratoBuscar_(e.parameter));
     }
     // ===== N° de contrato automático: el siguiente en consecutivo y si un número ya está en la hoja Protect (solo lee) =====
+    // ===== Documentos del cliente en su carpeta de Drive: qué hay y qué falta (solo lee) =====
+    if (accion === 'docs_cliente_estado') {
+      if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
+      return out_(cb, docsClienteEstado_(e.parameter));
+    }
     // ===== Abrir la carpeta de Drive de un cliente (solo busca; no crea nada) =====
     if (accion === 'carpeta_buscar') {
       if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
@@ -700,6 +705,7 @@ function doPost(e) {
     var b = (e && e.postData && e.postData.contents) ? JSON.parse(e.postData.contents) : {};
     if (b.token !== TOKEN) salida = { ok:false, error:'CLAVE_INCORRECTA' };
     else if (b.action === 'contrato_pdf') salida = contratoPdf_(b);
+    else if (b.action === 'doc_cliente_subir') salida = docClienteSubir_(b);
     else salida = { ok:false, error:'Acción desconocida: ' + b.action };
   } catch (err) { salida = { ok:false, error:'Error en el servidor: ' + err.message }; }
   return ContentService.createTextOutput(JSON.stringify(salida)).setMimeType(ContentService.MimeType.JSON);
@@ -720,4 +726,87 @@ function contratoPdf_(b) {
   var blob = Utilities.newBlob(Utilities.base64Decode(b.datosBase64), 'application/pdf', nombre);
   var f = destino.createFile(blob);
   return { ok:true, yaExistia:false, url: f.getUrl(), carpetaUrl: destino.getUrl(), subcarpeta: sub };
+}
+
+
+/* ============ DOCUMENTOS DEL CLIENTE (cédula, matrícula, factura, SOAT, pedido y, si la moto es usada, matrículas anterior y nueva) ============ */
+var DOCS_CLIENTE = [
+  { k:'cedula',   n:'Cédula' },
+  { k:'matricula',n:'Matrícula' },
+  { k:'factura',  n:'Factura' },
+  { k:'soat',     n:'SOAT' },
+  { k:'pedido',   n:'Pedido' },
+  { k:'mat_ant',  n:'Matrícula del propietario anterior', usada:true },
+  { k:'mat_nueva',n:'Matrícula nueva', usada:true }
+];
+function docTipoNombre_(nombre) {
+  var t = String(nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (/matri|licencia de transito|tarjeta de propiedad/.test(t)) {
+    if (/anterior|propietario|previo|vendedor/.test(t)) return 'mat_ant';
+    if (/nueva|nuevo/.test(t)) return 'mat_nueva';
+    return 'matricula';
+  }
+  if (/factura/.test(t)) return 'factura';
+  if (/pedido/.test(t)) return 'pedido';
+  if (/soat/.test(t)) return 'soat';
+  if (/cedula|\bcc\b/.test(t)) return 'cedula';
+  return '';
+}
+// ¿La moto es usada? Se lee de la hoja Protect (columna «estado de la moto») por cédula. Solo lee.
+function motoUsada_(ced) {
+  try {
+    var sh = getSheet_(), last = sh.getLastRow(); if (last < 2 || !ced) return false;
+    var v = sh.getRange(2, 1, last - 1, 30).getValues(), usada = false;
+    for (var i = 0; i < v.length; i++) if (recDig_(v[i][4]) === ced) usada = /usad/i.test(String(v[i][29] || ''));
+    return usada;   // si tiene varios contratos, vale el más reciente
+  } catch (x) { return false; }
+}
+function docsClienteEstado_(p) {
+  var ced = recDig_(p.cedula), nombre = String(p.nombre || '');
+  if (!ced) return { ok:false, error:'Falta la cédula.' };
+  var f = carpetaBuscarCliente_(ced, nombre, true), usada = motoUsada_(ced), docs = {};
+  if (!f.ok) return { ok:true, encontrada:false, usada:usada, docs:docs };
+  var folders = [DriveApp.getFolderById(f.id)], it = folders[0].getFolders();
+  while (it.hasNext()) { var sub = it.next(); if (/^renovaci/i.test(sub.getName())) folders.push(sub); }   // también se miran las subcarpetas «Renovación»
+  folders.forEach(function (fo) {
+    var fs = fo.getFiles();
+    while (fs.hasNext()) {
+      var file = fs.next(); if (file.isTrashed()) continue;
+      var t = docTipoNombre_(file.getName()); if (!t) continue;
+      var ms = file.getLastUpdated().getTime();
+      if (!docs[t] || ms > docs[t].t) docs[t] = { nombre:file.getName(), url:file.getUrl(), t:ms, fecha:Utilities.formatDate(file.getLastUpdated(), Session.getScriptTimeZone(), 'dd/MM/yyyy') };
+    }
+  });
+  return { ok:true, encontrada:true, url:f.url, ruta:f.ruta, usada:usada, docs:docs };
+}
+// Sube un documento a la carpeta del cliente (si no tiene carpeta, la crea). Nunca borra ni reemplaza: si ya hay uno igual, el nuevo queda como «(2)».
+function docClienteSubir_(b) {
+  var ced = recDig_(b.cedula), nombre = String(b.nombre || ''), def = null;
+  for (var i = 0; i < DOCS_CLIENTE.length; i++) if (DOCS_CLIENTE[i].k === b.doc) def = DOCS_CLIENTE[i];
+  if (!ced) return { ok:false, error:'Falta la cédula.' };
+  if (!def) return { ok:false, error:'Documento no válido.' };
+  if (!b.datosBase64) return { ok:false, error:'No se recibió el archivo.' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok:false, error:'El sistema está ocupado, intenta de nuevo en unos segundos.' };
+  try {
+    var f = carpetaBuscarCliente_(ced, nombre, true), carp, creada = false;
+    if (f.ok) carp = DriveApp.getFolderById(f.id);
+    else {
+      var cr = carpetaRcCliente_(ced, String(new Date().getFullYear()), !!b.conRc, nombre);
+      if (!cr.ok) return { ok:false, error:cr.error };
+      carp = DriveApp.getFolderById(cr.id); creada = !!cr.nueva;
+    }
+    var ext = (String(b.nombreArchivo || '').match(/\.[a-zA-Z0-9]+$/) || [''])[0] || '.jpg';
+    var base = def.n + ' ' + ced, nom = base + ext, n = 1;
+    while (carp.getFilesByName(nom).hasNext()) { n++; nom = base + ' (' + n + ')' + ext; }
+    var blob = Utilities.newBlob(Utilities.base64Decode(b.datosBase64), String(b.tipoMime || 'image/jpeg'), nom);
+    var archivo = carp.createFile(blob);
+    try { // Registro: una fila por documento subido (pestaña nueva; no toca las demás)
+      var ss = SpreadsheetApp.openById(SHEET_ID), lg = ss.getSheetByName('Documentos_Clientes');
+      if (!lg) { lg = ss.insertSheet('Documentos_Clientes'); lg.appendRow(['Fecha', 'Cédula', 'Cliente', 'Documento', 'Archivo', 'Enlace', 'Carpeta', 'Subido por']); lg.setFrozenRows(1); }
+      lg.appendRow([new Date(), ced, nombre, def.n, nom, archivo.getUrl(), carp.getUrl(), String(b.subidoPor || '')]);
+    } catch (x) {}
+    return { ok:true, url:archivo.getUrl(), nombre:nom, carpetaUrl:carp.getUrl(), carpetaCreada:creada, repetido:n > 1 };
+  } catch (err) { return { ok:false, error:'No se pudo subir: ' + err.message };
+  } finally { lock.releaseLock(); }
 }
