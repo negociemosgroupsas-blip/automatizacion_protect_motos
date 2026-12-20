@@ -369,6 +369,17 @@
   .rep-m[hidden]{display:none} .rep-m b{padding:4px 8px;color:#d6a417;font-size:.85rem} .rep-m button{background:transparent;color:#eef2ff;text-align:left;border:0;border-radius:8px;padding:8px 10px;font-size:.85rem;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit} .rep-m button:hover{background:#25366a}
   .rep-modo{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:2px 0 6px;padding:4px;background:#0d1530;border-radius:10px} .rep-m .rep-modo button{text-align:center;white-space:normal;font-size:.85rem;padding:7px 6px;border:1px solid transparent} .rep-m .rep-modo button.on{background:#d6a417;color:#1a1200;border-color:#d6a417}
   .rep-per{margin:2px 0 4px;padding:6px 8px;background:#0d1530;border-radius:10px} .rep-per label{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#a3b4d8} .rep-per select{flex:1;background:#13223f;color:#eef2ff;border:1px solid #3b4f8f;border-radius:8px;padding:5px 8px;font-size:.85rem}
+  .fi-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px;margin:6px 0 12px}
+  .fi-g div small{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.3px;color:var(--texto-suave)}
+  .fi-g div b{font-size:.92rem;color:#13223f;word-break:break-word}
+  .fi-t{font-size:.9rem;font-weight:800;color:#13223f;text-transform:uppercase;margin:12px 0 6px;padding:6px 10px;background:#f4f7fb;border-radius:8px}
+  .fi-ed{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+  .fi-ed label{font-size:.78rem;color:var(--texto-suave);text-transform:uppercase}
+  .fi-ed input{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #c9d3e6;border-radius:8px;font:inherit;font-size:.9rem;margin-top:3px}
+  .fi-ed input.cam{border-color:#d6a417;background:#fffbee}
+  .fi-conf{background:#fffbee;border:1px solid #ecd58a;border-radius:10px;padding:10px 12px;margin-top:10px}
+  .fi-conf table{width:100%;font-size:.85rem;margin:6px 0}.fi-conf .antes{color:#9b2c3f;text-decoration:line-through}.fi-conf .desp{color:#2f6f57;font-weight:700}
+  @media(max-width:640px){.fi-g,.fi-ed{grid-template-columns:1fr 1fr}}
   .modal.ancho{max-width:680px;width:94%} .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px} .fgrid .full{grid-column:1/-1}
   @media(max-width:560px){.fgrid{grid-template-columns:1fr}}
   .campo-form .ayuda{display:block;font-size:.85rem;color:var(--texto-suave);margin-top:3px} .campo-form input[readonly]{background:#f3f4f6;color:#4b5563}
@@ -379,10 +390,10 @@
   .acciones-top .rep-w .btn{padding:10px 16px}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/zip_simple.js?v=20261205zzzzj"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzj"></script><script src="../assets/informe_diario.js?v=20261205zzzzj"></script><script src="../assets/informe_soat.js?v=20261205zzzzj"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzj">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzj">
+<script src="../assets/zip_simple.js?v=20261205zzzzk"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzk"></script><script src="../assets/informe_diario.js?v=20261205zzzzk"></script><script src="../assets/informe_soat.js?v=20261205zzzzk"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzk">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzk">
 </head>
 <body>
 
@@ -523,6 +534,18 @@
 </div>
 <footer>Protect Motos © <span id="anioActual"></span> — SOAT</footer>
 
+<div class="modal-fondo" id="modalFicha">
+  <div class="modal ancho" style="max-width:820px;max-height:92vh;overflow:auto">
+    <h3 id="fiTit">Ficha del cliente</h3>
+    <div class="sub" id="fiSub"></div>
+    <div class="fi-t">Información del SOAT</div><div class="fi-g" id="fiResumen"></div>
+    <div class="fi-t">Datos del cliente en la hoja (se pueden corregir)</div>
+    <div id="fiHoja"><span class="nota-sm">Leyendo la hoja…</span></div>
+    <div class="fi-t">Seguimiento</div><div id="fiSeg" class="nota-sm"></div>
+    <div class="msg-modal" id="fiMsg"></div>
+    <div class="modal-acciones"><button class="btn btn-azul" id="fiDocs" type="button">Documentos</button><button class="btn btn-azul" id="fiCons" type="button">Consignación</button><button class="btn btn-gris" id="fiWA" type="button">WhatsApp</button><button class="btn btn-verde" id="fiCerrar" type="button">Cerrar</button></div>
+  </div>
+</div>
 <div class="modal-fondo" id="modalDocs">
   <div class="modal ancho">
     <h3>Documentos del cliente</h3>
@@ -737,7 +760,7 @@
     box.hidden=false;
     if(!L.length){box.innerHTML='<div class="rb-n">No encontré ningún cliente con esa búsqueda.</div>';return}
     box.innerHTML=L.slice(0,8).map(function(x){var e=ETQ[infoSoat(x).tipo];
-      return '<div class="rb"><b>'+esc(x.cliente)+'</b><span>Cédula '+esc(x.cedula)+'</span><span>Placa '+esc(x.placa)+'</span><span>Vence '+esc(x.vence)+'</span><span>'+(e?'<b style="min-width:0;font-weight:700">'+esc(e[1])+'</b>':'')+'</span><div class="acc"><button type="button" class="btn btn-azul btn-sm" data-docs="'+esc(claveSoat(x))+'">Documentos</button></div></div>'}).join('')
+      return '<div class="rb"><b>'+esc(x.cliente)+'</b><span>Cédula '+esc(x.cedula)+'</span><span>Placa '+esc(x.placa)+'</span><span>Vence '+esc(x.vence)+'</span><span>'+(e?'<b style="min-width:0;font-weight:700">'+esc(e[1])+'</b>':'')+'</span><div class="acc"><button type="button" class="btn btn-verde btn-sm" data-ficha="'+esc(claveSoat(x))+'">Ver ficha y editar</button><button type="button" class="btn btn-azul btn-sm" data-docs="'+esc(claveSoat(x))+'">Documentos</button></div></div>'}).join('')
       +'<div class="rb-n">'+(L.length>8?'Se muestran 8 de '+L.length+'. ':'')+'<a href="#panelTodos" id="verTabla">Ver todos en la tabla de abajo</a></div>';
   }
   function pintarTodos(){
@@ -755,7 +778,7 @@
     tot = filas.length; filas = filas.slice(0,300);
     cuerpo.innerHTML = filas.map(function(x){
       var s = x.s, e = ETQ[x.i.tipo];
-      return '<tr><td data-etiqueta="Cliente"><strong>'+esc(s.cliente)+'</strong></td><td data-etiqueta="Cédula">'+esc(s.cedula)+'</td><td data-etiqueta="Placa">'+esc(s.placa)+'</td><td data-etiqueta="Vehículo">'+vehiculo(s)+'</td><td data-etiqueta="Inicio">'+esc(s.inicio)+'</td><td data-etiqueta="Vence">'+esc(s.vence)+'</td><td data-etiqueta="Valor">'+(s.valor?dinero(s.valor):'—')+'</td><td data-etiqueta="Ganancia"><strong>'+(s.ganancia?dinero(s.ganancia):'—')+'</strong></td><td data-etiqueta="Pago">'+esc(s.forma)+'</td><td data-etiqueta="Consignación">'+celdaComp(s)+'</td><td data-etiqueta="Documentos">'+celdaDocs(s)+'</td><td data-etiqueta="Estado"><span class="tag '+e[0]+'">'+e[1]+'</span></td></tr>';
+      return '<tr><td data-etiqueta="Cliente"><strong>'+esc(s.cliente)+'</strong> <a href="#" class="ver-ficha" data-ficha="'+esc(claveSoat(s))+'" onclick="return false" style="font-size:.78rem;font-weight:700">Ver ficha</a></td><td data-etiqueta="Cédula">'+esc(s.cedula)+'</td><td data-etiqueta="Placa">'+esc(s.placa)+'</td><td data-etiqueta="Vehículo">'+vehiculo(s)+'</td><td data-etiqueta="Inicio">'+esc(s.inicio)+'</td><td data-etiqueta="Vence">'+esc(s.vence)+'</td><td data-etiqueta="Valor">'+(s.valor?dinero(s.valor):'—')+'</td><td data-etiqueta="Ganancia"><strong>'+(s.ganancia?dinero(s.ganancia):'—')+'</strong></td><td data-etiqueta="Pago">'+esc(s.forma)+'</td><td data-etiqueta="Consignación">'+celdaComp(s)+'</td><td data-etiqueta="Documentos">'+celdaDocs(s)+'</td><td data-etiqueta="Estado"><span class="tag '+e[0]+'">'+e[1]+'</span></td></tr>';
     }).join('');
     document.getElementById('vacioTodos').style.display = tot ? 'none' : 'block';
     document.getElementById('notaTodos').textContent = tot>300 ? 'Se muestran 300 de '+tot+'. Usa el buscador para encontrar uno específico.' : '';
@@ -926,6 +949,7 @@
     c.addEventListener('click',function(){alt(p.hidden)});c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();alt(p.hidden)}});
     document.getElementById('docsCerrar').addEventListener('click',function(){alt(false)})})();
   document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('#verTabla');if(a){ev.preventDefault();abrirPanel('panelTodos',true)}});
+  document.getElementById('inputBusqueda').addEventListener('keydown',function(e){if(e.key==='Enter'){var b=document.querySelector('#resBusca [data-ficha]');if(b){e.preventDefault();b.click()}}});
   document.getElementById('inputBusqueda').addEventListener('input', function(){ estado.q = this.value; pintarTodos(); });
   document.getElementById('chipsEstado').addEventListener('click', function(ev){
     var b = ev.target.closest('button'); if(!b) return;
@@ -1114,6 +1138,64 @@
     window.PMDocs={abrir:abrir,revisar:revisar,marcar:marcar};
   })();
 
+  /* ===== Ficha del cliente: toda su información y corrección de datos personales ===== */
+  (function(){
+    var $=function(i){return document.getElementById(i)},modal=$('modalFicha'),S=null,filas=[];
+    function pesos(v){var n=Number(v)||0;return '$'+n.toLocaleString('es-CO')}
+    function msg(t,c){var m=$('fiMsg');m.className='msg-modal'+(c?' '+c:'');m.textContent=t||''}
+    function resumen(){
+      var i=infoSoat(S),e=ETQ[i.tipo],d=(estado.docs||{})[ncd(S.cedula)],f=d?faltanDocs(d):null;
+      var it=[['Cliente',S.cliente],['Cédula',S.cedula],['Celular',S.celular],['Placa',S.placa],['Vehículo',(S.tipo||'')+(S.cilindraje?' '+S.cilindraje+' cc':'')],['Estado',e?e[1]:''],
+        ['Inicio',S.inicio],['Vence',S.vence],['Forma de pago',S.forma],['Valor',pesos(S.valor)],['Ganancia',pesos(S.ganancia)],['Correo',S.correo],['Dirección',S.direccion],['Ciudad',S.residencia],
+        ['Documentos',d?(f.length?'Faltan: '+f.join(', '):'Completos'):'Sin revisar']];
+      $('fiResumen').innerHTML=it.filter(function(x){return x[1]!==''&&x[1]!=null}).map(function(x){return '<div><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>'}).join('');
+      var cs=compDe(S),g=estado.gestiones.filter(function(x){return x.clave===claveSoat(S)||(x.cedula&&x.cedula===S.cedula&&x.placa===S.placa)});
+      $('fiSeg').innerHTML=(g.length?g.map(function(x){return esc(x.fecha)+' · '+esc(x.accion)+(x.registradoPor?' ('+esc(x.registradoPor)+')':'')}).join('<br>'):'Sin gestiones de renovación registradas.')+'<br>'+
+        (cs.length?cs.map(function(c){return 'Consignación '+esc(c.fecha)+' · '+pesos(c.valor)+(c.comprobante?' · <a href="'+esc(c.comprobante)+'" target="_blank" rel="noopener">ver comprobante</a>':'')}).join('<br>'):'Sin consignaciones registradas.');
+    }
+    function pintarHoja(r){
+      var cont=$('fiHoja');
+      if(!r||!r.ok){cont.innerHTML='<span class="nota-sm" style="color:#9b2c3f">'+esc(/no disponible|desconocida/i.test((r&&r.error)||'')?'Falta publicar la última versión de Apps Script (Nueva versión) para poder corregir datos desde aquí.':((r&&r.error)||'No se pudo leer la hoja.'))+'</span>';return}
+      if(!r.filas.length){cont.innerHTML='<span class="nota-sm">No encontré a este cliente por su cédula en la hoja.</span>';return}
+      cont.innerHTML=r.filas.map(function(f){
+        var ed=f.campos.filter(function(c){return c.editable}),ro=f.campos.filter(function(c){return !c.editable});
+        return '<div class="fi-fila" data-fila="'+f.fila+'"><b style="font-size:.82rem">Fila '+f.fila+' de la hoja</b><div class="fi-ed">'+ed.map(function(c){return '<div><label>'+esc(c.titulo)+'</label><input data-col="'+c.col+'" data-t="'+esc(c.titulo)+'" data-o="'+esc(c.valor)+'" value="'+esc(c.valor)+'" autocomplete="off"></div>'}).join('')+'</div>'+
+          (ro.length?'<details style="margin-top:8px"><summary style="cursor:pointer;font-size:.85rem">Otros datos de esta fila (solo se ven: '+ro.length+')</summary><div class="fi-g" style="margin-top:8px">'+ro.map(function(c){return '<div><small>'+esc(c.titulo)+'</small><b>'+esc(c.valor||'—')+'</b></div>'}).join('')+'</div></details>':'')+
+          '<div class="modal-acciones" style="justify-content:flex-start;margin-top:8px"><button type="button" class="btn btn-verde btn-sm" data-g="1" disabled>Guardar cambios</button><span class="nota-sm" data-st="1"></span></div><div data-conf="1"></div></div>'}).join('');
+    }
+    function difs(fd){var o=[];fd.querySelectorAll('input[data-col]').forEach(function(i){var c=i.value.trim()!==i.dataset.o.trim();i.classList.toggle('cam',c);if(c)o.push({col:i.dataset.col,t:i.dataset.t,antes:i.dataset.o,nuevo:i.value.trim()})});return o}
+    function leer(){return llamar({action:'maestro_leer',cedula:ncd(S.cedula)}).then(pintarHoja).catch(function(e){pintarHoja({ok:false,error:e.message})})}
+    modal.addEventListener('input',function(ev){var fd=ev.target.closest&&ev.target.closest('.fi-fila');if(!fd)return;var n=difs(fd);fd.querySelector('[data-g]').disabled=!n.length;fd.querySelector('[data-st]').textContent=n.length?n.length+' dato(s) sin guardar':'';fd.querySelector('[data-conf]').innerHTML=''});
+    modal.addEventListener('click',function(ev){
+      var b=ev.target.closest('button');if(!b)return;var fd=b.closest('.fi-fila');if(!fd||!S)return;
+      if(b.hasAttribute('data-g')){var n=difs(fd);if(!n.length)return;
+        fd.querySelector('[data-conf]').innerHTML='<div class="fi-conf"><b>¿Guardar estos cambios en la hoja?</b><table><tr><th align="left">Dato</th><th align="left">Antes</th><th align="left">Después</th></tr>'+n.map(function(c){return '<tr><td>'+esc(c.t)+'</td><td><span class="antes">'+esc(c.antes||'(vacío)')+'</span></td><td><span class="desp">'+esc(c.nuevo||'(vacío)')+'</span></td></tr>'}).join('')+'</table><button type="button" class="btn btn-verde btn-sm" data-si="1">Sí, guardar en la hoja</button> <button type="button" class="btn btn-gris btn-sm" data-no="1">Volver</button></div>';return}
+      if(b.hasAttribute('data-no')){fd.querySelector('[data-conf]').innerHTML='';return}
+      if(b.hasAttribute('data-si')){var n2=difs(fd),cam={},ant={};n2.forEach(function(c){cam[c.col]=c.nuevo;ant[c.col]=c.antes});
+        var por=quienRegistra();if(!por){return}
+        b.disabled=true;b.textContent='Guardando…';
+        llamar({action:'maestro_guardar',cedula:ncd(S.cedula),fila:fd.dataset.fila,cambios:JSON.stringify(cam),antes:JSON.stringify(ant),por:por,cliente:S.cliente}).then(function(r){
+          if(!r||!r.ok)throw new Error((r&&r.error)||'No se pudo guardar.');
+          msg('Guardado en la hoja ('+r.cambios+' dato(s)). Quedó anotado en «Cambios_Clientes».','ok');
+          n2.forEach(function(c){var t=c.t.toLowerCase();if(/nombre|cliente/.test(t)&&!/cedula/.test(t))S.cliente=c.nuevo;else if(/celular|telefono|whatsapp/.test(t))S.celular=c.nuevo;else if(/placa/.test(t))S.placa=c.nuevo.toUpperCase().replace(/[^A-Z0-9]/g,'');else if(/correo|email/.test(t))S.correo=c.nuevo;else if(/direccion/.test(t))S.direccion=c.nuevo});
+          resumen();$('fiSub').textContent=S.cliente+' · '+S.placa;pintarTodos();return leer()
+        }).catch(function(e){b.disabled=false;b.textContent='Sí, guardar en la hoja';msg(e.message,'error')})}
+    });
+    function abrir(s){
+      if(!estado.url){mostrar('error','Primero pega y guarda la URL del conector de SOAT arriba.');return}
+      S=s;msg('');$('fiTit').textContent='Ficha del cliente';$('fiSub').textContent=s.cliente+' · '+s.placa;resumen();$('fiHoja').innerHTML='<span class="nota-sm">Leyendo la hoja…</span>';modal.classList.add('abierto');
+      if(!ncd(s.cedula)){$('fiHoja').innerHTML='<span class="nota-sm">Este SOAT no tiene cédula en la hoja; escríbala allí para poder corregir los datos desde aquí.</span>';return}
+      leer()}
+    $('fiCerrar').addEventListener('click',function(){modal.classList.remove('abierto')});
+    modal.addEventListener('mousedown',function(ev){if(ev.target===modal)modal.classList.remove('abierto')});
+    $('fiDocs').addEventListener('click',function(){if(S)PMDocs.abrir(S)});
+    $('fiCons').addEventListener('click',function(){if(S)PMComp.abrir(S)});
+    $('fiWA').addEventListener('click',function(){if(S)abrirWA(S)});
+    document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-ficha]');if(!b)return;
+      var k=b.getAttribute('data-ficha'),s=null;estado.soat.forEach(function(x){if(claveSoat(x)===k)s=x});if(s)abrir(s)});
+    window.PMFicha={abrir:abrir};
+  })();
+
   /* ===== Informe para el jefe: una venta (un cliente) o un período ===== */
   (function(){
     var $=function(i){return document.getElementById(i)},modal=$('modalInf'),MESN=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],D=null,sel='';
@@ -1235,8 +1317,8 @@
 /* Desde la pantalla «Informes»: abre el informe para el jefe */
 window.addEventListener('message',function(ev){var d=ev.data;if(d&&d.pmAccion==='informe'){var b=document.getElementById('btnInfJefe');if(b)b.click()}});
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzj"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzj"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzj"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzk"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzk"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzk"></script>
 </body>
 </html>

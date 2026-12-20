@@ -763,3 +763,9 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - «Por renovar», «Mensajes enviados» y «Todos los SOAT» ya no se ven al abrir SOAT. Se abren al pulsar su tarjeta de arriba (SOAT por renovar, Mensajes enviados, SOAT vigentes) y se ocultan con la misma tarjeta o con «Ocultar».
 - «Ver todos en la tabla de abajo» (buscador) abre «Todos los SOAT».
 - Solo HTML (`modulos/soat.html`). Apps Script sin cambios.
+
+## SOAT: ficha completa del cliente con corrección de datos (20261205zzzzk)
+- Al buscar un cliente (buscador de arriba) cada resultado trae «Ver ficha y editar» (Enter abre el primero; en la tabla hay «Ver ficha»). La ficha muestra toda la información del SOAT, documentos, gestiones y consignaciones, y las columnas de la hoja de ese cliente.
+- Se pueden corregir solo datos personales (nombre, cédula, celular, correo, dirección, placa…) usando `maestro_leer`/`maestro_guardar` del conector SOAT: pide confirmación Antes/Después, verifica que el dato no haya cambiado y deja registro en «Cambios_Clientes». Fechas, valores y estados solo se ven (regla de oro).
+- Desde la ficha: Documentos, Consignación y WhatsApp.
+- Solo HTML (`modulos/soat.html`). Apps Script sin cambios (ya trae maestro_leer/guardar).
