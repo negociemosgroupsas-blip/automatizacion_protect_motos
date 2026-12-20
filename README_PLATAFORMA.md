@@ -733,3 +733,9 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## SOAT: la carpeta del cliente en Drive se crea al registrar el SOAT (20261205zzzzd)
 - **Apps Script (cambió):** al guardar un SOAT nuevo (`agregar`) el sistema busca la carpeta de la cédula dentro de «9.Soat-Comprobantes de pago / Carpeta de clientes»; si ya existe la usa (también si se llama «cédula-otro número») y si no, la **crea** con el nombre de la cédula. Si no hay cédula o Drive falla, el SOAT se guarda igual y se avisa. No borra ni mueve nada.
 - La pantalla dice al guardar: «Carpeta del cliente en Drive creada / ya existía: …». Los comprobantes que se suban después caen en esa misma carpeta.
+
+## SOAT: documentos del cliente (cédula, matrícula, SOAT y consignación) con alerta y chulito (20261205zzzze)
+- **Apps Script (cambió):** acción nueva `docs_estado` (solo lee): mira la carpeta de cada cédula en «Carpeta de clientes» y dice cuáles de los 4 documentos están, **reconociéndolos por el nombre del archivo** (cédula / matrícula o tarjeta de propiedad / SOAT / consignación, comprobante o transferencia). Al subir, `subirComprobante` acepta `doc` y nombra el archivo «Cédula <cédula>», «Matrícula <placa>», «SOAT <placa> <fecha>» o «Consignación SOAT …».
+- **Pantalla SOAT:** nueva columna «Documentos» en «Todos los SOAT»: chulito verde «Completos» o alerta vino «Faltan N» (con el detalle al pasar el mouse); clic para abrir la ventana «Documentos del cliente» (4 filas con estado y botón Subir; la consignación abre la ventana de consignación que ya existía). Chip «Documentos incompletos» y resumen de cuántos clientes están completos.
+- Al **registrar un SOAT nuevo**, tras guardarlo se abre sola esa ventana para adjuntar los documentos (y al cerrarla sigue el informe de la venta como antes).
+- Si aún no se publicó la nueva versión de Apps Script, la pantalla lo avisa y todo lo demás sigue funcionando.

@@ -292,6 +292,19 @@
 <style>
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
   .chips button{border:1px solid var(--borde);background:#fff;border-radius:999px;padding:6px 14px;font-size:.85rem;cursor:pointer;color:var(--texto)}
+  .docs-b{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:700;border:1px solid transparent;font-family:inherit;white-space:nowrap}
+  button.docs-b{cursor:pointer}
+  .docs-ok{background:#e8f3ee;color:#2f6f57;border-color:#bcdccb}
+  .docs-falta{background:#fbeaee;color:#9b2c3f;border-color:#e8b9c3}
+  .docs-na{background:#f1f3f7;color:#6b7280}
+  .dc-fila{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--borde);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+  .dc-fila .dc-t{flex:1 1 200px}.dc-fila .dc-t small{display:block;color:var(--texto-suave);font-size:.78rem}
+  .dc-fila .dc-e{flex:0 0 150px;font-weight:700;font-size:.85rem}
+  .dc-fila .dc-e.ok{color:#2f6f57}.dc-fila .dc-e.falta{color:#9b2c3f}
+  .dc-fila .dc-e a{font-weight:600;margin-left:6px}
+  .dc-fila .dc-a{display:flex;gap:6px;align-items:center;flex:1 1 260px;flex-wrap:wrap}
+  .dc-fila .dc-a input[type=file]{font-size:.78rem;max-width:230px}
+  .dc-fila.ok{border-color:#bcdccb;background:#f6fbf8}
   .chips button.act{background:var(--azul);color:#fff;border-color:var(--azul)}
   .tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:700}
   .tag.vig{background:var(--verde-bg);color:var(--verde)} .tag.ren{background:#fff4dd;color:#b45309} .tag.env{background:#e6efff;color:#1d4ed8}
@@ -349,10 +362,10 @@
   .acciones-top .rep-w .btn{padding:10px 16px}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/zip_simple.js?v=20261205zzzzd"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzd"></script><script src="../assets/informe_diario.js?v=20261205zzzzd"></script><script src="../assets/informe_soat.js?v=20261205zzzzd"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzd">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzd">
+<script src="../assets/zip_simple.js?v=20261205zzzze"></script>
+<script src="../assets/logo_data.js?v=20261205zzzze"></script><script src="../assets/informe_diario.js?v=20261205zzzze"></script><script src="../assets/informe_soat.js?v=20261205zzzze"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzze">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzze">
 </head>
 <body>
 
@@ -438,10 +451,11 @@
         <input type="text" id="inputBusqueda" placeholder="Cédula, placa, nombre o celular...">
       </div>
       <div class="chips" id="chipsEstado">
-        <button data-f="todos" class="act">Todos</button><button data-f="vigente">Vigentes</button><button data-f="renovar">Por renovar</button><button data-f="vencido">Vencidos</button><button data-f="renovado">Renovados</button>
+        <button data-f="todos" class="act">Todos</button><button data-f="vigente">Vigentes</button><button data-f="renovar">Por renovar</button><button data-f="vencido">Vencidos</button><button data-f="renovado">Renovados</button><button data-f="docs">Documentos incompletos</button>
       </div>
+      <p class="nota-sm" id="docsResumen" style="margin:6px 0 10px"></p>
       <table>
-        <thead><tr><th>Cliente</th><th>Cédula</th><th>Placa</th><th>Vehículo</th><th>Inicio</th><th>Vence</th><th>Valor</th><th>Ganancia</th><th>Pago</th><th>Consignación</th><th>Estado</th></tr></thead>
+        <thead><tr><th>Cliente</th><th>Cédula</th><th>Placa</th><th>Vehículo</th><th>Inicio</th><th>Vence</th><th>Valor</th><th>Ganancia</th><th>Pago</th><th>Consignación</th><th>Documentos</th><th>Estado</th></tr></thead>
         <tbody id="cuerpoTodos"></tbody>
       </table>
       <div class="vacio" id="vacioTodos" style="display:none;">No hay SOAT para mostrar.</div>
@@ -481,6 +495,15 @@
 </div>
 <footer>Protect Motos © <span id="anioActual"></span> — SOAT</footer>
 
+<div class="modal-fondo" id="modalDocs">
+  <div class="modal ancho">
+    <h3>Documentos del cliente</h3>
+    <div class="sub" id="dcSub"></div>
+    <div id="dcLista"></div>
+    <div class="msg-modal" id="dcMsg"></div>
+    <div class="modal-acciones"><a class="btn btn-gris" id="dcCarpeta" href="#" target="_blank" rel="noopener" style="text-decoration:none">Abrir la carpeta en Drive</a><button class="btn btn-verde" id="dcCerrar" type="button">Listo</button></div>
+  </div>
+</div>
 <div class="modal-fondo" id="modalComp">
   <div class="modal ancho">
     <h3>Consignación del cliente</h3>
@@ -595,6 +618,7 @@
       if(!r || !r.ok){ mostrar('error', (r && r.error) ? r.error : 'Respuesta inválida del conector.'); return; }
       estado.soat = r.soat || []; estado.gestiones = r.gestiones || []; estado.comprobantes = r.comprobantes || [];
       pintar();
+      if(window.PMDocs) PMDocs.revisar();
       if(!silencioso) mostrar('ok','Datos al día ('+estado.soat.length+' SOAT)');
     }).catch(function(e){ enCarga = false; mostrar('error', e.message); });
   }
@@ -652,12 +676,26 @@
   function celdaComp(s){var l=compDe(s),h='';
     l.forEach(function(c,i){if(c.comprobante)h+='<a href="'+esc(c.comprobante)+'" target="_blank" rel="noopener" title="'+esc((c.fecha||'')+' · '+dinero(c.valor))+'">📎 Ver'+(l.length>1?' '+(i+1):'')+'</a> '});
     return h+'<button type="button" class="btn btn-gris btn-sm" data-comp="'+esc(claveSoat(s))+'" style="padding:3px 8px;font-size:.78rem">'+(l.length?'➕':'📎 Subir')+'</button>'}
+  /* ===== Documentos del cliente: cédula, matrícula, SOAT y consignación ===== */
+  var DOCS=[['cedula','Cédula','Foto o PDF de la cédula del cliente'],['matricula','Matrícula','Foto o PDF de la matrícula (tarjeta de propiedad) de la moto'],['soat','SOAT','El PDF del SOAT que se le expidió'],['consignacion','Consignación','La captura o PDF de lo que consignó el cliente']];
+  var SVG_OK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var SVG_AL='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.1"/></svg>';
+  estado.docs=estado.docs||{};
+  function ncd(c){return String(c==null?'':c).replace(/\D/g,'').replace(/^0+/,'')}
+  function faltanDocs(d){return DOCS.filter(function(x){return !d[x[0]]}).map(function(x){return x[1]})}
+  function celdaDocs(s){var c=ncd(s.cedula),d=estado.docs[c];
+    if(!c)return '<span class="docs-b docs-na" title="Este SOAT no tiene cédula">—</span>';
+    if(!d)return '<span class="docs-b docs-na" title="'+(estado.docsError?'No se pudo revisar':'Revisando la carpeta en Drive…')+'">'+(estado.docsError?'—':'…')+'</span>';
+    var f=faltanDocs(d),k=esc(claveSoat(s));
+    if(!f.length)return '<button type="button" class="docs-b docs-ok" data-docs="'+k+'" title="Cédula, matrícula, SOAT y consignación: todo está en la carpeta">'+SVG_OK+' Completos</button>';
+    return '<button type="button" class="docs-b docs-falta" data-docs="'+k+'" title="Falta: '+esc(f.join(', '))+'">'+SVG_AL+' Faltan '+f.length+'</button>'}
   function pintarTodos(){
     var q = estado.q.toLowerCase().trim(), cuerpo = document.getElementById('cuerpoTodos'), tot = 0, mostrados = 0, filas = [];
     estado.soat.forEach(function(s){
       var i = infoSoat(s), f = estado.filtro;
       var grupo = (i.tipo==='enviado') ? 'renovar' : (i.tipo==='norenovara' ? 'renovado' : i.tipo);
-      if(f!=='todos' && grupo!==f) return;
+      if(f==='docs'){ var dd=(estado.docs||{})[ncd(s.cedula)]; if(!dd||!faltanDocs(dd).length) return; }
+      else if(f!=='todos' && grupo!==f) return;
       if(q && (s.cliente+' '+s.cedula+' '+s.placa+' '+s.celular).toLowerCase().indexOf(q)<0) return;
       filas.push({s:s,i:i});
     });
@@ -665,7 +703,7 @@
     tot = filas.length; filas = filas.slice(0,300);
     cuerpo.innerHTML = filas.map(function(x){
       var s = x.s, e = ETQ[x.i.tipo];
-      return '<tr><td data-etiqueta="Cliente"><strong>'+esc(s.cliente)+'</strong></td><td data-etiqueta="Cédula">'+esc(s.cedula)+'</td><td data-etiqueta="Placa">'+esc(s.placa)+'</td><td data-etiqueta="Vehículo">'+vehiculo(s)+'</td><td data-etiqueta="Inicio">'+esc(s.inicio)+'</td><td data-etiqueta="Vence">'+esc(s.vence)+'</td><td data-etiqueta="Valor">'+(s.valor?dinero(s.valor):'—')+'</td><td data-etiqueta="Ganancia"><strong>'+(s.ganancia?dinero(s.ganancia):'—')+'</strong></td><td data-etiqueta="Pago">'+esc(s.forma)+'</td><td data-etiqueta="Consignación">'+celdaComp(s)+'</td><td data-etiqueta="Estado"><span class="tag '+e[0]+'">'+e[1]+'</span></td></tr>';
+      return '<tr><td data-etiqueta="Cliente"><strong>'+esc(s.cliente)+'</strong></td><td data-etiqueta="Cédula">'+esc(s.cedula)+'</td><td data-etiqueta="Placa">'+esc(s.placa)+'</td><td data-etiqueta="Vehículo">'+vehiculo(s)+'</td><td data-etiqueta="Inicio">'+esc(s.inicio)+'</td><td data-etiqueta="Vence">'+esc(s.vence)+'</td><td data-etiqueta="Valor">'+(s.valor?dinero(s.valor):'—')+'</td><td data-etiqueta="Ganancia"><strong>'+(s.ganancia?dinero(s.ganancia):'—')+'</strong></td><td data-etiqueta="Pago">'+esc(s.forma)+'</td><td data-etiqueta="Consignación">'+celdaComp(s)+'</td><td data-etiqueta="Documentos">'+celdaDocs(s)+'</td><td data-etiqueta="Estado"><span class="tag '+e[0]+'">'+e[1]+'</span></td></tr>';
     }).join('');
     document.getElementById('vacioTodos').style.display = tot ? 'none' : 'block';
     document.getElementById('notaTodos').textContent = tot>300 ? 'Se muestran 300 de '+tot+'. Usa el buscador para encontrar uno específico.' : '';
@@ -883,12 +921,16 @@
         var archivoNv=$('nvArchivo').files[0]||null;
         if(archivoNv&&window.PMComp){var sNv={cliente:d.cliente,cedula:d.cedula,placa:d.placa.toUpperCase().replace(/[^A-Z0-9]/g,''),venceISO:d.vence||masAnio(d.inicio),inicioISO:d.inicio};var fNv=d.fecha||d.inicio;
           mostrar('cargando','SOAT guardado. Subiendo el comprobante de la consignación…');
-          PMComp.subir(archivoNv,sNv,fNv).then(function(sub){return PMComp.registrar({cliente:d.cliente,cedula:d.cedula,placa:sNv.placa,venceISO:d.vence||masAnio(d.inicio)},(Number(d.valor)||0)+(Number(d.ganancia)||0),fNv,'',sub).then(function(){mostrar('ok','Consignación guardada en Drive: '+(sub.ruta||'carpeta del cliente'));setTimeout(function(){cargar(true)},800)})}).catch(function(e){mostrar('error','El SOAT quedó guardado, pero el comprobante no se pudo subir: '+e.message+'. Súbalo después con el botón «📎 Subir» de la tabla.')});
+          PMComp.subir(archivoNv,sNv,fNv).then(function(sub){return PMComp.registrar({cliente:d.cliente,cedula:d.cedula,placa:sNv.placa,venceISO:d.vence||masAnio(d.inicio)},(Number(d.valor)||0)+(Number(d.ganancia)||0),fNv,'',sub).then(function(){if(window.PMDocs)PMDocs.marcar(sNv,'consignacion',{nombre:archivoNv.name,url:sub.url});mostrar('ok','Consignación guardada en Drive: '+(sub.ruta||'carpeta del cliente'));setTimeout(function(){cargar(true)},800)})}).catch(function(e){mostrar('error','El SOAT quedó guardado, pero el comprobante no se pudo subir: '+e.message+'. Súbalo después con el botón «📎 Subir» de la tabla.')});
         }
         var cpt=r.carpeta?(r.carpeta.ok?' · Carpeta del cliente en Drive '+(r.carpeta.nueva?'creada':'ya existía')+': '+r.carpeta.nombre:' · '+r.carpeta.error):'';
         cerrar();mostrar('ok','SOAT guardado '+d.cliente+' · '+d.placa+(r.omitidos&&r.omitidos.length?' (no se pudo llenar en la hoja: '+r.omitidos.join(', ')+')':'')+cpt);
         setTimeout(function(){cargar(false)},600);
-        var n0=estado.soat.length;setTimeout(function(){if(window.PMInfSoat)PMInfSoat.abrirVenta(d.placa.toUpperCase().replace(/[^A-Z0-9]/g,''),n0)},800);
+        var n0=estado.soat.length,plNv=d.placa.toUpperCase().replace(/[^A-Z0-9]/g,''),informe=function(){setTimeout(function(){if(window.PMInfSoat)PMInfSoat.abrirVenta(plNv,n0)},300)};
+        if(window.PMDocs&&String(d.cedula||'').replace(/\D/g,'')){
+          var sDoc={cliente:d.cliente,cedula:d.cedula,placa:plNv,venceISO:d.vence||masAnio(d.inicio),inicioISO:d.inicio};
+          setTimeout(function(){PMDocs.abrir(sDoc,{alCerrar:informe})},700);
+        } else setTimeout(informe,800);
       }).catch(function(e){guardando=false;$('nvGuardar').disabled=false;msg('nvMsg','error',e.message)});
     }
     $('nvGuardar').addEventListener('click',function(){enviar(false)});
@@ -906,8 +948,8 @@
     $('cpArchivo').addEventListener('change',prev);
     $('cpPegar').addEventListener('paste',function(ev){var it=(ev.clipboardData||{}).items||[];for(var i=0;i<it.length;i++){if(/^image\//.test(it[i].type)){var f=it[i].getAsFile();if(f){var dt=new DataTransfer();dt.items.add(new File([f],'captura-'+Date.now()+'.png',{type:f.type}));$('cpArchivo').files=dt.files;prev();ev.preventDefault();return}}}});
     window.PMComp={
-      subir:function(file,s,fecha){return new Promise(function(ok,fail){var r=new FileReader();r.onerror=function(){fail(new Error('No se pudo leer el archivo.'))};r.onload=function(){
-        fetch(estado.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:TOKEN,action:'subirComprobante',cedula:s.cedula,cliente:s.cliente,placa:s.placa,fecha:fecha,nombreArchivo:file.name,tipoMime:file.type||'image/jpeg',datosBase64:String(r.result).split(',')[1]||''})}).then(function(x){return x.json()}).then(function(d){d.ok?ok({url:d.url,carpeta:d.carpetaUrl||'',ruta:d.ruta||''}):fail(new Error(d.error||'El conector rechazó el archivo.'))}).catch(function(e){fail(new Error('No se pudo subir: '+e.message))})};r.readAsDataURL(file)})},
+      subir:function(file,s,fecha,doc){return new Promise(function(ok,fail){var r=new FileReader();r.onerror=function(){fail(new Error('No se pudo leer el archivo.'))};r.onload=function(){
+        fetch(estado.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:TOKEN,action:'subirComprobante',cedula:s.cedula,cliente:s.cliente,placa:s.placa,fecha:fecha,doc:doc||'',nombreArchivo:file.name,tipoMime:file.type||'image/jpeg',datosBase64:String(r.result).split(',')[1]||''})}).then(function(x){return x.json()}).then(function(d){d.ok?ok({url:d.url,carpeta:d.carpetaUrl||'',ruta:d.ruta||''}):fail(new Error(d.error||'El conector rechazó el archivo.'))}).catch(function(e){fail(new Error('No se pudo subir: '+e.message))})};r.readAsDataURL(file)})},
       registrar:function(s,valor,fecha,nota,sub){var por=quienRegistra();return llamar({action:'registrarComprobante',clave:claveSoat(s),cedula:s.cedula,cliente:s.cliente,placa:s.placa,valor:valor,fecha:fecha,nota:nota||'',registradoPor:por,comprobante:(sub&&sub.url)||'',carpeta:(sub&&sub.carpeta)||''}).then(function(r){
         if(!r||!r.ok)throw new Error((r&&r.error)||'No se pudo guardar.');
         estado.comprobantes.push({fechaISO:fecha,clave:claveSoat(s),cedula:s.cedula,cliente:s.cliente,placa:s.placa,valor:Number(valor)||0,nota:nota||'',comprobante:(sub&&sub.url)||'',carpeta:(sub&&sub.carpeta)||'',fecha:fecha.split('-').reverse().join('/')});return r})}
@@ -917,6 +959,7 @@
       $('cpValor').value=Number(s.total)||((Number(s.valor)||0)+(Number(s.ganancia)||0))||'';$('cpFecha').value=iso(new Date());$('cpNota').value='';$('cpArchivo').value='';$('cpPrev').style.display='none';$('cpAyuda').textContent='';msg('');
       $('cpGuardar').disabled=false;guardandoC=false;modal.classList.add('abierto');
     }
+    window.PMComp.abrir=abrir;
     $('cpCancel').addEventListener('click',function(){modal.classList.remove('abierto')});
     modal.addEventListener('mousedown',function(ev){if(ev.target===modal&&!guardandoC)modal.classList.remove('abierto')});
     document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-comp]');if(!b)return;
@@ -928,9 +971,68 @@
       if(valor<=0){msg('Escriba el valor consignado.','error');return}if(!fecha){msg('Elija la fecha.','error');return}if(!f){msg('Adjunte la captura o el PDF de la consignación.','error');return}
       guardandoC=true;$('cpGuardar').disabled=true;msg('Subiendo el comprobante a Drive…','nota');
       PMComp.subir(f,S,fecha).then(function(sub){msg('Guardando en la hoja… Quedó en: '+(sub.ruta||'carpeta del cliente'),'nota');return PMComp.registrar(S,valor,fecha,nota,sub).then(function(){return sub})})
-        .then(function(sub){msg('Consignación guardada ✓ Quedó en Drive: '+(sub.ruta||'carpeta del cliente'),'ok');pintarTodos();mostrar('ok','Consignación de '+S.cliente+' guardada '+dinero(valor));setTimeout(function(){modal.classList.remove('abierto')},2500)})
+        .then(function(sub){msg('Consignación guardada ✓ Quedó en Drive: '+(sub.ruta||'carpeta del cliente'),'ok');if(window.PMDocs)PMDocs.marcar(S,'consignacion',{nombre:'Consignación',url:sub.url});pintarTodos();mostrar('ok','Consignación de '+S.cliente+' guardada '+dinero(valor));setTimeout(function(){modal.classList.remove('abierto')},2500)})
         .catch(function(e){guardandoC=false;$('cpGuardar').disabled=false;msg('No se pudo guardar: '+e.message,'error')});
     });
+  })();
+
+  /* ===== Documentos del cliente: revisar la carpeta de Drive y adjuntar lo que falta ===== */
+  (function(){
+    var $=function(i){return document.getElementById(i)},modal=$('modalDocs'),S=null,alCerrar=null,revisando=false,subiendo=false;
+    function msg(t,c){var m=$('dcMsg');m.className='msg-modal'+(c?' '+c:'');m.textContent=t||''}
+    function iso(d){var z=function(n){return ('0'+n).slice(-2)};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}
+    function resumen(txt){var e=$('docsResumen');if(!e)return;if(txt!==undefined){e.textContent=txt;return}
+      var c=0,i=0;Object.keys(estado.docs).forEach(function(k){if(faltanDocs(estado.docs[k]).length)i++;else c++});
+      e.innerHTML=(c+i)?('Documentos (cédula, matrícula, SOAT y consignación): <b style="color:#2f6f57">'+c+' clientes completos</b> · <b style="color:#9b2c3f">'+i+' con faltantes</b>'):''}
+    function aplicar(r){Object.keys(r.docs||{}).forEach(function(c){estado.docs[c]=r.docs[c]})}
+    function lista(){var seen={},out=[];estado.soat.slice().sort(function(a,b){return (b.venceISO||'').localeCompare(a.venceISO||'')}).slice(0,300).forEach(function(s){var c=ncd(s.cedula);if(c&&!seen[c]){seen[c]=1;out.push(c)}});return out}
+    function revisar(forzar){
+      if(!estado.url||revisando)return;var L=lista().filter(function(c){return forzar||!estado.docs[c]});if(!L.length){resumen();return}
+      revisando=true;estado.docsError=false;var hechos=0,total=L.length;
+      (function paso(){
+        if(!L.length){revisando=false;resumen();pintarTodos();return}
+        var lote=L.splice(0,20);resumen('Revisando los documentos en Drive… '+hechos+' de '+total+' clientes');
+        llamar({action:'docs_estado',cedulas:lote.join(',')}).then(function(r){
+          if(!r||!r.ok){throw new Error((r&&r.error)||'Sin respuesta')}
+          aplicar(r);hechos+=lote.length;pintarTodos();paso();
+        }).catch(function(e){revisando=false;estado.docsError=true;pintarTodos();
+          resumen(/desconocida/i.test(e.message)?'Para revisar los documentos falta publicar la nueva versión de Apps Script (Implementar → Nueva versión).':'No se pudieron revisar los documentos: '+e.message)});
+      })();
+    }
+    function fila(x,d,primero){
+      var a=d&&d[x[0]],ok=!!a,sub=x[0]==='consignacion'
+        ?'<button type="button" class="btn btn-verde btn-sm" data-dcons="1">'+(ok?'Agregar otra consignación':'Registrar consignación')+'</button>'
+        :'<input type="file" accept="image/*,application/pdf" data-dcf="'+x[0]+'"><button type="button" class="btn btn-verde btn-sm" data-dcs="'+x[0]+'">'+(ok?'Reemplazar':'Subir')+'</button>';
+      return '<div class="dc-fila'+(ok?' ok':'')+'"><div class="dc-t"><b>'+x[1]+'</b><small>'+x[2]+'</small></div><div class="dc-e '+(ok?'ok':'falta')+'">'+(ok?SVG_OK+' Adjunto <a href="'+esc(a.url)+'" target="_blank" rel="noopener">Ver</a>':SVG_AL+' Falta')+'</div><div class="dc-a">'+sub+'</div></div>'}
+    function pintarModal(){
+      var d=estado.docs[ncd(S.cedula)]||{},f=faltanDocs(d);
+      $('dcLista').innerHTML=DOCS.map(function(x){return fila(x,d)}).join('');
+      $('dcSub').innerHTML=esc(S.cliente)+' · '+esc(S.placa||'')+' · cédula '+esc(S.cedula||'')+'. '+(f.length?'<b style="color:#9b2c3f">Faltan: '+esc(f.join(', '))+'.</b>':'<b style="color:#2f6f57">Tiene los 4 documentos.</b>');
+      var u=d.carpeta;$('dcCarpeta').style.display=u?'':'none';if(u)$('dcCarpeta').href=u}
+    function abrir(s,op){
+      if(!estado.url){mostrar('error','Primero pega y guarda la URL del conector de SOAT arriba.');return}
+      if(!ncd(s.cedula)){mostrar('error','Este SOAT no tiene cédula; escríbela en la hoja para poder crear su carpeta.');return}
+      S=s;alCerrar=(op&&op.alCerrar)||null;msg('');pintarModal();modal.classList.add('abierto');
+      llamar({action:'docs_estado',cedulas:ncd(s.cedula)}).then(function(r){if(r&&r.ok){aplicar(r);if(S===s){pintarModal();pintarTodos();resumen()}}}).catch(function(){});
+    }
+    function cerrar(){if(subiendo)return;modal.classList.remove('abierto');var f=alCerrar;alCerrar=null;if(f)try{f()}catch(e){}}
+    $('dcCerrar').addEventListener('click',cerrar);
+    modal.addEventListener('mousedown',function(ev){if(ev.target===modal)cerrar()});
+    modal.addEventListener('click',function(ev){
+      var b=ev.target.closest('button');if(!b||!S)return;
+      if(b.hasAttribute('data-dcons')){window.PMComp.abrir(S);return}
+      var k=b.getAttribute('data-dcs');if(!k||subiendo)return;
+      var inp=modal.querySelector('input[data-dcf="'+k+'"]'),f=inp&&inp.files[0];
+      if(!f){msg('Primero elija el archivo de '+DOCS.filter(function(x){return x[0]===k})[0][1].toLowerCase()+'.','error');return}
+      if(f.size>8*1024*1024){msg('El archivo pesa más de 8 MB: use una foto más liviana.','error');return}
+      subiendo=true;b.disabled=true;msg('Subiendo a Drive…','nota');
+      PMComp.subir(f,S,iso(new Date()),k).then(function(sub){subiendo=false;marcar(S,k,{nombre:f.name,url:sub.url});if(sub.carpeta){(estado.docs[ncd(S.cedula)]||{}).carpeta=sub.carpeta}pintarModal();pintarTodos();resumen();msg('Guardado ✓ Quedó en Drive: '+(sub.ruta||'carpeta del cliente'),'ok')})
+        .catch(function(e){subiendo=false;b.disabled=false;msg('No se pudo subir: '+e.message,'error')});
+    });
+    function marcar(s,k,v){var c=ncd(s.cedula),d=estado.docs[c]=estado.docs[c]||{carpeta:'',cedula:null,matricula:null,soat:null,consignacion:null};d[k]=v;if(modal.classList.contains('abierto')&&S&&ncd(S.cedula)===c)pintarModal()}
+    document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-docs]');if(!b)return;
+      var k=b.getAttribute('data-docs'),s=null;estado.soat.forEach(function(x){if(claveSoat(x)===k)s=x});if(s)abrir(s)});
+    window.PMDocs={abrir:abrir,revisar:revisar,marcar:marcar};
   })();
 
   /* ===== Informe para el jefe: una venta (un cliente) o un período ===== */
@@ -1054,8 +1156,8 @@
 /* Desde la pantalla «Informes»: abre el informe para el jefe */
 window.addEventListener('message',function(ev){var d=ev.data;if(d&&d.pmAccion==='informe'){var b=document.getElementById('btnInfJefe');if(b)b.click()}});
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzd"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzd"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzd"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzze"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzze"></script>
+<script src="../assets/corporativo.js?v=20261205zzzze"></script>
 </body>
 </html>
