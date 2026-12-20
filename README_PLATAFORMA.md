@@ -874,3 +874,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ### SOAT: botón «Carpeta del cliente» (20/12/2026)
 - En el buscador de SOAT (y en la ficha del cliente) nuevo botón «Carpeta del cliente»: abre en pestaña nueva la carpeta de Drive del cliente (`9.Soat-Comprobantes de pago / Carpeta de clientes / <cédula>`). Si no tiene carpeta, avisa. Solo HTML, no cambia Apps Script.
+
+### SOAT: ficha del cliente con el diseño de Cobros (20/12/2026)
+- La ficha de SOAT usa ahora la misma ventana que Cobros/OMS (`ficha_cliente.css`): banda azul marino con nombre, CC, placa y sello del estado; botones WhatsApp, Consignación, Carpeta del cliente y Cerrar; recuadro de los 4 documentos (Adjunto/Falta con «Ver»), enlace a la carpeta de Drive y «Subir o cambiar documentos». Solo HTML.

@@ -370,6 +370,11 @@
   .rep-m[hidden]{display:none} .rep-m b{padding:4px 8px;color:#d6a417;font-size:.85rem} .rep-m button{background:transparent;color:#eef2ff;text-align:left;border:0;border-radius:8px;padding:8px 10px;font-size:.85rem;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit} .rep-m button:hover{background:#25366a}
   .rep-modo{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:2px 0 6px;padding:4px;background:#0d1530;border-radius:10px} .rep-m .rep-modo button{text-align:center;white-space:normal;font-size:.85rem;padding:7px 6px;border:1px solid transparent} .rep-m .rep-modo button.on{background:#d6a417;color:#1a1200;border-color:#d6a417}
   .rep-per{margin:2px 0 4px;padding:6px 8px;background:#0d1530;border-radius:10px} .rep-per label{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#a3b4d8} .rep-per select{flex:1;background:#13223f;color:#eef2ff;border:1px solid #3b4f8f;border-radius:8px;padding:5px 8px;font-size:.85rem}
+  .fx-win .nota-sm a{color:#1e3a8a;text-decoration:none;font-weight:700}
+  .fi-dl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .fi-d{border:1px solid #e1e7f2;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:.88rem}
+  .fi-d b{color:#13223f}.fi-d.ok span{color:#2f6f57}.fi-d.falta span{color:#9b2c3f;font-weight:700}.fi-d a{color:#1e3a8a;text-decoration:none;font-weight:700}
+  @media(max-width:640px){.fi-dl{grid-template-columns:1fr 1fr}}
   .fi-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px;margin:6px 0 12px}
   .fi-g div small{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.3px;color:var(--texto-suave)}
   .fi-g div b{font-size:.92rem;color:#13223f;word-break:break-word}
@@ -391,12 +396,13 @@
   .acciones-top .rep-w .btn{padding:10px 16px}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_diario.js?v=20261205zzzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_soat.js?v=20261205zzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_diario.js?v=20261205zzzzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_soat.js?v=20261205zzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -532,15 +538,19 @@
 <footer>Protect Motos © <span id="anioActual"></span> — SOAT</footer>
 
 <div class="modal-fondo" id="modalFicha">
-  <div class="modal ancho" style="max-width:820px;max-height:92vh;overflow:auto">
-    <h3 id="fiTit">Ficha del cliente</h3>
-    <div class="sub" id="fiSub"></div>
-    <div class="fi-t">Información del SOAT</div><div class="fi-g" id="fiResumen"></div>
+  <div class="modal ancho fx-win fx-azul" style="max-width:980px;max-height:92vh;overflow:auto">
+    <div class="fx-band"><div><h3 id="fiTit">Ficha del cliente</h3><small id="fiSub"></small></div><span class="fx-sello" id="fiSello"><i></i><span id="fiSelloT"></span></span></div>
+    <div class="fx-cuerpo">
+    <div class="fi-g" id="fiResumen"></div>
+    <div class="acciones-fila" style="margin:4px 0 8px"><button class="btn btn-gris" id="fiWA" type="button">WhatsApp</button><button class="btn btn-verde" id="fiCons" type="button">Consignación</button><button class="btn" id="fiCarpeta" type="button">Carpeta del cliente</button><button class="btn btn-gris" id="fiCerrar" type="button">Cerrar</button></div>
+    <div class="fi-t">Carpeta y documentos del cliente</div>
+    <div id="fiDocsLista"></div>
+    <div class="acciones-fila" style="margin:8px 0 0"><button class="btn" id="fiDocs" type="button">Subir o cambiar documentos</button></div>
     <div class="fi-t">Datos del cliente en la hoja (se pueden corregir)</div>
     <div id="fiHoja"><span class="nota-sm">Leyendo la hoja…</span></div>
     <div class="fi-t">Seguimiento</div><div id="fiSeg" class="nota-sm"></div>
     <div class="msg-modal" id="fiMsg"></div>
-    <div class="modal-acciones"><button class="btn btn-azul" id="fiDocs" type="button">Documentos</button><button class="btn btn-gris" id="fiCarpeta" type="button">Carpeta del cliente</button><button class="btn btn-azul" id="fiCons" type="button">Consignación</button><button class="btn btn-gris" id="fiWA" type="button">WhatsApp</button><button class="btn btn-verde" id="fiCerrar" type="button">Cerrar</button></div>
+    </div>
   </div>
 </div>
 <div class="modal-fondo" id="modalDocs">
@@ -1129,7 +1139,7 @@
     function marcar(s,k,v){var c=ncd(s.cedula),d=estado.docs[c]=estado.docs[c]||{carpeta:'',cedula:null,matricula:null,soat:null,consignacion:null};d[k]=v;if(modal.classList.contains('abierto')&&S&&ncd(S.cedula)===c)pintarModal()}
     document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-docs]');if(!b)return;
       var k=b.getAttribute('data-docs'),s=null;estado.soat.forEach(function(x){if(claveSoat(x)===k)s=x});if(s)abrir(s)});
-    window.PMDocs={abrir:abrir,revisar:revisar,marcar:marcar};
+    window.PMDocs={abrir:abrir,revisar:revisar,marcar:marcar,aplicar:aplicar};
   })();
 
   /* ===== Ficha del cliente: toda su información y corrección de datos personales ===== */
@@ -1141,7 +1151,10 @@
       var i=infoSoat(S),e=ETQ[i.tipo],d=(estado.docs||{})[ncd(S.cedula)],f=d?faltanDocs(d):null;
       var it=[['Cliente',S.cliente],['Cédula',S.cedula],['Celular',S.celular],['Placa',S.placa],['Vehículo',(S.tipo||'')+(S.cilindraje?' '+S.cilindraje+' cc':'')],['Estado',e?e[1]:''],
         ['Inicio',S.inicio],['Vence',S.vence],['Forma de pago',S.forma],['Valor',pesos(S.valor)],['Ganancia',pesos(S.ganancia)],['Correo',S.correo],['Dirección',S.direccion],['Ciudad',S.residencia],
-        ['Documentos',d?(f.length?'Faltan: '+f.join(', '):'Completos'):'Sin revisar']];
+        ];
+      $('fiSelloT').textContent=e?e[1]:'';
+      var DL=[['cedula','Cédula'],['matricula','Matrícula'],['soat','SOAT'],['consignacion','Consignación']],dd=d||{};
+      $('fiDocsLista').innerHTML='<div class="fi-dl">'+DL.map(function(x){var a=dd[x[0]];return '<div class="fi-d '+(a?'ok':'falta')+'"><b>'+x[1]+'</b><span>'+(a?'Adjunto · <a href="'+esc(a.url)+'" target="_blank" rel="noopener">Ver</a>':(d?'Falta':'Sin revisar'))+'</span></div>'}).join('')+'</div>'+(dd.carpeta?'<div class="nota-sm" style="margin-top:6px">Carpeta en Drive: <a href="'+esc(dd.carpeta)+'" target="_blank" rel="noopener">abrir la carpeta de '+esc(S.cliente)+'</a> (allí puede ver, mover o cambiar los archivos).</div>':'<div class="nota-sm" style="margin-top:6px">Este cliente aún no tiene carpeta en Drive; se crea sola al subir su primer documento.</div>');
       $('fiResumen').innerHTML=it.filter(function(x){return x[1]!==''&&x[1]!=null}).map(function(x){return '<div><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>'}).join('');
       var cs=compDe(S),g=estado.gestiones.filter(function(x){return x.clave===claveSoat(S)||(x.cedula&&x.cedula===S.cedula&&x.placa===S.placa)});
       $('fiSeg').innerHTML=(g.length?g.map(function(x){return esc(x.fecha)+' · '+esc(x.accion)+(x.registradoPor?' ('+esc(x.registradoPor)+')':'')}).join('<br>'):'Sin gestiones de renovación registradas.')+'<br>'+
@@ -1172,13 +1185,14 @@
           if(!r||!r.ok)throw new Error((r&&r.error)||'No se pudo guardar.');
           msg('Guardado en la hoja ('+r.cambios+' dato(s)). Quedó anotado en «Cambios_Clientes».','ok');
           n2.forEach(function(c){var t=c.t.toLowerCase();if(/nombre|cliente/.test(t)&&!/cedula/.test(t))S.cliente=c.nuevo;else if(/celular|telefono|whatsapp/.test(t))S.celular=c.nuevo;else if(/placa/.test(t))S.placa=c.nuevo.toUpperCase().replace(/[^A-Z0-9]/g,'');else if(/correo|email/.test(t))S.correo=c.nuevo;else if(/direccion/.test(t))S.direccion=c.nuevo});
-          resumen();$('fiSub').textContent=S.cliente+' · '+S.placa;pintarTodos();return leer()
+          resumen();$('fiTit').textContent=S.cliente;$('fiSub').textContent='CC '+(S.cedula||'—')+' · Placa '+(S.placa||'—');pintarTodos();return leer()
         }).catch(function(e){b.disabled=false;b.textContent='Sí, guardar en la hoja';msg(e.message,'error')})}
     });
     function abrir(s){
       if(!estado.url){mostrar('error','Primero pega y guarda la URL del conector de SOAT arriba.');return}
-      S=s;msg('');$('fiTit').textContent='Ficha del cliente';$('fiSub').textContent=s.cliente+' · '+s.placa;resumen();$('fiHoja').innerHTML='<span class="nota-sm">Leyendo la hoja…</span>';modal.classList.add('abierto');
+      S=s;msg('');$('fiTit').textContent=s.cliente;$('fiSub').textContent='CC '+(s.cedula||'—')+' · Placa '+(s.placa||'—');resumen();$('fiHoja').innerHTML='<span class="nota-sm">Leyendo la hoja…</span>';modal.classList.add('abierto');
       if(!ncd(s.cedula)){$('fiHoja').innerHTML='<span class="nota-sm">Este SOAT no tiene cédula en la hoja; escríbala allí para poder corregir los datos desde aquí.</span>';return}
+      llamar({action:'docs_estado',cedulas:ncd(s.cedula)}).then(function(r){if(r&&r.ok&&window.PMDocs){PMDocs.aplicar(r);if(S===s)resumen()}}).catch(function(){});
       leer()}
     $('fiCerrar').addEventListener('click',function(){modal.classList.remove('abierto')});
     modal.addEventListener('mousedown',function(ev){if(ev.target===modal)modal.classList.remove('abierto')});
@@ -1329,9 +1343,9 @@
 /* Desde la pantalla «Informes»: abre el informe para el jefe */
 window.addEventListener('message',function(ev){var d=ev.data;if(d&&d.pmAccion==='informe'){var b=document.getElementById('btnInfJefe');if(b)b.click()}});
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzz"></script>
 <script>(function(){var a=document.getElementById('nvArchivo');if(a&&window.PMMulti)window.multiNv=PMMulti.crear(a,{raiz:document.getElementById('modalNuevo')})})();</script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>
