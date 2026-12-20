@@ -325,11 +325,11 @@
   .fc-d input[type=file]{font-size:.72rem;max-width:100%}
   @media(max-width:760px){.fc-dl{grid-template-columns:1fr 1fr}}
 </style>
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -428,10 +428,11 @@
     <div class="contenido-panel">
       <div class="caja-busqueda"><input type="text" id="inputBusqueda" placeholder="Cédula, vehículo, nombre o celular..."></div>
       <div class="chips" id="chipsEstado">
-        <button data-f="todos" class="act">Todos</button><button data-f="vigente">Vigentes</button><button data-f="renovar">Por renovar</button><button data-f="vencido">Vencidos</button><button data-f="renovado">Renovados</button><button data-f="cancelado">Cancelados</button>
+        <button data-f="todos" class="act">Todos</button><button data-f="vigente">Vigentes</button><button data-f="renovar">Por renovar</button><button data-f="vencido">Vencidos</button><button data-f="docs">Documentos incompletos</button><button data-f="renovado">Renovados</button><button data-f="cancelado">Cancelados</button>
       </div>
+      <p class="nota-sm" id="docsResumen"></p>
       <table>
-        <thead><tr><th>Cliente</th><th>Cédula</th><th>Vehículo</th><th>Aseguradora</th><th>Compra</th><th>Valor</th><th>Inicio</th><th>Cumple su año</th><th>Celular</th><th>Estado</th><th>Primer pago</th><th>Acciones</th></tr></thead>
+        <thead><tr><th>Cliente</th><th>Cédula</th><th>Vehículo</th><th>Aseguradora</th><th>Compra</th><th>Valor</th><th>Inicio</th><th>Cumple su año</th><th>Celular</th><th>Estado</th><th>Primer pago</th><th>Documentos</th><th>Acciones</th></tr></thead>
         <tbody id="cuerpoTodos"></tbody>
       </table>
       <div class="vacio" id="vacioTodos" style="display:none;">No hay clientes para mostrar.</div>
@@ -484,7 +485,7 @@
 </div>
 <footer>Protect Motos © <span id="anioActual"></span> — Clientes OMS</footer>
 
-<script src="../assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   "use strict";
@@ -525,6 +526,35 @@
     if(tipo==='ok') tEstado = setTimeout(function(){ elEstado.className='estado-conexion'; elEstado.textContent=''; }, 6000);
   }
 
+  /* ===== Documentos de cada cliente (cédula, matrícula, factura, póliza, consignación) ===== */
+  var DOCS_REQ = [['cedula','Cédula'],['matricula','Matrícula'],['factura','Factura'],['poliza','Póliza'],['consignacion','Consignación']];
+  estado.docs = {};
+  function ncdO(c){ return String(c==null?'':c).replace(/\D/g,'').replace(/^0+/,''); }
+  function faltanO(c){ var d = estado.docs[ncdO(c.cedula)]; if(!d) return null; return DOCS_REQ.filter(function(x){ return !d[x[0]]; }).map(function(x){ return x[1]; }); }
+  function celdaDocs(c){
+    var k = ncdO(c.cedula); if(!k) return '<span class="tag" title="Sin cédula">—</span>';
+    var f = faltanO(c), d = estado.docs[k]; if(!f) return '<span class="tag" title="Revisando la carpeta en Drive…">'+(estado.docsError?'—':'…')+'</span>';
+    return '<button type="button" class="btn btn-sm '+(f.length?'btn-rojo':'btn-gris')+'" data-a="ficha" data-r="'+esc(c.contrato)+'" title="'+(f.length?'Falta: '+esc(f.join(', ')):'Todos los documentos están en la carpeta')+'">'+(f.length?'Faltan '+f.length:'Completos')+'</button>'+(d.carpeta?' <a class="btn btn-gris btn-sm" href="'+esc(d.carpeta)+'" target="_blank" rel="noopener" style="text-decoration:none">Abrir carpeta</a>':'');
+  }
+  var revisandoDocs = false;
+  function revisarDocs(){
+    if(revisandoDocs || !estado.url) return;
+    var vistos = {}, pend = [];
+    estado.clientes.forEach(function(c){ var k = ncdO(c.cedula); if(k && !vistos[k] && !estado.docs[k]){ vistos[k] = 1; pend.push(k); } });
+    if(!pend.length) return;
+    revisandoDocs = true; var i = 0;
+    (function paso(){
+      if(i >= pend.length){ revisandoDocs = false; pintarTodos(); return; }
+      var lote = pend.slice(i, i+40); i += 40;
+      llamar({action:'docs_estado', cedulas: lote.join(',')}).then(function(r){
+        if(!r || !r.ok) throw new Error((r && r.error) || 'Sin respuesta');
+        Object.keys(r.docs||{}).forEach(function(k){ estado.docs[k] = r.docs[k]; });
+        pintarTodos(); paso();
+      }).catch(function(e){ revisandoDocs = false; estado.docsError = true; pintarTodos(); });
+    })();
+  }
+  window.pintarTodosOms = function(){ pintarTodos(); };
+
   var enCarga = false;
   function cargar(silencioso){
     if(enCarga) return; enCarga = true;
@@ -533,7 +563,7 @@
       enCarga = false;
       if(!r || !r.ok){ mostrar('error', (r && r.error) ? r.error : 'Respuesta inválida del conector.'); return; }
       estado.clientes = r.contratos || []; estado.gestiones = r.gestiones || []; estado.pagos = r.pagos || [];
-      pintar();
+      pintar(); revisarDocs();
       var viejo = estado.clientes.length && estado.clientes.every(function(c){ return c.aseguradora===undefined; });
       if(viejo) mostrar('error','El conector de Clientes OMS todavía es la versión vieja (no envía Aseguradora, Asesor ni Pagos). Pegue el código nuevo en Apps Script y publique «Nueva versión»: la URL …'+estado.url.replace(/\/exec.*$/,'').slice(-8)+'/exec debe responder oms-5 al probar ?action=ping&token=PM-OMS-2026.');
       else if(!silencioso) mostrar('ok','Datos al día ('+estado.clientes.length+' clientes)');
@@ -578,17 +608,20 @@
     var q = estado.q.toLowerCase().trim(), filas = [];
     a.forEach(function(x){
       var f = estado.filtro, grupo = x.tipo==='enviado' ? 'renovar' : x.tipo==='norenovara' ? 'renovado' : x.tipo;
-      if(f!=='todos' && grupo!==f) return;
+      if(f!=='todos' && f!=='docs' && grupo!==f) return;
       if(q && (x.c.cliente+' '+x.c.cedula+' '+x.c.placa+' '+x.c.celular).toLowerCase().indexOf(q)<0) return;
+      if(f==='docs'){ var ff = faltanO(x.c); if(!ff || !ff.length) return; }
       filas.push(x);
     });
     filas.sort(function(p,r){ return (r.c.finISO||'').localeCompare(p.c.finISO||''); });
     var tot = filas.length; filas = filas.slice(0,300);
     document.getElementById('cuerpoTodos').innerHTML = filas.map(function(x){
       var c = x.c, e = ETQ[x.tipo];
-      return '<tr><td data-etiqueta="Cliente"><strong>'+esc(c.cliente)+'</strong></td><td data-etiqueta="Cédula">'+esc(c.cedula)+'</td><td data-etiqueta="Vehículo">'+esc(c.placa)+'</td><td data-etiqueta="Aseguradora">'+esc(c.aseguradora||'—')+'</td><td data-etiqueta="Compra">'+esc(c.forma==='FINANCIADO'?'Financiado':c.forma==='CONTADO'?'Contado':c.forma)+'</td><td data-etiqueta="Valor">'+(c.valorProtect?dinero(c.valorProtect):'—')+'</td><td data-etiqueta="Inicio">'+fechaCO(c.fechaFirmaISO)+'</td><td data-etiqueta="Cumple su año">'+fechaCO(c.finISO)+'</td><td data-etiqueta="Celular">'+esc(c.celular)+'</td><td data-etiqueta="Estado"><span class="tag '+e[0]+'">'+e[1]+'</span></td><td data-etiqueta="Primer pago">'+(window.OMSX?window.OMSX.badge(c):'')+'</td><td data-etiqueta="Acciones"><div class="acciones-fila"><button class="btn btn-gris btn-sm" data-a="ficha" data-r="'+esc(c.contrato)+'">Ficha</button><button class="btn btn-gris btn-sm" data-carp="'+esc(c.contrato)+'" type="button">Carpeta</button>'+(window.OMSX?window.OMSX.botones(c):'')+'</div></td></tr>';
+      return '<tr><td data-etiqueta="Cliente"><strong>'+esc(c.cliente)+'</strong></td><td data-etiqueta="Cédula">'+esc(c.cedula)+'</td><td data-etiqueta="Vehículo">'+esc(c.placa)+'</td><td data-etiqueta="Aseguradora">'+esc(c.aseguradora||'—')+'</td><td data-etiqueta="Compra">'+esc(c.forma==='FINANCIADO'?'Financiado':c.forma==='CONTADO'?'Contado':c.forma)+'</td><td data-etiqueta="Valor">'+(c.valorProtect?dinero(c.valorProtect):'—')+'</td><td data-etiqueta="Inicio">'+fechaCO(c.fechaFirmaISO)+'</td><td data-etiqueta="Cumple su año">'+fechaCO(c.finISO)+'</td><td data-etiqueta="Celular">'+esc(c.celular)+'</td><td data-etiqueta="Estado"><span class="tag '+e[0]+'">'+e[1]+'</span></td><td data-etiqueta="Primer pago">'+(window.OMSX?window.OMSX.badge(c):'')+'</td><td data-etiqueta="Documentos">'+celdaDocs(c)+'</td><td data-etiqueta="Acciones"><div class="acciones-fila"><button class="btn btn-gris btn-sm" data-a="ficha" data-r="'+esc(c.contrato)+'">Ficha</button><button class="btn btn-gris btn-sm" data-carp="'+esc(c.contrato)+'" type="button">Carpeta</button>'+(window.OMSX?window.OMSX.botones(c):'')+'</div></td></tr>';
     }).join('');
     document.getElementById('vacioTodos').style.display = tot ? 'none' : 'block';
+    var okD = 0, faD = 0, vv = {}; estado.clientes.forEach(function(c){ var k = ncdO(c.cedula); if(!k || vv[k]) return; vv[k] = 1; var f = faltanO(c); if(f){ if(f.length) faD++; else okD++; } });
+    document.getElementById('docsResumen').innerHTML = (okD+faD) ? 'Documentos (cédula, matrícula, factura, póliza y consignación): <b style="color:#2f6f57">'+okD+' clientes completos</b> · <b style="color:#9b2c3f">'+faD+' con faltantes</b>'+(revisandoDocs?' · revisando Drive…':'') : (revisandoDocs ? 'Revisando los documentos en Drive…' : '');
     document.getElementById('notaTodos').textContent = tot>300 ? 'Se muestran 300 de '+tot+'. Usa el buscador para encontrar uno específico.' : '';
   }
 
@@ -778,7 +811,7 @@
       subiendoD=true;b.disabled=true;dmsg('Subiendo a Drive…','nota');
       PMMulti.subirTodos(fl,function(ff){return subirDoc(ff,c,k)},function(i,n){dmsg('Subiendo '+i+' de '+n+' a Drive…','nota')}).then(function(subs){
         subiendoD=false;var ck=ncd(c.cedula),d=estado.docs[ck]=estado.docs[ck]||{carpeta:'',cedula:null,matricula:null,factura:null,poliza:null,consignacion:null};
-        d[k]={nombre:fl[0].name,url:subs[0].url};if(subs[0].carpeta)d.carpeta=subs[0].carpeta;pintarDocs(c);dmsg((subs.length>1?subs.length+' archivos guardados ✓ ':'Guardado ✓ ')+'Quedó en Drive: '+(subs[0].ruta||'carpeta del cliente'),'ok')
+        d[k]={nombre:fl[0].name,url:subs[0].url};if(subs[0].carpeta)d.carpeta=subs[0].carpeta;pintarDocs(c);if(window.pintarTodosOms)window.pintarTodosOms();dmsg((subs.length>1?subs.length+' archivos guardados ✓ ':'Guardado ✓ ')+'Quedó en Drive: '+(subs[0].ruta||'carpeta del cliente'),'ok')
       }).catch(function(e){subiendoD=false;b.disabled=false;dmsg('No se pudo subir: '+e.message,'error')})});
     var fichaC=null;
 
@@ -912,8 +945,8 @@
   setInterval(function(){ if(estado.url && !document.hidden) cargar(true); }, AUTO_MS);
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>

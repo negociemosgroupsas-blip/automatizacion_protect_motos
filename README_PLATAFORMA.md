@@ -888,3 +888,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - Ruta en Drive: `Mi unidad / Historico protect Motos / 11.Polizas OMS sura / SURA / <cédula>` (la carpeta donde está la hoja «Historico polizas»; se usa la carpeta de la cédula que ya exista, aunque tenga un nombre como `4175780-177281664`).
 - Ficha del cliente OMS: sección «Carpeta y documentos» con Cédula, Matrícula, Factura, Póliza y Consignación (Adjunto/Falta, «Ver», subir o reemplazar, varias capturas), botón «Carpeta del cliente» y enlace a Drive. Botón «Carpeta» también en las tablas.
 - Apps Script OMS (oms-8): nueva acción `docs_estado` (solo lee) y `subirComprobante` nombra el archivo según el documento. **Cambia Apps Script: publicar `Codigo_UNICO.gs` como «Nueva versión».**
+
+### Pólizas OMS: columna Documentos, contador y filtro (20/12/2026)
+- En «Todos los clientes»: columna «Documentos» (Faltan N / Completos) con botón «Abrir carpeta» (enlace directo a Drive), contador «N clientes completos · N con faltantes» y filtro «Documentos incompletos». Revisa Drive de 40 en 40 con `docs_estado` (solo lee). Solo HTML (usa el Apps Script OMS-8 ya entregado).
