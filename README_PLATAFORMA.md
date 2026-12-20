@@ -844,3 +844,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Menú en modo claro: color Índigo (20261205zzzzzzz)
 Solo CSS en `index.html`. Modo claro: al pasar el mouse sobre una opción o subopción se pinta de índigo `#2f3e8f` con letra blanca y barra dorada; el botón activo lleva fondo `#e8ebf8` con barra dorada. El modo oscuro no cambió (pendiente elegir entre Grafito y Azul suave).
+
+## Menú en modo oscuro: Grafito y azul acero (20261205zzzzzzzz)
+Solo CSS en `index.html`. Modo oscuro: opción activa, hover y subopciones con fondo azul acero translúcido `rgba(79,124,192,.22–.28)` y barra `#4f7cc0` (antes dorado). Alternativa por si se prefiere: «Azul claro suave» (barra `#1e3a8a`).
