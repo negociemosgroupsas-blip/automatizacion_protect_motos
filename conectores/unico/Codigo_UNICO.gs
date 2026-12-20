@@ -2777,7 +2777,7 @@ function carpetaBaseClientes_() {
   var base = (padres && padres.hasNext()) ? padres.next() : DriveApp.getRootFolder();
   return base.createFolder(CARPETA_CLIENTES_NOMBRE);
 }
-function carpetaDelCliente_(cedula, cliente) {
+function carpetaDelCliente_(cedula, cliente, info) {
   var base = carpetaBaseClientes_(), ced = String(cedula || '').replace(/\D/g, '').replace(/^0+/, '');
   if (!ced) ced = 'sin-cedula';
   var subs = base.getFolders();
@@ -2785,6 +2785,7 @@ function carpetaDelCliente_(cedula, cliente) {
     var sf = subs.next(), partes = sf.getName().split(/[^0-9A-Za-z]+/).map(function (x) { return x.replace(/^0+/, ''); });
     if (partes.indexOf(ced) >= 0) return sf;
   }
+  if (info) info.nueva = true;
   return base.createFolder(ced);
 }
 function accionSubirComprobante(b) {
@@ -2898,7 +2899,14 @@ function accionAgregar(p) {
       if (f) hoja.getRange(nueva, j + 1).setFormulaR1C1(f);
     }
     SpreadsheetApp.flush();
-    return { ok: true, mensaje: 'SOAT guardado en la hoja (fila ' + nueva + ').', fila: nueva, omitidos: omitidos };
+    // Carpeta del cliente en Drive («Carpeta de clientes», una por cédula). Si ya existe se usa; si no, se crea. Si falla, el SOAT queda guardado igual.
+    var carpeta = null;
+    try {
+      var cedC = String(d.cedula == null ? '' : d.cedula).replace(/\D/g, '').replace(/^0+/, '');
+      if (cedC) { var inf = { nueva: false }, cf = carpetaDelCliente_(cedC, cliente, inf); carpeta = { ok: true, nueva: inf.nueva, nombre: cf.getName(), url: cf.getUrl() }; }
+      else carpeta = { ok: false, error: 'Sin cédula: no se creó la carpeta del cliente.' };
+    } catch (ec) { carpeta = { ok: false, error: 'No se pudo crear la carpeta en Drive: ' + ec.message }; }
+    return { ok: true, mensaje: 'SOAT guardado en la hoja (fila ' + nueva + ').', fila: nueva, omitidos: omitidos, carpeta: carpeta };
   } catch (err) {
     return { ok: false, error: 'No se pudo guardar: ' + err.message };
   } finally { lock.releaseLock(); }

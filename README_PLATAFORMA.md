@@ -729,3 +729,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Otro Sí: buscar por cédula, nombre, placa o contrato (20261205zzzzc)
 - En Contratos → Otro Sí el buscador ya no pide solo el número de contrato: acepta **cédula, nombre, placa o N° de contrato**. Si el cliente tiene varios contratos sale una lista (contrato, fecha, titular, placa, estado) para elegir el correcto. Usa la acción que ya existía (contrato_buscar); **Apps Script no cambió**.
+
+## SOAT: la carpeta del cliente en Drive se crea al registrar el SOAT (20261205zzzzd)
+- **Apps Script (cambió):** al guardar un SOAT nuevo (`agregar`) el sistema busca la carpeta de la cédula dentro de «9.Soat-Comprobantes de pago / Carpeta de clientes»; si ya existe la usa (también si se llama «cédula-otro número») y si no, la **crea** con el nombre de la cédula. Si no hay cédula o Drive falla, el SOAT se guarda igual y se avisa. No borra ni mueve nada.
+- La pantalla dice al guardar: «Carpeta del cliente en Drive creada / ya existía: …». Los comprobantes que se suban después caen en esa misma carpeta.
