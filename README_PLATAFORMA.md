@@ -841,3 +841,6 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Íconos del menú sin cuadrito (20261205zzzzzz)
 - Los íconos del menú lateral quedan solo como dibujo de línea fina, sin el cuadrito de fondo, en modo claro (azul marino) y modo oscuro (claro/blanco). Solo CSS en `index.html`; Apps Script sin cambios.
+
+## Menú en modo claro: color Índigo (20261205zzzzzzz)
+Solo CSS en `index.html`. Modo claro: al pasar el mouse sobre una opción o subopción se pinta de índigo `#2f3e8f` con letra blanca y barra dorada; el botón activo lleva fondo `#e8ebf8` con barra dorada. El modo oscuro no cambió (pendiente elegir entre Grafito y Azul suave).

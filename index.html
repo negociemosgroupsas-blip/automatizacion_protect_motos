@@ -36,15 +36,15 @@
   body.menu-claro nav ul.sub{border-left-color:#d5dbe8}
   body.menu-claro nav ul.sub a.subop{color:#4a5878}
   body.menu-claro nav ul.sub a.subop:hover{background:#f3f5fa;color:#13223f}
-  body.menu-claro nav ul.sub a.subop.on{color:#13223f;background:#f4f7fb;border-left-color:#13223f}
+  body.menu-claro nav ul.sub a.subop.on{color:#13223f;background:#f4f7fb;border-left-color:#d6a417}
   /* Color al pasar el mouse: se ve de inmediato dónde está parado */
   nav li a,nav ul.sub a.subop{transition:background .12s,color .12s,box-shadow .12s}
   nav li a:not(.activo):not(.subop):hover{background:rgba(214,164,23,.16);color:#fff;box-shadow:inset 3px 0 0 var(--dorado)}
   nav ul.sub a.subop:hover{background:rgba(214,164,23,.20);color:#fff;border-left-color:var(--dorado)}
-  body.menu-claro nav li a:not(.activo):not(.subop):hover{background:#13223f;color:#fff;box-shadow:inset 3px 0 0 #d6a417}
+  body.menu-claro nav li a:not(.activo):not(.subop):hover{background:#2f3e8f;color:#fff;box-shadow:inset 3px 0 0 #d6a417}
   body.menu-claro nav li a:not(.activo):not(.subop):hover .ico{background:rgba(255,255,255,.14)}
   body.menu-claro nav li a:not(.activo):not(.subop):hover .ico svg,body.menu-claro nav li a:not(.activo):not(.subop):hover .ico svg *{stroke:#fff!important}
-  body.menu-claro nav ul.sub a.subop:hover{background:#1b2c4d;color:#fff;border-left-color:#d6a417}
+  body.menu-claro nav ul.sub a.subop:hover{background:#2f3e8f;color:#fff;border-left-color:#d6a417}
   /* Íconos del menú: solo el dibujo de línea, sin cuadrito (modo oscuro y modo claro) */
   nav li a{gap:10px!important}
   nav li a .ico,nav li a.activo .ico,body.menu-claro nav li a .ico,body.menu-claro nav li a.activo .ico,body.menu-claro nav li a:not(.activo):not(.subop):hover .ico{background:transparent!important;flex:0 0 24px!important}
@@ -64,7 +64,7 @@
   body.menu-claro nav::-webkit-scrollbar-thumb{background:#c9d1e3}
   body.menu-claro nav li.grp{color:#5f6882} body.menu-claro nav li.grp::after{background:#e3e6eb}
   body.menu-claro nav li a{color:#35456b} body.menu-claro nav li a:hover{background:#f3f5fa;color:#13223f}
-  body.menu-claro nav li a.activo{background:linear-gradient(90deg,rgba(214,164,23,.20),rgba(214,164,23,.05));color:#13223f;font-weight:700}
+  body.menu-claro nav li a.activo{background:#e8ebf8;box-shadow:inset 3px 0 0 #d6a417;color:#13223f;font-weight:700}
   body.menu-claro nav li a .ico{background:#eef1f7;color:#2a3b70} body.menu-claro nav li a .ico svg,body.menu-claro nav li a .ico svg *{stroke:#2a3b70!important}
   body.menu-claro nav li a.activo .ico{background:rgba(214,164,23,.30)} body.menu-claro nav li a.activo .ico svg,body.menu-claro nav li a.activo .ico svg *{stroke:#5e4506!important}
   body.menu-claro .pie,body.menu-claro .pie *{color:#4f5b78!important} body.menu-claro .pie{border-top:1px solid #e3e6eb}
@@ -658,13 +658,13 @@
   #inKpis .k-cian{background:linear-gradient(135deg,#1d4f91,#3b82c4)} #inKpis .k-vio{background:linear-gradient(135deg,#17406f,#2d6fa8)}
   #inKpis .k-azu{background:linear-gradient(135deg,#27407f,#4a64b0)} #inKpis .k-nar{background:linear-gradient(135deg,#7a4a12,#c58a1b)}
 </style>
-<script src="assets/dash_oms.js?v=20261205zzzzzz"></script>
-<script src="assets/logo_data.js?v=20261205zzzzzz"></script><script src="assets/informe_diario.js?v=20261205zzzzzz"></script><script src="assets/mundial_core.js?v=20261205zzzzzz"></script>
-<script src="assets/pptxgen.bundle.js?v=20261205zzzzzz"></script>
-<script src="assets/zip_simple.js?v=20261205zzzzzz"></script>
-<link rel="stylesheet" href="assets/tipografia.css?v=20261205zzzzzz">
-<link rel="stylesheet" href="assets/ficha_cliente.css?v=20261205zzzzzz">
-<link rel="stylesheet" href="assets/corporativo.css?v=20261205zzzzzz">
+<script src="assets/dash_oms.js?v=20261205zzzzzzz"></script>
+<script src="assets/logo_data.js?v=20261205zzzzzzz"></script><script src="assets/informe_diario.js?v=20261205zzzzzzz"></script><script src="assets/mundial_core.js?v=20261205zzzzzzz"></script>
+<script src="assets/pptxgen.bundle.js?v=20261205zzzzzzz"></script>
+<script src="assets/zip_simple.js?v=20261205zzzzzzz"></script>
+<link rel="stylesheet" href="assets/tipografia.css?v=20261205zzzzzzz">
+<link rel="stylesheet" href="assets/ficha_cliente.css?v=20261205zzzzzzz">
+<link rel="stylesheet" href="assets/corporativo.css?v=20261205zzzzzzz">
 </head>
 <body>
 <nav>
@@ -1531,7 +1531,7 @@
     var v=document.getElementById('v-'+m.id);
     if(m.src && !v.dataset.cargado){            // carga perezosa; luego queda viva al cambiar de módulo
       v.dataset.cargado='1';
-      if(m.disponible){var f=document.createElement('iframe');f.title=m.nombre;f.addEventListener('load',function(){f.dataset.l='1'});f.src=m.src+(m.src.indexOf('?')<0?'?':'&')+'v=20261205zzzzzz';v.appendChild(f)}
+      if(m.disponible){var f=document.createElement('iframe');f.title=m.nombre;f.addEventListener('load',function(){f.dataset.l='1'});f.src=m.src+(m.src.indexOf('?')<0?'?':'&')+'v=20261205zzzzzzz';v.appendChild(f)}
       else v.innerHTML=pendiente(m);
     }
     var so=document.getElementById('solo');so.style.display=m.src&&m.disponible?'inline':'none';if(m.src)so.href=m.src;
@@ -1567,7 +1567,7 @@
   });
   mostrar(location.hash.slice(1)||'inicio');
   /* Verificación bancaria se abre sola en segundo plano: así las hojas del banco y de Pagos se leen y se marcan cada minuto aunque usted esté en otra pantalla */
-  setTimeout(function(){try{var v=document.getElementById('v-banco');if(v&&!v.dataset.cargado&&localStorage.getItem('pm_crm_url')){v.dataset.cargado='1';var f=document.createElement('iframe');f.title='Verificación bancaria';f.addEventListener('load',function(){f.dataset.l='1'});f.src='modulos/banco.html?v=20261205zzzzzz';v.appendChild(f)}}catch(e){}},3000);
+  setTimeout(function(){try{var v=document.getElementById('v-banco');if(v&&!v.dataset.cargado&&localStorage.getItem('pm_crm_url')){v.dataset.cargado='1';var f=document.createElement('iframe');f.title='Verificación bancaria';f.addEventListener('load',function(){f.dataset.l='1'});f.src='modulos/banco.html?v=20261205zzzzzzz';v.appendChild(f)}}catch(e){}},3000);
 
   var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   function numMes(v){v=String(v).trim().toLowerCase();if(!v)return 0;if(/^\d+$/.test(v))return +v;
@@ -2676,7 +2676,7 @@
     // cargar en segundo plano los botones que tengan su conector configurado
     var pedir=[];
     MODS.forEach(function(m){if(!/^https:\/\/script\.google\.com\//.test(url(m[2])))return;repRespuestas[m[0]]=null;pedir.push(m);
-      var v=$('v-'+m[0]);if(v&&!v.dataset.cargado){v.dataset.cargado='1';var f=document.createElement('iframe');f.title=m[1];f.src='modulos/'+m[0]+'.html?v=20261205zzzzzz';v.appendChild(f)}});
+      var v=$('v-'+m[0]);if(v&&!v.dataset.cargado){v.dataset.cargado='1';var f=document.createElement('iframe');f.title=m[1];f.src='modulos/'+m[0]+'.html?v=20261205zzzzzzz';v.appendChild(f)}});
     var t0=Date.now(),espera=Math.min(40000,0+40000);
     (function ciclo(){
       var faltan=pedir.filter(function(m){return !repRespuestas[m[0]]});
@@ -2857,11 +2857,11 @@
   /* El módulo Contratos nombra sus PDF con el título de la página: lo recibimos y lo ponemos mientras se imprime */
   (function(){var base=null;window.addEventListener('message',function(ev){var d=ev.data;if(!d||typeof d!=='object'||!('pmTitulo' in d))return;if(typeof d.pmTitulo==='string'&&d.pmTitulo){if(base===null)base=document.title;document.title=d.pmTitulo}else if(base!==null){document.title=base;base=null}})})();
 </script>
-<script src="assets/asesores.js?v=20261205zzzzzz"></script>
-<script src="assets/recup_core.js?v=20261205zzzzzz"></script>
-<script src="assets/tablero.js?v=20261205zzzzzz"></script>
-<script src="assets/dashboard.js?v=20261205zzzzzz"></script>
-<script src="assets/editar_cliente.js?v=20261205zzzzzz"></script>
-<script src="assets/corporativo.js?v=20261205zzzzzz"></script>
+<script src="assets/asesores.js?v=20261205zzzzzzz"></script>
+<script src="assets/recup_core.js?v=20261205zzzzzzz"></script>
+<script src="assets/tablero.js?v=20261205zzzzzzz"></script>
+<script src="assets/dashboard.js?v=20261205zzzzzzz"></script>
+<script src="assets/editar_cliente.js?v=20261205zzzzzzz"></script>
+<script src="assets/corporativo.js?v=20261205zzzzzzz"></script>
 </body>
 </html>
