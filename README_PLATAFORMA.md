@@ -850,3 +850,6 @@ Solo CSS en `index.html`. Modo oscuro: opción activa, hover y subopciones con f
 
 ## Borrar documentos y subir otro contrato en la carpeta del cliente (20261205zzzzzzzzz)
 Ficha de Cobros → «Documentos del cliente»: botón **Borrar** en cada documento y en «Contratos y otros archivos de la carpeta» (contratos, versiones anteriores, subcarpetas Renovación), y botón **Subir contrato**. Pide confirmación; el archivo va a la **papelera de Drive** (recuperable), solo si está en la carpeta de ese cliente; nunca borra carpetas ni filas de hojas. Queda anotado en «Documentos_Clientes» («BORRADO (a la papelera)»). **Cambió Apps Script**: acción nueva `doc_cliente_borrar`, `docs_cliente_estado` devuelve `id` y `otros`, y el documento «Contrato» en `doc_cliente_subir`. Hay que publicar `Codigo_UNICO.gs` como Nueva versión.
+
+## Panel de documentos: letras y colores del diseño oficial (20261205zzzzzzzzzz)
+Solo CSS en `modulos/cobros.html`: enlaces en azul `#1e3a8a` sin subrayado, «Ver» como botón gris, casilla en azul marino, título de «Contratos y otros archivos» con el mismo estilo de los demás paneles.
