@@ -513,11 +513,11 @@ function accionSubirComprobante(body) {
     var blob = Utilities.newBlob(bytes, tipoMime, nombreFinal);
 
     // Destino: la carpeta del cliente en la ruta ordenada (Clientes RC / año / cédula, o CLIENTES-protect-motos / año / cédula),
-    // dentro de la subcarpeta «Comprobantes de pago». Si por algo no se puede, se usa la carpeta de siempre para no perder el comprobante.
+    // dentro de la subcarpeta «Pagos». Si por algo no se puede, se usa la carpeta de siempre para no perder el comprobante.
     var carpetaCliente, rutaDrive = '';
     try {
       var cf = carpetaClienteOrdenada_(cedula, cliente, !!body.conRc);
-      var itSub = cf.getFoldersByName(CARPETA_COMPROBANTES), subC = itSub.hasNext() ? itSub.next() : cf.createFolder(CARPETA_COMPROBANTES);
+      var itSub = cf.getFoldersByName('Pagos'), subC = itSub.hasNext() ? itSub.next() : cf.createFolder('Pagos');
       var baseNom = nombreFinal.replace(/\.[a-zA-Z0-9]+$/, ''), n = 1;
       while (subC.getFilesByName(nombreFinal).hasNext()) { n++; nombreFinal = baseNom + ' (' + n + ')' + extension; }
       blob.setName(nombreFinal);
@@ -3858,14 +3858,19 @@ function carpetaBuscarCliente_(ced, nombre, conRc) {
   }
   return { ok:false, bases: bases };
 }
+// Cada carpeta de cliente lleva su subcarpeta «Pagos» (ahí van los comprobantes de pago). Solo la CREA si falta.
+function carpetaAsegurarPagos_(idCarpeta) {
+  try { var c = DriveApp.getFolderById(idCarpeta), it = c.getFoldersByName('Pagos'); if (!it.hasNext()) c.createFolder('Pagos'); } catch (x) {}
+}
 function carpetaRcCliente_(cedula, anio, conRc, nombre) {
   var ced = String(cedula == null ? '' : cedula).replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, '');
   if (!ced) return { ok:false, error:'El contrato no trae cédula; no se creó la carpeta.' };
   var f = carpetaBuscarCliente_(ced, nombre, conRc);
-  if (f.ok) return { ok:true, id:f.id, url:f.url, nueva:false, ruta:f.ruta };
+  if (f.ok) { carpetaAsegurarPagos_(f.id); return { ok:true, id:f.id, url:f.url, nueva:false, ruta:f.ruta }; }
   var bases = f.bases;
   var base = bases[0], ya = base.getFoldersByName(String(anio)), carpAnio = ya.hasNext() ? ya.next() : base.createFolder(String(anio));
   var nueva = carpAnio.createFolder(ced);
+  carpetaAsegurarPagos_(nueva.getId());
   return { ok:true, id: nueva.getId(), url: nueva.getUrl(), nueva:true, ruta: base.getName() + ' / ' + anio + ' / ' + ced };
 }
 

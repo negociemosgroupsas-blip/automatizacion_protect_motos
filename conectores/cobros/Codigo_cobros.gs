@@ -496,11 +496,11 @@ function accionSubirComprobante(body) {
     var blob = Utilities.newBlob(bytes, tipoMime, nombreFinal);
 
     // Destino: la carpeta del cliente en la ruta ordenada (Clientes RC / año / cédula, o CLIENTES-protect-motos / año / cédula),
-    // dentro de la subcarpeta «Comprobantes de pago». Si por algo no se puede, se usa la carpeta de siempre para no perder el comprobante.
+    // dentro de la subcarpeta «Pagos». Si por algo no se puede, se usa la carpeta de siempre para no perder el comprobante.
     var carpetaCliente, rutaDrive = '';
     try {
       var cf = carpetaClienteOrdenada_(cedula, cliente, !!body.conRc);
-      var itSub = cf.getFoldersByName(CARPETA_COMPROBANTES), subC = itSub.hasNext() ? itSub.next() : cf.createFolder(CARPETA_COMPROBANTES);
+      var itSub = cf.getFoldersByName('Pagos'), subC = itSub.hasNext() ? itSub.next() : cf.createFolder('Pagos');
       var baseNom = nombreFinal.replace(/\.[a-zA-Z0-9]+$/, ''), n = 1;
       while (subC.getFilesByName(nombreFinal).hasNext()) { n++; nombreFinal = baseNom + ' (' + n + ')' + extension; }
       blob.setName(nombreFinal);
