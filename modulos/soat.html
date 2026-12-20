@@ -391,12 +391,12 @@
   .acciones-top .rep-w .btn{padding:10px 16px}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzz"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzz"></script><script src="../assets/informe_diario.js?v=20261205zzzzzzzzzzzzzzzz"></script><script src="../assets/informe_soat.js?v=20261205zzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_diario.js?v=20261205zzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_soat.js?v=20261205zzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -559,8 +559,9 @@
     <div class="fgrid">
       <div class="campo-form"><label>Valor consignado (COP) *</label><input type="text" inputmode="numeric" autocomplete="off" id="cpValor" placeholder="Ej. 92500 o 92.500"></div>
       <div class="campo-form"><label>Fecha de la consignación</label><input type="date" id="cpFecha"></div>
+      <div class="campo-form full"><label>Forma de pago *</label><select id="cpForma"><option value="banco">Cuenta bancaria (se registra también en «Pagos»)</option><option value="efectivo">Efectivo (no se registra en «Pagos»)</option></select></div>
       <div class="campo-form full"><label>Nota (opcional)</label><input type="text" id="cpNota" autocomplete="off" placeholder="N° de comprobante, banco, observación..."></div>
-      <div class="campo-form full"><label>Comprobante: foto, captura o PDF *</label><input type="file" id="cpArchivo" accept="image/*,application/pdf"><div id="cpPegar" class="zona-pegar" tabindex="0" style="border:1.5px dashed #b8c2d6;border-radius:8px;padding:10px;margin-top:6px;font-size:.85rem;color:#6b7280;cursor:text">📋 O haga clic aquí y pegue la captura con Ctrl+V</div><img id="cpPrev" alt="" style="display:none;max-width:100%;max-height:180px;margin-top:8px;border-radius:8px;border:1px solid #e3e6eb"><span class="ayuda" id="cpAyuda"></span></div>
+      <div class="campo-form full"><label>Comprobante: foto, captura o PDF <span id="cpObl">*</span></label><input type="file" id="cpArchivo" accept="image/*,application/pdf"><div id="cpPegar" class="zona-pegar" tabindex="0" style="border:1.5px dashed #b8c2d6;border-radius:8px;padding:10px;margin-top:6px;font-size:.85rem;color:#6b7280;cursor:text">📋 O haga clic aquí y pegue la captura con Ctrl+V</div><img id="cpPrev" alt="" style="display:none;max-width:100%;max-height:180px;margin-top:8px;border-radius:8px;border:1px solid #e3e6eb"><span class="ayuda" id="cpAyuda"></span></div>
     </div>
     <div class="msg-modal" id="cpMsg"></div>
     <div class="modal-acciones"><button class="btn btn-gris" id="cpCancel" type="button">Cancelar</button><button class="btn btn-verde" id="cpGuardar" type="button">Guardar consignación</button></div>
@@ -996,7 +997,7 @@
         var archivosNv=(window.multiNv?multiNv.archivos():[]),archivoNv=archivosNv[0]||null;
         if(archivoNv&&window.PMComp){var sNv={cliente:d.cliente,cedula:d.cedula,placa:d.placa.toUpperCase().replace(/[^A-Z0-9]/g,''),venceISO:d.vence||masAnio(d.inicio),inicioISO:d.inicio};var fNv=d.fecha||d.inicio;
           mostrar('cargando','SOAT guardado. Subiendo el comprobante de la consignación…');
-          PMMulti.subirTodos(archivosNv,function(ff){return PMComp.subir(ff,sNv,fNv)},function(i,n){mostrar('cargando','SOAT guardado. Subiendo comprobante '+i+' de '+n+'…')}).then(function(subs){var sub=subs[0],otros=subs.length>1?'Otros comprobantes: '+subs.slice(1).map(function(x){return x.url}).join(' · '):'';return PMComp.registrar({cliente:d.cliente,cedula:d.cedula,placa:sNv.placa,venceISO:d.vence||masAnio(d.inicio)},(Number(d.valor)||0)+(Number(d.ganancia)||0),fNv,otros,sub).then(function(){if(window.PMDocs)PMDocs.marcar(sNv,'consignacion',{nombre:archivoNv.name,url:sub.url});mostrar('ok',(subs.length>1?subs.length+' comprobantes guardados en Drive: ':'Consignación guardada en Drive: ')+(sub.ruta||'carpeta del cliente'));setTimeout(function(){cargar(true)},800)})}).catch(function(e){mostrar('error','El SOAT quedó guardado, pero el comprobante no se pudo subir: '+e.message+'. Súbalo después con el botón «📎 Subir» de la tabla.')});
+          PMMulti.subirTodos(archivosNv,function(ff){return PMComp.subir(ff,sNv,fNv)},function(i,n){mostrar('cargando','SOAT guardado. Subiendo comprobante '+i+' de '+n+'…')}).then(function(subs){var sub=subs[0],otros=subs.length>1?'Otros comprobantes: '+subs.slice(1).map(function(x){return x.url}).join(' · '):'';var sRn={cliente:d.cliente,cedula:d.cedula,placa:sNv.placa,venceISO:d.vence||masAnio(d.inicio)},vRn=(Number(d.valor)||0)+(Number(d.ganancia)||0),bancoRn=PMComp.esBanco(d.forma||$('nvForma').value);return PMComp.registrar(sRn,vRn,fNv,otros,sub).then(function(){return bancoRn?PMComp.aPagos(sRn,vRn,fNv,sub).catch(function(e){mostrar('error','Consignación guardada, pero no se pudo registrar en «Pagos»: '+e.message)}):null}).then(function(){if(window.PMDocs)PMDocs.marcar(sNv,'consignacion',{nombre:archivoNv.name,url:sub.url});mostrar('ok',(subs.length>1?subs.length+' comprobantes guardados en Drive: ':'Consignación guardada en Drive: ')+(sub.ruta||'carpeta del cliente'));setTimeout(function(){cargar(true)},800)})}).catch(function(e){mostrar('error','El SOAT quedó guardado, pero el comprobante no se pudo subir: '+e.message+'. Súbalo después con el botón «📎 Subir» de la tabla.')});
         }
         var cpt=r.carpeta?(r.carpeta.ok?' · Carpeta del cliente en Drive '+(r.carpeta.nueva?'creada':'ya existía')+': '+r.carpeta.nombre:' · '+r.carpeta.error):'';
         cerrar();mostrar('ok','SOAT guardado '+d.cliente+' · '+d.placa+(r.omitidos&&r.omitidos.length?' (no se pudo llenar en la hoja: '+r.omitidos.join(', ')+')':'')+cpt);
@@ -1021,16 +1022,21 @@
     window.PMComp={
       subir:function(file,s,fecha,doc){return new Promise(function(ok,fail){var r=new FileReader();r.onerror=function(){fail(new Error('No se pudo leer el archivo.'))};r.onload=function(){
         fetch(estado.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:TOKEN,action:'subirComprobante',cedula:s.cedula,cliente:s.cliente,placa:s.placa,fecha:fecha,doc:doc||'',nombreArchivo:file.name,tipoMime:file.type||'image/jpeg',datosBase64:String(r.result).split(',')[1]||''})}).then(function(x){return x.json()}).then(function(d){d.ok?ok({url:d.url,carpeta:d.carpetaUrl||'',ruta:d.ruta||''}):fail(new Error(d.error||'El conector rechazó el archivo.'))}).catch(function(e){fail(new Error('No se pudo subir: '+e.message))})};r.readAsDataURL(file)})},
+      esBanco:function(t){return /cuenta|banco|bancol|transfer|nequi|daviplata|davivienda|pse|consign/i.test(String(t||''))&&!/efectivo/i.test(String(t||''))},
+      /* Copia el pago a la hoja «Pagos» (solo cuando fue por cuenta bancaria). Si falla, no se pierde la consignación: se avisa. */
+      aPagos:function(s,valor,fecha,sub){var url=(function(){try{return localStorage.getItem('pm_cobros_url_conector')||''}catch(e){return ''}})()||estado.url;
+        return fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:'PM-COBROS-2026',action:'pagoSoatRegistrar',placa:s.placa,cedula:s.cedula,cliente:s.cliente,valor:valor,fecha:fecha,comprobante:(sub&&sub.url)||'',registradoPor:quienRegistra()})}).then(function(x){return x.json()}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.error)||'sin respuesta');return r})},
       registrar:function(s,valor,fecha,nota,sub){var por=quienRegistra();return llamar({action:'registrarComprobante',clave:claveSoat(s),cedula:s.cedula,cliente:s.cliente,placa:s.placa,valor:valor,fecha:fecha,nota:nota||'',registradoPor:por,comprobante:(sub&&sub.url)||'',carpeta:(sub&&sub.carpeta)||''}).then(function(r){
         if(!r||!r.ok)throw new Error((r&&r.error)||'No se pudo guardar.');
         estado.comprobantes.push({fechaISO:fecha,clave:claveSoat(s),cedula:s.cedula,cliente:s.cliente,placa:s.placa,valor:Number(valor)||0,nota:nota||'',comprobante:(sub&&sub.url)||'',carpeta:(sub&&sub.carpeta)||'',fecha:fecha.split('-').reverse().join('/')});return r})}
     };
     function abrir(s){
       S=s;$('cpSub').textContent=s.cliente+' · '+s.placa+' · cédula '+s.cedula+'. La captura se guarda en Drive, en la carpeta de su cédula.';
-      $('cpValor').value=Number(s.total)||((Number(s.valor)||0)+(Number(s.ganancia)||0))||'';$('cpFecha').value=iso(new Date());$('cpNota').value='';multiCp.limpiar();$('cpPrev').style.display='none';$('cpAyuda').textContent='';msg('');
+      $('cpValor').value=Number(s.total)||((Number(s.valor)||0)+(Number(s.ganancia)||0))||'';$('cpFecha').value=iso(new Date());$('cpNota').value='';$('cpForma').value='banco';$('cpObl').style.display='';multiCp.limpiar();$('cpPrev').style.display='none';$('cpAyuda').textContent='';msg('');
       $('cpGuardar').disabled=false;guardandoC=false;modal.classList.add('abierto');
     }
     window.PMComp.abrir=abrir;
+    $('cpForma').addEventListener('change',function(){$('cpObl').style.display=$('cpForma').value==='banco'?'':'none'});
     $('cpCancel').addEventListener('click',function(){modal.classList.remove('abierto')});
     modal.addEventListener('mousedown',function(ev){if(ev.target===modal&&!guardandoC)modal.classList.remove('abierto')});
     document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-comp]');if(!b)return;
@@ -1039,10 +1045,10 @@
     $('cpGuardar').addEventListener('click',function(){
       function valorCO(t){t=String(t==null?'':t).replace(/[^0-9.,]/g,'');if(!t)return 0;if(/^\d{1,3}([.,]\d{3})+$/.test(t))t=t.replace(/[.,]/g,'');else if(/,\d{1,2}$/.test(t))t=t.replace(/\./g,'').replace(',','.');else t=t.replace(/,/g,'');return Number(t)||0;}
       if(guardandoC||!S)return;var valor=valorCO($('cpValor').value),fecha=$('cpFecha').value,nota=$('cpNota').value.trim(),fs=multiCp.archivos();
-      if(valor<=0){msg('Escriba el valor consignado.','error');return}if(!fecha){msg('Elija la fecha.','error');return}if(!fs.length){msg('Adjunte la captura o el PDF de la consignación (puede subir varios).','error');return}
+      if(valor<=0){msg('Escriba el valor consignado.','error');return}if(!fecha){msg('Elija la fecha.','error');return}var banco=$('cpForma').value==='banco';if(banco&&!fs.length){msg('Adjunte la captura o el PDF de la consignación (puede subir varios).','error');return}
       guardandoC=true;$('cpGuardar').disabled=true;msg('Subiendo el comprobante a Drive…','nota');
-      PMMulti.subirTodos(fs,function(ff){return PMComp.subir(ff,S,fecha)},function(i,n){msg('Subiendo comprobante '+i+' de '+n+' a Drive…','nota')}).then(function(subs){var sub=subs[0],otros=subs.length>1?'Otros comprobantes: '+subs.slice(1).map(function(x){return x.url}).join(' · '):'';msg('Guardando en la hoja… Quedó en: '+(sub.ruta||'carpeta del cliente'),'nota');return PMComp.registrar(S,valor,fecha,(nota?nota+'\n':'')+otros,sub).then(function(){return sub})})
-        .then(function(sub){msg('Consignación guardada ✓ Quedó en Drive: '+(sub.ruta||'carpeta del cliente'),'ok');if(window.PMDocs)PMDocs.marcar(S,'consignacion',{nombre:'Consignación',url:sub.url});pintarTodos();mostrar('ok','Consignación de '+S.cliente+' guardada '+dinero(valor));setTimeout(function(){modal.classList.remove('abierto')},2500)})
+      (fs.length?PMMulti.subirTodos(fs,function(ff){return PMComp.subir(ff,S,fecha)},function(i,n){msg('Subiendo comprobante '+i+' de '+n+' a Drive…','nota')}):Promise.resolve([{}])).then(function(subs){var sub=subs[0],otros=subs.length>1?'Otros comprobantes: '+subs.slice(1).map(function(x){return x.url}).join(' · '):'';msg('Guardando en la hoja… Quedó en: '+(sub.ruta||'carpeta del cliente'),'nota');return PMComp.registrar(S,valor,fecha,(nota?nota+(banco?'':'\n'):'')+(banco?'\n'+otros:'')+(banco?'':(nota?' · ':'')+'Pagó en efectivo'),sub).then(function(){if(!banco)return sub;msg('Registrando también en «Pagos»…','nota');return PMComp.aPagos(S,valor,fecha,sub).then(function(){sub.enPagos=true;return sub}).catch(function(e){sub.errPagos=e.message;return sub})})})
+        .then(function(sub){msg('Consignación guardada ✓ '+(sub.ruta?'Quedó en Drive: '+sub.ruta+'. ':'')+(sub.enPagos?'Registrada también en «Pagos».':(sub.errPagos?'OJO: no se pudo registrar en «Pagos» ('+sub.errPagos+'). Avíseme para revisarlo.':'Efectivo: no se registró en «Pagos».')),sub.errPagos?'error':'ok');if(window.PMDocs)PMDocs.marcar(S,'consignacion',{nombre:'Consignación',url:sub.url});pintarTodos();mostrar('ok','Consignación de '+S.cliente+' guardada '+dinero(valor));setTimeout(function(){modal.classList.remove('abierto')},2500)})
         .catch(function(e){guardandoC=false;$('cpGuardar').disabled=false;msg('No se pudo guardar: '+e.message,'error')});
     });
   })();
@@ -1303,9 +1309,9 @@
 /* Desde la pantalla «Informes»: abre el informe para el jefe */
 window.addEventListener('message',function(ev){var d=ev.data;if(d&&d.pmAccion==='informe'){var b=document.getElementById('btnInfJefe');if(b)b.click()}});
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzz"></script>
 <script>(function(){var a=document.getElementById('nvArchivo');if(a&&window.PMMulti)window.multiNv=PMMulti.crear(a,{raiz:document.getElementById('modalNuevo')})})();</script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>

@@ -141,6 +141,8 @@ function doPost(e) {
       salida = { ok: false, error: 'Token inválido.' };
     } else if (body.action === 'subirComprobante') {
       salida = accionSubirComprobante(body);
+    } else if (body.action === 'pagoSoatRegistrar') {
+      salida = accionPagoSoatRegistrar(body);
     } else {
       salida = { ok: false, error: 'Acción desconocida: ' + body.action };
     }
@@ -400,6 +402,42 @@ function accionRegistrarPago(params) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// ==================== PAGO DE SOAT EN LA HOJA «PAGOS» ====================
+// Cuando una consignación de SOAT fue por CUENTA BANCARIA se anota también en «Pagos» (solo agrega una fila; no toca nada más).
+// Contrato = «SOAT-<placa>», cuota = «SOAT». Si ya hay una fila igual (mismo contrato, fecha, valor y comprobante) no la repite.
+function accionPagoSoatRegistrar(b) {
+  var placa = String(b.placa || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var valor = valorCOP_(b.valor);
+  if (!placa) return { ok: false, error: 'Falta la placa del SOAT.' };
+  if (!valor || valor <= 0) return { ok: false, error: 'El valor debe ser mayor a 0.' };
+  var fechaPago = parsearFecha(String(b.fecha || '').trim()) || new Date();
+  var comp = String(b.comprobante || '').trim();
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { ok: false, error: 'El sistema está ocupado, intenta de nuevo en unos segundos.' };
+  try {
+    var ss = SpreadsheetApp.openById(SHEET_ID), hoja = ss.getSheetByName(HOJA_PAGOS);
+    if (!hoja) { hoja = ss.insertSheet(HOJA_PAGOS); hoja.appendRow(ENCABEZADOS_PAGOS); }
+    var contrato = 'SOAT-' + placa, ancho = Math.max(hoja.getLastColumn(), 8), last = hoja.getLastRow();
+    var tz = Session.getScriptTimeZone(), fTxt = Utilities.formatDate(fechaPago, tz, 'yyyy-MM-dd');
+    if (last >= 2) {
+      var v = hoja.getRange(2, 1, last - 1, ancho).getValues();
+      for (var i = 0; i < v.length; i++) {
+        var f0 = v[i][0], ft = (f0 instanceof Date) ? Utilities.formatDate(f0, tz, 'yyyy-MM-dd') : String(f0);
+        if (String(v[i][1]) === contrato && ft === fTxt && Number(v[i][5]) === valor && (!comp || String(v[i].slice(6, 8).join(' ')).indexOf(comp) >= 0)) return { ok: true, yaExistia: true };
+      }
+    }
+    var enc = hoja.getRange(1, 1, 1, ancho).getValues()[0].map(function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); });
+    var ix = function (re, def) { for (var j = 0; j < enc.length; j++) { if (re.test(enc[j])) return j; } return def; };
+    var fila = []; for (var q = 0; q < ancho; q++) fila.push('');
+    fila[0] = fechaPago; fila[1] = contrato; fila[2] = String(b.cedula || ''); fila[3] = String(b.cliente || ''); fila[4] = 'SOAT'; fila[5] = valor;
+    fila[ix(/^comprobante/, 6)] = 'SOAT · cuenta bancaria' + (comp ? ' · ' + comp : ''); fila[ix(/^registr/, 7)] = String(b.registradoPor || '');
+    hoja.appendRow(fila);
+    return { ok: true, yaExistia: false };
+  } catch (err) {
+    return { ok: false, error: 'No se pudo registrar en Pagos: ' + err.message };
+  } finally { lock.releaseLock(); }
 }
 
 // Corrige SOLO el número de cuota de un pago ya registrado (no toca fecha, valor ni comprobante).
