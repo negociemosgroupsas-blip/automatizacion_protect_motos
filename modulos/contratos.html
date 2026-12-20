@@ -286,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzu">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzu">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzv">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzv">
 </head>
 <body>
 <header class="app no-print">
@@ -1147,6 +1147,47 @@ try{var _u=localStorage.getItem("pm_gsurl"); if(_u) $("gsUrl").value=_u;}catch(e
 $("gsUrl").addEventListener("change",function(){try{localStorage.setItem("pm_gsurl",this.value.trim());}catch(e){}});
 function claveContrato(d){return String(d.titular||"").trim().toLowerCase()+"|"+String(d.contrato||"").trim().toLowerCase();}
 window.pmSinGuardarEnHoja=function(){var d=data();if(!String(d.titular||"").trim()&&!String(d.contrato||"").trim())return false;return window.__pmGuardadoClave!==claveContrato(d);};
+
+/* ---- PDF completo del contrato -> carpeta del cliente en Drive (se arma solo al guardar) ---- */
+window.pmPdfContratoBase64=function(d){
+  var Jsp=window.jspdf&&window.jspdf.jsPDF;
+  if(!Jsp||!window.html2canvas)return Promise.reject(new Error("Falta la herramienta de PDF."));
+  var cont=document.createElement("div");
+  cont.style.cssText="position:fixed;left:-12000px;top:0;width:820px;background:#fff;";
+  cont.innerHTML=buildClientPack(d);document.body.appendChild(cont);
+  var hojas=[].slice.call(cont.children),pdf=new Jsp({unit:"mm",format:"a4",orientation:"p"}),PW=210,PH=297,M=8,primera=true;
+  function limpiar(){if(cont.parentNode)cont.parentNode.removeChild(cont);}
+  return hojas.reduce(function(p,el){return p.then(function(){
+    return window.html2canvas(el,{scale:1.6,backgroundColor:"#ffffff",useCORS:true,logging:false}).then(function(cv){
+      var w=PW-2*M,k=cv.width/w,hPagPx=Math.round((PH-2*M)*k),ctx=cv.getContext("2d"),y=0;
+      /* busca, cerca del corte, una fila sin letras (nada oscuro) para no partir un renglón por la mitad */
+      function corte(ini){var fin=ini+hPagPx;if(fin>=cv.height)return cv.height;
+        for(var yy=fin;yy>fin-Math.round(hPagPx*0.12)&&yy>ini+50;yy-=2){var row=ctx.getImageData(0,yy,cv.width,1).data,ok=true;
+          for(var i=0;i<row.length;i+=16){if(row[i]<150&&row[i+1]<150&&row[i+2]<150){ok=false;break}}
+          if(ok)return yy;}
+        return fin;}
+      while(y<cv.height-2){
+        var fin=corte(y),pxH=fin-y,h=pxH/k;
+        var c2=document.createElement("canvas");c2.width=cv.width;c2.height=pxH;
+        var g=c2.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c2.width,c2.height);g.drawImage(cv,0,y,cv.width,pxH,0,0,cv.width,pxH);
+        if(!primera)pdf.addPage();primera=false;
+        pdf.addImage(c2.toDataURL("image/jpeg",0.82),"JPEG",M,M,w,h);
+        y=fin;
+      }
+    });
+  });},Promise.resolve()).then(function(){limpiar();return pdf.output("datauristring").split(",")[1];},function(e){limpiar();throw e;});
+};
+window.pmSubirPdfContrato=function(d,res,url){
+  var base=String(url).split("?")[0];
+  setMsg("Contrato guardado \u2713. Armando el PDF para la carpeta del cliente\u2026",false);
+  return window.pmPdfContratoBase64(d).then(function(b64){
+    var nom=("Contrato "+String(d.contrato||"").trim()+" "+String(d.titular||"").trim()).replace(/\s+/g," ").trim()+".pdf";
+    return fetch(base,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:TOKEN,action:"contrato_pdf",carpetaId:res.carpetaId,renovacion:!res.carpetaRcNueva,anio:res.carpetaAnio,nombreArchivo:nom,datosBase64:b64})}).then(function(x){return x.json()});
+  }).then(function(r){
+    if(!r||!r.ok)throw new Error((r&&r.error)||"El conector rechazó el PDF.");
+    setMsg("Guardado \u2713 \u00b7 PDF del contrato "+(r.yaExistia?"ya estaba":"subido")+" a Drive"+(r.subcarpeta?" en la carpeta «"+r.subcarpeta+"»":" en la carpeta del cliente"),false);
+  }).catch(function(e){setMsg("Contrato guardado \u2713, pero el PDF no se subi\u00f3 a Drive: "+e.message+" (puedes descargarlo con el bot\u00f3n de PDF).",true);});
+};
 function sendToSheet(){
   var url=val("gsUrl"), d=data();
   if(!url){ setMsg("Primero pega la URL del conector.",true); return; }
@@ -1179,6 +1220,7 @@ function sendToSheet(){
       if(res.apError) t+=" \u00b7 AP no se guard\u00f3: "+res.apError;
       try{window.__pmGuardadoClave=claveContrato(d);}catch(e){}
       finish(true,t);
+      if(res.carpetaId){ try{window.pmSubirPdfContrato(d,res,url);}catch(e){} }
     } else finish(false,(res&&res.error)?("("+res.error+")"):"Error del conector.");
   };
   sc.onerror=function(){ finish(false,"No se pudo conectar (revisa la URL o el internet)."); };
@@ -1823,8 +1865,10 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/asesores.js?v=20261205zzzzu"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzzu"></script>
+<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzv"></script>
+<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzv"></script>
+<script src="../assets/asesores.js?v=20261205zzzzv"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzzv"></script>
 <script>window.addEventListener("load",function(){var i=document.getElementById("contrato");if(i&&window.PM_CONTRATO)window.__pmCA=PM_CONTRATO.conectar(i,{estado:function(t,mal){var e=document.getElementById("contratoAuto");if(e){e.textContent=t;e.style.color=mal?"#9b2c3f":"#5f6f93"}}})});</script>
 <script>
 /* Lista de asesores para escoger (sale de assets/asesores.js; para agregar uno nuevo se agrega allí) */
@@ -1833,7 +1877,7 @@ Object.keys(PM_ASESORES).forEach(function(k){var n=PM_ASESORES[k];if(vistos[n])r
 var corto=(k==="NATALIA ALVAREZ"?"NATALIA":k).toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});
 var o=document.createElement("option");o.value=corto;o.text=n;e.appendChild(o)})})();
 </script>
-<script src="../assets/corporativo.js?v=20261205zzzzu"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzu"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzv"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzv"></script>
 </body>
 </html>

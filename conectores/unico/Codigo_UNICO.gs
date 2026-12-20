@@ -3220,7 +3220,7 @@ function doGet(e) {
         var anioRc = (String(recISO_(row[10])).match(/^(\d{4})-/) || [])[1] || String(new Date().getFullYear());
         var conRc = e.parameter.rc === 'SI';
         var cr = carpetaRcCliente_(cedRc, anioRc, conRc, String(row[7] || ''));
-        if (cr.ok) { res.carpetaRc = cr.url; res.carpetaRcNueva = cr.nueva; res.carpetaRuta = cr.ruta; res.carpetaTipo = conRc ? 'Clientes RC' : 'CLIENTES-protect-motos'; } else res.carpetaRcError = cr.error;
+        if (cr.ok) { res.carpetaRc = cr.url; res.carpetaRcNueva = cr.nueva; res.carpetaRuta = cr.ruta; res.carpetaId = cr.id; res.carpetaAnio = anioRc; res.carpetaTipo = conRc ? 'Clientes RC' : 'CLIENTES-protect-motos'; } else res.carpetaRcError = cr.error;
       } catch (e4) { res.carpetaRcError = String(e4); }
 
       // 3) Accidentes Personales (solo si lleva AP)
@@ -3787,16 +3787,48 @@ function carpetaRcCliente_(cedula, anio, conRc, nombre) {
         var sf = subs.next(), nom = sf.getName();
         var partes = nom.split(/[^0-9A-Za-z]+/).map(function (x) { return x.replace(/^0+/, ''); });
         if (partes.indexOf(ced) >= 0 || (pal.length && carpetaMismoNombre_(pal, carpetaPalabras_(nom))))
-          return { ok:true, url: sf.getUrl(), nueva:false, ruta: bases[b].getName() + ' / ' + anios[i].getName() + ' / ' + nom };
+          return { ok:true, id: sf.getId(), url: sf.getUrl(), nueva:false, ruta: bases[b].getName() + ' / ' + anios[i].getName() + ' / ' + nom };
       }
     }
   }
   var base = bases[0], ya = base.getFoldersByName(String(anio)), carpAnio = ya.hasNext() ? ya.next() : base.createFolder(String(anio));
   var nueva = carpAnio.createFolder(ced);
-  return { ok:true, url: nueva.getUrl(), nueva:true, ruta: base.getName() + ' / ' + anio + ' / ' + ced };
+  return { ok:true, id: nueva.getId(), url: nueva.getUrl(), nueva:true, ruta: base.getName() + ' / ' + anio + ' / ' + ced };
 }
 
-  return { doGet:doGet, diagnostico:diagnostico };
+
+/* ============ PDF DEL CONTRATO EN LA CARPETA DEL CLIENTE ============ */
+// Cliente nuevo: el PDF queda dentro de su carpeta. Cliente que renueva (ya tenía carpeta): queda en la subcarpeta «Renovación <año>».
+// Solo CREA (subcarpeta y archivo): si ya hay un archivo con ese nombre no lo reemplaza ni lo borra.
+function doPost(e) {
+  var salida;
+  try {
+    var b = (e && e.postData && e.postData.contents) ? JSON.parse(e.postData.contents) : {};
+    if (b.token !== TOKEN) salida = { ok:false, error:'CLAVE_INCORRECTA' };
+    else if (b.action === 'contrato_pdf') salida = contratoPdf_(b);
+    else salida = { ok:false, error:'Acción desconocida: ' + b.action };
+  } catch (err) { salida = { ok:false, error:'Error en el servidor: ' + err.message }; }
+  return ContentService.createTextOutput(JSON.stringify(salida)).setMimeType(ContentService.MimeType.JSON);
+}
+function contratoPdf_(b) {
+  if (!b.carpetaId) return { ok:false, error:'Falta la carpeta del cliente.' };
+  if (!b.datosBase64) return { ok:false, error:'No se recibió el PDF.' };
+  var carp = DriveApp.getFolderById(String(b.carpetaId)), destino = carp, sub = '';
+  if (b.renovacion) {
+    sub = 'Renovación ' + String(b.anio || new Date().getFullYear());
+    var it = carp.getFoldersByName(sub);
+    destino = it.hasNext() ? it.next() : carp.createFolder(sub);
+  }
+  var nombre = String(b.nombreArchivo || 'Contrato.pdf').replace(/[\\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!/\.pdf$/i.test(nombre)) nombre += '.pdf';
+  var ya = destino.getFilesByName(nombre);
+  if (ya.hasNext()) { var f0 = ya.next(); return { ok:true, yaExistia:true, url: f0.getUrl(), carpetaUrl: destino.getUrl(), subcarpeta: sub }; }
+  var blob = Utilities.newBlob(Utilities.base64Decode(b.datosBase64), 'application/pdf', nombre);
+  var f = destino.createFile(blob);
+  return { ok:true, yaExistia:false, url: f.getUrl(), carpetaUrl: destino.getUrl(), subcarpeta: sub };
+}
+
+  return { doGet:doGet, doPost:doPost, diagnostico:diagnostico };
 })();
 
 // ========================================================================

@@ -815,3 +815,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 ## Carpeta de Drive: buscar antes de crear (20261205zzzzu)
 - Antes de crear la carpeta de un cliente, el conector de Contratos la BUSCA en las dos rutas («Clientes RC» y «CLIENTES-protect-motos») y en todos los años: por la cédula dentro del nombre de la carpeta o por el nombre del cliente (reconoce «175 Paola Andrea Agudelo Quiroz» y «(ANULADO)»). Si la encuentra la usa y dice dónde está; solo si no existe en ninguna la crea (con RC en «Clientes RC», sin RC en «CLIENTES-protect-motos», año de la firma, nombre = cédula). Nunca borra, mueve ni renombra.
 - Cambia Apps Script (`Codigo_UNICO.gs`) y el mensaje de `contratos.html`.
+
+## PDF completo del contrato dentro de la carpeta del cliente (20261205zzzzv)
+- Al guardar un contrato, el CRM arma solo el PDF completo (carátula, contrato, RC si lleva, constancia y AP si lleva) y lo sube a la carpeta de Drive del cliente: cliente nuevo → dentro de su carpeta; cliente que renueva (ya tenía carpeta) → en una subcarpeta «Renovación <año>» dentro de su carpeta. Nombre: «Contrato <N°> <titular>.pdf». Si ya hay un archivo con ese nombre no lo reemplaza ni lo borra.
+- El PDF se arma en el navegador con html2canvas + jsPDF (copias locales en `assets/vendor/`): es una imagen fiel de las hojas del contrato (el texto no se puede seleccionar). El PDF para imprimir/descargar de siempre no cambió.
+- Cambia Apps Script (`Codigo_UNICO.gs`: `doPost` y `contratoPdf_` del módulo Contratos) y `contratos.html`. El diseño del contrato no se tocó.
