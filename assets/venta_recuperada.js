@@ -75,11 +75,11 @@
     if(archivo.size>8*1024*1024){cb(null,'La imagen es muy pesada (máximo 8 MB).');return}
     var L=new FileReader();L.onerror=function(){cb(null,'No se pudo leer el archivo.')};
     L.onload=function(){var b64=String(L.result).split(',')[1]||'';
-      fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:'PM-COBROS-2026',action:'subirComprobante',contrato:datos.contrato,cedula:datos.cedula,cliente:datos.cliente,cuota:'1',fecha:datos.fecha,nombreArchivo:archivo.name,tipoMime:archivo.type||'image/jpeg',datosBase64:b64})})
+      fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:'PM-COBROS-2026',action:'subirComprobante',conRc:!!datos.conRc,contrato:datos.contrato,cedula:datos.cedula,cliente:datos.cliente,cuota:'1',fecha:datos.fecha,nombreArchivo:archivo.name,tipoMime:archivo.type||'image/jpeg',datosBase64:b64})})
         .then(function(r){return r.json()}).then(function(d){d&&d.ok?cb(d.url):cb(null,(d&&d.error)||'El conector rechazó la imagen.')}).catch(function(e){cb(null,String(e&&e.message||e))})};
     L.readAsDataURL(archivo)}
   function registrar(c,avisar,fallar,listo){
-    if(c.archivo&&!c._urlComp){avisar('Subiendo el comprobante…');subirComprobante(c.archivo,{contrato:c.contrato,cedula:(c.cliente&&c.cliente.cedula)||'',cliente:(c.cliente&&c.cliente.cliente)||'',fecha:c.fcons},function(u,er){if(!u){fallar('No se pudo subir el comprobante: '+er+'. No se guardó nada. Quite la foto y guarde sin ella, o intente de nuevo.');return}c._urlComp=u;registrar(c,avisar,fallar,listo)});return}
+    if(c.archivo&&!c._urlComp){avisar('Subiendo el comprobante…');subirComprobante(c.archivo,{contrato:c.contrato,cedula:(c.cliente&&c.cliente.cedula)||'',cliente:(c.cliente&&c.cliente.cliente)||'',fecha:c.fcons,conRc:/RC/.test(c.producto||'')},function(u,er){if(!u){fallar('No se pudo subir el comprobante: '+er+'. No se guardó nada. Quite la foto y guarde sin ella, o intente de nuevo.');return}c._urlComp=u;registrar(c,avisar,fallar,listo)});return}
     var o=c.cliente||{},pr=c.producto,rc=/RC/.test(pr),ap=/AP/.test(pr),contrato=String(c.contrato).trim(),ini=c.ini,fin=masAnio(ini),
       vRC=rc?Math.round(valorCO(c.vRC)):0,vAP=ap?Math.round(valorCO(c.vAP)):0,cons=Math.round(valorCO(c.cons)),fcons=c.fcons,
       MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],mes=MES[+ini.split('-')[1]-1],anio=ini.split('-')[0],

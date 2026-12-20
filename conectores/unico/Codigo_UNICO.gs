@@ -512,16 +512,71 @@ function accionSubirComprobante(body) {
     var nombreFinal = partesNombre.join(' - ') + extension;
     var blob = Utilities.newBlob(bytes, tipoMime, nombreFinal);
 
-    var carpetaCliente = obtenerCarpetaCliente(cedula || contrato, cliente);
+    // Destino: la carpeta del cliente en la ruta ordenada (Clientes RC / año / cédula, o CLIENTES-protect-motos / año / cédula),
+    // dentro de la subcarpeta «Comprobantes de pago». Si por algo no se puede, se usa la carpeta de siempre para no perder el comprobante.
+    var carpetaCliente, rutaDrive = '';
+    try {
+      var cf = carpetaClienteOrdenada_(cedula, cliente, !!body.conRc);
+      var itSub = cf.getFoldersByName(CARPETA_COMPROBANTES), subC = itSub.hasNext() ? itSub.next() : cf.createFolder(CARPETA_COMPROBANTES);
+      var baseNom = nombreFinal.replace(/\.[a-zA-Z0-9]+$/, ''), n = 1;
+      while (subC.getFilesByName(nombreFinal).hasNext()) { n++; nombreFinal = baseNom + ' (' + n + ')' + extension; }
+      blob.setName(nombreFinal);
+      carpetaCliente = subC; rutaDrive = cf.getName();
+    } catch (eRuta) { carpetaCliente = obtenerCarpetaCliente(cedula || contrato, cliente); }
     var archivo = carpetaCliente.createFile(blob);
     archivo.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
 
-    return { ok: true, url: 'https://drive.google.com/file/d/' + archivo.getId() + '/view' };
+    return { ok: true, url: 'https://drive.google.com/file/d/' + archivo.getId() + '/view', carpeta: rutaDrive };
   } catch (err) {
     return { ok: false, error: 'No se pudo subir el comprobante: ' + err.message };
   } finally {
     lock.releaseLock();
   }
+}
+
+// ---------- Carpeta ordenada del cliente (la misma ruta que usa Contratos) ----------
+// Busca primero en «Clientes RC» y «CLIENTES-protect-motos», en cualquier año, por cédula o por nombre. Si no existe, la crea como «<base> / <año> / <cédula>».
+// Solo CREA carpetas: nunca borra, mueve ni renombra.
+var CLI_RC_NOMBRE = 'Clientes RC', CLI_PROTECT_NOMBRE = 'CLIENTES-protect-motos';
+function cliBase_(conRc) {
+  var nom = conRc ? CLI_RC_NOMBRE : CLI_PROTECT_NOMBRE, it = DriveApp.getFoldersByName(nom), mejor = null, primera = null;
+  while (it.hasNext()) {
+    var f = it.next(); if (!primera) primera = f;
+    try { var pd = f.getParents(); if (pd.hasNext() && /protect/i.test(pd.next().getName())) { mejor = f; break; } } catch (x) {}
+  }
+  return mejor || primera;
+}
+function cliPalabras_(t) {
+  return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\(anulad[oa]\)/g, ' ').replace(/[^a-zñ ]+/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1; });
+}
+function cliMismoNombre_(a, b) {
+  if (a.length < 2 || b.length < 2) return false;
+  if (a.slice().sort().join(' ') === b.slice().sort().join(' ')) return true;
+  var menor = a.length <= b.length ? a : b, mayor = a.length <= b.length ? b : a;
+  return menor.length >= 3 && menor.every(function (w) { return mayor.indexOf(w) >= 0; });
+}
+function carpetaClienteOrdenada_(cedula, nombre, conRc) {
+  var ced = String(cedula == null ? '' : cedula).replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, '');
+  if (!ced) throw new Error('sin cédula');
+  var pal = cliPalabras_(nombre), bases = [cliBase_(conRc), cliBase_(!conRc)].filter(function (b) { return b; });
+  if (!bases.length) throw new Error('no están las carpetas base');
+  for (var b = 0; b < bases.length; b++) {
+    var anios = [], ia = bases[b].getFolders();
+    while (ia.hasNext()) { var fa = ia.next(); if (/^\d{4}$/.test(fa.getName().trim())) anios.push(fa); }
+    anios.sort(function (x, y) { return (y.getName() > x.getName()) ? 1 : -1; });
+    for (var i = 0; i < anios.length; i++) {
+      var subs = anios[i].getFolders();
+      while (subs.hasNext()) {
+        var sf = subs.next(), nom = sf.getName();
+        var partes = nom.split(/[^0-9A-Za-z]+/).map(function (x) { return x.replace(/^0+/, ''); });
+        if (partes.indexOf(ced) >= 0 || (pal.length && cliMismoNombre_(pal, cliPalabras_(nom)))) return sf;
+      }
+    }
+  }
+  var base = cliBase_(conRc);
+  if (!base) throw new Error('falta la carpeta base');
+  var anio = String(new Date().getFullYear()), ya = base.getFoldersByName(anio), carpAnio = ya.hasNext() ? ya.next() : base.createFolder(anio);
+  return carpAnio.createFolder(ced);
 }
 
 function obtenerCarpetaComprobantes() {
