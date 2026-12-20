@@ -90,8 +90,8 @@
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzo">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzo">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzp">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzp">
 </head>
 <body>
 <header><h1>💵 Comisiones de asesores</h1><p>Informe de bonificaciones del mes, calculado con la hoja Protect · los anulados y cancelados no generan comisión</p><p style="font-size:.85rem;opacity:.6;margin-top:6px">Pantalla Comisiones · versión del sistema: <b>SC-04dic-G</b></p></header>
@@ -115,6 +115,7 @@
       <label id="rLMes">Mes <select id="rMes"></select></label>
       <label id="rLAs">Asesor <select id="rAs"></select></label>
     </div>
+    <div id="rTab"></div>
     <div class="rk" id="rKpis"></div>
     <div class="rley" id="rLey"></div>
     <div id="rCuerpo"></div>
@@ -715,6 +716,42 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
     var mjp=LA.slice().sort(function(a,b){return b.pp-a.pp})[0],mrc=LA.filter(function(a){return a.nrc>=3}).sort(function(a,b){return b.prc-a.prc})[0],mnrc=LA.filter(function(a){return a.nrc>=3}).sort(function(a,b){return a.prc-b.prc})[0];
     $('rAcu').innerHTML=T?'<div class="rfrase">'+(mjp?'Quien gana más por póliza: <b>'+(mjp.k==='KELLI'?'Kelli':esc(mjp.k))+'</b> ('+pesosC(mjp.pp)+' en promedio). ':'')+(mrc&&mnrc&&mrc!==mnrc?'Vende más con RC y AP: <b>'+(mrc.k==='KELLI'?'Kelli':esc(mrc.k))+'</b> ('+Math.round(mrc.prc)+' %). Oportunidad: <b>'+(mnrc.k==='KELLI'?'Kelli':esc(mnrc.k))+'</b> solo lo logra en '+Math.round(mnrc.prc)+' % de sus ventas.':'')+'</div><div class="scroll"><table class="rt"><thead><tr><th>Asesor</th><th class="num">Pólizas</th><th class="num">Comisión total (COP)</th><th>Comisión por póliza (COP)</th><th>% con RC y AP</th><th>% de contado</th></tr></thead><tbody>'+LA.map(function(a){return '<tr><td><b>'+(a.k==='KELLI'?'Kelli':esc(a.k))+'</b></td><td class="num">'+a.n+'</td><td class="num"><b>'+pesosC(a.c)+'</b></td><td><div class="mini"><i style="width:'+Math.round(a.pp/mpp*100)+'%;background:#fdc33e"></i><span>'+pesosC(a.pp)+'</span></div></td><td>'+(a.nrc?'<div class="mini" title="'+a.nrc+' pólizas de Protect"><i style="width:'+Math.round(a.prc)+'%;background:#1f9d55"></i><span>'+Math.round(a.prc)+' %</span></div>':'<span class="sub">—</span>')+'</td><td>'+(a.nco?'<div class="mini" title="'+a.nco+' pólizas"><i style="width:'+Math.round(a.pco)+'%;background:#5b78c7"></i><span>'+Math.round(a.pco)+' %</span></div>':'<span class="sub">—</span>')+'</td></tr>'}).join('')+'</tbody></table></div><p class="sub" style="margin:8px 0 0">«% con RC y AP» se calcula sobre las pólizas de Protect (las de OMS no tienen RC ni AP). Todo en pesos colombianos (COP).</p>':'';
   }
+  /* ===== Resumen con el estilo profesional compartido (window.PMTab) ===== */
+  function tableroRes(F,Fs,T,per,mm,aa,ks,kb,ky,km,top,lst){
+    var P=window.PMTab,box=$('rTab');
+    ['rKpis','rLey','rCuerpo'].forEach(function(i){var e=$(i);if(e){e.style.display='none';e.innerHTML=''}});var rg=document.querySelector('#pRes .rgrid');if(rg)rg.style.display='none';
+    if(!T){box.innerHTML=P.grid('<div class="pmt-c s12"><div class="pmt-b"><div class="vac">No hay comisiones en el período elegido.</div></div></div>');return}
+    var NOMT={CRC:'PM + RC contado',C:'PM contado',FRC:'PM + RC financiado',F:'PM financiado',OMSC:'OMS contado (Kelli)',OMSF:'OMS financiado (Kelli)',ESP:'Casos especiales',REC:'Recuperación (RC / AP)'};
+    var o='',nom=function(k){return k==='KELLI'?'Kelli':k};
+    o+=P.kpi('s3','Total pagado',P.pesos(T),null,null,F.length+' póliza(s) · '+per);
+    o+=P.kpi('s3','Promedio por mes',P.pesos(T/Math.max(1,ks.length)),null,null,'en '+ks.length+' mes(es) con comisiones');
+    o+=P.kpi('s3','Mejor mes',kb?P.pesos(mm[kb]):'—',null,null,kb?MESES[km-1]+' '+ky:'');
+    o+=P.kpi('s3','Mayor comisión',top?P.pesos(aa[top]):'—',null,null,top?nom(top):'');
+    // gráfica principal según la vista
+    var titulo,peq,cuerpo;
+    if(rV==='asesor'){var lista=Object.keys(aa).map(function(k){return [k,aa[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,10);titulo='Comisión por asesor';peq=lista.length+' asesor(es)';cuerpo=P.bars(lista.map(function(x){return [nom(x[0]),x[1],P.pesos(x[1])+' · '+Math.round(x[1]/T*100)+' %']}),'a')}
+    else if(rV==='anios'){var ys=lst.slice();titulo='Comisiones año a año';peq='total pagado en cada año';cuerpo=P.cols(ys.map(function(y){return F.filter(function(r){return r.y===y}).reduce(function(a,r){return a+r.pay},0)}),ys.map(String),{nc:'Comisión pagada',fmt:function(x){return P.mill(x)}})}
+    else{var MM=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],ser=(rY==='todos'?lst.slice(-3):[+rY]);
+      titulo='Comisiones pagadas mes a mes';peq=rY==='todos'?'últimos años':rY;
+      var mes=function(y){return MM.map(function(_,i){return F.filter(function(r){return r.y===y&&r.m===i+1}).reduce(function(a,r){return a+r.pay},0)})};
+      cuerpo=ser.length===1?P.cols(mes(ser[0]),MM,{nc:String(ser[0])+' · comisión pagada',fmt:function(x){return P.mill(x)}}):P.area(ser.map(function(y,k){return {n:String(y),v:mes(y),c:['m','g','a'][k+(3-ser.length)],dash:k<ser.length-1,fin:k===ser.length-1?P.mill(mes(y).reduce(function(a,b){return a+b},0)):''}}),MM,function(x){return P.mill(x)})}
+    o+=P.card('s8 h1',titulo,peq,cuerpo);
+    // contado frente a financiado
+    var C=0,Fi=0;Fs.forEach(function(r){if(r.t==='CRC'||r.t==='C'||r.t==='OMSC')C+=r.pay;else if(r.t==='FRC'||r.t==='F'||r.t==='OMSF')Fi+=r.pay});
+    o+=P.card('s4 h1','Contado frente a financiado','de la comisión pagada',(C+Fi)?P.ring([{n:'De contado',v:C,c:'g'},{n:'Financiado',v:Fi,c:'a'}],P.mill(C+Fi),'COMISIÓN',P.pesos):'<div class="vac">Sin datos en el período</div>');
+    // por tipo de póliza
+    var tp={};Fs.forEach(function(r){var q=tp[r.t]=tp[r.t]||{n:0,v:0};q.n++;q.v+=r.pay});
+    var lt=Object.keys(tp).map(function(k){return [k,tp[k]]}).sort(function(a,b){return b[1].v-a[1].v});
+    o+=P.card('s4 h2','Comisión por tipo de póliza','',P.bars(lt.map(function(x){return [NOMT[x[0]]||x[0],x[1].v,P.mill(x[1].v)+' · '+x[1].n]}),'a'));
+    // costo de venta
+    var V=Fs.reduce(function(a,r){return a+r.v},0),Tp=Fs.reduce(function(a,r){return a+r.pay},0);
+    o+=P.card('s4 h2','Costo de venta','comisión frente a lo vendido',V&&Tp?'<div class="kp" style="text-align:center"><div class="v" style="font-size:2.1rem;font-weight:700">'+(Tp/V*100).toFixed(1).replace('.',',')+' %</div><div class="nota">Por cada $100 vendidos se pagan $'+(Tp/V*100).toFixed(1).replace('.',',')+' en comisión</div></div>'+P.prog([{n:'Vendido (valor de las pólizas)',v:V,t:V,c:'a',txt:P.mill(V),sub:''},{n:'Comisión pagada',v:Tp,t:V,c:'g',txt:P.mill(Tp),sub:'de lo vendido'}]):'<div class="vac">No hay valor de venta en la hoja para este período</div>');
+    // rendimiento por asesor
+    var AS={};Fs.forEach(function(r){var q=AS[r.as]=AS[r.as]||{n:0,c:0};q.n++;q.c+=r.pay});
+    var LA=Object.keys(AS).map(function(k){return [k,AS[k]]}).sort(function(a,b){return b[1].c-a[1].c}).slice(0,6);
+    o+=P.card('s4 h2','Rendimiento de cada asesor','comisión · pólizas',P.bars(LA.map(function(x){return [nom(x[0]),x[1].c,P.mill(x[1].c)+' · '+x[1].n+' pól.']}),'o'));
+    box.innerHTML=P.grid(o);
+  }
   function pintarRes(){
     if(!datos||!$('rCuerpo'))return;var R=recsRes(),recs=R.recs,yA=new Date().getFullYear(),ys={};ys[yA]=1;recs.forEach(function(r){ys[r.y]=1});
     var lst=Object.keys(ys).map(Number).sort(function(a,b){return a-b}),sa=$('rAnio'),sm=$('rMes'),ss=$('rAs');
@@ -731,6 +768,7 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
     var ks=Object.keys(mm).filter(function(k){return mm[k]>0}).sort(function(a,b){return mm[b]-mm[a]}),top=Object.keys(aa).sort(function(a,b){return aa[b]-aa[a]})[0],kb=ks[0]?+ks[0]:0,ky=kb?Math.floor((kb-1)/12):0,km=kb-ky*12;
     var K=function(c,l,v,sm_){return '<div class="k '+c+'"><span>'+l+'</span><b>'+v+'</b><small>'+sm_+'</small></div>'};
     $('rKpis').innerHTML=T?K('k-oro','Total pagado (COP)',kC(T),F.length+' póliza(s) · '+per)+K('k-cian','Promedio por mes (COP)',kC(T/ks.length),'en '+ks.length+' mes(es) con comisiones')+K('k-vio','Mejor mes (COP)',kC(mm[kb]),MESES[km-1]+' '+ky)+K('k-azu','Mayor comisión (COP)',kC(aa[top]),top==='KELLI'?'Kelli':top):'';
+    if(window.PMTab){ tableroRes(F,Fs,T,per,mm,aa,ks,kb,ky,km,top,lst); return; }
     pintarResExtra(Fs);
     var cu=$('rCuerpo'),ley=$('rLey');ley.innerHTML='';
     if(rV==='asesor'){var lista=Object.keys(aa).map(function(k){return [k,aa[k]]}).sort(function(a,b){return b[1]-a[1]}),mx=lista.length?lista[0][1]:1;
@@ -752,11 +790,12 @@ function normAses(a){var x=String(a==null?'':a).normalize('NFD').replace(/[\u030
   cargar();
 })();
 </script>
-<script src="../assets/zip_simple.js?v=20261205zzzzo"></script>
-<script src="../assets/docx_cuenta.js?v=20261205zzzzo"></script>
-<script src="../assets/asesores.js?v=20261205zzzzo"></script>
-<script src="../assets/recup_core.js?v=20261205zzzzo"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzo"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzo"></script>
+<script src="../assets/tablero.js?v=20261205zzzzp"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzp"></script>
+<script src="../assets/docx_cuenta.js?v=20261205zzzzp"></script>
+<script src="../assets/asesores.js?v=20261205zzzzp"></script>
+<script src="../assets/recup_core.js?v=20261205zzzzp"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzp"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzp"></script>
 </body>
 </html>

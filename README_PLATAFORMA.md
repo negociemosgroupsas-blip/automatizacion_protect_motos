@@ -792,3 +792,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Cobros: tablero arriba de los contadores (cobrado del mes y del año, pagos por mes contra el año pasado, mayor saldo pendiente, cartera, cobro de hoy, renovaciones, atraso de financiados). Las listas y filtros de abajo no cambian.
 - Pendiente (uno por uno): Comisiones, Producto, Reportes, Mundial, Recuperación, Clientes OMS, Valor cobrado a Dugo y Embudo.
 - Solo HTML/JS. Apps Script sin cambios.
+
+## Comisiones con estilo profesional (20261205zzzzp)
+- La pestaña «Resumen» de Comisiones usa el mismo tablero profesional (`assets/tablero.js`): 4 indicadores (Total pagado, Promedio por mes, Mejor mes, Mayor comisión), gráfica principal según «Ver» (mes a mes / por asesor / año a año), contado frente a financiado, comisión por tipo de póliza, costo de venta y rendimiento de cada asesor. Sigue el modo claro/oscuro.
+- Solo HTML/JS; no cambia Apps Script. Los cálculos y los demás informes no se tocaron.
