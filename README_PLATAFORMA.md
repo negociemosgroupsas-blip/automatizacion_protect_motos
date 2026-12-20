@@ -877,3 +877,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ### SOAT: ficha del cliente con el diseño de Cobros (20/12/2026)
 - La ficha de SOAT usa ahora la misma ventana que Cobros/OMS (`ficha_cliente.css`): banda azul marino con nombre, CC, placa y sello del estado; botones WhatsApp, Consignación, Carpeta del cliente y Cerrar; recuadro de los 4 documentos (Adjunto/Falta con «Ver»), enlace a la carpeta de Drive y «Subir o cambiar documentos». Solo HTML.
+
+### SOAT: la consignación solo se pide si pagó por cuenta bancaria (20/12/2026)
+- En SOAT los documentos del cliente son Cédula, Matrícula y SOAT nuevo. «Consignación» solo se exige (y solo cuenta como «falta») cuando la forma de pago es cuenta bancaria; si pagó en efectivo la ficha dice «No aplica (pagó en efectivo)» y no aparece como faltante en la tabla, el contador ni el buscador. Solo HTML.
