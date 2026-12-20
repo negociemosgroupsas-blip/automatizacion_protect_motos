@@ -74,6 +74,7 @@
   .btn-verde{background:var(--verde);color:#fff;}
   .btn-rojo{background:var(--rojo);color:#fff;}
   .btn-gris{background:#eceef1;color:var(--texto);}
+  .btn-vino{background:#9b2c3f !important;color:#fff !important}
   .btn-sm{padding:5px 10px;font-size:.85rem;border-radius:6px;}
   .btn:disabled{opacity:.5;cursor:not-allowed;}
 
@@ -332,6 +333,7 @@
   .dcl .dcl-av{padding:9px 14px;font-size:.9rem;font-weight:700;border-bottom:1px solid #e1e7f2}
   .dcl .dcl-av.mal{background:#fbeef0;color:#9b2c3f;border-left:4px solid #9b2c3f} .dcl .dcl-av.bien{background:#edf6f1;color:#2f6f57;border-left:4px solid #2f6f57}
   .dcl .dcl-f{display:grid;grid-template-columns:24px 1fr auto auto;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid #eef1f7;font-size:.9rem}
+  .dcl .dcl-sub{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#f4f7fb;border-top:1px solid #e1e7f2;border-bottom:1px solid #e1e7f2;font-weight:700;color:#13223f;font-size:.85rem;text-transform:uppercase}
   .dcl .dcl-f:last-child{border-bottom:0} .dcl .dcl-f.act{background:#fdf9ee}
   .dcl .ok{color:#2f6f57;font-weight:700} .dcl .no{color:#9b2c3f;font-weight:700} .dcl small{color:#6b7794}
   .dcl .dcl-b{display:flex;gap:6px} .dcl .dcl-pie{padding:8px 14px;font-size:.8rem;color:#6b7794;background:#fafbfd}
@@ -347,17 +349,17 @@
   .rep-per{margin:2px 0 4px;padding:6px 8px;background:#0d1530;border-radius:10px} .rep-per label{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#a3b4d8} .rep-per select{flex:1;background:#13223f;color:#eef2ff;border:1px solid #3b4f8f;border-radius:8px;padding:5px 8px;font-size:.85rem}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzz"></script>
-<script src="../assets/tablero.js?v=20261205zzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzz"></script>
-<script src="../assets/cotizador_core.js?v=20261205zzzzzzzz"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzzzzz"></script>
-<script src="../assets/lato_b64.js?v=20261205zzzzzzzz"></script>
-<script src="../assets/cotizacion_doc.js?v=20261205zzzzzzzz"></script>
-<script src="../assets/cotizacion_renov.js?v=20261205zzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzz"></script>
+<script src="../assets/tablero.js?v=20261205zzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzz"></script>
+<script src="../assets/cotizador_core.js?v=20261205zzzzzzzzz"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzzzzzz"></script>
+<script src="../assets/lato_b64.js?v=20261205zzzzzzzzz"></script>
+<script src="../assets/cotizacion_doc.js?v=20261205zzzzzzzzz"></script>
+<script src="../assets/cotizacion_renov.js?v=20261205zzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzz">
 </head>
 <body>
 
@@ -884,9 +886,18 @@
         h += '<div class="dcl-f'+(activo===d[0]?' act':'')+'" data-doc="'+d[0]+'"><span class="'+(x?'ok':'no')+'">'+(x?'✓':'⚠')+'</span>'+
           '<span><b>'+esc(d[1])+'</b><br><small>'+(x?esc(x.nombre)+' · '+esc(x.fecha):'Falta')+'</small></span>'+
           '<span class="dcl-b">'+(x?'<a class="btn btn-gris btn-sm" href="'+esc(x.url)+'" target="_blank" rel="noopener">Ver</a>':'')+'</span>'+
-          '<span class="dcl-b"><button class="btn '+(x?'btn-gris':'btn-azul')+' btn-sm" data-subir="'+d[0]+'"'+(ocupado?' disabled':'')+'>'+(x?'Cambiar':'Subir')+'</button></span></div>';
+          '<span class="dcl-b"><button class="btn '+(x?'btn-gris':'btn-azul')+' btn-sm" data-subir="'+d[0]+'"'+(ocupado?' disabled':'')+'>'+(x?'Cambiar':'Subir')+'</button>'+(x&&x.id?' <button class="btn btn-vino btn-sm" data-borrar="'+esc(x.id)+'" data-nom="'+esc(x.nombre)+'"'+(ocupado?' disabled':'')+'>Borrar</button>':'')+'</span></div>';
       });
-      h += '<div class="dcl-pie">'+(msg?'<b>'+esc(msg)+'</b><br>':'')+'Pulsa «Subir» y elige una o varias fotos o PDF, o copia la captura (puedes pegar varias, una tras otra) de pantalla y pulsa Ctrl + V (va al documento marcado o, si no hay, al primero que falte). Al cambiar un documento, el anterior se queda en la carpeta (no se borra).</div>';
+      // Contratos, versiones anteriores y otros archivos de la carpeta
+      h += '<div class="dcl-sub">Contratos y otros archivos de la carpeta <button class="btn btn-azul btn-sm" data-subir="contrato"'+(ocupado?' disabled':'')+'>Subir contrato</button></div>';
+      var ot = (R.otros||[]);
+      if(!ot.length) h += '<div class="dcl-pie" style="border-top:0">No hay más archivos en la carpeta.</div>';
+      ot.forEach(function(x){
+        h += '<div class="dcl-f"><span class="ok">•</span><span><b>'+esc(x.nombre)+'</b><br><small>'+(x.sub?esc(x.sub)+' · ':'')+esc(x.fecha)+'</small></span>'+
+          '<span class="dcl-b"><a class="btn btn-gris btn-sm" href="'+esc(x.url)+'" target="_blank" rel="noopener">Ver</a></span>'+
+          '<span class="dcl-b"><button class="btn btn-vino btn-sm" data-borrar="'+esc(x.id)+'" data-nom="'+esc(x.nombre)+'"'+(ocupado?' disabled':'')+'>Borrar</button></span></div>';
+      });
+      h += '<div class="dcl-pie">'+(msg?'<b>'+esc(msg)+'</b><br>':'')+'Pulsa «Subir» y elige una o varias fotos o PDF, o copia la captura (puedes pegar varias, una tras otra) de pantalla y pulsa Ctrl + V (va al documento marcado o, si no hay, al primero que falte). Al cambiar un documento, el anterior se queda en la carpeta; si quieres quitarlo, usa «Borrar» (va a la papelera de Drive y se puede recuperar).</div>';
       el.innerHTML = h;
     }
     function leer(file){ return new Promise(function(ok,fail){ var r = new FileReader(); r.onerror = function(){ fail(new Error('No se pudo leer el archivo.')); }; r.onload = function(){ ok(String(r.result)); }; r.readAsDataURL(file); }); }
@@ -899,7 +910,7 @@
     }
     // Varias capturas a la vez: se ponen en fila y se suben una tras otra. Si no se marcó documento, cada captura va al siguiente que falte.
     var cola = [], subidas = 0;
-    function nombreDoc(k){ return (DOCS.filter(function(d){return d[0]===k;})[0]||[,k])[1]; }
+    function nombreDoc(k){ return k==='contrato' ? 'Contrato' : (DOCS.filter(function(d){return d[0]===k;})[0]||[,k])[1]; }
     function encolar(doc, files){
       files.forEach(function(f){ cola.push({doc:doc, f:f}); });
       if(!ocupado){ ocupado = true; subidas = 0; siguiente(); }
@@ -927,11 +938,25 @@
         pintar();
       }).catch(function(e){ R = {error:e.message}; pintar(); });
     }
+    function borrar(id, nom){
+      if(ocupado) return;
+      if(!window.confirm('¿Borrar «'+nom+'» de la carpeta del cliente?\n\nNo se pierde para siempre: va a la papelera de Drive y se puede recuperar.')) return;
+      ocupado = true; msg = 'Borrando…'; pintar();
+      var quien=''; try{ quien = localStorage.getItem('pm_cobros_registrado_por')||''; }catch(e){}
+      fetch(estado.urlConector, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({token:CTOKEN, action:'doc_cliente_borrar', cedula:C.cedula, nombre:C.cliente, archivoId:id, subidoPor:quien})})
+        .then(function(x){ return x.json(); }).then(function(r){
+          ocupado = false;
+          if(!r || !r.ok){ msg = 'No se pudo borrar: '+((r&&r.error)||'sin respuesta'); pintar(); return; }
+          msg = 'Borrado ✓ «'+r.nombre+'» quedó en la papelera de Drive. Anotado en «Documentos_Clientes».'; cargar();
+        }).catch(function(e){ ocupado = false; msg = 'No se pudo borrar: '+e.message; pintar(); });
+    }
     var usadaManual = false;
     document.addEventListener('click', function(ev){
       if(!el || !el.contains(ev.target)) return;
       var b = ev.target.closest && ev.target.closest('[data-subir]');
       if(b){ activo = b.getAttribute('data-subir'); input.value = ''; input.click(); pintar(); return; }
+      var bb = ev.target.closest && ev.target.closest('[data-borrar]');
+      if(bb){ borrar(bb.getAttribute('data-borrar'), bb.getAttribute('data-nom')); return; }
       if(ev.target.id === 'dclVerAnt'){ ev.preventDefault(); verAntiguo = true; pintar(); if(!R) cargar(); return; }
       var u = ev.target.closest && ev.target.closest('#dclUsada'); if(u){ usada = u.checked; usadaManual = true; pintar(); }
     });
@@ -3401,9 +3426,9 @@
   }
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzz"></script>
-<script src="../assets/editar_cliente.js?v=20261205zzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzz"></script>
+<script src="../assets/editar_cliente.js?v=20261205zzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzz"></script>
 </body>
 </html>

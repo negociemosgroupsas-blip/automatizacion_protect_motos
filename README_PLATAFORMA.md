@@ -847,3 +847,6 @@ Solo CSS en `index.html`. Modo claro: al pasar el mouse sobre una opción o subo
 
 ## Menú en modo oscuro: Grafito y azul acero (20261205zzzzzzzz)
 Solo CSS en `index.html`. Modo oscuro: opción activa, hover y subopciones con fondo azul acero translúcido `rgba(79,124,192,.22–.28)` y barra `#4f7cc0` (antes dorado). Alternativa por si se prefiere: «Azul claro suave» (barra `#1e3a8a`).
+
+## Borrar documentos y subir otro contrato en la carpeta del cliente (20261205zzzzzzzzz)
+Ficha de Cobros → «Documentos del cliente»: botón **Borrar** en cada documento y en «Contratos y otros archivos de la carpeta» (contratos, versiones anteriores, subcarpetas Renovación), y botón **Subir contrato**. Pide confirmación; el archivo va a la **papelera de Drive** (recuperable), solo si está en la carpeta de ese cliente; nunca borra carpetas ni filas de hojas. Queda anotado en «Documentos_Clientes» («BORRADO (a la papelera)»). **Cambió Apps Script**: acción nueva `doc_cliente_borrar`, `docs_cliente_estado` devuelve `id` y `otros`, y el documento «Contrato» en `doc_cliente_subir`. Hay que publicar `Codigo_UNICO.gs` como Nueva versión.

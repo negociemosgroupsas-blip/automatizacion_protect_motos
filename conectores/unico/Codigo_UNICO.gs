@@ -3825,6 +3825,7 @@ function doPost(e) {
     if (b.token !== TOKEN) salida = { ok:false, error:'CLAVE_INCORRECTA' };
     else if (b.action === 'contrato_pdf') salida = contratoPdf_(b);
     else if (b.action === 'doc_cliente_subir') salida = docClienteSubir_(b);
+    else if (b.action === 'doc_cliente_borrar') salida = docClienteBorrar_(b);
     else salida = { ok:false, error:'Acción desconocida: ' + b.action };
   } catch (err) { salida = { ok:false, error:'Error en el servidor: ' + err.message }; }
   return ContentService.createTextOutput(JSON.stringify(salida)).setMimeType(ContentService.MimeType.JSON);
@@ -3856,7 +3857,8 @@ var DOCS_CLIENTE = [
   { k:'soat',     n:'SOAT' },
   { k:'pedido',   n:'Pedido' },
   { k:'mat_ant',  n:'Matrícula del propietario anterior', usada:true },
-  { k:'mat_nueva',n:'Matrícula nueva', usada:true }
+  { k:'mat_nueva',n:'Matrícula nueva', usada:true },
+  { k:'contrato', n:'Contrato', extra:true }   // se puede subir otro contrato a la carpeta (no se exige)
 ];
 function docTipoNombre_(nombre) {
   var t = String(nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -3887,16 +3889,22 @@ function docsClienteEstado_(p) {
   if (!f.ok) return { ok:true, encontrada:false, usada:usada, docs:docs };
   var folders = [DriveApp.getFolderById(f.id)], it = folders[0].getFolders();
   while (it.hasNext()) { var sub = it.next(); if (/^renovaci/i.test(sub.getName())) folders.push(sub); }   // también se miran las subcarpetas «Renovación»
-  folders.forEach(function (fo) {
-    var fs = fo.getFiles();
+  var todos = [];
+  folders.forEach(function (fo, ix) {
+    var fs = fo.getFiles(), subn = ix === 0 ? '' : fo.getName();
     while (fs.hasNext()) {
       var file = fs.next(); if (file.isTrashed()) continue;
-      var t = docTipoNombre_(file.getName()); if (!t) continue;
+      var t = docTipoNombre_(file.getName());
       var ms = file.getLastUpdated().getTime();
-      if (!docs[t] || ms > docs[t].t) docs[t] = { nombre:file.getName(), url:file.getUrl(), t:ms, fecha:Utilities.formatDate(file.getLastUpdated(), Session.getScriptTimeZone(), 'dd/MM/yyyy') };
+      var info = { id:file.getId(), nombre:file.getName(), url:file.getUrl(), t:ms, sub:subn, fecha:Utilities.formatDate(file.getLastUpdated(), Session.getScriptTimeZone(), 'dd/MM/yyyy') };
+      todos.push(info);
+      if (t && (!docs[t] || ms > docs[t].t)) docs[t] = info;
     }
   });
-  return { ok:true, encontrada:true, url:f.url, ruta:f.ruta, usada:usada, docs:docs };
+  // «otros»: todo lo que no es el documento vigente de cada tipo (contratos, versiones anteriores, otros archivos)
+  var vigentes = {}; for (var k in docs) vigentes[docs[k].id] = 1;
+  var otros = todos.filter(function (x) { return !vigentes[x.id]; }).sort(function (a, b) { return b.t - a.t; });
+  return { ok:true, encontrada:true, url:f.url, ruta:f.ruta, usada:usada, docs:docs, otros:otros };
 }
 // Sube un documento a la carpeta del cliente (si no tiene carpeta, la crea). Nunca borra ni reemplaza: si ya hay uno igual, el nuevo queda como «(2)».
 function docClienteSubir_(b) {
@@ -3928,6 +3936,34 @@ function docClienteSubir_(b) {
     return { ok:true, url:archivo.getUrl(), nombre:nom, carpetaUrl:carp.getUrl(), carpetaCreada:creada, repetido:n > 1 };
   } catch (err) { return { ok:false, error:'No se pudo subir: ' + err.message };
   } finally { lock.releaseLock(); }
+}
+
+
+// Borrar un archivo de la carpeta del cliente (lo pidió la dueña). NO es definitivo: el archivo va a la PAPELERA de Drive y se puede recuperar.
+// Solo borra archivos que estén dentro de la carpeta de ESE cliente (o de su subcarpeta «Renovación»). Nunca borra carpetas. Queda anotado en «Documentos_Clientes».
+function docClienteBorrar_(b) {
+  var ced = recDig_(b.cedula), nombre = String(b.nombre || '');
+  if (!ced) return { ok:false, error:'Falta la cédula.' };
+  if (!b.archivoId) return { ok:false, error:'Falta el archivo.' };
+  var f = carpetaBuscarCliente_(ced, nombre, true);
+  if (!f.ok) return { ok:false, error:'No se encontró la carpeta de este cliente.' };
+  var raiz = DriveApp.getFolderById(f.id), file;
+  try { file = DriveApp.getFileById(String(b.archivoId)); } catch (x) { return { ok:false, error:'No se encontró el archivo.' }; }
+  var dentro = false, ps = file.getParents();
+  while (ps.hasNext()) {
+    var pa = ps.next();
+    if (pa.getId() === raiz.getId()) dentro = true;
+    else { var pp = pa.getParents(); while (pp.hasNext()) if (pp.next().getId() === raiz.getId() && /^renovaci/i.test(pa.getName())) dentro = true; }
+  }
+  if (!dentro) return { ok:false, error:'Ese archivo no está en la carpeta de este cliente; no se borra.' };
+  var nom = file.getName();
+  file.setTrashed(true);
+  try {
+    var ss = SpreadsheetApp.openById(SHEET_ID), lg = ss.getSheetByName('Documentos_Clientes');
+    if (!lg) { lg = ss.insertSheet('Documentos_Clientes'); lg.appendRow(['Fecha', 'Cédula', 'Cliente', 'Documento', 'Archivo', 'Enlace', 'Carpeta', 'Subido por']); lg.setFrozenRows(1); }
+    lg.appendRow([new Date(), ced, nombre, 'BORRADO (a la papelera)', nom, file.getUrl(), raiz.getUrl(), String(b.subidoPor || '')]);
+  } catch (x2) {}
+  return { ok:true, nombre:nom };
 }
 
   return { doGet:doGet, doPost:doPost, diagnostico:diagnostico };

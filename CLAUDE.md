@@ -33,7 +33,7 @@ El documento del contrato (carátula, constancia, AP, otro sí, paquete del clie
 
 ## Rutina de entrega (siempre)
 1. Anotar el cambio en `README_PLATAFORMA.md`.
-2. Subir el `?v=` de los HTML (hoy `20261205zzzzzzzz`; usar la siguiente letra).
+2. Subir el `?v=` de los HTML (hoy `20261205zzzzzzzzz`; usar la siguiente letra).
 3. Reconstruir el zip COMPLETO: `rm -f CRM_Protect_Motos.zip && zip -qr CRM_Protect_Motos.zip . -x ".git/*" "*.zip" "_archivo_viejo/*"`.
 4. Commit con los dos renglones finales (`Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` y `Claude-Session: …`), push a la rama indicada para la sesión. NUNCA abrir Pull Request salvo que lo pidan.
 5. Enviar archivos con SendUserFile y decir claramente si cambió el código de Apps Script o solo HTML/CSS.
@@ -54,3 +54,4 @@ El documento del contrato (carátula, constancia, AP, otro sí, paquete del clie
 - El número del precobro solo se escribe en celdas vacías; reemplazar uno existente exige que la dueña lo autorice cliente por cliente. «Ver qué se va a escribir» y la lectura de cobros son solo lectura.
 - Todo número escrito por el Precobro queda anotado en la pestaña «Cambios_Clientes» (fecha, fila, cliente, antes, después).
 - Los precobros ya guardados en pantalla no se borran al subir otro. Cualquier cambio futuro que borre algo necesita permiso explícito de la dueña.
+- Excepción autorizada por la dueña (20/12/2026): en la ficha de Cobros puede «Borrar» archivos de la carpeta de Drive del cliente (documentos, contratos, versiones viejas). Solo va a la PAPELERA de Drive (recuperable), solo archivos de la carpeta de ESE cliente, nunca carpetas, y queda anotado en «Documentos_Clientes». Esto NO aplica a las hojas de Google.
