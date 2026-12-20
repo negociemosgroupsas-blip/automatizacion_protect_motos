@@ -853,3 +853,6 @@ Ficha de Cobros → «Documentos del cliente»: botón **Borrar** en cada docume
 
 ## Panel de documentos: letras y colores del diseño oficial (20261205zzzzzzzzzz)
 Solo CSS en `modulos/cobros.html`: enlaces en azul `#1e3a8a` sin subrayado, «Ver» como botón gris, casilla en azul marino, título de «Contratos y otros archivos» con el mismo estilo de los demás paneles.
+
+## Ficha del cliente alineada al diseño oficial (20261205zzzzzzzzzzz)
+Solo CSS en `assets/ficha_cliente.css` (sirve a Cobros y OMS): título en Lato (ya no Montserrat), marco fino `#e1e7f2` radio 14 px (sin el marco grueso verde/naranja/rojo), fondo blanco sin tinte, botones con el estilo oficial (azul marino, verde sobrio, vino para cancelar, gris claro; radio 8 px). El color fuerte del estado queda solo en el sello y en el chip.
