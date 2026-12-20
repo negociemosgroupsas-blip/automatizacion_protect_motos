@@ -109,6 +109,30 @@
   .res-busca .rb span{color:#5b6781;font-size:.88rem}
   .res-busca .rb .acc{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
   .res-busca .rb-n{padding:8px 16px;font-size:.82rem;color:#5b6781;background:#f4f7fb}
+  /* ===== Tablero de SOAT: estructura nueva (modo claro / oscuro) ===== */
+  #zonaGraficas{--cd:#fff;--bd:#e1e7f2;--tx:#13223f;--sb:#6b778f;--gl:#f4f7fb;--vc:#e1e7f2;--a1:#1e3a8a;--a2:#d6a417;--a3:#2f6f57;--a4:#9b2c3f}
+  body.pm-oscuro #zonaGraficas{--cd:#131d38;--bd:#25376b;--tx:#e8eefc;--sb:#a3b4d8;--gl:#1b2850;--vc:#2a3f7a;--a1:#6aa9ff;--a2:#fdc33e;--a3:#4fd1a5;--a4:#ff7a90}
+  .dash-n{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-bottom:18px}
+  .dash-n .n-c{background:var(--cd);border:1px solid var(--bd);border-radius:14px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+  .dash-n .n-c h3{margin:0;font-size:.82rem;text-transform:uppercase;letter-spacing:.4px;text-align:center;padding:10px 14px;color:var(--tx);background:var(--gl);border-bottom:1px solid var(--bd)}
+  .dash-n .n-b{flex:1;padding:12px 16px 14px;display:flex;flex-direction:column;justify-content:center;color:var(--tx)}
+  .dash-n .n3{grid-column:span 3}.dash-n .n6{grid-column:span 6}.dash-n .f1{min-height:290px}.dash-n .f2{min-height:250px}
+  @media(max-width:1100px){.dash-n .n3{grid-column:span 6}.dash-n .n6{grid-column:span 12}}@media(max-width:700px){.dash-n .n-c{grid-column:span 12!important}}
+  .dash-n svg{display:block;width:100%;height:auto}.dash-n svg text{fill:var(--sb)}.dash-n .vac{color:var(--sb);text-align:center;padding:30px 0}
+  .dash-n .n-big{font-size:2.1rem;font-weight:700;text-align:center;line-height:1.1}.dash-n .n-g{max-height:150px;margin:2px auto 0}.dash-n .n-sub{text-align:center;font-size:.8rem;color:var(--sb);margin-top:4px}
+  .dash-n .n-par{display:flex;justify-content:center;gap:40px;font-size:1.3rem}
+  .dash-n .z-r{stroke:var(--a4)}.dash-n .z-a{stroke:var(--a2)}.dash-n .z-g{stroke:var(--a3)}.dash-n .nd{fill:var(--tx)}
+  .dash-n .gl{stroke:var(--bd);stroke-width:1}.dash-n rect.f1{fill:var(--a1)}.dash-n .s1{stroke:var(--a1)}.dash-n .s2{stroke:var(--a2)}.dash-n .s4{stroke:var(--a4)}.dash-n .sg{stroke:var(--vc)}.dash-n circle.pt{fill:var(--cd);stroke-width:2}
+  .dash-n .n-leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:.76rem;color:var(--sb);margin-top:4px}.dash-n .n-leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .dash-n .b1{background:var(--a1)}.dash-n .b2{background:var(--a2)}.dash-n .b3{background:var(--a3)}.dash-n .b4{background:var(--a4)}
+  .dash-n .n-top,.dash-n .n-fun{display:flex;flex-direction:column;gap:12px}.dash-n .n-top>div,.dash-n .n-fun>div{display:flex;align-items:center;gap:10px;font-size:.82rem}
+  .dash-n .nm{width:84px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:var(--tx)}.dash-n .tr{flex:1}
+  .dash-n .bb{background:var(--a1);color:#fff;font-size:.74rem;text-align:right;padding:4px 8px;border-radius:3px;font-weight:700}
+  .dash-n .n-cils{display:flex;justify-content:space-around;align-items:center}.dash-n .n-cil{text-align:center;font-size:.82rem}.dash-n .n-cil svg{width:76px;margin:0 auto}
+  .dash-n .vc{fill:var(--vc)}.dash-n .c1{fill:var(--a1)}.dash-n .c2{fill:var(--a2)}.dash-n .c3{fill:var(--a3)}.dash-n .tp{filter:brightness(1.2)}.dash-n .n-cil text.bl{fill:#fff!important}
+  .dash-n .n-r{width:170px!important;margin:0 auto}.dash-n .n-r text.bl2{fill:var(--tx)!important}
+  .dash-n .n-fun .tr{display:flex;justify-content:center}.dash-n .fb{color:#fff;text-align:center;padding:8px 4px;font-weight:700;clip-path:polygon(0 0,100% 0,96% 100%,4% 100%)}
+  body.pm-oscuro .dash-n .bb,body.pm-oscuro .dash-n .fb,body.pm-oscuro .dash-n .n-cil text.bl{color:#0b1226;fill:#0b1226!important}
   .tarjeta-contador{
     background:var(--tarjeta);
     border-radius:12px;
@@ -390,10 +414,10 @@
   .acciones-top .rep-w .btn{padding:10px 16px}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/zip_simple.js?v=20261205zzzzm"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzm"></script><script src="../assets/informe_diario.js?v=20261205zzzzm"></script><script src="../assets/informe_soat.js?v=20261205zzzzm"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzm">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzm">
+<script src="../assets/zip_simple.js?v=20261205zzzzn"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzn"></script><script src="../assets/informe_diario.js?v=20261205zzzzn"></script><script src="../assets/informe_soat.js?v=20261205zzzzn"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzn">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzn">
 </head>
 <body>
 
@@ -429,7 +453,7 @@
   <div class="contadores">
     <div class="tarjeta-contador alerta" data-ir="panelRenovar" title="Ver los SOAT por renovar"><div class="valor" id="cRenovar">–</div><div class="etiqueta">SOAT por renovar (≤8 días)</div></div>
     <div class="tarjeta-contador" data-ir="panelEnviadas" title="Ver renovaciones con mensaje enviado"><div class="valor" id="cEnviadas">–</div><div class="etiqueta">Mensajes enviados, esperando respuesta</div></div>
-    <div class="tarjeta-contador" data-ir="panelTodos" title="Ver todos los SOAT"><div class="valor" id="cVigentes">–</div><div class="etiqueta">SOAT vigentes</div></div>
+    <div class="tarjeta-contador activo" data-ir="panelTodos" title="Ver todos los SOAT"><div class="valor" id="cVigentes">–</div><div class="etiqueta">SOAT vigentes</div></div>
     <div class="tarjeta-contador alerta" id="cardDocs" role="button" tabindex="0" title="Pulse para ver u ocultar los clientes con documentos faltantes"><div class="valor" id="cDocs">–</div><div class="etiqueta">Clientes con documentos faltantes</div><div class="ver-det" id="cardDocsTxt">Pulse para ver cuáles</div></div>
     <div class="tarjeta-contador destacado"><div class="valor" id="cVentasMes">–</div><div class="etiqueta">Vendidos este mes</div></div>
     <div class="tarjeta-contador destacado"><div class="valor" id="cGananciaMes">–</div><div class="etiqueta">Ganancia del mes</div></div>
@@ -445,16 +469,7 @@
 
   <div id="zonaGraficas" hidden>
   <div class="dash-top"><h2>Tablero de SOAT</h2><label>Año <select id="dashAnio"></select></label></div>
-  <div class="dash">
-    <div class="dcard c8"><h3>Vendidos y ganancia mes a mes</h3><p class="d-sub" id="dSub1"></p>
-      <div class="d-leg"><span><i style="background:#2f4a8a"></i>Columnas: SOAT vendidos</span><span><i style="background:#2f6f57"></i>Línea: ganancia</span></div><div id="dCombo"></div></div>
-    <div class="dcard c4"><h3>Forma de pago</h3><p class="d-sub" id="dSub2"></p>
-      <div id="dDona"></div></div>
-    <div class="dcard c8"><h3>Ganancia acumulada del año</h3><p class="d-sub" id="dSub3"></p>
-      <div class="d-leg"><span><i style="background:#2f6f57"></i>Este año</span><span><i style="background:#b8c0d4"></i>Año anterior</span></div><div id="dAcum"></div></div>
-    <div class="dcard c4"><h3>Renovaciones</h3><p class="d-sub" id="dSub4"></p><div id="dGauge"></div></div>
-    <div class="dcard c12"><h3>Motos contra carros</h3><p class="d-sub" id="dSub5"></p><div id="dTipo"></div></div>
-  </div>
+  <div class="dash-n" id="dashN"></div>
   <div id="tipD"></div>
   </div>
 
@@ -486,9 +501,9 @@
     </div>
   </section>
 
-  <section class="panel" id="panelTodos" hidden>
+  <section class="panel" id="panelTodos">
     <div class="cabecera">
-      <h2>Todos los SOAT</h2>
+      <h2>Histórico de clientes (todos los SOAT)</h2>
       <span class="sub">Busca por cédula, placa, nombre o celular</span>
     </div>
     <div class="contenido-panel">
@@ -831,54 +846,59 @@
     sel.innerHTML = '<option value="todos">Todos los años</option>' + ys.map(function(y){ return '<option>'+y+'</option>'; }).join('');
     if(dashY!=='todos' && ys.indexOf(+dashY)<0) dashY = String(ys[0]);
     sel.value = dashY;
-    var h = hoy(), yA = h.getFullYear(), mA = h.getMonth(), vm = datosVenta();
-
-    // ---- 1) Columnas + línea: vendidos y ganancia ----
-    var cuerpo = [], etq = [], totN = 0, totG = 0, i;
-    if(dashY==='todos'){
-      ys.slice().reverse().forEach(function(y){ var n=0,g=0; for(var m=0;m<12;m++){ var o = vm[y*12+m]; if(o){ n+=o.n; g+=o.g; } } cuerpo.push({n:n,g:g,t:'Año '+y,cur:y===yA}); etq.push(String(y)); totN += n; totG += g; });
-    } else {
-      for(i=0;i<12;i++){ var o = vm[+dashY*12+i] || {n:0,g:0}; var fut = (+dashY===yA && i>mA); cuerpo.push(fut ? null : {n:o.n,g:o.g,t:MESES[i]+' '+dashY,cur:(+dashY===yA && i===mA)}); etq.push(MC[i]); if(!fut){ totN += o.n; totG += o.g; } }
-    }
-    document.getElementById('dSub1').textContent = totN+' SOAT vendidos · ganancia '+dinero(totG)+(totN?' · '+dinero(totG/totN)+' por SOAT':'');
-    dibujarCombo(document.getElementById('dCombo'), cuerpo, etq);
-
-    // ---- 2) Dona: forma de pago / tipo de vehículo ----
-    var cuenta = {}, nTot = 0;
-    estado.soat.forEach(function(s){ var d = parsearISO(s.fechaISO); if(!d) return; if(dashY!=='todos' && d.getFullYear()!==+dashY) return;
-      var k = dashPor==='forma' ? (String(s.forma||'').trim() || 'Sin dato') : (/carro|camioneta|auto/i.test(s.tipo||'') ? 'Carro' : (/moto/i.test(s.tipo||'') ? 'Moto' : (s.tipo||'Otro')));
-      if(dashPor==='forma') k = k.charAt(0).toUpperCase()+k.slice(1).toLowerCase();
-      cuenta[k] = (cuenta[k]||0)+1; nTot++; });
-    var pal = ['#2f4a8a','#d6a417','#5b78c7','#2f6f57','#9fb8e8','#c58a1b'];
-    var items = Object.keys(cuenta).sort(function(a,b){ return cuenta[b]-cuenta[a]; }).map(function(k,ix){ return {l:k,n:cuenta[k],c:pal[ix%pal.length]}; });
-    document.getElementById('dSub2').textContent = nTot ? nTot+' SOAT vendidos' : 'Sin ventas en el período';
-    dibujarDona(document.getElementById('dDona'), items, nTot);
-
-    // ---- 3) Ganancia acumulada: este año contra el anterior ----
-    var yv = dashY==='todos' ? yA : +dashY, A = [], B = [], ca = 0, cb = 0;
-    for(i=0;i<12;i++){ var oa = vm[yv*12+i], ob = vm[(yv-1)*12+i]; ca += oa ? oa.g : 0; cb += ob ? ob.g : 0; A.push((yv===yA && i>mA) ? null : ca); B.push(cb); }
-    var ult = A.filter(function(x){ return x!==null; }).length-1, aHoy = A[ult]||0, bHoy = B[ult]||0;
-    document.getElementById('dSub3').textContent = yv+': '+dinero(aHoy)+(bHoy ? ' · '+(aHoy>=bHoy?'▲ +':'▼ ')+Math.abs(Math.round((aHoy-bHoy)/bHoy*100))+' % frente a '+(yv-1)+' (mismo período)' : '');
-    dibujarAcum(document.getElementById('dAcum'), A, B, yv);
-
-    // ---- 4) Medidor de renovaciones ----
+    var h = hoy(), yA = h.getFullYear(), mA = h.getMonth(), vm = datosVenta(), todos = dashY==='todos', yv = todos ? yA : +dashY, i, y;
+    var N = [], G = [], GP = [], MA = [];
+    for(i=0;i<12;i++){ var n=0,g=0,gp=0;
+      if(todos){ ys.forEach(function(yy){ var o=vm[yy*12+i]; if(o){ n+=o.n; g+=o.g; } }); }
+      else { var o1=vm[yv*12+i], o2=vm[(yv-1)*12+i]; n=o1?o1.n:0; g=o1?o1.g:0; gp=o2?o2.g:0; }
+      var fut = !todos && yv===yA && i>mA; N.push(fut?0:n); G.push(fut?0:g); GP.push(gp); MA.push(fut); }
+    var totN = N.reduce(function(a,b){return a+b},0), totG = G.reduce(function(a,b){return a+b},0), ac = 0, AC = G.map(function(x){ ac += x; return ac; });
+    // renovaciones
     var ren = 0, nor = 0, pen = 0;
-    estado.soat.forEach(function(s){ var d = parsearISO(s.venceISO); if(!d || d>=h) return; if(dashY!=='todos' && d.getFullYear()!==+dashY) return;
+    estado.soat.forEach(function(s){ var d = parsearISO(s.venceISO); if(!d || d>=h) return; if(!todos && d.getFullYear()!==yv) return;
       var t = infoSoat(s).tipo; if(t==='renovado') ren++; else if(t==='norenovara' || t==='vencido') nor++; else pen++; });
-    var base = ren+nor+pen;
-    document.getElementById('dSub4').textContent = base ? 'De '+base+' SOAT que ya vencieron' : 'Aún no hay SOAT vencidos';
-    dibujarMedidor(document.getElementById('dGauge'), ren, nor, pen);
-    // ---- 5) Motos contra carros ----
-    var tp = {Moto:{n:0,g:0,c:'#2f4a8a',e:'🏍️'},Carro:{n:0,g:0,c:'#d6a417',e:'🚗'}}, otros = 0, tt = 0;
-    estado.soat.forEach(function(s){ var d = parsearISO(s.fechaISO); if(!d) return; if(dashY!=='todos' && d.getFullYear()!==+dashY) return;
-      var k = /carro|camioneta|auto/i.test(s.tipo||'') ? 'Carro' : (/moto/i.test(s.tipo||'') ? 'Moto' : null);
-      if(!k){ otros++; return; } tp[k].n++; tp[k].g += Number(s.ganancia)||0; tt++; });
-    document.getElementById('dSub5').textContent = tt ? tt+' SOAT vendidos'+(otros?' ('+otros+' sin tipo de vehículo)':'') : 'Sin ventas en el período';
-    var pc = function(n){ return tt ? Math.round(n/tt*100) : 0; };
-    document.getElementById('dTipo').innerHTML = '<div class="tipo-row">'+['Moto','Carro'].map(function(k){ var o = tp[k];
-      return '<div class="tipo-k" style="border-color:'+o.c+'"><div class="em">'+o.e+'</div><div><b>'+o.n+'</b><span>'+(k==='Moto'?'Motos':'Carros')+' · '+pc(o.n)+' % de los SOAT</span><em>Ganancia '+dinero(o.g)+(o.n?' · '+dinero(o.g/o.n)+' c/u':'')+'</em></div></div>'; }).join('')+'</div>'+
-      (tt ? '<div class="tipo-band">'+['Moto','Carro'].map(function(k){ var o = tp[k]; return o.n ? '<i style="width:'+(o.n/tt*100)+'%;background:'+o.c+'">'+(pc(o.n)>=10 ? (k==='Moto'?'Motos ':'Carros ')+pc(o.n)+' %' : '')+'</i>' : ''; }).join('')+'</div>' : '');
+    var base = ren+nor+pen, pRen = base ? Math.round(ren/base*100) : null;
+    // forma de pago y tipo de vehículo
+    var forma = {}, nF = 0, moto = 0, carro = 0;
+    estado.soat.forEach(function(s){ var d = parsearISO(s.fechaISO); if(!d) return; if(!todos && d.getFullYear()!==yv) return;
+      var k = String(s.forma||'').trim() || 'Sin dato'; k = k.charAt(0).toUpperCase()+k.slice(1).toLowerCase(); forma[k] = (forma[k]||0)+1; nF++;
+      if(/carro|camioneta|auto/i.test(s.tipo||'')) carro++; else if(/moto/i.test(s.tipo||'')) moto++; });
+    var fk = Object.keys(forma).sort(function(a,b){ return forma[b]-forma[a]; }).slice(0,3);
+    // estado de los SOAT hoy
+    var eV = 0, eR = 0, eX = 0; estado.soat.forEach(function(s){ var t = infoSoat(s).tipo; if(t==='vigente') eV++; else if(t==='renovar' || t==='enviado') eR++; else if(t==='vencido') eX++; });
+    // mejores meses por ganancia
+    var top = G.map(function(g,ix){ return [MESES[ix], g, N[ix]]; }).filter(function(x){ return x[1]>0; }).sort(function(a,b){ return b[1]-a[1]; }).slice(0,5);
+    var out = '';
+    out += nT('n3 f1','Renovaciones', pRen===null ? '<div class="vac">Aún no hay SOAT vencidos</div>' : '<div class="n-big">'+pRen+' %</div>'+nGauge(pRen)+'<div class="n-sub">Renovaron / Vencieron</div><div class="n-par"><b>'+ren+'</b><b>'+base+'</b></div>');
+    out += nT('n6 f1','SOAT vendidos y ganancia, por mes', nCombo(N,G,GP,MA,todos,yv));
+    out += nT('n3 f1','Mejores 5 meses (ganancia)', top.length ? nTop(top) : '<div class="vac">Sin ventas en el período</div>');
+    out += nT('n3 f2','Forma de pago', nF ? '<div class="n-cils">'+fk.map(function(k,ix){ return nCil(Math.round(forma[k]/nF*100),['c1','c2','c3'][ix],k); }).join('')+'</div>' : '<div class="vac">Sin ventas en el período</div>');
+    out += nT('n3 f2','Ganancia acumulada del año', totG ? nCols(AC)+'<div class="n-sub">'+dinero(totG)+(totN?' · '+totN+' SOAT':'')+'</div>' : '<div class="vac">Sin ventas en el período</div>');
+    out += nT('n3 f2','Motos contra carros', (moto+carro) ? nRing(Math.round(moto/(moto+carro)*100))+'<div class="n-sub">'+moto+' motos · '+carro+' carros</div>' : '<div class="vac">Sin ventas en el período</div>');
+    out += nT('n3 f2','Estado de los SOAT', nFun([['Vigentes',eV,'b3'],['Por renovar',eR,'b2'],['Vencidos',eX,'b4']]));
+    document.getElementById('dashN').innerHTML = out;
   }
+  /* ===== Piezas del tablero (misma estructura que el Dashboard del CRM; colores según modo claro/oscuro) ===== */
+  var MS=['E','F','M','A','M','J','J','A','S','O','N','D'];
+  function nT(cls,t,c){ return '<div class="n-c '+cls+'"><h3>'+esc(t)+'</h3><div class="n-b">'+c+'</div></div>'; }
+  function nGauge(p){ var cx=130,cy=128,r=100; function pt(a,rr){ return (cx+rr*Math.cos(Math.PI-a)).toFixed(1)+','+(cy-rr*Math.sin(Math.PI-a)).toFixed(1); }
+    var z=[[0,.4,'z-r'],[.4,.75,'z-a'],[.75,1,'z-g']], o=''; z.forEach(function(q){ o+='<path class="'+q[2]+'" d="M'+pt(q[0]*Math.PI,r)+' A'+r+','+r+' 0 0 1 '+pt(q[1]*Math.PI,r)+'" fill="none" stroke-width="22"/>'; });
+    var a=Math.min(100,Math.max(0,p))/100*Math.PI; o+='<polygon class="nd" points="'+pt(a,80)+' '+pt(a+Math.PI/2,7)+' '+pt(a-Math.PI/2,7)+'"/><circle class="nd" cx="'+cx+'" cy="'+cy+'" r="10"/>';
+    return '<svg class="n-g" viewBox="0 0 260 148"><g>'+o+'</g><text x="22" y="146" font-size="11">0</text><text x="228" y="146" font-size="11">100</text></svg>'; }
+  function nMax(m){ var e=Math.pow(10,Math.floor(Math.log10(Math.max(m,1)))), f=m/e; return (f<=1?1:f<=2?2:f<=5?5:10)*e; }
+  function nCombo(bars,l1,l2,fut,todos,yv){ var W=700,H=215,L=40,R=52,B=24,iw=W-L-R,ih=H-B-12, mb=nMax(Math.max.apply(null,bars.concat([1]))*1.1), mm=nMax(Math.max.apply(null,l1.concat(l2).concat([1]))*1.1), o='', q;
+    for(q=0;q<=4;q++){ var y=12+ih*q/4; o+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="10">'+Math.round(mb-mb*q/4)+'</text><text x="'+(W-R+6)+'" y="'+(y+4)+'" font-size="10">'+money(mm-mm*q/4)+'</text>'; }
+    bars.forEach(function(v,k){ var cx=L+iw*(k+.5)/12, hh=v/mb*ih; o+='<rect class="f1" x="'+(cx-9)+'" y="'+(12+ih-hh)+'" width="18" height="'+hh+'" rx="2"/><text x="'+cx+'" y="'+(H-7)+'" text-anchor="middle" font-size="10">'+MS[k]+'</text>'; });
+    function ln(a,c,dash){ var P=[]; a.forEach(function(x,k){ if(!fut[k]) P.push([L+iw*(k+.5)/12,12+ih-x/mm*ih]); }); if(P.length<2) return ''; return '<polyline class="'+c+'" fill="none" stroke-width="2.6" stroke-linejoin="round"'+(dash?' stroke-dasharray="5 4"':'')+' points="'+P.map(function(z){ return z[0].toFixed(1)+','+z[1].toFixed(1); }).join(' ')+'"/>'+(dash?'':P.map(function(z){ return '<circle class="'+c+' pt" cx="'+z[0].toFixed(1)+'" cy="'+z[1].toFixed(1)+'" r="3"/>'; }).join('')); }
+    if(!todos) o+=ln(l2,'s4',true); o+=ln(l1,'s2',false);
+    var sum=function(a){ return a.reduce(function(x,y){return x+y},0); };
+    return '<svg class="n-s" viewBox="0 0 '+W+' '+H+'">'+o+'</svg><div class="n-leg"><span><i class="b1"></i>SOAT vendidos: '+sum(bars)+'</span><span><i class="b2"></i>Ganancia: '+money(sum(l1))+'</span>'+(todos?'':'<span><i class="b4"></i>Ganancia de '+(yv-1)+': '+money(sum(l2))+'</span>')+'</div>'; }
+  function nTop(a){ var m=a[0][1]||1; return '<div class="n-top">'+a.map(function(x){ return '<div><span class="nm">'+esc(x[0])+'</span><div class="tr"><div class="bb" style="width:'+Math.max(14,Math.round(x[1]/m*100))+'%">'+money(x[1])+'</div></div></div>'; }).join('')+'</div>'; }
+  function nCil(p,c,t){ var hh=120, y=14+hh*(1-p/100); return '<div class="n-cil"><svg viewBox="0 0 90 150"><rect class="vc" x="10" y="14" width="70" height="'+hh+'"/><ellipse class="vc" cx="45" cy="14" rx="35" ry="9"/><rect class="'+c+'" x="10" y="'+y+'" width="70" height="'+(hh*p/100)+'"/><ellipse class="'+c+'" cx="45" cy="'+(14+hh)+'" rx="35" ry="9"/><ellipse class="'+c+' tp" cx="45" cy="'+y+'" rx="35" ry="9"/><text class="bl" x="45" y="'+(y+hh*p/200+5)+'" text-anchor="middle" font-size="14" font-weight="700">'+p+'%</text></svg><span>'+esc(t)+'</span></div>'; }
+  function nCols(v){ var W=320,H=150,mx=Math.max.apply(null,v.concat([1]))*1.15,o=''; v.forEach(function(x,k){ var cx=18+k*(W-26)/12+9, hh=x/mx*(H-30); o+='<rect class="f1" x="'+(cx-9)+'" y="'+(H-18-hh)+'" width="18" height="'+hh+'" rx="2"/><text x="'+cx+'" y="'+(H-5)+'" text-anchor="middle" font-size="10">'+MS[k]+'</text>'; }); return '<svg class="n-s" viewBox="0 0 '+W+' '+H+'">'+o+'</svg>'; }
+  function nRing(p){ var n=36,r=52,o='',k; for(k=0;k<n;k++){ var a0=k/n*2*Math.PI-Math.PI/2, a1=(k+.8)/n*2*Math.PI-Math.PI/2; o+='<path class="'+(k/n<p/100?'s1':'sg')+'" fill="none" stroke-width="14" d="M'+(65+r*Math.cos(a0)).toFixed(1)+','+(65+r*Math.sin(a0)).toFixed(1)+' A'+r+','+r+' 0 0 1 '+(65+r*Math.cos(a1)).toFixed(1)+','+(65+r*Math.sin(a1)).toFixed(1)+'"/>'; }
+    return '<svg class="n-r" viewBox="0 0 130 130">'+o+'<text class="bl2" x="65" y="74" text-anchor="middle" font-size="26" font-weight="700">'+p+'%</text></svg>'; }
+  function nFun(a){ var m=Math.max.apply(null,a.map(function(x){return x[1]}).concat([1])); return '<div class="n-fun">'+a.map(function(x){ return '<div><span class="nm">'+x[0]+'</span><div class="tr"><div class="fb '+x[2]+'" style="width:'+Math.max(30,Math.round(x[1]/m*100))+'%">'+x[1]+'</div></div></div>'; }).join('')+'</div>'; }
 
   function dibujarCombo(box, datos, etq){
     var W = ancho(box), H = 250, pl = 10, pr = 56, pt = 28, pb = 26, iw = W-pl-pr, ih = H-pt-pb, n = datos.length, slot = iw/n, bw = Math.min(40, slot*0.6);
@@ -1322,8 +1342,8 @@
 /* Desde la pantalla «Informes»: abre el informe para el jefe */
 window.addEventListener('message',function(ev){var d=ev.data;if(d&&d.pmAccion==='informe'){var b=document.getElementById('btnInfJefe');if(b)b.click()}});
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzm"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzm"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzm"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzn"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzn"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzn"></script>
 </body>
 </html>

@@ -779,3 +779,8 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Sigue el modo del CRM (fondo oscuro / fondo claro, `pm_tema_inicio`) con variables `--a1..--a4`; encabezado oficial sin cambios.
 - Siguiente paso pedido: usar esta misma estructura como tablero en cada módulo (uno por uno).
 - Solo JS (`assets/dashboard.js`). Apps Script sin cambios.
+
+## SOAT: tablero con la estructura nueva e histórico de clientes visible al entrar (20261205zzzzn)
+- «SOAT gráficas» ahora muestra 7 cuadros con la misma estructura del Dashboard (medidor de renovaciones, SOAT vendidos y ganancia por mes, mejores 5 meses, cilindros de forma de pago, ganancia acumulada, motos contra carros, embudo del estado de los SOAT), con colores según modo claro/oscuro. Se quitó el tablero viejo.
+- El «Histórico de clientes (todos los SOAT)» queda abierto al entrar (con «Ocultar»); Por renovar y Mensajes enviados siguen ocultos hasta pulsar su tarjeta.
+- Solo HTML (`modulos/soat.html`). Apps Script sin cambios.
