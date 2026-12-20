@@ -96,7 +96,7 @@
     gap:12px;
     margin-bottom:24px;
   }
-  .panel[hidden]{display:none!important}
+  .panel[hidden],#zonaGraficas[hidden]{display:none!important}
   .tarjeta-contador .ver-det{font-size:.74rem;color:#1e3a8a;margin-top:4px;font-weight:700}
   .busca-top{margin:0 0 14px}
   .busca-top .caja-busqueda{margin:0}
@@ -390,10 +390,10 @@
   .acciones-top .rep-w .btn{padding:10px 16px}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/zip_simple.js?v=20261205zzzzk"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzk"></script><script src="../assets/informe_diario.js?v=20261205zzzzk"></script><script src="../assets/informe_soat.js?v=20261205zzzzk"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzk">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzk">
+<script src="../assets/zip_simple.js?v=20261205zzzzl"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzl"></script><script src="../assets/informe_diario.js?v=20261205zzzzl"></script><script src="../assets/informe_soat.js?v=20261205zzzzl"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzl">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzl">
 </head>
 <body>
 
@@ -418,6 +418,7 @@
 
   <div class="acciones-top"><div class="acc-nuevo"><button class="btn btn-oro btn-registrar" id="btnNuevo" type="button">➕ Registrar SOAT nuevo</button><span class="acc-ayuda">Anota una venta de SOAT y se guarda sola en la hoja «Historico Soat».</span></div>
     <button class="btn btn-azul" id="btnInfJefe" type="button" title="Informe de una venta o de un período, para enviárselo al jefe">📋 Informe para el jefe</button>
+    <button class="btn btn-azul" id="btnGraf" type="button" title="Mostrar u ocultar las gráficas del SOAT">📊 SOAT gráficas</button>
     <span class="rep-w"><button class="btn btn-verde" id="btnRep" type="button">⬇ Descarga de reportes</button><div class="rep-m" id="repM" hidden></div></span></div>
 
   <div class="busca-top" id="buscaTop">
@@ -442,6 +443,7 @@
     </div>
   </section>
 
+  <div id="zonaGraficas" hidden>
   <div class="dash-top"><h2>Tablero de SOAT</h2><label>Año <select id="dashAnio"></select></label></div>
   <div class="dash">
     <div class="dcard c8"><h3>Vendidos y ganancia mes a mes</h3><p class="d-sub" id="dSub1"></p>
@@ -454,6 +456,7 @@
     <div class="dcard c12"><h3>Motos contra carros</h3><p class="d-sub" id="dSub5"></p><div id="dTipo"></div></div>
   </div>
   <div id="tipD"></div>
+  </div>
 
   <section class="panel" id="panelRenovar" hidden>
     <div class="cabecera">
@@ -823,6 +826,7 @@
   function anios(){ var ys = {}; ys[new Date().getFullYear()] = 1; estado.soat.forEach(function(s){ var d = parsearISO(s.fechaISO); if(d) ys[d.getFullYear()] = 1; }); return Object.keys(ys).map(Number).sort(function(a,b){return b-a;}); }
 
   function pintarTablero(){
+    if(document.getElementById("zonaGraficas").hidden) return;
     var ys = anios(), sel = document.getElementById('dashAnio');
     sel.innerHTML = '<option value="todos">Todos los años</option>' + ys.map(function(y){ return '<option>'+y+'</option>'; }).join('');
     if(dashY!=='todos' && ys.indexOf(+dashY)<0) dashY = String(ys[0]);
@@ -933,6 +937,7 @@
     box.innerHTML = '<div style="text-align:center"></div><div class="g-parts"><div style="border-color:#2f6f57"><b>'+ren+'</b><span>Renovaron</span></div><div style="border-color:#d6a417"><b>'+pen+'</b><span>Sin respuesta</span></div><div style="border-color:#d64545"><b>'+nor+'</b><span>No renovaron</span></div></div>';
     box.firstChild.appendChild(v);
   }
+  document.getElementById('btnGraf').addEventListener('click',function(){var z=document.getElementById('zonaGraficas');z.hidden=!z.hidden;this.classList.toggle('activo',!z.hidden);if(!z.hidden){if(estado.soat.length)pintarTablero();z.scrollIntoView({behavior:'smooth',block:'start'})}});
   document.getElementById('dashAnio').addEventListener('change', function(){ dashY = this.value; pintarTablero(); });
   var rsz = null; window.addEventListener('resize', function(){ clearTimeout(rsz); rsz = setTimeout(function(){ if(estado.soat.length) pintarTablero(); }, 200); });
 
@@ -1317,8 +1322,8 @@
 /* Desde la pantalla «Informes»: abre el informe para el jefe */
 window.addEventListener('message',function(ev){var d=ev.data;if(d&&d.pmAccion==='informe'){var b=document.getElementById('btnInfJefe');if(b)b.click()}});
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzk"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzk"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzk"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzl"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzl"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzl"></script>
 </body>
 </html>

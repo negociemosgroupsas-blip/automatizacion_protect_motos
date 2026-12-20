@@ -769,3 +769,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Se pueden corregir solo datos personales (nombre, cédula, celular, correo, dirección, placa…) usando `maestro_leer`/`maestro_guardar` del conector SOAT: pide confirmación Antes/Después, verifica que el dato no haya cambiado y deja registro en «Cambios_Clientes». Fechas, valores y estados solo se ven (regla de oro).
 - Desde la ficha: Documentos, Consignación y WhatsApp.
 - Solo HTML (`modulos/soat.html`). Apps Script sin cambios (ya trae maestro_leer/guardar).
+
+## SOAT: gráficas ocultas hasta pulsar «SOAT gráficas» (20261205zzzzl)
+- Al entrar a SOAT ya no se muestra el Tablero de SOAT (gráficas). Aparece al pulsar el botón «SOAT gráficas» (junto a «Informe para el jefe») y se oculta pulsándolo otra vez.
+- Solo HTML (`modulos/soat.html`). Apps Script sin cambios.
