@@ -9,7 +9,7 @@ MODS=[('PM_Cobros','cobros/Codigo_cobros.gs','PM-COBROS-2026',['pruebaDrive']),
       ('PM_CRM','crm/Codigo_crm.gs','PM-CRM-2026',[]),
       ('PM_OMS','oms/Codigo_oms.gs','PM-OMS-2026',['autorizarPermisos']),
       ('PM_SOAT','soat/Codigo_soat.gs','PM-SOAT-2026',[]),
-      ('PM_Contratos','contratos/Codigo_conector.gs','PM-9K3ZQ-2026',['diagnostico'])]
+      ('PM_Contratos','contratos/Codigo_conector.gs','PM-9K3ZQ-2026',['diagnostico','CREAR_PAGOS_EN_TODAS'])]
 out=['''/**
  * PROTECT MOTOS — CONECTOR ÚNICO (un solo Apps Script para todo el sistema)  ·  versión unico-1
  *
@@ -101,6 +101,7 @@ function PRUEBA_ESCRIBIR_BANCO() {   // ejecútela a mano: prueba escribir en la
   return r.join(' | ');
 }
 function COBROS_pruebaDrive() { return PM_Cobros.pruebaDrive(); }
+function CONTRATOS_CREAR_PAGOS_EN_TODAS() { return PM_Contratos.CREAR_PAGOS_EN_TODAS(); }
 function OMS_autorizarPermisos() { return PM_OMS.autorizarPermisos(); }
 function CONTRATOS_diagnostico() { return PM_Contratos.diagnostico(); }
 ''')

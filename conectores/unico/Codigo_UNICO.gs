@@ -3304,6 +3304,11 @@ function doGet(e) {
       if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
       return out_(cb, docsClienteEstado_(e.parameter));
     }
+    // ===== Crear la subcarpeta «Pagos» en TODAS las carpetas de clientes que ya existen (solo crea; no borra ni mueve nada) =====
+    if (accion === 'pagos_crear_todas') {
+      if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
+      return out_(cb, pagosCrearTodas_());
+    }
     // ===== Abrir la carpeta de Drive de un cliente (solo busca; no crea nada) =====
     if (accion === 'carpeta_buscar') {
       if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
@@ -3862,6 +3867,27 @@ function carpetaBuscarCliente_(ced, nombre, conRc) {
 function carpetaAsegurarPagos_(idCarpeta) {
   try { var c = DriveApp.getFolderById(idCarpeta), it = c.getFoldersByName('Pagos'); if (!it.hasNext()) c.createFolder('Pagos'); } catch (x) {}
 }
+// Recorre «Clientes RC» y «CLIENTES-protect-motos» (todos los años) y crea «Pagos» donde falte. Si se acaba el tiempo, se vuelve a ejecutar y sigue donde quedó.
+function pagosCrearTodas_() {
+  var ini = new Date().getTime(), revisadas = 0, creadas = 0, completo = true;
+  [true, false].forEach(function (conRc) {
+    var base = null; try { base = carpetaRcBase_(conRc, true); } catch (x) {}
+    if (!base || !completo) return;
+    var ia = base.getFolders();
+    while (ia.hasNext() && completo) {
+      var fa = ia.next(); if (!/^\d{4}$/.test(fa.getName().trim())) continue;
+      var ic = fa.getFolders();
+      while (ic.hasNext()) {
+        if (new Date().getTime() - ini > 270000) { completo = false; break; }
+        var cf = ic.next(); revisadas++;
+        if (!cf.getFoldersByName('Pagos').hasNext()) { cf.createFolder('Pagos'); creadas++; }
+      }
+    }
+  });
+  return { ok:true, revisadas:revisadas, creadas:creadas, completo:completo };
+}
+// Para ejecutar a mano desde el editor de Apps Script (elija esta función y pulse Ejecutar).
+function CREAR_PAGOS_EN_TODAS() { var r = pagosCrearTodas_(); Logger.log(JSON.stringify(r)); return r; }
 function carpetaRcCliente_(cedula, anio, conRc, nombre) {
   var ced = String(cedula == null ? '' : cedula).replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, '');
   if (!ced) return { ok:false, error:'El contrato no trae cédula; no se creó la carpeta.' };
@@ -4026,7 +4052,7 @@ function docClienteBorrar_(b) {
   return { ok:true, nombre:nom };
 }
 
-  return { doGet:doGet, doPost:doPost, diagnostico:diagnostico };
+  return { doGet:doGet, doPost:doPost, diagnostico:diagnostico, CREAR_PAGOS_EN_TODAS:CREAR_PAGOS_EN_TODAS };
 })();
 
 // ========================================================================
@@ -5759,5 +5785,6 @@ function PRUEBA_ESCRIBIR_BANCO() {   // ejecútela a mano: prueba escribir en la
   return r.join(' | ');
 }
 function COBROS_pruebaDrive() { return PM_Cobros.pruebaDrive(); }
+function CONTRATOS_CREAR_PAGOS_EN_TODAS() { return PM_Contratos.CREAR_PAGOS_EN_TODAS(); }
 function OMS_autorizarPermisos() { return PM_OMS.autorizarPermisos(); }
 function CONTRATOS_diagnostico() { return PM_Contratos.diagnostico(); }
