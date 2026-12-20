@@ -820,3 +820,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - Al guardar un contrato, el CRM arma solo el PDF completo (carátula, contrato, RC si lleva, constancia y AP si lleva) y lo sube a la carpeta de Drive del cliente: cliente nuevo → dentro de su carpeta; cliente que renueva (ya tenía carpeta) → en una subcarpeta «Renovación <año>» dentro de su carpeta. Nombre: «Contrato <N°> <titular>.pdf». Si ya hay un archivo con ese nombre no lo reemplaza ni lo borra.
 - El PDF se arma en el navegador con html2canvas + jsPDF (copias locales en `assets/vendor/`): es una imagen fiel de las hojas del contrato (el texto no se puede seleccionar). El PDF para imprimir/descargar de siempre no cambió.
 - Cambia Apps Script (`Codigo_UNICO.gs`: `doPost` y `contratoPdf_` del módulo Contratos) y `contratos.html`. El diseño del contrato no se tocó.
+
+## Botón «Carpeta del cliente» en la ficha de Cobros (20261205zzzzw)
+- En la ficha del cliente (Cobro a clientes) hay un botón «Carpeta del cliente» que abre en otra pestaña su carpeta de Drive. La busca (solo lee, no crea nada) en «Clientes RC» y «CLIENTES-protect-motos», en todos los años, por cédula o por nombre. Si no hay carpeta lo avisa.
+- Cambia Apps Script (`Codigo_UNICO.gs`: acción `carpeta_buscar` del módulo Contratos; la búsqueda se reutiliza al guardar contratos) y `cobros.html`. Usa la misma URL del conector de Cobros (conector único).

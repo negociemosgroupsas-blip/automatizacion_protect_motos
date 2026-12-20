@@ -332,16 +332,16 @@
   .rep-per{margin:2px 0 4px;padding:6px 8px;background:#0d1530;border-radius:10px} .rep-per label{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#a3b4d8} .rep-per select{flex:1;background:#13223f;color:#eef2ff;border:1px solid #3b4f8f;border-radius:8px;padding:5px 8px;font-size:.85rem}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/tablero.js?v=20261205zzzzv"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzv"></script>
-<script src="../assets/cotizador_core.js?v=20261205zzzzv"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzv"></script>
-<script src="../assets/lato_b64.js?v=20261205zzzzv"></script>
-<script src="../assets/cotizacion_doc.js?v=20261205zzzzv"></script>
-<script src="../assets/cotizacion_renov.js?v=20261205zzzzv"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzv">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzv">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzv">
+<script src="../assets/tablero.js?v=20261205zzzzw"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzw"></script>
+<script src="../assets/cotizador_core.js?v=20261205zzzzw"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzw"></script>
+<script src="../assets/lato_b64.js?v=20261205zzzzw"></script>
+<script src="../assets/cotizacion_doc.js?v=20261205zzzzw"></script>
+<script src="../assets/cotizacion_renov.js?v=20261205zzzzw"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzw">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzw">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzw">
 </head>
 <body>
 
@@ -805,7 +805,7 @@
         reject(new Error('No se pudo contactar el conector. Revisa la URL.'));
       };
 
-      var query = 'token='+encodeURIComponent(TOKEN)+'&callback='+nombreCallback;
+      var query = (params&&params.token ? '' : 'token='+encodeURIComponent(TOKEN)+'&')+'callback='+nombreCallback;
       Object.keys(params||{}).forEach(function(clave){
         query += '&'+encodeURIComponent(clave)+'='+encodeURIComponent(params[clave]);
       });
@@ -814,6 +814,18 @@
       script.src = estado.urlConector + separador + query;
       document.body.appendChild(script);
     });
+  }
+
+  // Abre la carpeta del cliente en Drive (la busca por cédula o nombre; si no existe, lo dice y no crea nada)
+  function abrirCarpetaCliente(c, boton){
+    var pestana = window.open('', '_blank');   // se abre ya, para que el navegador no la bloquee
+    var textoAntes = boton.textContent; boton.disabled = true; boton.textContent = 'Buscando…';
+    function listo(){ boton.disabled = false; boton.textContent = textoAntes; }
+    llamarConector({token:'PM-9K3ZQ-2026', action:'carpeta_buscar', cedula:c.cedula||'', nombre:c.cliente||''}).then(function(r){
+      listo();
+      if(r && r.ok && r.encontrada){ if(pestana) pestana.location.href = r.url; else window.location.href = r.url; mostrarEstado('ok', 'Carpeta abierta: '+r.ruta); }
+      else { if(pestana) pestana.close(); alert((r && r.error) ? ('No se pudo buscar la carpeta: '+r.error+'\n\nPublica la versión nueva del Apps Script.') : 'Este cliente todavía no tiene carpeta en Drive. Se crea sola al guardar su próximo contrato.'); }
+    }).catch(function(err){ listo(); if(pestana) pestana.close(); alert('No se pudo buscar la carpeta: '+err.message); });
   }
 
   // ==================== ESTADO DE CONEXIÓN (UI) ====================
@@ -2956,16 +2968,19 @@
         html += '<button class="btn btn-gris btn-sm" data-accion="gestion-hoy">Ya cobré hoy</button>';
       }
       html += '<button class="btn btn-rojo btn-sm" data-accion="cancelar">Cancelar cliente</button>';
+      html += '<button class="btn btn-gris btn-sm" data-accion="carpeta-cliente" title="Abrir la carpeta del cliente en Drive">Carpeta del cliente</button>';
       html += '</div>';
     } else if(encontrado.estado==='FINALIZADO'){
       html += '<div class="acciones-fila" style="margin-bottom:16px;">';
       html += '<button class="btn btn-verde btn-sm" data-accion="whatsapp-renovar-ficha">WhatsApp</button>';
       html += '<button class="btn btn-azul btn-sm" data-accion="acepto-renovacion-ficha">Acepto renovación</button>';
       html += '<button class="btn btn-rojo btn-sm" data-accion="no-acepto-renovacion-ficha">No acepto renovación</button>';
+      html += '<button class="btn btn-gris btn-sm" data-accion="carpeta-cliente" title="Abrir la carpeta del cliente en Drive">Carpeta del cliente</button>';
       html += '</div>';
     } else if(encontrado.estado==='CANCELADO'){
       html += '<div class="acciones-fila" style="margin-bottom:16px;">';
       html += '<button class="btn btn-verde btn-sm" data-accion="reactivar-ficha">Reactivar cliente</button>';
+      html += '<button class="btn btn-gris btn-sm" data-accion="carpeta-cliente" title="Abrir la carpeta del cliente en Drive">Carpeta del cliente</button>';
       html += '</div>';
     }
 
@@ -3062,6 +3077,10 @@
     var accNoAceptoRenovacion = tarjeta.querySelector('[data-accion="no-acepto-renovacion-ficha"]');
     if(accNoAceptoRenovacion) accNoAceptoRenovacion.addEventListener('click', function(e){
       marcarRenovacion(encontrado, false, e.currentTarget);
+    });
+    var accCarpeta = tarjeta.querySelector('[data-accion="carpeta-cliente"]');
+    if(accCarpeta) accCarpeta.addEventListener('click', function(e){
+      abrirCarpetaCliente(encontrado, e.currentTarget);
     });
     var accReactivar = tarjeta.querySelector('[data-accion="reactivar-ficha"]');
     if(accReactivar) accReactivar.addEventListener('click', function(e){
@@ -3259,9 +3278,9 @@
   }
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzv"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzv"></script>
-<script src="../assets/editar_cliente.js?v=20261205zzzzv"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzv"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzw"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzw"></script>
+<script src="../assets/editar_cliente.js?v=20261205zzzzw"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzw"></script>
 </body>
 </html>

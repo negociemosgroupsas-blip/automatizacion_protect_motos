@@ -125,6 +125,13 @@ function doGet(e) {
       return out_(cb, contratoBuscar_(e.parameter));
     }
     // ===== N° de contrato automático: el siguiente en consecutivo y si un número ya está en la hoja Protect (solo lee) =====
+    // ===== Abrir la carpeta de Drive de un cliente (solo busca; no crea nada) =====
+    if (accion === 'carpeta_buscar') {
+      if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
+      var cedB = String(e.parameter.cedula || '').replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, '');
+      var fB = carpetaBuscarCliente_(cedB, String(e.parameter.nombre || ''), true);
+      return out_(cb, fB.ok ? { ok:true, encontrada:true, url:fB.url, ruta:fB.ruta } : { ok:true, encontrada:false });
+    }
     if (accion === 'contrato_siguiente') {
       if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
       return out_(cb, contratoSiguiente_(e.parameter));
@@ -652,9 +659,7 @@ function carpetaMismoNombre_(a, b) {
 }
 // Antes de crear, BUSCA si el cliente ya tiene carpeta en cualquiera de las dos rutas («Clientes RC» o «CLIENTES-protect-motos») y en cualquier año
 // (por cédula en el nombre de la carpeta o por el nombre del cliente). Si la encuentra, la usa; solo si no existe en ninguna la crea.
-function carpetaRcCliente_(cedula, anio, conRc, nombre) {
-  var ced = String(cedula == null ? '' : cedula).replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, '');
-  if (!ced) return { ok:false, error:'El contrato no trae cédula; no se creó la carpeta.' };
+function carpetaBuscarCliente_(ced, nombre, conRc) {
   var pal = carpetaPalabras_(nombre), bases = [carpetaRcBase_(conRc)], otra = null;
   try { otra = carpetaRcBase_(!conRc, true); } catch (x) {}
   if (otra) bases.push(otra);
@@ -667,11 +672,19 @@ function carpetaRcCliente_(cedula, anio, conRc, nombre) {
       while (subs.hasNext()) {
         var sf = subs.next(), nom = sf.getName();
         var partes = nom.split(/[^0-9A-Za-z]+/).map(function (x) { return x.replace(/^0+/, ''); });
-        if (partes.indexOf(ced) >= 0 || (pal.length && carpetaMismoNombre_(pal, carpetaPalabras_(nom))))
-          return { ok:true, id: sf.getId(), url: sf.getUrl(), nueva:false, ruta: bases[b].getName() + ' / ' + anios[i].getName() + ' / ' + nom };
+        if ((ced && partes.indexOf(ced) >= 0) || (pal.length && carpetaMismoNombre_(pal, carpetaPalabras_(nom))))
+          return { ok:true, id: sf.getId(), url: sf.getUrl(), nueva:false, ruta: bases[b].getName() + ' / ' + anios[i].getName() + ' / ' + nom, bases: bases, base: bases[b] };
       }
     }
   }
+  return { ok:false, bases: bases };
+}
+function carpetaRcCliente_(cedula, anio, conRc, nombre) {
+  var ced = String(cedula == null ? '' : cedula).replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, '');
+  if (!ced) return { ok:false, error:'El contrato no trae cédula; no se creó la carpeta.' };
+  var f = carpetaBuscarCliente_(ced, nombre, conRc);
+  if (f.ok) return { ok:true, id:f.id, url:f.url, nueva:false, ruta:f.ruta };
+  var bases = f.bases;
   var base = bases[0], ya = base.getFoldersByName(String(anio)), carpAnio = ya.hasNext() ? ya.next() : base.createFolder(String(anio));
   var nueva = carpAnio.createFolder(ced);
   return { ok:true, id: nueva.getId(), url: nueva.getUrl(), nueva:true, ruta: base.getName() + ' / ' + anio + ' / ' + ced };
