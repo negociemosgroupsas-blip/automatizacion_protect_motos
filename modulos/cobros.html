@@ -353,17 +353,17 @@
   .rep-per{margin:2px 0 4px;padding:6px 8px;background:#0d1530;border-radius:10px} .rep-per label{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#a3b4d8} .rep-per select{flex:1;background:#13223f;color:#eef2ff;border:1px solid #3b4f8f;border-radius:8px;padding:5px 8px;font-size:.85rem}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzz"></script>
-<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzz"></script>
-<script src="../assets/cotizador_core.js?v=20261205zzzzzzzzzzzz"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzz"></script>
-<script src="../assets/lato_b64.js?v=20261205zzzzzzzzzzzz"></script>
-<script src="../assets/cotizacion_doc.js?v=20261205zzzzzzzzzzzz"></script>
-<script src="../assets/cotizacion_renov.js?v=20261205zzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzz"></script>
+<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzz"></script>
+<script src="../assets/cotizador_core.js?v=20261205zzzzzzzzzzzzz"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzz"></script>
+<script src="../assets/lato_b64.js?v=20261205zzzzzzzzzzzzz"></script>
+<script src="../assets/cotizacion_doc.js?v=20261205zzzzzzzzzzzzz"></script>
+<script src="../assets/cotizacion_renov.js?v=20261205zzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -1897,7 +1897,10 @@
         '<td data-etiqueta="Contrato">'+escapeHtml(c.contrato)+'</td>'+
         '<td data-etiqueta="Cuota">#'+info.cuotaPendiente.numero+' de '+c.plazo+'</td>'+
         '<td data-etiqueta="Vence">'+formatoFechaCO(info.cuotaPendiente.fechaVence)+'</td>'+
-        '<td data-etiqueta="Valor">'+formatoDineroOTexto(c.valorCuota, 'No registrado')+'</td>'+
+        '<td data-etiqueta="Valor">'+formatoDineroOTexto(c.valorCuota, 'No registrado')+(function(){
+          var pr = (info.parciales||[]).filter(function(x){ return x.numero===info.cuotaPendiente.numero; })[0];
+          return pr ? '<br><small style="color:#9b2c3f;font-weight:600">Pagó incompleto: abonó '+formatoDinero(pr.abonado)+', faltan '+formatoDinero(pr.falta)+'</small>' : '';
+        })()+'</td>'+
         '<td data-etiqueta="Atraso">'+(info.cuotaPendiente.diasAtraso===0?'Hoy':info.cuotaPendiente.diasAtraso+' día(s)')+'</td>'+
         '<td data-etiqueta="Estado"><span class="semaforo '+sem.clase+'"><span class="punto"></span>'+sem.texto+'</span></td>'+
         '<td data-etiqueta="Acciones"><div class="acciones-fila">'+
@@ -2447,7 +2450,7 @@
     if(!caja) return;
     var ref = valorCuotaRef();
     if(!ref){
-      caja.style.display='block'; caja.style.background='#fff3c4'; caja.style.color='#7a5b00';
+      caja.style.display='block'; caja.style.background='#fff7e0'; caja.style.color='#7a5b00';
       caja.textContent='ℹ️ Este contrato no tiene el valor de la cuota en la hoja Protect ni pagos anteriores, así que no puedo decirle si pagó de más o de menos. Corrija el valor de la cuota en la hoja.';
       return;
     }
@@ -2460,15 +2463,15 @@
     var cuotaTxt = formatoDinero(esperado) + (n>1 ? ' ('+n+' cuotas)' : '') + (previo>0 ? ' (la cuota completa es '+formatoDinero(n*ref.v)+' y ya abonó '+formatoDinero(previo)+' antes)' : '');
     var bg, color, msg;
     if(texto==='' || !(pagado>0)){
-      bg='#eaf1fd'; color='#2563eb'; msg='ℹ️ Debe pagar '+cuotaTxt+'. Escribe el valor consignado para compararlo.';
+      bg='#eef2fb'; color='#1e3a8a'; msg='ℹ️ Debe pagar '+cuotaTxt+'. Escribe el valor consignado para compararlo.';
     } else if(!pagoValorEscrito){
-      bg='#eaf1fd'; color='#2563eb'; msg='ℹ️ Debe pagar '+cuotaTxt+' (ya está puesto como sugerencia). Si el cliente consignó otro valor, escríbelo arriba y te aviso si pagó de más o de menos.';
+      bg='#eef2fb'; color='#1e3a8a'; msg='ℹ️ Debe pagar '+cuotaTxt+' (ya está puesto como sugerencia). Si el cliente consignó otro valor, escríbelo arriba y te aviso si pagó de más o de menos.';
     } else if(Math.abs(pagado-esperado) <= TOLERANCIA_PAGO){
-      bg='#e3f6ea'; color='#0b6b2b'; msg=(previo>0 ? '✅ Con este pago queda completa la cuota: abonó '+formatoDinero(previo)+' antes y ahora '+formatoDinero(pagado)+'.' : '✅ Pagó bien: '+formatoDinero(pagado)+' = lo que debía pagar ('+cuotaTxt+').');
+      bg='#edf6f1'; color='#2f6f57'; msg=(previo>0 ? '✅ Con este pago queda completa la cuota: abonó '+formatoDinero(previo)+' antes y ahora '+formatoDinero(pagado)+'.' : '✅ Pagó bien: '+formatoDinero(pagado)+' = lo que debía pagar ('+cuotaTxt+').');
     } else if(pagado < esperado){
-      bg='#fad4d4'; color='#9b1c1c'; msg='Pagó de menos: consignó '+formatoDinero(pagado)+' y debía pagar '+cuotaTxt+'. Le faltan '+formatoDinero(esperado-pagado)+'. Puede guardarlo igual: queda como abono y la cuota se completa cuando consigne el resto (use el mismo N° de cuota).';
+      bg='#fbeef0'; color='#9b2c3f'; msg='ALERTA · Pagó de menos: consignó '+formatoDinero(pagado)+' y debía pagar '+cuotaTxt+'. Le faltan '+formatoDinero(esperado-pagado)+'. El cliente debe pagar la cuota completa. Si lo guarda, queda como abono incompleto y la cuota se completa cuando consigne el resto (use el mismo N° de cuota).';
     } else {
-      bg='#fff3c4'; color='#7a5b00'; msg='Pagó de más: consignó '+formatoDinero(pagado)+' y debía pagar '+cuotaTxt+'. Sobran '+formatoDinero(pagado-esperado)+'.';
+      bg='#edf6f1'; color='#2f6f57'; msg='Pagó de más: consignó '+formatoDinero(pagado)+' y debía pagar '+cuotaTxt+'. Sobran '+formatoDinero(pagado-esperado)+' (no hay problema; ese valor ayuda a cubrir otras cuotas).';
     }
     caja.style.display='block'; caja.style.background=bg; caja.style.color=color; caja.textContent=msg+origenTxt;
   }
@@ -2600,6 +2603,14 @@
     }
 
     var boton = document.getElementById('btnGuardarPago');
+
+    /* Pagó de menos: se avisa y hay que confirmar (pagar de más no tiene problema) */
+    var refMn = valorCuotaRef();
+    if(refMn){
+      var numsMn = extraerNumerosCuota(cuota), nMn = numsMn.length || 1, esperMn = Math.max(0, nMn*refMn.v - abonadoPrevio(numsMn));
+      if(esperMn>0 && Number(valor) < esperMn - TOLERANCIA_PAGO &&
+         !window.confirm('ALERTA: el cliente pagó de menos.\n\nConsignó '+formatoDinero(Number(valor))+' y debía pagar '+formatoDinero(esperMn)+'. Faltan '+formatoDinero(esperMn-Number(valor))+'.\n\nSi lo guarda queda como abono incompleto: la cuota sigue pendiente hasta que pague el resto.\n\nAceptar = guardarlo como abono · Cancelar = revisarlo')) return;
+    }
 
     function guardarPagoReal(){
       localStorage.setItem('pm_cobros_registrado_por', registradoPor);
@@ -3108,6 +3119,10 @@
     html += '<div class="vig-det" hidden>'+alarmasVigenciaDe([encontrado])+'</div>';
 
     html += '<div style="margin-bottom:10px;"><span class="semaforo '+sem.clase+'"><span class="punto"></span>'+sem.texto+'</span> <span id="docsChip"></span></div>';
+    if(info.parciales && info.parciales.length){
+      html += '<div style="background:#fbeef0;border:1px solid #e8c4cb;border-left:4px solid #9b2c3f;border-radius:8px;padding:9px 14px;margin:0 0 10px;color:#9b2c3f;font-size:.9rem"><b>ALERTA · Pago incompleto.</b> El cliente debe pagar la cuota completa: '+
+        info.parciales.map(function(x){return 'cuota '+x.numero+' (abonó '+formatoDinero(x.abonado)+', faltan '+formatoDinero(x.falta)+')'}).join(' · ')+'.</div>';
+    }
 
     if(encontrado.estado==='ACTIVO'){
       html += '<div class="acciones-fila" style="margin-bottom:16px;">';
@@ -3142,7 +3157,9 @@
         return (a.fechaPagoISO||'').localeCompare(b.fechaPagoISO||'');
       });
       html += '<table><thead><tr><th>Fecha de pago</th><th>Cuota</th><th>Valor</th><th>Comprobante / nota</th><th>Registrado por</th><th>Puntualidad</th><th></th></tr></thead><tbody>';
-      pagosOrdenados.forEach(function(p){
+      var ultimoDeCuota = {};
+      pagosOrdenados.forEach(function(p,ix){ extraerNumerosCuota(p.cuota).forEach(function(n){ ultimoDeCuota[n]=ix; }); });
+      pagosOrdenados.forEach(function(p,ixp){
         var puntualidad = '—';
         var numeros = extraerNumerosCuota(p.cuota);
         if(numeros.length && encontrado.fechaFirmaISO){
@@ -3162,7 +3179,10 @@
           '<td data-etiqueta="Valor">'+formatoDinero(p.valorPagado)+'</td>'+
           '<td data-etiqueta="Nota">'+escapeHtml(p.nota)+'</td>'+
           '<td data-etiqueta="Registrado por">'+escapeHtml(p.registradoPor)+'</td>'+
-          '<td data-etiqueta="Puntualidad">'+puntualidad+'</td>'+
+          '<td data-etiqueta="Puntualidad">'+puntualidad+(function(){
+            var inc = (info.parciales||[]).filter(function(x){ return ultimoDeCuota[x.numero]===ixp; });
+            return inc.length ? '<br><b style="color:#9b2c3f">Incompleto: faltan '+inc.map(function(x){return formatoDinero(x.falta)}).join(' + ')+'</b>' : '';
+          })()+'</td>'+
           '<td>'+(p.fila?'<button type="button" class="btn btn-gris btn-sm" data-corregir-cuota="'+p.fila+'" data-cuota="'+escapeHtml(p.cuota)+'" data-contrato="'+escapeHtml(p.contrato)+'">Corregir cuota</button>':'')+'</td>'+
         '</tr>';
       });
@@ -3430,9 +3450,9 @@
   }
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzz"></script>
-<script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzz"></script>
+<script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzz"></script>
 </body>
 </html>

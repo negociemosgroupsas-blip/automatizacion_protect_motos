@@ -859,3 +859,6 @@ Solo CSS en `assets/ficha_cliente.css` (sirve a Cobros y OMS): título en Lato (
 
 ## Revisión general del diseño (20261205zzzzzzzzzzzz)
 Se revisaron las 16 pantallas con Playwright: letra Lato en todas, botones azul marino / azul / verde / vino / gris con radio 8 px. Ajustes: ficha del cliente (los botones de las ventanas de «Registrar pago», «Cancelar cliente», etc. conservan su estilo normal; WhatsApp en azul como en OMS/SOAT) y botón «Ocultar» de SOAT en gris oficial. Solo CSS/HTML.
+
+## Alerta cuando el cliente paga de menos (20261205zzzzzzzzzzzzz)
+Solo HTML/JS en `modulos/cobros.html` (no cambió Apps Script). Pagar de más no tiene problema (aviso verde informativo). Pagar de menos: (1) «Registrar pago» muestra aviso vino «ALERTA · Pagó de menos» y, al guardar, pide confirmar («guardarlo como abono»); (2) la ficha muestra una franja «ALERTA · Pago incompleto» con lo que abonó y lo que falta; (3) en la tabla de pagos la fila dice «Incompleto: faltan $…»; (4) en «Cobro de hoy» la columna Valor dice «Pagó incompleto: abonó…, faltan…». Los colores de los avisos pasaron a la paleta oficial.
