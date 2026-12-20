@@ -784,3 +784,11 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - «SOAT gráficas» ahora muestra 7 cuadros con la misma estructura del Dashboard (medidor de renovaciones, SOAT vendidos y ganancia por mes, mejores 5 meses, cilindros de forma de pago, ganancia acumulada, motos contra carros, embudo del estado de los SOAT), con colores según modo claro/oscuro. Se quitó el tablero viejo.
 - El «Histórico de clientes (todos los SOAT)» queda abierto al entrar (con «Ocultar»); Por renovar y Mensajes enviados siguen ocultos hasta pulsar su tarjeta.
 - Solo HTML (`modulos/soat.html`). Apps Script sin cambios.
+
+## Tableros con estilo profesional en Dashboard, SOAT y Cobros (20261205zzzzo)
+- Nuevo archivo `assets/tablero.js` (`window.PMTab`): piezas compartidas con colores por modo claro/oscuro — indicador con variación y tendencia, medidor sobrio con marca de meta, área, columnas con línea, barras horizontales, anillo fino, barras de progreso, barras agrupadas y embudo plano.
+- Dashboard: 4 indicadores arriba + 9 cuadros (meta, contratos y banco, top 5 asesores, forma de pago, SOAT, RC, estado de clientes, OMS acumulado, Mundial).
+- SOAT («SOAT gráficas»): 4 indicadores + 7 cuadros con las mismas piezas.
+- Cobros: tablero arriba de los contadores (cobrado del mes y del año, pagos por mes contra el año pasado, mayor saldo pendiente, cartera, cobro de hoy, renovaciones, atraso de financiados). Las listas y filtros de abajo no cambian.
+- Pendiente (uno por uno): Comisiones, Producto, Reportes, Mundial, Recuperación, Clientes OMS, Valor cobrado a Dugo y Embudo.
+- Solo HTML/JS. Apps Script sin cambios.

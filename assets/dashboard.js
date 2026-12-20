@@ -145,18 +145,26 @@ body:not(.inicio-claro) #v-dashboard .fb.b1,body:not(.inicio-claro) #v-dashboard
     $('dbAnio').innerHTML=ys.map(function(y){return '<option'+(y===Y?' selected':'')+'>'+y+'</option>'}).join('');
     var K=w.PMK||{},esAct=Y===hoy.getFullYear(),mAct=esAct?hoy.getMonth():-1,meta=105;try{meta=+localStorage.getItem('pm_meta_contratos')||105}catch(e){}
     var tot=d.cont.map(function(x,i){return x+d.fin[i]}),acum=0,dugoAc=d.dugo.map(function(x){acum+=x;return acum});
-    var h='';
+    var T=w.PMTab,h='',ML=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
     var pm=esAct&&K.contratos!=null?Math.round(K.contratos/meta*100):null;
     var as=Object.keys(d.ases).map(function(a){return [a,d.ases[a]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,5);
-    var sc=suma(d.cont),sf=suma(d.fin),pc=Math.round(sc/Math.max(1,sc+sf)*100),prc=Math.round(d.rc/Math.max(1,d.rc+d.sinrc)*100);
-    h+=nT('n4 f1','Meta del mes',pm===null?'<div class="vac">—</div>':'<div class="n-big">'+pm+' %</div>'+nGauge(pm)+'<div class="n-sub">Contratos / Meta</div><div class="n-par"><b>'+K.contratos+'</b><b>'+meta+'</b></div>');
-    h+=nT('n5 f1','Contratos, entradas al banco y cobros a Dugo Motos, por mes',nCombo(tot,d.banco,d.dugo,mAct));
-    h+=nT('n3 f1','Top 5 asesores',as.length?nTop(as):'<div class="vac">—</div>');
-    h+=nT('n3 f2','Forma de pago',(sc+sf)?'<div class="n-cils">'+nCil(100-pc,'c1','Financiado')+nCil(pc,'c2','De contado')+'</div>':'<div class="vac">—</div>');
-    h+=nT('n3 f2','SOAT vendidos por mes',suma(d.soat)?nCols(d.soat)+'<div class="n-sub">'+suma(d.soat)+' en '+Y+'</div>':'<div class="vac">—</div>');
-    h+=nT('n3 f2','Contratos con RC',(d.rc+d.sinrc)?nRing(prc)+'<div class="n-sub">'+d.rc+' con RC · '+d.sinrc+' sin RC</div>':'<div class="vac">—</div>');
-    h+=nT('n3 f2','Estado de los clientes',nFun([['Activos',d.est.ACTIVO,'b1'],['Finalizados',d.est.FINALIZADO,'b3'],['Cancelados',d.est.CANCELADO,'b4']]));
-    $('dbGrid').innerHTML=h;
+    var sc=suma(d.cont),sf=suma(d.fin),prc=Math.round(d.rc/Math.max(1,d.rc+d.sinrc)*100),fut=ML.map(function(_,k){return esAct&&k>mAct});
+    function dp(v){var ix=esAct?mAct-1:11;if(ix<1||!(v[ix-1]>0))return null;return {pct:(v[ix]-v[ix-1])/v[ix-1]*100,vs:'vs el mes anterior'}}
+    h+=T.kpi('s3','Contratos del año',suma(tot)||'—',dp(tot),tot);
+    h+=T.kpi('s3','Entró al banco',suma(d.banco)?T.mill(suma(d.banco)):'—',dp(d.banco),d.banco);
+    h+=T.kpi('s3','Cobrado a Dugo Motos',suma(d.dugo)?T.mill(suma(d.dugo)):'—',dp(d.dugo),d.dugo);
+    h+=T.kpi('s3','Retorno de Mundial',suma(d.munR)?T.mill(suma(d.munR)):'—',dp(d.munR),d.munR);
+    h+=T.card('s3 h1','Meta del mes','meta '+meta+' contratos',pm===null?'<div class="vac">—</div>':T.gauge(pm,null,K.contratos+' de '+meta+' contratos'));
+    h+=T.card('s6 h1','Contratos por mes y entradas al banco',String(Y),T.cols(tot,ML,{nc:'Contratos',linea:d.banco,nl:'Entró al banco',fut:fut,fmtl:function(x){return T.mill(x)}}));
+    h+=T.card('s3 h1','Top 5 asesores','contratos '+Y,T.bars(as.map(function(x){return [x[0],x[1],x[1]]}),'a'));
+    h+=T.card('s3 h2','Forma de pago','contratos '+Y,T.ring([{n:'De contado',v:sc,c:'g'},{n:'Financiado',v:sf,c:'a'}],String(sc+sf),'CONTRATOS'));
+    h+=T.card('s3 h2','SOAT vendidos por mes',suma(d.soat)+' en '+Y,suma(d.soat)?T.cols(d.soat,ML,{w:380,h:200,fut:fut}):'<div class="vac">Sin datos en el período</div>');
+    h+=T.card('s3 h2','Contratos con RC','',(d.rc+d.sinrc)?T.prog([{n:'Con RC',v:d.rc,t:d.rc+d.sinrc,c:'o',txt:d.rc+' contratos'},{n:'Sin RC',v:d.sinrc,t:d.rc+d.sinrc,c:'m',txt:d.sinrc+' contratos'}])+'<div class="nota">'+prc+' % de los contratos lleva RC</div>':'<div class="vac">Sin datos en el período</div>');
+    h+=T.card('s3 h2','Estado de los clientes','',T.funnel([['Activos',d.est.ACTIVO,'a'],['Finalizados',d.est.FINALIZADO,'m'],['Cancelados',d.est.CANCELADO,'r']],true));
+    var oac=0,oa=d.oms.map(function(x,k){oac+=x;return fut[k]?null:oac}),mc=0,mca=d.munR.map(function(x,k){mc+=x;return fut[k]?null:mc});
+    h+=T.card('s6 h2','Pólizas OMS: acumulado del año',suma(d.oms)+' pólizas',suma(d.oms)?T.area([{n:'Pólizas acumuladas',v:oa,c:'a',fin:String(suma(d.oms))}],ML,function(x){return Math.round(x)},{h:170}):'<div class="vac">Sin datos en el período</div>');
+    h+=T.card('s6 h2','Mundial: consignado y retorno',suma(d.munR)?'retorno '+T.mill(suma(d.munR)):'',suma(d.mun)||suma(d.munR)?T.cols(d.mun,ML,{h:170,nc:'Consignado',linea:d.munR,nl:'Retorno',fut:fut,fmt:function(x){return T.mill(x)},fmtl:function(x){return T.mill(x)}}):'<div class="vac">Sin datos en el período</div>');
+    $('dbGrid').style.display='block';$('dbGrid').innerHTML=T.grid(h);
   }
   function cop2(n){return '$ '+Math.round(n||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
   function activo(){return location.hash==='#dashboard'}

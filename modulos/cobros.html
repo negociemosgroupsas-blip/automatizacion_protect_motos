@@ -332,15 +332,16 @@
   .rep-per{margin:2px 0 4px;padding:6px 8px;background:#0d1530;border-radius:10px} .rep-per label{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#a3b4d8} .rep-per select{flex:1;background:#13223f;color:#eef2ff;border:1px solid #3b4f8f;border-radius:8px;padding:5px 8px;font-size:.85rem}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/zip_simple.js?v=20261205zzzzn"></script>
-<script src="../assets/cotizador_core.js?v=20261205zzzzn"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzn"></script>
-<script src="../assets/lato_b64.js?v=20261205zzzzn"></script>
-<script src="../assets/cotizacion_doc.js?v=20261205zzzzn"></script>
-<script src="../assets/cotizacion_renov.js?v=20261205zzzzn"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzn">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzn">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzn">
+<script src="../assets/tablero.js?v=20261205zzzzo"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzo"></script>
+<script src="../assets/cotizador_core.js?v=20261205zzzzo"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzo"></script>
+<script src="../assets/lato_b64.js?v=20261205zzzzo"></script>
+<script src="../assets/cotizacion_doc.js?v=20261205zzzzo"></script>
+<script src="../assets/cotizacion_renov.js?v=20261205zzzzo"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzo">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzo">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzo">
 </head>
 <body>
 
@@ -363,6 +364,8 @@
 
 <main>
   <div class="estado-conexion" id="estadoConexion"></div>
+
+  <div id="tableroCobros"></div>
 
   <div class="contadores">
     <div class="grupo-k"><h3>Cartera de clientes</h3><div class="fila">
@@ -1584,6 +1587,48 @@
     renderizarSeguimiento(); renderizarRetencion(); renderizarPermanencia(); renderizarVigencias();
     renderizarSegCli();
     renderizarFiltro(mapaPagos);
+    try{ renderizarTablero(mapaPagos); }catch(e){ if(window.console) console.error(e); }
+  }
+
+
+  /* ===== Tablero de Cobros (estructura profesional compartida: window.PMTab) ===== */
+  function renderizarTablero(mapaPagos){
+    var T = window.PMTab, box = document.getElementById('tableroCobros'); if(!T || !box) return;
+    var h = hoy(), yA = h.getFullYear(), mA = h.getMonth(), ML = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    var pm = [], pa = [], i; for(i=0;i<12;i++){ pm.push(0); pa.push(0); }
+    var nPagMes = 0, cantMes = 0, ayer = 0;
+    (estado.pagos||[]).forEach(function(p){ var d = parsearISO(p.fechaPagoISO), v = Number(p.valorPagado)||0; if(!d || v<=0) return;
+      if(d.getFullYear()===yA){ pm[d.getMonth()] += v; if(d.getMonth()===mA) nPagMes++; } else if(d.getFullYear()===yA-1) pa[d.getMonth()] += v; });
+    var act = 0, can = 0, fin = 0, alDia = 0, atr = [0,0,0,0], conPend = 0, saldoTot = 0, top = [], gest = construirSetGestionadosHoy(), pendHoy = 0, gestHoy = 0, porRen = 0, enviadas = 0;
+    var envMapa = construirMapaRenovacionEnviada(), resuelta = construirSetRenovResuelta();
+    estado.contratos.forEach(function(c){
+      if(c.estado==='ACTIVO') act++; else if(c.estado==='CANCELADO') can++; else if(c.estado==='FINALIZADO') fin++;
+      if(c.forma==='FINANCIADO' && c.estado==='ACTIVO'){
+        var inf = calcularEstadoCuotas(c, mapaPagos);
+        if(inf.cuotaPendiente){ conPend++; saldoTot += c.valorCuota||0; var dd = inf.cuotaPendiente.diasAtraso||0; atr[dd<=15?1:(dd<=30?2:3)]++;
+          top.push([c.cliente||c.contrato, inf.saldo||c.valorCuota||0]); if(gest[c.contrato]) gestHoy++; else pendHoy++; }
+        else { alDia++; atr[0]++; } }
+      if(c.estado!=='CANCELADO' && !resuelta[c.contrato] && c.finISO){ var fi = parsearISO(c.finISO);
+        if(fi && diferenciaDias(fi, h)<=DIAS_AVISO_RENOVACION){ if(c.estado==='ACTIVO' && envMapa[c.contrato]) enviadas++; else porRen++; } }
+    });
+    top.sort(function(a,b){ return b[1]-a[1]; }); top = top.slice(0,5);
+    var cobMes = pm[mA], cobAnt = mA>0 ? pm[mA-1] : null, cobAnio = pm.reduce(function(a,b){return a+b},0), baseFin = alDia+conPend;
+    var d1 = (cobAnt>0) ? {pct:(cobMes-cobAnt)/cobAnt*100, vs:'vs el mes anterior'} : null;
+    var pctCob = (cobMes+saldoTot)>0 ? Math.round(cobMes/(cobMes+saldoTot)*100) : 0;
+    var vig = Number((document.getElementById('cVig')||{}).textContent)||0, vigEnv = Number((document.getElementById('cVigEnv')||{}).textContent)||0;
+    var o = '';
+    o += T.kpi('s3','Cobrado en el mes', T.pesos(cobMes), d1, pm.slice(0,mA+1));
+    o += T.kpi('s3','Cobrado en el año', T.mill(cobAnio), null, pm.slice(0,mA+1), 'enero a hoy');
+    o += T.kpi('s3','Pagos recibidos este mes', nPagMes, null, null, 'cuotas registradas en la hoja Pagos');
+    o += T.kpi('s3','Clientes financiados al día', baseFin ? Math.round(alDia/baseFin*100)+' %' : '—', null, null, alDia+' de '+baseFin+' clientes activos');
+    o += T.card('s3 h1','Cobrado del mes','cobrado / por cobrar', T.gauge(pctCob, null, T.pesos(cobMes)+' de '+T.pesos(cobMes+saldoTot)));
+    o += T.card('s6 h1','Pagos recibidos por mes', yA+' contra '+(yA-1), T.area([{n:String(yA), v:pm.map(function(x,k){ return k>mA ? null : x; }), c:'a', fin:T.mill(cobMes)},{n:String(yA-1), v:pa, c:'m', dash:true}], ML, function(x){ return T.mill(x); }));
+    o += T.card('s3 h1','Mayor saldo pendiente','top 5', top.length ? T.bars(top.map(function(x){ return [x[0], x[1], T.mill(x[1])]; }), 'r') : '<div class="vac">Nadie con saldo pendiente</div>');
+    o += T.card('s3 h2','Cartera de clientes', (act+can+fin)+' clientes', T.ring([{n:'Activos',v:act,c:'a'},{n:'Finalizados',v:fin,c:'m'},{n:'Cancelados',v:can,c:'r'}], String(act+can+fin), 'CLIENTES'));
+    o += T.card('s3 h2','Cobro de hoy', (pendHoy+gestHoy)+' clientes', (pendHoy+gestHoy) ? T.prog([{n:'Ya gestionados hoy',v:gestHoy,t:pendHoy+gestHoy,c:'o',sub:'del día'},{n:'Pendientes de gestionar',v:pendHoy,t:pendHoy+gestHoy,c:'r',sub:'del día'}]) : '<div class="vac">Sin cuotas pendientes hoy</div>');
+    o += T.card('s3 h2','Por renovar y enviadas','', T.grouped([{n:'Pólizas', a:['Por renovar',porRen], b:['Enviadas',enviadas]},{n:'RC / AP', a:['Por renovar',vig], b:['Enviadas',vigEnv]}]));
+    o += T.card('s3 h2','Atraso de los financiados', baseFin+' clientes', baseFin ? T.funnel([['Al día',atr[0],'o'],['1 a 15 días',atr[1],'g'],['16 a 30 días',atr[2],'a'],['Más de 30 días',atr[3],'r']], true) : '<div class="vac">Sin clientes financiados</div>');
+    box.innerHTML = T.grid(o);
   }
 
   function renderizarContadores(mapaPagos){
@@ -3214,9 +3259,9 @@
   }
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzn"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzn"></script>
-<script src="../assets/editar_cliente.js?v=20261205zzzzn"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzn"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzo"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzo"></script>
+<script src="../assets/editar_cliente.js?v=20261205zzzzo"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzo"></script>
 </body>
 </html>
