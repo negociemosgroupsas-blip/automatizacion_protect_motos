@@ -856,3 +856,6 @@ Solo CSS en `modulos/cobros.html`: enlaces en azul `#1e3a8a` sin subrayado, «Ve
 
 ## Ficha del cliente alineada al diseño oficial (20261205zzzzzzzzzzz)
 Solo CSS en `assets/ficha_cliente.css` (sirve a Cobros y OMS): título en Lato (ya no Montserrat), marco fino `#e1e7f2` radio 14 px (sin el marco grueso verde/naranja/rojo), fondo blanco sin tinte, botones con el estilo oficial (azul marino, verde sobrio, vino para cancelar, gris claro; radio 8 px). El color fuerte del estado queda solo en el sello y en el chip.
+
+## Revisión general del diseño (20261205zzzzzzzzzzzz)
+Se revisaron las 16 pantallas con Playwright: letra Lato en todas, botones azul marino / azul / verde / vino / gris con radio 8 px. Ajustes: ficha del cliente (los botones de las ventanas de «Registrar pago», «Cancelar cliente», etc. conservan su estilo normal; WhatsApp en azul como en OMS/SOAT) y botón «Ocultar» de SOAT en gris oficial. Solo CSS/HTML.

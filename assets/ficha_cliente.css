@@ -14,11 +14,11 @@
 .fx-cuerpo{padding:16px 22px 22px;background:#fff}
 body.tema-inicio .fx-win,body.tema-inicio .fx-win *{color-scheme:light}
 /* Botones: estilo oficial del CRM (principal azul marino, confirmar verde sobrio, cancelar vino, secundario gris claro), radio 8 px */
-.fx-win .acciones-fila .btn,.fx-win .modal-acciones .btn,.fx-win .f-acc a,.fx-win .f-acc button,.fx-win .f-acc .sec{border:0!important;font-weight:600;border-radius:8px!important;background:#13223f!important;color:#fff!important}
-.fx-win .acciones-fila .btn.btn-verde,.fx-win .f-acc .btn-verde{background:#2f6f57!important}
+.fx-win .acciones-fila .btn,.fx-win .f-acc a,.fx-win .f-acc button,.fx-win .f-acc .sec{border:0!important;font-weight:600;border-radius:8px!important;background:#13223f!important;color:#fff!important}
+.fx-win .acciones-fila .btn.btn-verde,.fx-win .f-acc .btn-verde{background:#1e3a8a!important}
 .fx-win .acciones-fila .btn.btn-rojo,.fx-win .f-acc .btn-rojo{background:#9b2c3f!important}
 .fx-win .acciones-fila .btn.btn-gris,.fx-win .f-acc .btn-gris,.fx-win .f-acc .sec{background:#e3e8f2!important;color:#13223f!important}
-.fx-win .acciones-fila .btn:hover,.fx-win .modal-acciones .btn:hover,.fx-win .f-acc a:hover,.fx-win .f-acc button:hover{filter:brightness(1.15)}
+.fx-win .acciones-fila .btn:hover,.fx-win .f-acc a:hover,.fx-win .f-acc button:hover{filter:brightness(1.15)}
 /* contenedor flotante (Cobros): cubre la pantalla del módulo */
 .fx-fondo{position:fixed;inset:0;z-index:90;background:rgba(10,18,40,.6);overflow:auto;padding:30px 18px}
 .fx-fondo>.fx-win{margin:0 auto 22px}
