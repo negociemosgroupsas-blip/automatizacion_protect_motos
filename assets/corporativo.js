@@ -84,6 +84,8 @@
     procesar(); logoEnEncabezado();
     try{ new MutationObserver(programar).observe(d.body, {childList:true, subtree:true, characterData:true}); }catch(e){}
   }
+  /* Dentro del CRM (marco de index.html) la pantalla muestra solo la sección que se eligió en el submenú */
+  try{ if(w.parent !== w) d.documentElement.classList.add('emb'); }catch(e){}
   /* Submenú del menú lateral: el CRM pide abrir una sección de la pantalla (tab:x, sel:css, selx:css, ir:id) */
   w.addEventListener('message', function(ev){
     var a = ev.data && ev.data.pmAccion; if(typeof a !== 'string') return;

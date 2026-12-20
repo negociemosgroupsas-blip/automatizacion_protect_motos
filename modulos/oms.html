@@ -320,10 +320,11 @@
   .acciones-top .rep-w .btn{padding:10px 16px}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/zip_simple.js?v=20261205zzzzx"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzx">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzx">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzx">
+<script src="../assets/multi_capturas.js?v=20261205zzzzy"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzy"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzy">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzy">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzy">
 </head>
 <body>
 
@@ -467,7 +468,7 @@
       <div class="campo-form"><label>Fecha del pago</label><input type="date" id="pgFecha"></div>
       <div class="campo-form"><label>Registrado por</label><input type="text" id="pgPor" placeholder="Su nombre"></div>
       <div class="campo-form full"><label>Nota (opcional)</label><textarea id="pgNota" rows="2" placeholder="N° de comprobante, observación..."></textarea></div>
-      <div class="campo-form full"><label>Comprobante: foto, captura o PDF</label><input type="file" id="pgArchivo" accept="image/*,application/pdf"><div id="pgPegar" class="zona-pegar" tabindex="0">📋 O haga clic aquí y pegue la captura con Ctrl+V</div><img id="pgPrev" style="display:none;max-width:100%;max-height:170px;margin-top:8px;border-radius:8px;border:1px solid var(--borde)"><span class="ayuda" id="pgAyuda"></span></div>
+      <div class="campo-form full"><label>Comprobante: foto, captura o PDF (puede subir varios)</label><input type="file" id="pgArchivo" accept="image/*,application/pdf"><div id="pgPegar" class="zona-pegar" tabindex="0">📋 O haga clic aquí y pegue la captura con Ctrl+V (una tras otra si son varias)</div><img id="pgPrev" style="display:none;max-width:100%;max-height:170px;margin-top:8px;border-radius:8px;border:1px solid var(--borde)"><span class="ayuda" id="pgAyuda"></span></div>
     </div>
     <div class="msg-modal" id="pgMsg"></div>
     <div class="modal-acciones"><button class="btn btn-gris" id="pgCancel" type="button">Cancelar</button><button class="btn btn-verde" id="pgGuardar" type="button">Guardar pago</button></div>
@@ -478,7 +479,7 @@
 </div>
 <footer>Protect Motos © <span id="anioActual"></span> — Clientes OMS</footer>
 
-<script src="../assets/dash_oms.js?v=20261205zzzzx"></script>
+<script src="../assets/dash_oms.js?v=20261205zzzzy"></script>
 <script>
 (function(){
   "use strict";
@@ -718,22 +719,18 @@
     function ctx(){var c=clienteElegido(),x=c?primerPago(c):null;$('pgCtx').textContent=c?('Cédula '+c.cedula+' · '+(c.forma==='FINANCIADO'?'Financiado':c.forma==='CONTADO'?'Contado':c.forma)+(c.valorCuota?' · cuota '+cop(c.valorCuota):'')+(x&&x.est==='pago'?' · ya tiene primer pago registrado ('+cop(x.p.valorPagado)+')':'')):'';if(c&&!$('pgValor').value)$('pgValor').value=(c.forma==='FINANCIADO'&&c.valorCuota)?c.valorCuota:(c.valorProtect||'')}
     function abrirPago(c){
       mapaCli={};$('pgLista').innerHTML=estado.clientes.map(function(x){var l=etqCli(x);mapaCli[l]=x;return '<option value="'+esc(l)+'">'}).join('');
-      $('pgBusca').value=c?etqCli(c):'';$('pgConcepto').value='Primer pago';$('pgValor').value='';$('pgFecha').value=isoD(new Date());$('pgNota').value='';$('pgArchivo').value='';$('pgPrev').style.display='none';$('pgAyuda').textContent='';
+      $('pgBusca').value=c?etqCli(c):'';$('pgConcepto').value='Primer pago';$('pgValor').value='';$('pgFecha').value=isoD(new Date());$('pgNota').value='';if(window.multiPg)multiPg.limpiar();else $('pgArchivo').value='';$('pgPrev').style.display='none';$('pgAyuda').textContent='';
       try{$('pgPor').value=localStorage.getItem('pm_cobros_registrado_por')||localStorage.getItem('pm_oms_registrado_por')||''}catch(e){}
       pmsg('');ctx();$('pgGuardar').disabled=false;guardandoP=false;modal.classList.add('abierto');setTimeout(function(){(c?$('pgValor'):$('pgBusca')).focus()},60);
     }
     $('btnPago').addEventListener('click',function(){abrirPago(null)});
     $('pgCancel').addEventListener('click',function(){modal.classList.remove('abierto')});
     $('pgBusca').addEventListener('input',ctx);
-    function vistaPrevia(){var f=$('pgArchivo').files[0],im=$('pgPrev');if(!f){im.style.display='none';return}
-      if(f.size>8*1024*1024){$('pgAyuda').textContent='El archivo pesa más de 8 MB: use una foto más liviana.';$('pgArchivo').value='';im.style.display='none';return}
-      if(/^image\//.test(f.type)){var r=new FileReader();r.onload=function(){im.src=r.result;im.style.display='block'};r.readAsDataURL(f);$('pgAyuda').textContent=f.name}else{im.style.display='none';$('pgAyuda').textContent='Archivo listo: '+f.name}}
-    $('pgArchivo').addEventListener('change',vistaPrevia);
-    $('pgPegar').addEventListener('paste',function(ev){var it=(ev.clipboardData||{}).items||[];for(var i=0;i<it.length;i++){if(/^image\//.test(it[i].type)){var f=it[i].getAsFile();if(f){var dt=new DataTransfer();dt.items.add(new File([f],'captura-'+Date.now()+'.png',{type:f.type}));$('pgArchivo').files=dt.files;vistaPrevia();ev.preventDefault();return}}}});
+    window.multiPg=PMMulti.crear($('pgArchivo'),{raiz:modal,despuesDe:$('pgPegar')});   // varias capturas en el mismo pago
     function subir(file,c,concepto,fecha){return new Promise(function(ok,fail){var r=new FileReader();r.onerror=function(){fail(new Error('No se pudo leer el archivo.'))};r.onload=function(){
       fetch(estado.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:TOKEN,action:'subirComprobante',contrato:c.contrato,cedula:c.cedula,cliente:c.cliente,concepto:concepto,fecha:fecha,nombreArchivo:file.name,tipoMime:file.type||'image/jpeg',datosBase64:String(r.result).split(',')[1]||''})}).then(function(x){return x.json()}).then(function(d){d.ok?ok({url:d.url,carpeta:d.carpetaUrl||'',ruta:d.ruta||''}):fail(new Error(d.error||'El conector rechazó el archivo.'))}).catch(fail)};r.readAsDataURL(file)})}
     $('pgGuardar').addEventListener('click',function(){
-      if(guardandoP)return;var c=clienteElegido(),valor=valorCO($('pgValor').value),fecha=$('pgFecha').value,concepto=$('pgConcepto').value,por=$('pgPor').value.trim(),nota=$('pgNota').value.trim(),f=$('pgArchivo').files[0]||null;
+      if(guardandoP)return;var c=clienteElegido(),valor=valorCO($('pgValor').value),fecha=$('pgFecha').value,concepto=$('pgConcepto').value,por=$('pgPor').value.trim(),nota=$('pgNota').value.trim(),fs=multiPg.archivos();
       if(!c){pmsg('Elija un cliente de la lista (escriba y seleccione una de las opciones).','error');return}
       if(valor<=0){pmsg('Escriba el valor pagado.','error');return}if(!fecha){pmsg('Elija la fecha del pago.','error');return}
       var ya=primerPago(c);if(ya.est==='pago'&&!confirm(c.cliente+' ya tiene el primer pago registrado ('+cop(ya.p.valorPagado)+' el '+fechaCO(ya.p.fechaPagoISO)+').\n\nEste módulo es solo para el primer pago. ¿Registrar otro de todas formas?'))return;
@@ -744,7 +741,7 @@
         estado.pagos.push({fechaPago:fechaCO(fecha),fechaPagoISO:fecha,contrato:c.contrato,cedula:c.cedula,cliente:c.cliente,concepto:concepto,valorPagado:valor,nota:nota,registradoPor:por,comprobante:url||'',carpeta:carp});
         pmsg('Pago guardado'+(url?' con comprobante. Quedó en Drive: '+(sub.ruta||'carpeta del cliente'):''),'ok');pintarPagos();mostrar('ok','Pago de '+c.cliente+' guardado '+cop(valor));setTimeout(function(){modal.classList.remove('abierto');cargar(true)},url?4500:700)
       }).catch(function(e){guardandoP=false;$('pgGuardar').disabled=false;pmsg(e.message,'error')})}
-      if(f){pmsg('Subiendo el comprobante…');subir(f,c,concepto,fecha).then(guardar).catch(function(e){guardandoP=false;$('pgGuardar').disabled=false;pmsg('No se pudo subir el comprobante: '+e.message+'. Puede quitar el archivo y guardar el pago sin comprobante, o intentar de nuevo.','error')})}else guardar('');
+      if(fs.length){pmsg('Subiendo el comprobante…');PMMulti.subirTodos(fs,function(ff){return subir(ff,c,concepto,fecha)},function(i,n){pmsg('Subiendo comprobante '+i+' de '+n+'…')}).then(function(rs){if(rs.length>1)nota=(nota?nota+'\n':'')+'Otros comprobantes: '+rs.slice(1).map(function(r){return r.url}).join(' · ');guardar(rs[0])}).catch(function(e){guardandoP=false;$('pgGuardar').disabled=false;pmsg('No se pudo subir el comprobante: '+e.message+'. Puede quitar el archivo y guardar el pago sin comprobante, o intentar de nuevo.','error')})}else guardar('');
     });
 
     // ---------- Ficha del cliente ----------
@@ -873,8 +870,8 @@
   setInterval(function(){ if(estado.url && !document.hidden) cargar(true); }, AUTO_MS);
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzx"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzx"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzx"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzy"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzy"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzy"></script>
 </body>
 </html>

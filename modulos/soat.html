@@ -391,11 +391,12 @@
   .acciones-top .rep-w .btn{padding:10px 16px}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/tablero.js?v=20261205zzzzx"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzx"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzx"></script><script src="../assets/informe_diario.js?v=20261205zzzzx"></script><script src="../assets/informe_soat.js?v=20261205zzzzx"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzx">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzx">
+<script src="../assets/multi_capturas.js?v=20261205zzzzy"></script>
+<script src="../assets/tablero.js?v=20261205zzzzy"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzy"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzy"></script><script src="../assets/informe_diario.js?v=20261205zzzzy"></script><script src="../assets/informe_soat.js?v=20261205zzzzy"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzy">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzy">
 </head>
 <body>
 
@@ -522,7 +523,7 @@
       <div class="campo-form"><label>Valor del SOAT *</label><input type="number" id="nvValor" min="0" step="1"></div>
       <div class="campo-form"><label>Ganancia</label><input type="number" id="nvGan" min="0" step="1"></div>
       <div class="campo-form"><label>Total a consignar</label><input type="text" id="nvTotal" readonly><span class="ayuda">Valor del SOAT + ganancia.</span></div>
-      <div class="campo-form full"><label>Comprobante de la consignación (opcional)</label><input type="file" id="nvArchivo" accept="image/*,application/pdf"><span class="ayuda">Si ya consignó, adjunte la captura: queda en la carpeta del cliente en Drive y en «Comprobantes_Soat».</span></div>
+      <div class="campo-form full"><label>Comprobantes de la consignación (opcional · puede subir varios)</label><input type="file" id="nvArchivo" accept="image/*,application/pdf"><span class="ayuda">Si ya consignó, adjunte la captura: queda en la carpeta del cliente en Drive y en «Comprobantes_Soat».</span></div>
     </div>
     <div class="msg-modal" id="nvMsg"></div>
     <div class="modal-acciones"><button class="btn btn-gris" id="nvCancelar" type="button">Cancelar</button><button class="btn btn-verde" id="nvGuardar" type="button">Guardar en la hoja</button></div>
@@ -959,7 +960,7 @@
     function msg(id,tipo,t){var e=$(id);e.className='msg-modal'+(tipo?' '+tipo:'');e.textContent=t||''}
     function total(){var v=Number($('nvValor').value)||0,g=Number($('nvGan').value)||0;$('nvTotal').value=(v||g)?dinero(v+g):''}
     function abrir(){
-      ['nvCliente','nvCedula','nvCel','nvCorreo','nvDir','nvRes','nvPlaca','nvCil','nvForma','nvValor','nvGan'].forEach(function(i){$(i).value=''});$('nvArchivo').value='';$('nvTipoDoc').value='CC';
+      ['nvCliente','nvCedula','nvCel','nvCorreo','nvDir','nvRes','nvPlaca','nvCil','nvForma','nvValor','nvGan'].forEach(function(i){$(i).value=''});if(window.multiNv)multiNv.limpiar();else $('nvArchivo').value='';$('nvTipoDoc').value='CC';
       $('nvTipo').value='MOTO';$('nvFecha').value=iso(new Date());$('nvInicio').value=iso(new Date());$('nvVence').value=masAnio($('nvInicio').value);venceManual=false;total();
       var fs={};estado.soat.forEach(function(s){if(s.forma)fs[s.forma]=1});$('nvFormas').innerHTML=Object.keys(fs).map(function(f){return '<option value="'+esc(f)+'">'}).join('');
       msg('nvMsg');msg('nvNota');$('nvGuardar').disabled=false;modal.classList.add('abierto');setTimeout(function(){$('nvCliente').focus()},50);
@@ -992,10 +993,10 @@
         guardando=false;$('nvGuardar').disabled=false;
         if(r&&r.duplicado){msg('nvMsg','aviso',r.error);if(confirm(r.error+'\n\n¿Guardarlo de todas formas?'))enviar(true);return}
         if(!r||!r.ok){msg('nvMsg','error',(r&&r.error)||'No se pudo guardar. Revisa la conexión.');return}
-        var archivoNv=$('nvArchivo').files[0]||null;
+        var archivosNv=(window.multiNv?multiNv.archivos():[]),archivoNv=archivosNv[0]||null;
         if(archivoNv&&window.PMComp){var sNv={cliente:d.cliente,cedula:d.cedula,placa:d.placa.toUpperCase().replace(/[^A-Z0-9]/g,''),venceISO:d.vence||masAnio(d.inicio),inicioISO:d.inicio};var fNv=d.fecha||d.inicio;
           mostrar('cargando','SOAT guardado. Subiendo el comprobante de la consignación…');
-          PMComp.subir(archivoNv,sNv,fNv).then(function(sub){return PMComp.registrar({cliente:d.cliente,cedula:d.cedula,placa:sNv.placa,venceISO:d.vence||masAnio(d.inicio)},(Number(d.valor)||0)+(Number(d.ganancia)||0),fNv,'',sub).then(function(){if(window.PMDocs)PMDocs.marcar(sNv,'consignacion',{nombre:archivoNv.name,url:sub.url});mostrar('ok','Consignación guardada en Drive: '+(sub.ruta||'carpeta del cliente'));setTimeout(function(){cargar(true)},800)})}).catch(function(e){mostrar('error','El SOAT quedó guardado, pero el comprobante no se pudo subir: '+e.message+'. Súbalo después con el botón «📎 Subir» de la tabla.')});
+          PMMulti.subirTodos(archivosNv,function(ff){return PMComp.subir(ff,sNv,fNv)},function(i,n){mostrar('cargando','SOAT guardado. Subiendo comprobante '+i+' de '+n+'…')}).then(function(subs){var sub=subs[0],otros=subs.length>1?'Otros comprobantes: '+subs.slice(1).map(function(x){return x.url}).join(' · '):'';return PMComp.registrar({cliente:d.cliente,cedula:d.cedula,placa:sNv.placa,venceISO:d.vence||masAnio(d.inicio)},(Number(d.valor)||0)+(Number(d.ganancia)||0),fNv,otros,sub).then(function(){if(window.PMDocs)PMDocs.marcar(sNv,'consignacion',{nombre:archivoNv.name,url:sub.url});mostrar('ok',(subs.length>1?subs.length+' comprobantes guardados en Drive: ':'Consignación guardada en Drive: ')+(sub.ruta||'carpeta del cliente'));setTimeout(function(){cargar(true)},800)})}).catch(function(e){mostrar('error','El SOAT quedó guardado, pero el comprobante no se pudo subir: '+e.message+'. Súbalo después con el botón «📎 Subir» de la tabla.')});
         }
         var cpt=r.carpeta?(r.carpeta.ok?' · Carpeta del cliente en Drive '+(r.carpeta.nueva?'creada':'ya existía')+': '+r.carpeta.nombre:' · '+r.carpeta.error):'';
         cerrar();mostrar('ok','SOAT guardado '+d.cliente+' · '+d.placa+(r.omitidos&&r.omitidos.length?' (no se pudo llenar en la hoja: '+r.omitidos.join(', ')+')':'')+cpt);
@@ -1016,11 +1017,7 @@
     var $=function(i){return document.getElementById(i)},modal=$('modalComp'),S=null,guardandoC=false;
     function msg(t,c){var m=$('cpMsg');m.className='msg-modal'+(c?' '+c:'');m.textContent=t||''}
     function iso(d){var z=function(n){return ('0'+n).slice(-2)};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}
-    function prev(){var f=$('cpArchivo').files[0],im=$('cpPrev');if(!f){im.style.display='none';return}
-      if(f.size>8*1024*1024){$('cpAyuda').textContent='El archivo pesa más de 8 MB: use una foto más liviana.';$('cpArchivo').value='';im.style.display='none';return}
-      if(/^image\//.test(f.type)){var r=new FileReader();r.onload=function(){im.src=r.result;im.style.display='block'};r.readAsDataURL(f);$('cpAyuda').textContent=f.name}else{im.style.display='none';$('cpAyuda').textContent='Archivo listo: '+f.name}}
-    $('cpArchivo').addEventListener('change',prev);
-    $('cpPegar').addEventListener('paste',function(ev){var it=(ev.clipboardData||{}).items||[];for(var i=0;i<it.length;i++){if(/^image\//.test(it[i].type)){var f=it[i].getAsFile();if(f){var dt=new DataTransfer();dt.items.add(new File([f],'captura-'+Date.now()+'.png',{type:f.type}));$('cpArchivo').files=dt.files;prev();ev.preventDefault();return}}}});
+    window.multiCp=PMMulti.crear($('cpArchivo'),{raiz:$('modalComp'),despuesDe:$('cpPegar')});   // varias capturas en la misma consignación
     window.PMComp={
       subir:function(file,s,fecha,doc){return new Promise(function(ok,fail){var r=new FileReader();r.onerror=function(){fail(new Error('No se pudo leer el archivo.'))};r.onload=function(){
         fetch(estado.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:TOKEN,action:'subirComprobante',cedula:s.cedula,cliente:s.cliente,placa:s.placa,fecha:fecha,doc:doc||'',nombreArchivo:file.name,tipoMime:file.type||'image/jpeg',datosBase64:String(r.result).split(',')[1]||''})}).then(function(x){return x.json()}).then(function(d){d.ok?ok({url:d.url,carpeta:d.carpetaUrl||'',ruta:d.ruta||''}):fail(new Error(d.error||'El conector rechazó el archivo.'))}).catch(function(e){fail(new Error('No se pudo subir: '+e.message))})};r.readAsDataURL(file)})},
@@ -1030,7 +1027,7 @@
     };
     function abrir(s){
       S=s;$('cpSub').textContent=s.cliente+' · '+s.placa+' · cédula '+s.cedula+'. La captura se guarda en Drive, en la carpeta de su cédula.';
-      $('cpValor').value=Number(s.total)||((Number(s.valor)||0)+(Number(s.ganancia)||0))||'';$('cpFecha').value=iso(new Date());$('cpNota').value='';$('cpArchivo').value='';$('cpPrev').style.display='none';$('cpAyuda').textContent='';msg('');
+      $('cpValor').value=Number(s.total)||((Number(s.valor)||0)+(Number(s.ganancia)||0))||'';$('cpFecha').value=iso(new Date());$('cpNota').value='';multiCp.limpiar();$('cpPrev').style.display='none';$('cpAyuda').textContent='';msg('');
       $('cpGuardar').disabled=false;guardandoC=false;modal.classList.add('abierto');
     }
     window.PMComp.abrir=abrir;
@@ -1041,10 +1038,10 @@
       var k=b.getAttribute('data-comp'),s=null;estado.soat.forEach(function(x){if(claveSoat(x)===k)s=x});if(s)abrir(s)});
     $('cpGuardar').addEventListener('click',function(){
       function valorCO(t){t=String(t==null?'':t).replace(/[^0-9.,]/g,'');if(!t)return 0;if(/^\d{1,3}([.,]\d{3})+$/.test(t))t=t.replace(/[.,]/g,'');else if(/,\d{1,2}$/.test(t))t=t.replace(/\./g,'').replace(',','.');else t=t.replace(/,/g,'');return Number(t)||0;}
-      if(guardandoC||!S)return;var valor=valorCO($('cpValor').value),fecha=$('cpFecha').value,nota=$('cpNota').value.trim(),f=$('cpArchivo').files[0]||null;
-      if(valor<=0){msg('Escriba el valor consignado.','error');return}if(!fecha){msg('Elija la fecha.','error');return}if(!f){msg('Adjunte la captura o el PDF de la consignación.','error');return}
+      if(guardandoC||!S)return;var valor=valorCO($('cpValor').value),fecha=$('cpFecha').value,nota=$('cpNota').value.trim(),fs=multiCp.archivos();
+      if(valor<=0){msg('Escriba el valor consignado.','error');return}if(!fecha){msg('Elija la fecha.','error');return}if(!fs.length){msg('Adjunte la captura o el PDF de la consignación (puede subir varios).','error');return}
       guardandoC=true;$('cpGuardar').disabled=true;msg('Subiendo el comprobante a Drive…','nota');
-      PMComp.subir(f,S,fecha).then(function(sub){msg('Guardando en la hoja… Quedó en: '+(sub.ruta||'carpeta del cliente'),'nota');return PMComp.registrar(S,valor,fecha,nota,sub).then(function(){return sub})})
+      PMMulti.subirTodos(fs,function(ff){return PMComp.subir(ff,S,fecha)},function(i,n){msg('Subiendo comprobante '+i+' de '+n+' a Drive…','nota')}).then(function(subs){var sub=subs[0],otros=subs.length>1?'Otros comprobantes: '+subs.slice(1).map(function(x){return x.url}).join(' · '):'';msg('Guardando en la hoja… Quedó en: '+(sub.ruta||'carpeta del cliente'),'nota');return PMComp.registrar(S,valor,fecha,(nota?nota+'\n':'')+otros,sub).then(function(){return sub})})
         .then(function(sub){msg('Consignación guardada ✓ Quedó en Drive: '+(sub.ruta||'carpeta del cliente'),'ok');if(window.PMDocs)PMDocs.marcar(S,'consignacion',{nombre:'Consignación',url:sub.url});pintarTodos();mostrar('ok','Consignación de '+S.cliente+' guardada '+dinero(valor));setTimeout(function(){modal.classList.remove('abierto')},2500)})
         .catch(function(e){guardandoC=false;$('cpGuardar').disabled=false;msg('No se pudo guardar: '+e.message,'error')});
     });
@@ -1076,7 +1073,7 @@
     function fila(x,d,primero){
       var a=d&&d[x[0]],ok=!!a,sub=x[0]==='consignacion'
         ?'<button type="button" class="btn btn-verde btn-sm" data-dcons="1">'+(ok?'Agregar otra consignación':'Registrar consignación')+'</button>'
-        :'<input type="file" accept="image/*,application/pdf" data-dcf="'+x[0]+'"><button type="button" class="btn btn-verde btn-sm" data-dcs="'+x[0]+'">'+(ok?'Reemplazar':'Subir')+'</button><div class="dc-p" tabindex="0" data-dcp="'+x[0]+'">Haga clic aquí y pegue la captura con Ctrl + V</div><img class="dc-v" alt="" data-dcv="'+x[0]+'" style="display:none">';
+        :'<input type="file" multiple accept="image/*,application/pdf" data-dcf="'+x[0]+'"><button type="button" class="btn btn-verde btn-sm" data-dcs="'+x[0]+'">'+(ok?'Reemplazar':'Subir')+'</button><div class="dc-p" tabindex="0" data-dcp="'+x[0]+'">Haga clic aquí y pegue la captura con Ctrl + V</div><img class="dc-v" alt="" data-dcv="'+x[0]+'" style="display:none">';
       return '<div class="dc-fila'+(ok?' ok':'')+'"><div class="dc-t"><b>'+x[1]+'</b><small>'+x[2]+'</small></div><div class="dc-e '+(ok?'ok':'falta')+'">'+(ok?SVG_OK+' Adjunto <a href="'+esc(a.url)+'" target="_blank" rel="noopener">Ver</a>':SVG_AL+' Falta')+'</div><div class="dc-a">'+sub+'</div></div>'}
     function pintarModal(){
       var d=estado.docs[ncd(S.cedula)]||{},f=faltanDocs(d);
@@ -1096,18 +1093,18 @@
       var b=ev.target.closest('button');if(!b||!S)return;
       if(b.hasAttribute('data-dcons')){window.PMComp.abrir(S);return}
       var k=b.getAttribute('data-dcs');if(!k||subiendo)return;
-      var inp=modal.querySelector('input[data-dcf="'+k+'"]'),f=inp&&inp.files[0];
+      var inp=modal.querySelector('input[data-dcf="'+k+'"]'),fl=inp?[].slice.call(inp.files):[],f=fl[0];
       if(!f){msg('Primero elija el archivo de '+DOCS.filter(function(x){return x[0]===k})[0][1].toLowerCase()+'.','error');return}
-      if(f.size>8*1024*1024){msg('El archivo pesa más de 8 MB: use una foto más liviana.','error');return}
+      for(var q=0;q<fl.length;q++)if(fl[q].size>8*1024*1024){msg('«'+fl[q].name+'» pesa más de 8 MB: use una foto más liviana.','error');return}
       subiendo=true;b.disabled=true;msg('Subiendo a Drive…','nota');
-      PMComp.subir(f,S,iso(new Date()),k).then(function(sub){subiendo=false;marcar(S,k,{nombre:f.name,url:sub.url});if(sub.carpeta){(estado.docs[ncd(S.cedula)]||{}).carpeta=sub.carpeta}pintarModal();pintarTodos();resumen();msg('Guardado ✓ Quedó en Drive: '+(sub.ruta||'carpeta del cliente'),'ok')})
+      PMMulti.subirTodos(fl,function(ff){return PMComp.subir(ff,S,iso(new Date()),k)},function(i,n){msg('Subiendo '+i+' de '+n+' a Drive…','nota')}).then(function(subs){var sub=subs[0];subiendo=false;marcar(S,k,{nombre:f.name,url:sub.url});if(sub.carpeta){(estado.docs[ncd(S.cedula)]||{}).carpeta=sub.carpeta}pintarModal();pintarTodos();resumen();msg((subs.length>1?subs.length+' archivos guardados ✓ ':'Guardado ✓ ')+'Quedó en Drive: '+(sub.ruta||'carpeta del cliente'),'ok')})
         .catch(function(e){subiendo=false;b.disabled=false;msg('No se pudo subir: '+e.message,'error')});
     });
     function poner(k,f){
       var inp=modal.querySelector('input[data-dcf="'+k+'"]');if(!inp)return;
-      var dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;
+      var dt=new DataTransfer();[].slice.call(inp.files).forEach(function(x){dt.items.add(x)});dt.items.add(f);inp.files=dt.files;   /* se suman: pueden ser varias capturas del mismo documento */
       var z=modal.querySelector('[data-dcp="'+k+'"]'),im=modal.querySelector('[data-dcv="'+k+'"]');
-      if(z){z.classList.add('lista');z.textContent='Captura lista. Ahora pulse «Subir» o «Reemplazar».'}
+      if(z){z.classList.add('lista');z.textContent=inp.files.length+' captura(s) lista(s). Pegue otra para sumarla, o pulse «Subir» / «Reemplazar».'}
       if(im){var r=new FileReader();r.onload=function(){im.src=r.result;im.style.display='block'};r.readAsDataURL(f)}
       msg('');
     }
@@ -1306,8 +1303,9 @@
 /* Desde la pantalla «Informes»: abre el informe para el jefe */
 window.addEventListener('message',function(ev){var d=ev.data;if(d&&d.pmAccion==='informe'){var b=document.getElementById('btnInfJefe');if(b)b.click()}});
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzx"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzx"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzx"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzy"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzy"></script>
+<script>(function(){var a=document.getElementById('nvArchivo');if(a&&window.PMMulti)window.multiNv=PMMulti.crear(a,{raiz:document.getElementById('modalNuevo')})})();</script>
+<script src="../assets/corporativo.js?v=20261205zzzzy"></script>
 </body>
 </html>

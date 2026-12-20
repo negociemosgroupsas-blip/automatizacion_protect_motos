@@ -336,6 +336,9 @@
   .dcl .ok{color:#2f6f57;font-weight:700} .dcl .no{color:#9b2c3f;font-weight:700} .dcl small{color:#6b7794}
   .dcl .dcl-b{display:flex;gap:6px} .dcl .dcl-pie{padding:8px 14px;font-size:.8rem;color:#6b7794;background:#fafbfd}
   .dcl label.us{display:flex;gap:6px;align-items:center;padding:8px 14px;font-size:.88rem;border-bottom:1px solid #eef1f7}
+
+  /* Dentro del CRM solo se ve la sección elegida en el submenú (sin repetir títulos en la pantalla principal) */
+  .sec-off{display:none!important}
 </style>
 <style>
   .rep-w{position:relative;display:inline-block} .rep-m{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:290px;background:#13223f;color:#eef2ff;border:1px solid #3b4f8f;border-radius:12px;padding:8px;box-shadow:0 12px 30px rgba(0,0,0,.4);display:grid;gap:2px}
@@ -344,16 +347,17 @@
   .rep-per{margin:2px 0 4px;padding:6px 8px;background:#0d1530;border-radius:10px} .rep-per label{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#a3b4d8} .rep-per select{flex:1;background:#13223f;color:#eef2ff;border:1px solid #3b4f8f;border-radius:8px;padding:5px 8px;font-size:.85rem}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/tablero.js?v=20261205zzzzx"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzx"></script>
-<script src="../assets/cotizador_core.js?v=20261205zzzzx"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzx"></script>
-<script src="../assets/lato_b64.js?v=20261205zzzzx"></script>
-<script src="../assets/cotizacion_doc.js?v=20261205zzzzx"></script>
-<script src="../assets/cotizacion_renov.js?v=20261205zzzzx"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzx">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzx">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzx">
+<script src="../assets/multi_capturas.js?v=20261205zzzzy"></script>
+<script src="../assets/tablero.js?v=20261205zzzzy"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzy"></script>
+<script src="../assets/cotizador_core.js?v=20261205zzzzy"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzy"></script>
+<script src="../assets/lato_b64.js?v=20261205zzzzy"></script>
+<script src="../assets/cotizacion_doc.js?v=20261205zzzzy"></script>
+<script src="../assets/cotizacion_renov.js?v=20261205zzzzy"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzy">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzy">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzy">
 </head>
 <body>
 
@@ -377,9 +381,9 @@
 <main>
   <div class="estado-conexion" id="estadoConexion"></div>
 
-  <div id="tableroCobros"></div>
+  <div id="tableroCobros" data-sec="resumen"></div>
 
-  <div class="contadores">
+  <div class="contadores" data-sec="resumen">
     <div class="grupo-k"><h3>Cartera de clientes</h3><div class="fila">
       <div class="tarjeta-contador" data-filtro="activos" title="Ver clientes activos"><div class="valor" id="cActivos">–</div><div class="etiqueta">Activos</div></div>
       <div class="tarjeta-contador" data-filtro="cancelados" title="Ver clientes cancelados"><div class="valor" id="cCancelados">–</div><div class="etiqueta">Cancelados</div></div>
@@ -397,7 +401,7 @@
     </div></div>
   </div>
 
-  <section class="panel" id="panelHistorial">
+  <section class="panel" id="panelHistorial" data-sec="hist">
     <div class="cabecera">
       <h2>Historial del cliente</h2>
       <span class="sub">Busca por cédula, N° de contrato, placa o nombre</span>
@@ -411,7 +415,7 @@
     </div>
   </section>
 
-  <section class="panel" id="panelPagosMes">
+  <section class="panel" id="panelPagosMes" data-sec="pagos">
     <div class="cabecera cabecera-clic" id="cabeceraPagosMes">
       <h2>Pagos por mes</h2>
       <span class="sub" id="indicadorPagosMes">Clic para ver ▾</span>
@@ -425,7 +429,7 @@
     </div>
   </section>
 
-  <section class="panel" id="panelFiltro" style="display:none;">
+  <section class="panel" id="panelFiltro" data-sec="resumen" style="display:none;">
     <div class="cabecera">
       <h2>Listado filtrado</h2>
       <div class="filtro-chip">
@@ -447,7 +451,7 @@
     </div>
   </section>
 
-  <section class="panel" id="pnlHoy">
+  <section class="panel" id="pnlHoy" data-sec="hoy">
     <div class="cabecera">
       <h2>Cobros de hoy / pendientes</h2>
       <span class="sub">Solo clientes financiados y activos con cuota pendiente</span>
@@ -466,7 +470,7 @@
     </div>
   </section>
 
-  <section class="panel" id="pnlRenovar">
+  <section class="panel" id="pnlRenovar" data-sec="renovar">
     <div class="cabecera">
       <h2>Por renovar</h2>
       <span class="sub">Vence en 8 días o menos (contado y financiado)</span>
@@ -482,7 +486,7 @@
     </div>
   </section>
 
-  <section class="panel" id="pnlEnvRen">
+  <section class="panel" id="pnlEnvRen" data-sec="envren">
     <div class="cabecera">
       <h2>Renovaciones enviadas</h2>
       <span class="sub">Ya se les envió el mensaje de renovación — esperando su respuesta</span>
@@ -498,7 +502,7 @@
     </div>
   </section>
 
-  <section class="panel" id="panelPermanencia">
+  <section class="panel" id="panelPermanencia" data-sec="perm">
     <div class="cabecera">
       <h2>Permanencia y cancelaciones</h2>
       <span class="sub" id="perSub">Cuánto tiempo se quedan los clientes y cuántos cancelan cada mes</span>
@@ -510,7 +514,7 @@
     </div>
   </section>
 
-  <section class="panel" id="panelVigencias">
+  <section class="panel" id="panelVigencias" data-sec="vig">
     <div class="cabecera">
       <h2>RC y AP por renovar</h2>
       <span class="sub" id="vigSub">Vigencias de Responsabilidad Civil y Accidentes Personales: avisar, hacer seguimiento y registrar la respuesta</span>
@@ -533,7 +537,7 @@
     </div>
   </section>
 
-  <section class="panel" id="panelRetencion">
+  <section class="panel" id="panelRetencion" data-sec="ret">
     <div class="cabecera">
       <h2>Retención de clientes</h2>
       <span class="sub">De los contratos que ya terminaron, cuántos clientes volvieron a contratar con nosotros</span>
@@ -547,7 +551,7 @@
     </div>
   </section>
 
-  <section class="panel" id="panelSeguimiento">
+  <section class="panel" id="panelSeguimiento" data-sec="seg">
     <div class="cabecera">
       <h2>Seguimiento de renovaciones</h2>
       <span class="sub">A cuántos clientes se les ha enviado el mensaje de renovación y cuántos aceptaron</span>
@@ -561,7 +565,7 @@
     </div>
   </section>
 
-  <section class="panel" id="panelSegCli">
+  <section class="panel" id="panelSegCli" data-sec="segcli">
     <div class="cabecera">
       <h2>Seguimiento a clientes de renovación</h2>
       <span class="sub">Hasta 3 mensajes de seguimiento (cada uno diferente) y el registro de quién aceptó y quién no</span>
@@ -577,7 +581,7 @@
     </div>
   </section>
 
-  <section class="panel" id="panelCotRen">
+  <section class="panel" id="panelCotRen" data-sec="cotren">
     <div class="cabecera">
       <h2>Cotizaciones de renovación</h2>
       <span class="sub">Cotizaciones enviadas, quién aceptó y quién no (se guardan en la hoja «Cotizaciones Renovación»)</span>
@@ -618,9 +622,9 @@
       <textarea id="pagoNota" rows="2" placeholder="N° de comprobante, observación..."></textarea>
     </div>
     <div class="campo-form">
-      <label>Adjuntar captura del comprobante (opcional)</label>
+      <label>Adjuntar capturas del comprobante (opcional · puedes subir varias)</label>
       <input type="file" id="pagoComprobanteArchivo" accept="image/*">
-      <div id="pagoComprobanteZonaPegar" class="zona-pegar" tabindex="0">📋 O haz clic aquí y pega la captura con Ctrl+V</div>
+      <div id="pagoComprobanteZonaPegar" class="zona-pegar" tabindex="0">📋 O haz clic aquí y pega la captura con Ctrl+V (pega una tras otra si son varias)</div>
       <img id="pagoComprobantePreview" style="display:none;max-width:100%;max-height:160px;margin-top:8px;border-radius:8px;border:1px solid var(--borde);">
       <span class="sub" id="pagoComprobanteAyuda" style="display:block;margin-top:4px;"></span>
     </div>
@@ -846,7 +850,7 @@
   var PMDocsCli = (function(){
     var DOCS = [['cedula','Cédula'],['matricula','Matrícula'],['factura','Factura'],['soat','SOAT'],['pedido','Pedido'],['mat_ant','Matrícula del propietario anterior',1],['mat_nueva','Matrícula nueva',1]];
     var CTOKEN = 'PM-9K3ZQ-2026', C = null, R = null, el = null, activo = '', usada = false, msg = '', ocupado = false;
-    var input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*,application/pdf'; input.style.display = 'none'; document.body.appendChild(input);
+    var input = document.createElement('input'); input.type = 'file'; input.multiple = true; input.accept = 'image/*,application/pdf'; input.style.display = 'none'; document.body.appendChild(input);
     function esc(t){ return escapeHtml(String(t==null?'':t)); }
     function lista(){ return DOCS.filter(function(d){ return !d[2] || usada; }); }
     function faltan(){ return lista().filter(function(d){ return !(R && R.docs && R.docs[d[0]]); }); }
@@ -867,7 +871,7 @@
           '<span class="dcl-b">'+(x?'<a class="btn btn-gris btn-sm" href="'+esc(x.url)+'" target="_blank" rel="noopener">Ver</a>':'')+'</span>'+
           '<span class="dcl-b"><button class="btn '+(x?'btn-gris':'btn-azul')+' btn-sm" data-subir="'+d[0]+'"'+(ocupado?' disabled':'')+'>'+(x?'Cambiar':'Subir')+'</button></span></div>';
       });
-      h += '<div class="dcl-pie">'+(msg?'<b>'+esc(msg)+'</b><br>':'')+'Pulsa «Subir» y elige la foto o PDF, o copia la captura de pantalla y pulsa Ctrl + V (va al documento marcado o, si no hay, al primero que falte). Al cambiar un documento, el anterior se queda en la carpeta (no se borra).</div>';
+      h += '<div class="dcl-pie">'+(msg?'<b>'+esc(msg)+'</b><br>':'')+'Pulsa «Subir» y elige una o varias fotos o PDF, o copia la captura (puedes pegar varias, una tras otra) de pantalla y pulsa Ctrl + V (va al documento marcado o, si no hay, al primero que falte). Al cambiar un documento, el anterior se queda en la carpeta (no se borra).</div>';
       el.innerHTML = h;
     }
     function leer(file){ return new Promise(function(ok,fail){ var r = new FileReader(); r.onerror = function(){ fail(new Error('No se pudo leer el archivo.')); }; r.onload = function(){ ok(String(r.result)); }; r.readAsDataURL(file); }); }
@@ -878,16 +882,29 @@
           var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,cv.width,cv.height); g.drawImage(im,0,0,cv.width,cv.height); ok({data:cv.toDataURL('image/jpeg',0.85), tipo:'image/jpeg'}); };
         im.src = dataUrl; });
     }
-    function subir(doc, file){
-      if(ocupado || !C) return; ocupado = true; msg = 'Subiendo '+(DOCS.filter(function(d){return d[0]===doc;})[0]||[,doc])[1]+'…'; pintar();
+    // Varias capturas a la vez: se ponen en fila y se suben una tras otra. Si no se marcó documento, cada captura va al siguiente que falte.
+    var cola = [], subidas = 0;
+    function nombreDoc(k){ return (DOCS.filter(function(d){return d[0]===k;})[0]||[,k])[1]; }
+    function encolar(doc, files){
+      files.forEach(function(f){ cola.push({doc:doc, f:f}); });
+      if(!ocupado){ ocupado = true; subidas = 0; siguiente(); }
+    }
+    function siguiente(){
+      var t = cola.shift();
+      if(!t){ ocupado = false; activo = ''; msg = (subidas>1?subidas+' archivos guardados ✓':'Guardado ✓')+' Quedó anotado en la pestaña «Documentos_Clientes».'; cargar(); return; }
+      var doc = t.doc || (faltan()[0]||[])[0] || 'cedula';
+      msg = 'Subiendo '+nombreDoc(doc)+'… ('+(subidas+1)+(cola.length?' de '+(subidas+1+cola.length):'')+')'; pintar();
+      subirUno(doc, t.f).then(function(r){
+        subidas++; R = R || {docs:{}}; R.docs = R.docs || {}; R.docs[doc] = {nombre:r.nombre, url:r.url||'#', fecha:'hoy'};
+        siguiente();
+      }).catch(function(e){ cola = []; ocupado = false; msg = 'No se pudo subir: '+e.message; pintar(); });
+    }
+    function subirUno(doc, file){
       var quien=''; try{ quien = localStorage.getItem('pm_cobros_registrado_por')||''; }catch(e){}
-      leer(file).then(function(u){ return reducir(u, file.type||'image/jpeg'); }).then(function(r){
+      return leer(file).then(function(u){ return reducir(u, file.type||'image/jpeg'); }).then(function(r){
         var ext = r.tipo==='application/pdf' ? '.pdf' : (r.tipo==='image/png' ? '.png' : '.jpg');
         return fetch(estado.urlConector, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({token:CTOKEN, action:'doc_cliente_subir', cedula:C.cedula, nombre:C.cliente, doc:doc, conRc:valorExtra(C,'rc')==='SI', nombreArchivo:'doc'+ext, tipoMime:r.tipo, datosBase64:r.data.split(',')[1]||'', subidoPor:quien})}).then(function(x){ return x.json(); });
-      }).then(function(r){
-        if(!r || !r.ok) throw new Error((r && r.error) || 'El conector rechazó el archivo.');
-        ocupado = false; activo = ''; msg = 'Guardado ✓ '+r.nombre+(r.repetido?' (ya había uno; el anterior sigue en la carpeta)':'')+'. Quedó anotado en la pestaña «Documentos_Clientes».'; cargar();
-      }).catch(function(e){ ocupado = false; msg = 'No se pudo subir: '+e.message; pintar(); });
+      }).then(function(r){ if(!r || !r.ok) throw new Error((r && r.error) || 'El conector rechazó el archivo.'); return r; });
     }
     function cargar(){
       llamarConector({token:CTOKEN, action:'docs_cliente_estado', cedula:C.cedula||'', nombre:C.cliente||''}).then(function(r){
@@ -902,17 +919,35 @@
       if(b){ activo = b.getAttribute('data-subir'); input.value = ''; input.click(); pintar(); return; }
       var u = ev.target.closest && ev.target.closest('#dclUsada'); if(u){ usada = u.checked; usadaManual = true; pintar(); }
     });
-    input.addEventListener('change', function(){ if(input.files && input.files[0] && activo) subir(activo, input.files[0]); });
+    input.addEventListener('change', function(){ if(input.files && input.files.length && activo) encolar(activo, [].slice.call(input.files)); input.value = ''; });
     document.addEventListener('paste', function(ev){
       if(!el || !document.body.contains(el) || !C) return;
-      var items = (ev.clipboardData && ev.clipboardData.items) || [], f = null;
-      for(var i=0;i<items.length;i++){ if(items[i].kind==='file'){ f = items[i].getAsFile(); break; } }
-      if(!f) return;
-      var d = activo || (faltan()[0] || [])[0]; if(!d){ msg = 'Ya están todos los documentos. Usa «Cambiar» en el que quieras reemplazar y pega ahí.'; pintar(); return; }
-      ev.preventDefault(); subir(d, f);
+      var items = (ev.clipboardData && ev.clipboardData.items) || [], fs = [];
+      for(var i=0;i<items.length;i++){ if(items[i].kind==='file'){ var g = items[i].getAsFile(); if(g) fs.push(g); } }
+      if(!fs.length) return;
+      if(!activo && !faltan().length && !cola.length){ msg = 'Ya están todos los documentos. Usa «Cambiar» en el que quieras reemplazar y pega ahí.'; pintar(); return; }
+      ev.preventDefault(); encolar(activo, fs);
     });
     return { abrir:function(cliente, caja){ C = cliente; el = caja; R = null; activo = ''; msg = ''; usada = false; usadaManual = false; ocupado = false; pintar(); cargar(); } };
   })();
+
+
+  // ==================== SECCIONES (submenú del CRM) ====================
+  window.verSecCobros = function(k){
+    var dentro = false; try{ dentro = window.parent !== window; }catch(e){}
+    if(!dentro) return;
+    k = k || 'resumen';
+    [].forEach.call(document.querySelectorAll('[data-sec]'), function(e){
+      var ok = e.getAttribute('data-sec') === k;
+      e.classList.toggle('sec-off', !ok);
+    });
+    window.scrollTo(0, 0);
+  };
+  window.addEventListener('message', function(ev){
+    var a = ev.data && ev.data.pmAccion; if(typeof a !== 'string' || a.indexOf('sec:') !== 0) return;
+    verSecCobros(a.slice(4));
+  });
+  verSecCobros('resumen');
 
   // ==================== ESTADO DE CONEXIÓN (UI) ====================
   var elEstadoConexion = document.getElementById('estadoConexion');
@@ -1511,8 +1546,8 @@
       if(!window.confirm('¿Confirmas que '+vigPseudo(o).cliente+(acepto?' ACEPTÓ':' NO aceptó')+' renovar su '+o.v.tipo+'?')) return;
       registrarSegGestion(vigPseudo(o), vigAccion(o.v.tipo, acepto?VIG_QUE.ok:VIG_QUE.no), b, (acepto?'Renovación aceptada':'Renovación no aceptada')+' de '+o.v.tipo+' — '+vigPseudo(o).cliente+'.'); }
   });
-  document.getElementById('tVig').addEventListener('click', function(){ document.getElementById('panelVigencias').scrollIntoView({behavior:'smooth',block:'start'}); });
-  document.getElementById('tVigEnv').addEventListener('click', function(){ document.getElementById('tablaVigEnv').scrollIntoView({behavior:'smooth',block:'center'}); });
+  document.getElementById('tVig').addEventListener('click', function(){ verSecCobros('vig'); document.getElementById('panelVigencias').scrollIntoView({behavior:'smooth',block:'start'}); });
+  document.getElementById('tVigEnv').addEventListener('click', function(){ verSecCobros('vig'); document.getElementById('tablaVigEnv').scrollIntoView({behavior:'smooth',block:'center'}); });
 
   // ==================== RETENCIÓN DE CLIENTES ====================
   var retAnio = 'todos', retMes = '0';
@@ -2289,7 +2324,7 @@
     document.getElementById('pagoFecha').value = formatoFechaInput(new Date());
     document.getElementById('pagoNota').value = '';
     notaEsAutomatica = true;
-    document.getElementById('pagoComprobanteArchivo').value = '';
+    if(window.multiPago) multiPago.limpiar(); else document.getElementById('pagoComprobanteArchivo').value = '';
     document.getElementById('pagoComprobanteAyuda').textContent = '';
     document.getElementById('pagoComprobantePreview').style.display = 'none';
     var registradoPrevio = localStorage.getItem('pm_cobros_registrado_por')||'';
@@ -2456,27 +2491,8 @@
     document.getElementById('pagoComprobanteAyuda').textContent = 'Imagen lista: '+(archivo.name || 'captura pegada');
   }
 
-  document.getElementById('pagoComprobanteArchivo').addEventListener('change', function(){
-    mostrarPreviewComprobante(this.files[0] || null);
-  });
-
-  function manejarPegadoComprobante(e){
-    var items = (e.clipboardData && e.clipboardData.items) || [];
-    for(var i=0; i<items.length; i++){
-      if(items[i].type && items[i].type.indexOf('image/')===0){
-        var archivo = items[i].getAsFile();
-        if(archivo){
-          e.preventDefault();
-          asignarArchivoComprobante(archivo);
-        }
-        return;
-      }
-    }
-  }
-  // Un solo listener en el modal: así funciona pegar (Ctrl+V) con el foco
-  // en la zona de pegar o en cualquier otro campo del modal, sin duplicar
-  // el manejo por el burbujeo del evento.
-  document.getElementById('modalPago').addEventListener('paste', manejarPegadoComprobante);
+  // Varias capturas en el mismo pago: se eligen varias a la vez o se pegan una tras otra (Ctrl+V)
+  window.multiPago = PMMulti.crear(document.getElementById('pagoComprobanteArchivo'), {raiz:document.getElementById('modalPago'), despuesDe:document.getElementById('pagoComprobanteZonaPegar')});
 
   // Sube la captura del comprobante a Drive (carpeta "Comprobantes de pago")
   // y devuelve su enlace. Usa POST en vez del JSONP normal porque una
@@ -2642,8 +2658,8 @@
     guardarPagoReal();
     } // fin continuarGuardado
 
-    var archivoComprobante = document.getElementById('pagoComprobanteArchivo').files[0] || null;
-    if(!archivoComprobante){
+    var archivosComprobante = multiPago.archivos();
+    if(!archivosComprobante.length){
       continuarGuardado();
       return;
     }
@@ -2652,9 +2668,11 @@
     ayudaComprobante.textContent = 'Subiendo comprobante...';
     boton.disabled = true;
     boton.textContent = 'Subiendo comprobante...';
-    subirComprobante(archivoComprobante, contrato, cedula, cliente, cuota, fecha).then(function(url){
-      ayudaComprobante.textContent = 'Comprobante subido ✓';
-      nota = (nota ? nota+'\n' : '') + 'Comprobante: '+url;
+    PMMulti.subirTodos(archivosComprobante, function(f){
+      return subirComprobante(f, contrato, cedula, cliente, cuota, fecha);
+    }, function(i, n){ ayudaComprobante.textContent = 'Subiendo comprobante '+i+' de '+n+'...'; }).then(function(urls){
+      ayudaComprobante.textContent = (urls.length>1 ? urls.length+' comprobantes subidos' : 'Comprobante subido')+' ✓';
+      urls.forEach(function(u, i){ nota = (nota ? nota+'\n' : '') + (urls.length>1 ? 'Comprobante '+(i+1)+': ' : 'Comprobante: ') + u; });
       boton.disabled = false;
       boton.textContent = 'Guardar pago';
       continuarGuardado();
@@ -3367,9 +3385,9 @@
   }
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzx"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzx"></script>
-<script src="../assets/editar_cliente.js?v=20261205zzzzx"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzx"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzy"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzy"></script>
+<script src="../assets/editar_cliente.js?v=20261205zzzzy"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzy"></script>
 </body>
 </html>
