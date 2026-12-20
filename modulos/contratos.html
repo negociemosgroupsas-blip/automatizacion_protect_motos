@@ -286,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzr">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzr">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzs">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzs">
 </head>
 <body>
 <header class="app no-print">
@@ -1173,6 +1173,8 @@ function sendToSheet(){
       var t="Guardado \u2713 en Seguimiento (fila "+res.fila+")";
       if(res.fila2) t+=" \u00b7 RC (fila "+res.fila2+")";
       if(res.fila3) t+=" \u00b7 AP (fila "+res.fila3+")";
+      if(res.carpetaRc) t+=(res.carpetaRcNueva?" \u00b7 Carpeta de Drive creada: Clientes RC":" \u00b7 Carpeta de Drive ya existía");
+      if(res.carpetaRcError) t+=" \u00b7 La carpeta de Drive no se creó: "+res.carpetaRcError;
       if(res.rcError) t+=" \u00b7 RC no se guard\u00f3: "+res.rcError;
       if(res.apError) t+=" \u00b7 AP no se guard\u00f3: "+res.apError;
       try{window.__pmGuardadoClave=claveContrato(d);}catch(e){}
@@ -1821,8 +1823,8 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/asesores.js?v=20261205zzzzr"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzzr"></script>
+<script src="../assets/asesores.js?v=20261205zzzzs"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzzs"></script>
 <script>window.addEventListener("load",function(){var i=document.getElementById("contrato");if(i&&window.PM_CONTRATO)window.__pmCA=PM_CONTRATO.conectar(i,{estado:function(t,mal){var e=document.getElementById("contratoAuto");if(e){e.textContent=t;e.style.color=mal?"#9b2c3f":"#5f6f93"}}})});</script>
 <script>
 /* Lista de asesores para escoger (sale de assets/asesores.js; para agregar uno nuevo se agrega allí) */
@@ -1831,7 +1833,7 @@ Object.keys(PM_ASESORES).forEach(function(k){var n=PM_ASESORES[k];if(vistos[n])r
 var corto=(k==="NATALIA ALVAREZ"?"NATALIA":k).toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});
 var o=document.createElement("option");o.value=corto;o.text=n;e.appendChild(o)})})();
 </script>
-<script src="../assets/corporativo.js?v=20261205zzzzr"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzr"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzs"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzs"></script>
 </body>
 </html>

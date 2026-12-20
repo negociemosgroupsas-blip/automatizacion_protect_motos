@@ -803,3 +803,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 
 ## Color al pasar el mouse en el menú (20261205zzzzr)
 - Al poner el mouse sobre un botón del menú o de sus opciones se pinta de color (azul marino con barra dorada en modo claro; dorado suave en modo oscuro). Solo CSS en `index.html`; no cambia Apps Script.
+
+## Carpeta del cliente con RC en Drive (20261205zzzzs)
+- Al guardar un contrato que lleva RC, el conector crea en Drive «Clientes RC» / año / cédula del cliente (si ya existe la carpeta con esa cédula, la usa; no duplica). Solo crea: nunca borra, mueve ni renombra. Si no la crea, el contrato se guarda igual y se avisa. El año sale de la fecha de firma.
+- Cambia Apps Script (`Codigo_UNICO.gs`: `carpetaRcCliente_` en la acción `save`) y el mensaje de `contratos.html`. Constante opcional `CARPETA_RC_ID`.

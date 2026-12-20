@@ -91,6 +91,14 @@ function doGet(e) {
           sh2.getRange(f2, 1, 1, rc.length).setValues([rc]);
           res.fila2 = f2;
         } catch (e2) { res.rcError = String(e2); }
+        // 2b) Carpeta del cliente en Drive: «Clientes RC» / año / cédula (solo CREA; si ya existe la usa; nunca borra ni renombra)
+        try {
+          var rcFila = e.parameter.rcRow ? JSON.parse(e.parameter.rcRow) : [];
+          var cedRc = String(row[4] || rcFila[6] || '');
+          var anioRc = (String(recISO_(row[10])).match(/^(\d{4})-/) || [])[1] || String(new Date().getFullYear());
+          var cr = carpetaRcCliente_(cedRc, anioRc);
+          if (cr.ok) { res.carpetaRc = cr.url; res.carpetaRcNueva = cr.nueva; } else res.carpetaRcError = cr.error;
+        } catch (e4) { res.carpetaRcError = String(e4); }
       }
 
       // 3) Accidentes Personales (solo si lleva AP)
@@ -604,4 +612,35 @@ function contratoTraer_(p) {
   try { if (String(row[20]).toUpperCase() === 'SI') out.rc = ultimaPorCedula(SHEET2_ID, 7, 27); } catch (e1) { out.avisos.push('No se pudo leer la hoja de RC: ' + e1); }
   try { if (String(row[22]).toUpperCase() === 'SI') out.ap = ultimaPorCedula(SHEET3_ID, 10, 29); } catch (e2) { out.avisos.push('No se pudo leer la hoja de AP: ' + e2); }
   return out;
+}
+
+
+/* ============ CARPETA DEL CLIENTE CON RC EN DRIVE ============ */
+// Al guardar un contrato que lleva RC se crea (si no existe) la carpeta «Clientes RC» / <año> / <cédula>.
+// Solo CREA carpetas: si ya hay una con esa cédula la usa; nunca borra, mueve ni renombra nada.
+var CARPETA_RC_NOMBRE = 'Clientes RC';
+var CARPETA_RC_ID = '';   // opcional: ID de la carpeta «Clientes RC» (lo que va en la URL después de /folders/). Vacío = se busca sola.
+function carpetaRcBase_() {
+  if (CARPETA_RC_ID) return DriveApp.getFolderById(CARPETA_RC_ID);
+  var it = DriveApp.getFoldersByName(CARPETA_RC_NOMBRE), mejor = null, primera = null;
+  while (it.hasNext()) {
+    var f = it.next(); if (!primera) primera = f;
+    try { var pd = f.getParents(); if (pd.hasNext() && /protect/i.test(pd.next().getName())) { mejor = f; break; } } catch (x) {}
+  }
+  if (mejor || primera) return mejor || primera;
+  var padres = null; try { padres = DriveApp.getFileById(SHEET2_ID).getParents(); } catch (x2) {}
+  var base = (padres && padres.hasNext()) ? padres.next() : DriveApp.getRootFolder();
+  return base.createFolder(CARPETA_RC_NOMBRE);
+}
+function carpetaRcCliente_(cedula, anio) {
+  var ced = String(cedula == null ? '' : cedula).replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, '');
+  if (!ced) return { ok:false, error:'El contrato no trae cédula; no se creó la carpeta.' };
+  var base = carpetaRcBase_(), ya = base.getFoldersByName(String(anio)), carpAnio = ya.hasNext() ? ya.next() : base.createFolder(String(anio));
+  var subs = carpAnio.getFolders();
+  while (subs.hasNext()) {
+    var sf = subs.next(), partes = sf.getName().split(/[^0-9A-Za-z]+/).map(function (x) { return x.replace(/^0+/, ''); });
+    if (partes.indexOf(ced) >= 0) return { ok:true, url: sf.getUrl(), nueva:false };
+  }
+  var nueva = carpAnio.createFolder(ced);
+  return { ok:true, url: nueva.getUrl(), nueva:true };
 }
