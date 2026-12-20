@@ -347,17 +347,17 @@
   .rep-per{margin:2px 0 4px;padding:6px 8px;background:#0d1530;border-radius:10px} .rep-per label{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#a3b4d8} .rep-per select{flex:1;background:#13223f;color:#eef2ff;border:1px solid #3b4f8f;border-radius:8px;padding:5px 8px;font-size:.85rem}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/multi_capturas.js?v=20261205zzzzy"></script>
-<script src="../assets/tablero.js?v=20261205zzzzy"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzy"></script>
-<script src="../assets/cotizador_core.js?v=20261205zzzzy"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzy"></script>
-<script src="../assets/lato_b64.js?v=20261205zzzzy"></script>
-<script src="../assets/cotizacion_doc.js?v=20261205zzzzy"></script>
-<script src="../assets/cotizacion_renov.js?v=20261205zzzzy"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzy">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzy">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzy">
+<script src="../assets/multi_capturas.js?v=20261205zzzzz"></script>
+<script src="../assets/tablero.js?v=20261205zzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzz"></script>
+<script src="../assets/cotizador_core.js?v=20261205zzzzz"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzz"></script>
+<script src="../assets/lato_b64.js?v=20261205zzzzz"></script>
+<script src="../assets/cotizacion_doc.js?v=20261205zzzzz"></script>
+<script src="../assets/cotizacion_renov.js?v=20261205zzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzz">
 </head>
 <body>
 
@@ -848,15 +848,30 @@
   // ==================== DOCUMENTOS DEL CLIENTE (carpeta de Drive) ====================
   // Muestra cuáles documentos tiene el cliente en su carpeta y cuáles faltan; permite subir (archivo o captura pegada con Ctrl+V) y cambiar.
   var PMDocsCli = (function(){
+    // Los documentos solo se exigen a los contratos firmados desde esta fecha (los anteriores no se pueden gestionar). Cámbiela aquí si hace falta.
+    var DOCS_DESDE_ISO = '2026-12-20', verAntiguo = false;
     var DOCS = [['cedula','Cédula'],['matricula','Matrícula'],['factura','Factura'],['soat','SOAT'],['pedido','Pedido'],['mat_ant','Matrícula del propietario anterior',1],['mat_nueva','Matrícula nueva',1]];
     var CTOKEN = 'PM-9K3ZQ-2026', C = null, R = null, el = null, activo = '', usada = false, msg = '', ocupado = false;
     var input = document.createElement('input'); input.type = 'file'; input.multiple = true; input.accept = 'image/*,application/pdf'; input.style.display = 'none'; document.body.appendChild(input);
     function esc(t){ return escapeHtml(String(t==null?'':t)); }
     function lista(){ return DOCS.filter(function(d){ return !d[2] || usada; }); }
     function faltan(){ return lista().filter(function(d){ return !(R && R.docs && R.docs[d[0]]); }); }
+    function aplica(){ return !!(C && C.fechaFirmaISO && C.fechaFirmaISO >= DOCS_DESDE_ISO); }
+    function chip(txt, clase){
+      var c = document.getElementById('docsChip'); if(!c) return;
+      c.innerHTML = txt ? '<span class="semaforo '+clase+'" style="margin-left:6px"><span class="punto"></span>'+txt+'</span>' : '';
+    }
     function pintar(){
       if(!el) return;
-      var falt = faltan(), h = '<h4>Documentos del cliente'+(R&&R.encontrada&&R.url?'<span><a href="'+esc(R.url)+'" target="_blank" rel="noopener">Abrir carpeta en Drive</a></span>':'')+'</h4>';
+      if(!aplica() && !verAntiguo){
+        chip('', '');
+        el.innerHTML = '<h4>Documentos del cliente</h4><div class="dcl-pie" style="background:#fff;color:#4a5878">Este contrato es anterior al '+DOCS_DESDE_ISO.split('-').reverse().join('/')+': no se exige la documentación. '+
+          '<a href="#" id="dclVerAnt">Ver o subir documentos de todos modos</a></div>';
+        return;
+      }
+      var falt = faltan();
+      if(R && !R.error) chip(aplica() ? (falt.length ? 'Faltan '+falt.length+' documento(s)' : 'Documentos completos') : '', falt.length ? 'rojo' : 'verde');
+      var h = '<h4>Documentos del cliente'+(R&&R.encontrada&&R.url?'<span><a href="'+esc(R.url)+'" target="_blank" rel="noopener">Abrir carpeta en Drive</a></span>':'')+'</h4>';
       if(!R){ el.innerHTML = h+'<div class="dcl-av">Revisando la carpeta del cliente…</div>'; return; }
       if(R.error){ el.innerHTML = h+'<div class="dcl-av mal">No se pudo revisar: '+esc(R.error)+'<br><small>Publica la versión nueva del Apps Script.</small></div>'; return; }
       h += falt.length
@@ -917,6 +932,7 @@
       if(!el || !el.contains(ev.target)) return;
       var b = ev.target.closest && ev.target.closest('[data-subir]');
       if(b){ activo = b.getAttribute('data-subir'); input.value = ''; input.click(); pintar(); return; }
+      if(ev.target.id === 'dclVerAnt'){ ev.preventDefault(); verAntiguo = true; pintar(); if(!R) cargar(); return; }
       var u = ev.target.closest && ev.target.closest('#dclUsada'); if(u){ usada = u.checked; usadaManual = true; pintar(); }
     });
     input.addEventListener('change', function(){ if(input.files && input.files.length && activo) encolar(activo, [].slice.call(input.files)); input.value = ''; });
@@ -928,7 +944,7 @@
       if(!activo && !faltan().length && !cola.length){ msg = 'Ya están todos los documentos. Usa «Cambiar» en el que quieras reemplazar y pega ahí.'; pintar(); return; }
       ev.preventDefault(); encolar(activo, fs);
     });
-    return { abrir:function(cliente, caja){ C = cliente; el = caja; R = null; activo = ''; msg = ''; usada = false; usadaManual = false; ocupado = false; pintar(); cargar(); } };
+    return { abrir:function(cliente, caja){ C = cliente; el = caja; R = null; activo = ''; msg = ''; usada = false; usadaManual = false; ocupado = false; verAntiguo = false; pintar(); if(aplica()) cargar(); } };
   })();
 
 
@@ -3062,7 +3078,7 @@
     '</div>';
     html += '<div class="vig-det" hidden>'+alarmasVigenciaDe([encontrado])+'</div>';
 
-    html += '<div style="margin-bottom:10px;"><span class="semaforo '+sem.clase+'"><span class="punto"></span>'+sem.texto+'</span></div>';
+    html += '<div style="margin-bottom:10px;"><span class="semaforo '+sem.clase+'"><span class="punto"></span>'+sem.texto+'</span> <span id="docsChip"></span></div>';
 
     if(encontrado.estado==='ACTIVO'){
       html += '<div class="acciones-fila" style="margin-bottom:16px;">';
@@ -3385,9 +3401,9 @@
   }
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzy"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzy"></script>
-<script src="../assets/editar_cliente.js?v=20261205zzzzy"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzy"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzz"></script>
+<script src="../assets/editar_cliente.js?v=20261205zzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzz"></script>
 </body>
 </html>
