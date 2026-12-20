@@ -894,3 +894,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ### Fichas de SOAT y OMS con la misma estructura de Cobros (20/12/2026)
 - Tarjeta gris con los datos (`.fic-g`/`.fi-g` en `ficha_cliente.css`), chip de estado debajo (`.fx-chip`) y fila de botones. Cada módulo conserva sus propios datos: SOAT (placa, vence, forma de pago, valor, ganancia, documentos del SOAT) y OMS (aseguradora, asesor, valor de la póliza, cumple su año, primer pago, documentos de la póliza). Solo HTML/CSS.
+
+### OMS: «Pago» en vez de «Primer pago» (20/12/2026)
+- La póliza OMS tiene un solo pago: en pantalla ahora dice «Pago» (botones, ficha, tablas, avisos, reportes). Por dentro se conservan los valores ya guardados en las hojas («Primer pago» como concepto y «Primer pago: no pagó» en las gestiones) para no perder datos. La consignación se pide siempre en OMS. Solo HTML.
