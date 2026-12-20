@@ -754,3 +754,7 @@ Corrección: el conector ahora acepta las claves «ajuste:» (ajustes de comisi�
 - El buscador (cédula, placa, nombre o celular) pasó de «Todos los SOAT» a la parte de arriba de la pantalla SOAT.
 - Al escribir, debajo de la barra salen los clientes que coinciden (hasta 8) con cédula, placa, vence, estado y botón «Documentos»; enlace «Ver todos en la tabla de abajo». La tabla de abajo sigue filtrándose con la misma búsqueda.
 - Solo HTML (`modulos/soat.html`). Apps Script sin cambios.
+
+## SOAT: «Documentos faltantes» se abre solo con el botón (20261205zzzzi)
+- El panel de clientes con documentos faltantes ya no se muestra al abrir la pantalla: queda oculto y se abre al pulsar la tarjeta «Clientes con documentos faltantes» (o se oculta con ella o con «Ocultar»).
+- Solo HTML (`modulos/soat.html`). Apps Script sin cambios.

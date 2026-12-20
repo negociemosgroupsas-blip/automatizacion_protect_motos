@@ -96,6 +96,8 @@
     gap:12px;
     margin-bottom:24px;
   }
+  #panelDocs[hidden]{display:none!important}
+  .tarjeta-contador .ver-det{font-size:.74rem;color:#1e3a8a;margin-top:4px;font-weight:700}
   .busca-top{margin:0 0 14px}
   .busca-top .caja-busqueda{margin:0}
   .busca-top input:focus{border-color:#13223f}
@@ -377,10 +379,10 @@
   .acciones-top .rep-w .btn{padding:10px 16px}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/zip_simple.js?v=20261205zzzzh"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzh"></script><script src="../assets/informe_diario.js?v=20261205zzzzh"></script><script src="../assets/informe_soat.js?v=20261205zzzzh"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzh">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzh">
+<script src="../assets/zip_simple.js?v=20261205zzzzi"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzi"></script><script src="../assets/informe_diario.js?v=20261205zzzzi"></script><script src="../assets/informe_soat.js?v=20261205zzzzi"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzi">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzi">
 </head>
 <body>
 
@@ -416,13 +418,13 @@
     <div class="tarjeta-contador alerta" data-ir="panelRenovar" title="Ver los SOAT por renovar"><div class="valor" id="cRenovar">–</div><div class="etiqueta">SOAT por renovar (≤8 días)</div></div>
     <div class="tarjeta-contador" data-ir="panelEnviadas" title="Ver renovaciones con mensaje enviado"><div class="valor" id="cEnviadas">–</div><div class="etiqueta">Mensajes enviados, esperando respuesta</div></div>
     <div class="tarjeta-contador" data-ir="panelTodos" title="Ver todos los SOAT"><div class="valor" id="cVigentes">–</div><div class="etiqueta">SOAT vigentes</div></div>
-    <div class="tarjeta-contador alerta" data-ir="panelDocs" title="Ver qué clientes tienen documentos faltantes"><div class="valor" id="cDocs">–</div><div class="etiqueta">Clientes con documentos faltantes</div></div>
+    <div class="tarjeta-contador alerta" id="cardDocs" role="button" tabindex="0" title="Pulse para ver u ocultar los clientes con documentos faltantes"><div class="valor" id="cDocs">–</div><div class="etiqueta">Clientes con documentos faltantes</div><div class="ver-det" id="cardDocsTxt">Pulse para ver cuáles</div></div>
     <div class="tarjeta-contador destacado"><div class="valor" id="cVentasMes">–</div><div class="etiqueta">Vendidos este mes</div></div>
     <div class="tarjeta-contador destacado"><div class="valor" id="cGananciaMes">–</div><div class="etiqueta">Ganancia del mes</div></div>
   </div>
 
-  <section class="panel" id="panelDocs">
-    <div class="cabecera"><h2>Documentos faltantes</h2><span class="sub" id="docsSub">Clientes a los que les falta cédula, matrícula, SOAT o consignación</span></div>
+  <section class="panel" id="panelDocs" hidden>
+    <div class="cabecera"><h2>Documentos faltantes</h2><span class="sub" id="docsSub">Clientes a los que les falta cédula, matrícula, SOAT o consignación</span><button type="button" class="btn btn-sm" id="docsCerrar" style="margin-left:12px">Ocultar</button></div>
     <div class="contenido-panel">
       <table><thead><tr><th>Cliente</th><th>Cédula</th><th>Placa</th><th>Qué falta</th><th>Acciones</th></tr></thead><tbody id="cuerpoDocs"></tbody></table>
       <div class="vacio" id="vacioDocs" style="display:none;"></div>
@@ -919,6 +921,10 @@
     estado.url = u; localStorage.setItem(CLAVE_URL, u); mostrar('ok','URL guardada'); cargar(false);
   });
   document.getElementById('btnRecargar').addEventListener('click', function(){ cargar(false); });
+  (function(){var p=document.getElementById('panelDocs'),c=document.getElementById('cardDocs'),t=document.getElementById('cardDocsTxt');
+    function alt(v){p.hidden=!v;c.classList.toggle('activo',v);t.textContent=v?'Pulse para ocultar':'Pulse para ver cuáles';if(v)p.scrollIntoView({behavior:'smooth',block:'start'})}
+    c.addEventListener('click',function(){alt(p.hidden)});c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();alt(p.hidden)}});
+    document.getElementById('docsCerrar').addEventListener('click',function(){alt(false)})})();
   document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('#verTabla');if(a){ev.preventDefault();document.getElementById('panelTodos').scrollIntoView({behavior:'smooth',block:'start'})}});
   document.getElementById('inputBusqueda').addEventListener('input', function(){ estado.q = this.value; pintarTodos(); });
   document.getElementById('chipsEstado').addEventListener('click', function(ev){
@@ -1225,8 +1231,8 @@
 /* Desde la pantalla «Informes»: abre el informe para el jefe */
 window.addEventListener('message',function(ev){var d=ev.data;if(d&&d.pmAccion==='informe'){var b=document.getElementById('btnInfJefe');if(b)b.click()}});
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzh"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzh"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzh"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzi"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzi"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzi"></script>
 </body>
 </html>
