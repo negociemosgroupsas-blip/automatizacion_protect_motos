@@ -91,15 +91,18 @@ function doGet(e) {
           sh2.getRange(f2, 1, 1, rc.length).setValues([rc]);
           res.fila2 = f2;
         } catch (e2) { res.rcError = String(e2); }
-        // 2b) Carpeta del cliente en Drive: «Clientes RC» / año / cédula (solo CREA; si ya existe la usa; nunca borra ni renombra)
-        try {
-          var rcFila = e.parameter.rcRow ? JSON.parse(e.parameter.rcRow) : [];
-          var cedRc = String(row[4] || rcFila[6] || '');
-          var anioRc = (String(recISO_(row[10])).match(/^(\d{4})-/) || [])[1] || String(new Date().getFullYear());
-          var cr = carpetaRcCliente_(cedRc, anioRc);
-          if (cr.ok) { res.carpetaRc = cr.url; res.carpetaRcNueva = cr.nueva; } else res.carpetaRcError = cr.error;
-        } catch (e4) { res.carpetaRcError = String(e4); }
       }
+
+      // 2b) Carpeta del cliente en Drive (solo CREA; si ya existe la usa; nunca borra ni renombra):
+      //     con RC → «Clientes RC» / año / cédula ; sin RC → «CLIENTES-protect-motos» / año / cédula
+      try {
+        var rcFila = e.parameter.rcRow ? JSON.parse(e.parameter.rcRow) : [];
+        var cedRc = String(row[4] || rcFila[6] || '');
+        var anioRc = (String(recISO_(row[10])).match(/^(\d{4})-/) || [])[1] || String(new Date().getFullYear());
+        var conRc = e.parameter.rc === 'SI';
+        var cr = carpetaRcCliente_(cedRc, anioRc, conRc);
+        if (cr.ok) { res.carpetaRc = cr.url; res.carpetaRcNueva = cr.nueva; res.carpetaTipo = conRc ? 'Clientes RC' : 'CLIENTES-protect-motos'; } else res.carpetaRcError = cr.error;
+      } catch (e4) { res.carpetaRcError = String(e4); }
 
       // 3) Accidentes Personales (solo si lleva AP)
       if (e.parameter.ap === 'SI' && e.parameter.apRow) {
@@ -619,23 +622,26 @@ function contratoTraer_(p) {
 // Al guardar un contrato que lleva RC se crea (si no existe) la carpeta «Clientes RC» / <año> / <cédula>.
 // Solo CREA carpetas: si ya hay una con esa cédula la usa; nunca borra, mueve ni renombra nada.
 var CARPETA_RC_NOMBRE = 'Clientes RC';
+var CARPETA_PROTECT_NOMBRE = 'CLIENTES-protect-motos';   // clientes SIN RC
+var CARPETA_PROTECT_ID = '';   // opcional: ID de esa carpeta
 var CARPETA_RC_ID = '';   // opcional: ID de la carpeta «Clientes RC» (lo que va en la URL después de /folders/). Vacío = se busca sola.
-function carpetaRcBase_() {
-  if (CARPETA_RC_ID) return DriveApp.getFolderById(CARPETA_RC_ID);
-  var it = DriveApp.getFoldersByName(CARPETA_RC_NOMBRE), mejor = null, primera = null;
+function carpetaRcBase_(conRc) {
+  var idC = conRc ? CARPETA_RC_ID : CARPETA_PROTECT_ID, nomC = conRc ? CARPETA_RC_NOMBRE : CARPETA_PROTECT_NOMBRE;
+  if (idC) return DriveApp.getFolderById(idC);
+  var it = DriveApp.getFoldersByName(nomC), mejor = null, primera = null;
   while (it.hasNext()) {
     var f = it.next(); if (!primera) primera = f;
     try { var pd = f.getParents(); if (pd.hasNext() && /protect/i.test(pd.next().getName())) { mejor = f; break; } } catch (x) {}
   }
   if (mejor || primera) return mejor || primera;
-  var padres = null; try { padres = DriveApp.getFileById(SHEET2_ID).getParents(); } catch (x2) {}
+  var padres = null; try { padres = DriveApp.getFileById(conRc ? SHEET2_ID : SHEET_ID).getParents(); } catch (x2) {}
   var base = (padres && padres.hasNext()) ? padres.next() : DriveApp.getRootFolder();
-  return base.createFolder(CARPETA_RC_NOMBRE);
+  return base.createFolder(nomC);
 }
-function carpetaRcCliente_(cedula, anio) {
+function carpetaRcCliente_(cedula, anio, conRc) {
   var ced = String(cedula == null ? '' : cedula).replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, '');
   if (!ced) return { ok:false, error:'El contrato no trae cédula; no se creó la carpeta.' };
-  var base = carpetaRcBase_(), ya = base.getFoldersByName(String(anio)), carpAnio = ya.hasNext() ? ya.next() : base.createFolder(String(anio));
+  var base = carpetaRcBase_(conRc), ya = base.getFoldersByName(String(anio)), carpAnio = ya.hasNext() ? ya.next() : base.createFolder(String(anio));
   var subs = carpAnio.getFolders();
   while (subs.hasNext()) {
     var sf = subs.next(), partes = sf.getName().split(/[^0-9A-Za-z]+/).map(function (x) { return x.replace(/^0+/, ''); });
