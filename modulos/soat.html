@@ -397,13 +397,13 @@
   .acciones-top .rep-w .btn{padding:10px 16px}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_diario.js?v=20261205zzzzzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_soat.js?v=20261205zzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_diario.js?v=20261205zzzzzzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_soat.js?v=20261205zzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -718,7 +718,7 @@
       var s = x.s, i = x.i, tr = document.createElement('tr');
       var acciones = '<div class="acciones-fila"><button class="btn btn-verde btn-sm" data-a="wa">WhatsApp</button>'+
         (enviadas ? '' : '<button class="btn btn-gris btn-sm" data-a="env">Ya envié mensaje</button>')+
-        '<button class="btn btn-azul btn-sm" data-a="ren">Renovó</button><button class="btn btn-rojo btn-sm" data-a="no">No renovará</button></div>';
+        '<button type="button" class="btn btn-gris btn-sm" data-carpeta="'+esc(claveSoat(s))+'">Carpeta</button><button class="btn btn-azul btn-sm" data-a="ren">Renovó</button><button class="btn btn-rojo btn-sm" data-a="no">No renovará</button></div>';
       tr.innerHTML = '<td data-etiqueta="Cliente"><strong>'+esc(s.cliente)+'</strong></td><td data-etiqueta="Celular">'+esc(s.celular)+'</td><td data-etiqueta="Placa">'+esc(s.placa)+'</td>'+
         (enviadas ? '' : '<td data-etiqueta="Vehículo">'+vehiculo(s)+'</td>')+
         '<td data-etiqueta="Vence">'+esc(s.vence)+'</td><td data-etiqueta="Días">'+semaforo(i.d)+'</td>'+
@@ -749,9 +749,9 @@
   function celdaDocs(s){var c=ncd(s.cedula),d=estado.docs[c];
     if(!c)return '<span class="docs-b docs-na" title="Este SOAT no tiene cédula">—</span>';
     if(!d)return '<span class="docs-b docs-na" title="'+(estado.docsError?'No se pudo revisar':'Revisando la carpeta en Drive…')+'">'+(estado.docsError?'—':'…')+'</span>';
-    var f=faltanDocs(d,s),k=esc(claveSoat(s));
-    if(!f.length)return '<button type="button" class="docs-b docs-ok" data-docs="'+k+'" title="Cédula, matrícula, SOAT y consignación: todo está en la carpeta">'+SVG_OK+' Completos</button>';
-    return '<button type="button" class="docs-b docs-falta" data-docs="'+k+'" title="Falta: '+esc(f.join(', '))+'">'+SVG_AL+' Faltan '+f.length+'</button>'}
+    var f=faltanDocs(d,s),k=esc(claveSoat(s)),car=d.carpeta?' <button type="button" class="btn btn-gris btn-sm" style="padding:3px 9px;font-size:.78rem" data-carpeta="'+k+'" title="Abrir la carpeta del cliente en Drive">Carpeta</button>':'';
+    if(!f.length)return '<button type="button" class="docs-b docs-ok" data-docs="'+k+'" title="Cédula, matrícula, SOAT y consignación: todo está en la carpeta">'+SVG_OK+' Completos</button>'+car;
+    return '<button type="button" class="docs-b docs-falta" data-docs="'+k+'" title="Falta: '+esc(f.join(', '))+'">'+SVG_AL+' Faltan '+f.length+'</button>'+car}
   function pintarDocsFaltantes(){
     var cb=document.getElementById('cuerpoDocs'),v=document.getElementById('vacioDocs'),c=document.getElementById('cDocs');if(!cb)return;
     var seen={},L=[];
@@ -1347,9 +1347,9 @@
 /* Desde la pantalla «Informes»: abre el informe para el jefe */
 window.addEventListener('message',function(ev){var d=ev.data;if(d&&d.pmAccion==='informe'){var b=document.getElementById('btnInfJefe');if(b)b.click()}});
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>(function(){var a=document.getElementById('nvArchivo');if(a&&window.PMMulti)window.multiNv=PMMulti.crear(a,{raiz:document.getElementById('modalNuevo')})})();</script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>

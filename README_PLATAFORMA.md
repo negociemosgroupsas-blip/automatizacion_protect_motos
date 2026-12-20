@@ -880,3 +880,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ### SOAT: la consignación solo se pide si pagó por cuenta bancaria (20/12/2026)
 - En SOAT los documentos del cliente son Cédula, Matrícula y SOAT nuevo. «Consignación» solo se exige (y solo cuenta como «falta») cuando la forma de pago es cuenta bancaria; si pagó en efectivo la ficha dice «No aplica (pagó en efectivo)» y no aparece como faltante en la tabla, el contador ni el buscador. Solo HTML.
+
+### SOAT: enlace «Carpeta» en las tablas (20/12/2026)
+- Botón «Carpeta» (abre la carpeta de Drive del cliente) en la tabla de renovaciones y junto a «Documentos» en el histórico de clientes, además del buscador y la ficha. Solo HTML.
