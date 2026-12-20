@@ -391,12 +391,12 @@
   .acciones-top .rep-w .btn{padding:10px 16px}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_diario.js?v=20261205zzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_soat.js?v=20261205zzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_diario.js?v=20261205zzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_soat.js?v=20261205zzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -516,14 +516,14 @@
       <div class="campo-form"><label>Placa *</label><input type="text" id="nvPlaca" autocomplete="off" maxlength="8" style="text-transform:uppercase" placeholder="Ej. ABC12D"><span class="ayuda">Si la placa ya existe, se llenan solos los datos del SOAT anterior.</span></div>
       <div class="campo-form"><label>Tipo de vehículo</label><select id="nvTipo"><option>MOTO</option><option>CARRO</option></select></div>
       <div class="campo-form"><label>Cilindraje</label><input type="number" id="nvCil" min="0" step="1"></div>
-      <div class="campo-form"><label>Forma de pago</label><input type="text" id="nvForma" list="nvFormas" autocomplete="off" placeholder="Efectivo, Cuenta Bancolombia…"><datalist id="nvFormas"></datalist></div>
+      <div class="campo-form"><label>Forma de pago *</label><select id="nvForma"><option value="">Elija…</option><option value="Cuenta bancaria">Cuenta bancaria (se registra también en «Pagos»)</option><option value="Efectivo">Efectivo (no se registra en «Pagos»)</option></select></div>
       <div class="campo-form"><label>Fecha de la venta</label><input type="date" id="nvFecha"></div>
       <div class="campo-form"><label>Fecha de inicio *</label><input type="date" id="nvInicio"></div>
       <div class="campo-form"><label>Fecha de vencimiento</label><input type="date" id="nvVence"><span class="ayuda">Se calcula sola: un año después del inicio. Puedes cambiarla.</span></div>
       <div class="campo-form"><label>Valor del SOAT *</label><input type="number" id="nvValor" min="0" step="1"></div>
       <div class="campo-form"><label>Ganancia</label><input type="number" id="nvGan" min="0" step="1"></div>
       <div class="campo-form"><label>Total a consignar</label><input type="text" id="nvTotal" readonly><span class="ayuda">Valor del SOAT + ganancia.</span></div>
-      <div class="campo-form full"><label>Comprobantes de la consignación (opcional · puede subir varios)</label><input type="file" id="nvArchivo" accept="image/*,application/pdf"><span class="ayuda">Si ya consignó, adjunte la captura: queda en la carpeta del cliente en Drive y en «Comprobantes_Soat».</span></div>
+      <div class="campo-form full"><label>Comprobantes de la consignación (obligatorio si paga por cuenta bancaria · puede subir varios)</label><input type="file" id="nvArchivo" accept="image/*,application/pdf"><span class="ayuda">La captura queda en la carpeta del cliente en Drive y en «Comprobantes_Soat». Si la forma de pago es cuenta bancaria, también se registra en la hoja «Pagos»; si es efectivo, no.</span></div>
     </div>
     <div class="msg-modal" id="nvMsg"></div>
     <div class="modal-acciones"><button class="btn btn-gris" id="nvCancelar" type="button">Cancelar</button><button class="btn btn-verde" id="nvGuardar" type="button">Guardar en la hoja</button></div>
@@ -961,9 +961,8 @@
     function msg(id,tipo,t){var e=$(id);e.className='msg-modal'+(tipo?' '+tipo:'');e.textContent=t||''}
     function total(){var v=Number($('nvValor').value)||0,g=Number($('nvGan').value)||0;$('nvTotal').value=(v||g)?dinero(v+g):''}
     function abrir(){
-      ['nvCliente','nvCedula','nvCel','nvCorreo','nvDir','nvRes','nvPlaca','nvCil','nvForma','nvValor','nvGan'].forEach(function(i){$(i).value=''});if(window.multiNv)multiNv.limpiar();else $('nvArchivo').value='';$('nvTipoDoc').value='CC';
+      ['nvCliente','nvCedula','nvCel','nvCorreo','nvDir','nvRes','nvPlaca','nvCil','nvValor','nvGan'].forEach(function(i){$(i).value=''});$('nvForma').value='';if(window.multiNv)multiNv.limpiar();else $('nvArchivo').value='';$('nvTipoDoc').value='CC';
       $('nvTipo').value='MOTO';$('nvFecha').value=iso(new Date());$('nvInicio').value=iso(new Date());$('nvVence').value=masAnio($('nvInicio').value);venceManual=false;total();
-      var fs={};estado.soat.forEach(function(s){if(s.forma)fs[s.forma]=1});$('nvFormas').innerHTML=Object.keys(fs).map(function(f){return '<option value="'+esc(f)+'">'}).join('');
       msg('nvMsg');msg('nvNota');$('nvGuardar').disabled=false;modal.classList.add('abierto');setTimeout(function(){$('nvCliente').focus()},50);
     }
     function cerrar(){modal.classList.remove('abierto')}
@@ -989,6 +988,9 @@
       if(!d.placa){msg('nvMsg','error','Escribe la placa.');return}
       if(!d.inicio){msg('nvMsg','error','Elige la fecha de inicio.');return}
       if(!(Number(d.valor)>0)){msg('nvMsg','error','Escribe el valor del SOAT.');return}
+      if(!$('nvForma').value){msg('nvMsg','error','Elija la forma de pago: cuenta bancaria o efectivo.');return}
+      var bancoNv=$('nvForma').value==='Cuenta bancaria',archNv=(window.multiNv?multiNv.archivos():[]);
+      if(bancoNv&&!archNv.length&&!forzar&&!confirm('Eligió cuenta bancaria pero no adjuntó el comprobante.\n\nSin comprobante NO se registra en «Pagos».\n\nAceptar = guardar el SOAT sin comprobante · Cancelar = volver y adjuntarlo'))return;
       guardando=true;$('nvGuardar').disabled=true;msg('nvMsg','nota','Guardando en la hoja de Google…');
       llamar({action:'agregar',fila:JSON.stringify(d)}).then(function(r){
         guardando=false;$('nvGuardar').disabled=false;
@@ -1309,9 +1311,9 @@
 /* Desde la pantalla «Informes»: abre el informe para el jefe */
 window.addEventListener('message',function(ev){var d=ev.data;if(d&&d.pmAccion==='informe'){var b=document.getElementById('btnInfJefe');if(b)b.click()}});
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzz"></script>
 <script>(function(){var a=document.getElementById('nvArchivo');if(a&&window.PMMulti)window.multiNv=PMMulti.crear(a,{raiz:document.getElementById('modalNuevo')})})();</script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>
