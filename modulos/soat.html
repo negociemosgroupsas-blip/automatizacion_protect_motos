@@ -397,13 +397,13 @@
   .acciones-top .rep-w .btn{padding:10px 16px}
   #repAviso{position:fixed;right:18px;bottom:18px;background:#13223f;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:80;display:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_diario.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_soat.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_diario.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_soat.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -543,6 +543,7 @@
     <div class="fx-band"><div><h3 id="fiTit">Ficha del cliente</h3><small id="fiSub"></small></div><span class="fx-sello" id="fiSello"><i></i><span id="fiSelloT"></span></span></div>
     <div class="fx-cuerpo">
     <div class="fi-g" id="fiResumen"></div>
+    <div><span class="fx-chip"><i></i><span id="fiChipT"></span></span></div>
     <div class="acciones-fila" style="margin:4px 0 8px"><button class="btn btn-gris" id="fiWA" type="button">WhatsApp</button><button class="btn btn-verde" id="fiCons" type="button">Consignación</button><button class="btn" id="fiCarpeta" type="button">Carpeta del cliente</button><button class="btn btn-gris" id="fiCerrar" type="button">Cerrar</button></div>
     <div class="fi-t">Carpeta y documentos del cliente</div>
     <div id="fiDocsLista"></div>
@@ -1156,7 +1157,7 @@
       var it=[['Cliente',S.cliente],['Cédula',S.cedula],['Celular',S.celular],['Placa',S.placa],['Vehículo',(S.tipo||'')+(S.cilindraje?' '+S.cilindraje+' cc':'')],['Estado',e?e[1]:''],
         ['Inicio',S.inicio],['Vence',S.vence],['Forma de pago',S.forma],['Valor',pesos(S.valor)],['Ganancia',pesos(S.ganancia)],['Correo',S.correo],['Dirección',S.direccion],['Ciudad',S.residencia],
         ];
-      $('fiSelloT').textContent=e?e[1]:'';
+      $('fiSelloT').textContent=e?e[1]:'';$('fiChipT').textContent=e?e[1]:'';
       var pc=pedirCons(S),DL=[['cedula','Cédula'],['matricula','Matrícula'],['soat','SOAT']].concat(pc||(d&&d.consignacion)?[['consignacion','Consignación']]:[]),dd=d||{};
       $('fiDocsLista').innerHTML='<div class="fi-dl">'+DL.map(function(x){var a=dd[x[0]];return '<div class="fi-d '+(a?'ok':'falta')+'"><b>'+x[1]+'</b><span>'+(a?'Adjunto · <a href="'+esc(a.url)+'" target="_blank" rel="noopener">Ver</a>':(d?'Falta':'Sin revisar'))+'</span></div>'}).join('')+(pc||(d&&d.consignacion)?'':'<div class="fi-d na"><b>Consignación</b><span>No aplica (pagó en efectivo)</span></div>')+'</div>'+(dd.carpeta?'<div class="nota-sm" style="margin-top:6px">Carpeta en Drive: <a href="'+esc(dd.carpeta)+'" target="_blank" rel="noopener">abrir la carpeta de '+esc(S.cliente)+'</a> (allí puede ver, mover o cambiar los archivos).</div>':'<div class="nota-sm" style="margin-top:6px">Este cliente aún no tiene carpeta en Drive; se crea sola al subir su primer documento.</div>');
       $('fiResumen').innerHTML=it.filter(function(x){return x[1]!==''&&x[1]!=null}).map(function(x){return '<div><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>'}).join('');
@@ -1347,9 +1348,9 @@
 /* Desde la pantalla «Informes»: abre el informe para el jefe */
 window.addEventListener('message',function(ev){var d=ev.data;if(d&&d.pmAccion==='informe'){var b=document.getElementById('btnInfJefe');if(b)b.click()}});
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>(function(){var a=document.getElementById('nvArchivo');if(a&&window.PMMulti)window.multiNv=PMMulti.crear(a,{raiz:document.getElementById('modalNuevo')})})();</script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>

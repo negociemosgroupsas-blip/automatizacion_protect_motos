@@ -19,6 +19,12 @@ body.tema-inicio .fx-win,body.tema-inicio .fx-win *{color-scheme:light}
 .fx-win .acciones-fila .btn.btn-rojo,.fx-win .f-acc .btn-rojo{background:#9b2c3f!important}
 .fx-win .acciones-fila .btn.btn-gris,.fx-win .f-acc .btn-gris,.fx-win .f-acc .sec{background:#e3e8f2!important;color:#13223f!important}
 .fx-win .acciones-fila .btn:hover,.fx-win .f-acc a:hover,.fx-win .f-acc button:hover{filter:brightness(1.15)}
+/* Tarjeta gris de datos del cliente + chip de estado (igual en Cobros, OMS y SOAT) */
+.fx-win .fic-g,.fx-win .fi-g{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))!important;gap:10px!important;margin:0 0 14px!important;padding:14px!important;background:#f8f9fb!important;border-radius:10px!important}
+.fx-win .fic-g span,.fx-win .fi-g small{display:block;font-size:.85rem;text-transform:uppercase;letter-spacing:.3px;color:#5f6f93!important}
+.fx-win .fic-g div,.fx-win .fi-g div b{font-size:.9rem;font-weight:600;color:#13223f}
+.fx-chip{display:inline-flex;align-items:center;gap:7px;background:var(--fx-t);border:1px solid var(--fx-c);color:#13223f;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85rem;margin:0 0 12px}
+.fx-chip i{width:9px;height:9px;border-radius:50%;background:var(--fx-c);display:inline-block}
 /* contenedor flotante (Cobros): cubre la pantalla del módulo */
 .fx-fondo{position:fixed;inset:0;z-index:90;background:rgba(10,18,40,.6);overflow:auto;padding:30px 18px}
 .fx-fondo>.fx-win{margin:0 auto 22px}

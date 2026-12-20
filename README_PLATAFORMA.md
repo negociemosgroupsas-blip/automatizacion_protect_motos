@@ -891,3 +891,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ### Pólizas OMS: columna Documentos, contador y filtro (20/12/2026)
 - En «Todos los clientes»: columna «Documentos» (Faltan N / Completos) con botón «Abrir carpeta» (enlace directo a Drive), contador «N clientes completos · N con faltantes» y filtro «Documentos incompletos». Revisa Drive de 40 en 40 con `docs_estado` (solo lee). Solo HTML (usa el Apps Script OMS-8 ya entregado).
+
+### Fichas de SOAT y OMS con la misma estructura de Cobros (20/12/2026)
+- Tarjeta gris con los datos (`.fic-g`/`.fi-g` en `ficha_cliente.css`), chip de estado debajo (`.fx-chip`) y fila de botones. Cada módulo conserva sus propios datos: SOAT (placa, vence, forma de pago, valor, ganancia, documentos del SOAT) y OMS (aseguradora, asesor, valor de la póliza, cumple su año, primer pago, documentos de la póliza). Solo HTML/CSS.
