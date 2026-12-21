@@ -13,10 +13,10 @@
     'body.pm-oscuro .btn-oro{color:#1a1200}',
     'body.pm-oscuro input,body.pm-oscuro select,body.pm-oscuro textarea{background:var(--d-input,#14224a);color:var(--d-text,#ffffff);border-color:var(--d-line2,#6a84d0)}',
     'body.pm-oscuro select option{background:var(--d-input,#14224a);color:var(--d-text,#ffffff)}',
-    'body.pm-oscuro th{background:var(--d-head,#2c4180);color:#dbe5ff} body.pm-oscuro tbody tr:hover{background:var(--d-head,#2c4180)} body.pm-oscuro td{border-color:var(--d-line,#5a74c0)}',
+    'body.pm-oscuro th:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *){background:var(--d-head,#2c4180);color:#dbe5ff} body.pm-oscuro tbody tr:hover:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *){background:var(--d-head,#2c4180)} body.pm-oscuro td:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *){border-color:var(--d-line,#5a74c0)}',
     'body.pm-oscuro .chips button{background:var(--d-input,#14224a);color:var(--d-text,#ffffff);border-color:var(--d-line2,#6a84d0)} body.pm-oscuro .chips button.act{background:#2f4690;color:#fff}',
     'body.pm-oscuro .tarjeta-contador,body.pm-oscuro .panel,body.pm-oscuro .dcard,body.pm-oscuro .acciones-top,body.pm-oscuro .modal{background:var(--d-card,#1d2d5c);border-color:var(--d-line,#5a74c0)}',
-    'body.pm-oscuro .tarjeta-contador .valor,body.pm-oscuro .dcard h3,body.pm-oscuro .dash-top h2,body.pm-oscuro h2,body.pm-oscuro h3{color:#fff}',
+    'body.pm-oscuro .tarjeta-contador .valor,body.pm-oscuro .dcard h3,body.pm-oscuro .dash-top h2,body.pm-oscuro h2:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *),body.pm-oscuro h3:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *){color:#fff}',
     'body.pm-oscuro .d-sub,body.pm-oscuro .sub,body.pm-oscuro .etiqueta{color:var(--d-mute,#e6edff)}',
     'body.pm-oscuro .estado-conexion.ok{color:#6ee7b7}',
     /* tablero de SOAT */

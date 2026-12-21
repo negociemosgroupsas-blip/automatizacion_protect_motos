@@ -918,3 +918,8 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - Si hay una sola opción y el Fasecolda está vacío, se llena solo. También se actualiza al cargar un cliente.
 - Si la moto no está en la base, se puede escribir el modelo y el Fasecolda a mano y guardarlos con «Guardar Fasecolda en la base». Las opciones «Otro modelo: lo escribo yo» también.
 - Solo HTML/JS: el código de Apps Script no cambió. El documento del contrato (PDF) no se tocó.
+
+## Contratos: el chulito del AP se mantiene + contrato intacto en modo oscuro (21/12/2026)
+- **AP que se desmarcaba solo:** al escribir la fecha de nacimiento, mientras se tecleaba el año (0002, 0019, 0198…) el CRM creía que el cliente tenía más de 70 años y desmarcaba el AP; al terminar de escribir no lo volvía a marcar. Ahora no juzga la edad hasta que el año es real (1900 en adelante) y, si el CRM lo desmarcó por edad y la edad real sí permite AP, lo vuelve a marcar. Si la persona lo marca o desmarca a mano, se respeta. La regla de edad (18 a 69 años y 364 días; 75 y 364 de permanencia) no cambió.
+- **Contrato:** el documento (PDF) es idéntico al aprobado (se comparó con el estado del 3 de diciembre, 0 diferencias en modo claro). En modo oscuro la pantalla le pintaba encabezados azules y bordes por un estilo general de `assets/tema_modulo.js`; ahora el contrato y los documentos imprimibles quedan excluidos. También coincide con el PDF de referencia del contrato 16199.
+- Solo HTML/JS: el código de Apps Script no cambió.

@@ -286,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header class="app no-print">
@@ -1823,8 +1823,10 @@ render();
   function verEdad(){
     var box=document.getElementById("edadAviso"),ck=document.getElementById("asistCheck"); if(!box||!ck) return;
     var nac=(document.getElementById("fechaNac")||{}).value;
-    var y=nac?edadAnos(nac,""):null;      /* edad = fecha de nacimiento contra la fecha de HOY */
-    if(y===null){ box.style.display="none"; box.textContent=""; ck.disabled=false; return; }
+    /* mientras se escribe el año (0002, 0019, 0198…) la fecha aún no es real: no se juzga la edad */
+    var anoNac=nac?parseInt(String(nac).slice(0,4),10):0;
+    var y=(nac&&anoNac>=1900)?edadAnos(nac,""):null;      /* edad = fecha de nacimiento contra la fecha de HOY */
+    if(y===null){ box.style.display="none"; box.textContent=""; ck.disabled=false; if(window.__apAutoOff){ window.__apAutoOff=false; ck.checked=true; ck.dispatchEvent(new Event("change",{bubbles:true})); } return; }
     var previo=!!window.__apPrevio, tope=previo?76:70;            /* ingreso: hasta 69a 364d · permanencia: hasta 75a 364d */
     var bloqueaAP=(y<18||y>=tope);
     var txt="",cls="";
@@ -1836,10 +1838,13 @@ render();
     }else if(y<18){ cls="amar"; txt="<b>Aviso:</b> el cliente tiene menos de 18 años ("+y+")."; }
     ck.disabled=bloqueaAP;
     ck.title=bloqueaAP?"No disponible: restricción de edad del cliente (ver el aviso en Datos del titular)":"";
-    if(bloqueaAP&&ck.checked){ ck.checked=false; ck.dispatchEvent(new Event("change",{bubbles:true})); }
+    if(bloqueaAP&&ck.checked){ window.__apAutoOff=true; ck.checked=false; ck.dispatchEvent(new Event("change",{bubbles:true})); }
+    else if(!bloqueaAP&&window.__apAutoOff){ window.__apAutoOff=false; if(!ck.checked){ ck.checked=true; ck.dispatchEvent(new Event("change",{bubbles:true})); } }
     box.className="f full "+cls; box.innerHTML=txt; box.style.display=txt?"":"none";
   }
   window.pmVerEdad=verEdad;
+  /* si la persona marca o desmarca el AP a mano, se respeta lo que ella decida */
+  (function(){var c=document.getElementById("asistCheck");if(c)c.addEventListener("click",function(){window.__apAutoOff=false;});})();
   var _render=window.render;
   if(typeof _render==="function") window.render=render=function(){ var r=_render.apply(this,arguments); try{verEdad();}catch(e){} return r; };
   ["fechaNac"].forEach(function(id){ var e=document.getElementById(id); if(e){ e.addEventListener("input",verEdad); e.addEventListener("change",verEdad); } });
@@ -1901,10 +1906,10 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>window.addEventListener("load",function(){var i=document.getElementById("contrato");if(i&&window.PM_CONTRATO)window.__pmCA=PM_CONTRATO.conectar(i,{estado:function(t,mal){var e=document.getElementById("contratoAuto");if(e){e.textContent=t;e.style.color=mal?"#9b2c3f":"#5f6f93"}}})});</script>
 <script>
 /* Lista de asesores para escoger (sale de assets/asesores.js; para agregar uno nuevo se agrega allí) */
@@ -1913,7 +1918,7 @@ Object.keys(PM_ASESORES).forEach(function(k){var n=PM_ASESORES[k];if(vistos[n])r
 var corto=(k==="NATALIA ALVAREZ"?"NATALIA":k).toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});
 var o=document.createElement("option");o.value=corto;o.text=n;e.appendChild(o)})})();
 </script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>
