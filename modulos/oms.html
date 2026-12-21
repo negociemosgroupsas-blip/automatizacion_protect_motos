@@ -344,11 +344,11 @@
   body.pm-oscuro .res-busca .rb span,body.pm-oscuro .res-busca .rb-n{color:var(--d-mute,#e6edff)!important;background:transparent!important}
 </style>
 
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -509,7 +509,7 @@
 </div>
 <footer>Protect Motos © <span id="anioActual"></span> — Clientes OMS</footer>
 
-<script src="../assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   "use strict";
@@ -801,7 +801,7 @@
       function guardar(sub){var url=sub&&sub.url||'',carp=sub&&sub.carpeta||'';pmsg('Guardando el pago…'+(sub&&sub.ruta?' Comprobante guardado en: '+sub.ruta:''));llamar({action:'registrarPago',contrato:c.contrato,cedula:c.cedula,cliente:c.cliente,concepto:concepto,valor:valor,nota:nota,fecha:fecha,registradoPor:por,comprobante:url||'',carpeta:carp}).then(function(r){
         if(!r||!r.ok){guardandoP=false;$('pgGuardar').disabled=false;pmsg((r&&r.error)||'No se pudo guardar el pago.','error');return}
         estado.pagos.push({fechaPago:fechaCO(fecha),fechaPagoISO:fecha,contrato:c.contrato,cedula:c.cedula,cliente:c.cliente,concepto:concepto,valorPagado:valor,nota:nota,registradoPor:por,comprobante:url||'',carpeta:carp});
-        pmsg('Pago guardado'+(url?' con comprobante. Quedó en Drive: '+(sub.ruta||'carpeta del cliente'):''),'ok');pintarPagos();mostrar('ok','Pago de '+c.cliente+' guardado '+cop(valor));setTimeout(function(){modal.classList.remove('abierto');cargar(true)},url?4500:700)
+        pmsg('Pago guardado'+(url?' con comprobante. Quedó en Drive: '+(sub.ruta||'carpeta del cliente'):''),'ok');if(url&&window.PMAviso)PMAviso.ok('Consignación guardada en la carpeta del cliente','El comprobante de '+c.cliente+' quedó guardado en su carpeta de Drive y el pago quedó registrado.',[['Ver comprobante',url]],sub.ruta||'');pintarPagos();mostrar('ok','Pago de '+c.cliente+' guardado '+cop(valor));setTimeout(function(){modal.classList.remove('abierto');cargar(true)},url?4500:700)
       }).catch(function(e){guardandoP=false;$('pgGuardar').disabled=false;pmsg(e.message,'error')})}
       if(fs.length){pmsg('Subiendo el comprobante…');PMMulti.subirTodos(fs,function(ff){return subir(ff,c,concepto,fecha)},function(i,n){pmsg('Subiendo comprobante '+i+' de '+n+'…')}).then(function(rs){if(rs.length>1)nota=(nota?nota+'\n':'')+'Otros comprobantes: '+rs.slice(1).map(function(r){return r.url}).join(' · ');guardar(rs[0])}).catch(function(e){guardandoP=false;$('pgGuardar').disabled=false;pmsg('No se pudo subir el comprobante: '+e.message+'. Puede quitar el archivo y guardar el pago sin comprobante, o intentar de nuevo.','error')})}else guardar('');
     });
@@ -835,7 +835,7 @@
       subiendoD=true;b.disabled=true;dmsg('Subiendo a Drive…','nota');
       PMMulti.subirTodos(fl,function(ff){return subirDoc(ff,c,k)},function(i,n){dmsg('Subiendo '+i+' de '+n+' a Drive…','nota')}).then(function(subs){
         subiendoD=false;var ck=ncd(c.cedula),d=estado.docs[ck]=estado.docs[ck]||{carpeta:'',cedula:null,matricula:null,factura:null,poliza:null,consignacion:null};
-        d[k]={nombre:fl[0].name,url:subs[0].url};if(subs[0].carpeta)d.carpeta=subs[0].carpeta;pintarDocs(c);if(window.pintarTodosOms)window.pintarTodosOms();dmsg((subs.length>1?subs.length+' archivos guardados ✓ ':'Guardado ✓ ')+'Quedó en Drive: '+(subs[0].ruta||'carpeta del cliente'),'ok')
+        d[k]={nombre:fl[0].name,url:subs[0].url};if(subs[0].carpeta)d.carpeta=subs[0].carpeta;pintarDocs(c);if(window.pintarTodosOms)window.pintarTodosOms();if(window.PMAviso){var lb=(DOCS_OMS.filter(function(x){return x[0]===k})[0]||[k,k])[1];PMAviso.ok(lb+(subs.length>1?' (varios archivos) guardados':' guardado(a)')+' en la carpeta del cliente','Lo de '+c.cliente+' quedó guardado en su carpeta de Drive.',[['Ver archivo',subs[0].url]],subs[0].ruta||'')}dmsg((subs.length>1?subs.length+' archivos guardados ✓ ':'Guardado ✓ ')+'Quedó en Drive: '+(subs[0].ruta||'carpeta del cliente'),'ok')
       }).catch(function(e){subiendoD=false;b.disabled=false;dmsg('No se pudo subir: '+e.message,'error')})});
     var fichaC=null;
     // ---------- Barra de búsqueda de arriba ----------
@@ -985,8 +985,8 @@
   setInterval(function(){ if(estado.url && !document.hidden) cargar(true); }, AUTO_MS);
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>

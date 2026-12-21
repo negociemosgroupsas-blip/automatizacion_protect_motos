@@ -935,3 +935,9 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - **Generador de contratos:** al pulsar «Guardar cliente en la hoja», debajo del mensaje aparecen los botones **«Abrir carpeta del cliente»** (primero, apenas el conector crea o encuentra la carpeta) y **«Ver PDF del contrato»** (cuando el PDF termina de subirse). El conector no cambió: ya devolvía esos enlaces; solo faltaba mostrarlos. Si el contrato ya estaba guardado («ya estaba guardado… no se duplicó») no se vuelve a buscar la carpeta, por eso no sale el enlace en ese caso.
 - **Cobros, modo oscuro:** en las tablas (Por renovar, Renovaciones enviadas, Seguimiento…) las filas alternas salían blancas con letra blanca. Ahora son oscuras en todo el CRM (regla en `assets/corporativo.css`).
 - Íconos: revisados todos los módulos; no quedan emojis (solo la «✕» de cerrar). Solo HTML/CSS/JS: Apps Script no cambió.
+
+## Avisos emergentes de «guardado en la carpeta del cliente» (21/12/2026)
+- Nuevo `assets/avisos.js` (ventana centrada, se queda hasta pulsar «Entendido»; claro y oscuro). Se carga desde `tema_modulo.js`.
+- Contratos: al guardar, aviso de que el contrato (PDF) quedó en la carpeta del cliente (con enlaces y ruta), o aviso rojo si el PDF o la carpeta NO se crearon.
+- Consignación/comprobante: aviso al guardarse en Cobros, SOAT y OMS; también al subir documentos (cédula, matrícula, etc.) en SOAT y OMS.
+- Solo HTML/JS; Apps Script no cambió (requiere tener publicado Codigo_UNICO.gs como «Nueva versión»).

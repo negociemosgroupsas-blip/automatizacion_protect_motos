@@ -69,3 +69,4 @@
 
 /* letra siempre legible: carga el revisor de contraste */
 (function(){try{var me=document.currentScript&&document.currentScript.src;var u=me?me.replace(/tema_modulo\.js/,'contraste.js'):'../assets/contraste.js';var x=document.createElement('script');x.src=u;document.head.appendChild(x);}catch(e){}})();
+(function(){try{var me=document.currentScript&&document.currentScript.src;var u=me?me.replace(/tema_modulo\.js/,'avisos.js'):'../assets/avisos.js';var x=document.createElement('script');x.src=u;document.head.appendChild(x);}catch(e){}})();
