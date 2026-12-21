@@ -1059,3 +1059,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Modo oscuro: opción F en todo el CRM
 - Franja de título de cada panel clara con letras azul marino; cuerpo oscuro con letras blancas (también las de apoyo); indicadores/cifras en recuadros azul claro `#e9eefb` con cifra azul marino; el elegido en `#dbe3f6`. Verificación bancaria vuelve al cuerpo oscuro (se quitó el bloque blanco anterior). El veredicto de Reclamaciones se mantiene en «blanca suave». Solo CSS (`assets/corporativo.css`, final); Apps Script no cambió.
+
+## 21/12/2026 — Tableros del Inicio se conservan
+- Se confirmó que el Inicio (tarjetas oscuras con línea dorada e ícono) no cambió con la opción F. Solo se anotó la regla en CLAUDE.md.

@@ -25,6 +25,7 @@ Todo vive en `assets/corporativo.css` (bloque «UN SOLO CRM» y siguientes) y `a
 - **Decidido 21/12/2026:** Contratos («Guardar cliente en la hoja», «Descargar PDF completo» en verde) y Precobros («Elegir archivo» dorado) se DEJAN como están; no volver a proponerlo.
 - **Rechazado por la dueña:** banda azul marino grande para los indicadores de Cobros; títulos en Montserrat; quitar colores sin rediseñar.
 - **Inicio (21/12/2026):** la dueña probó el Inicio con el estilo del Dashboard y con rayas azules, y prefirió el diseño ORIGINAL (tarjetas con línea dorada arriba, círculo y recuadro de ícono). Se dejó el original; no cambiarlo sin que lo pida.
+- **Tableros de indicadores del Inicio (21/12/2026):** tarjetas oscuras con degradado, línea dorada arriba y círculo con ícono: la dueña pidió CONSERVARLOS tal cual. El modo oscuro «opción F» (franja clara, letras blancas, cifras en recuadros claros) aplica a las pantallas de módulos, NO al Inicio ni al Dashboard.
 
 ## CONTRATO (documento PDF): YA APROBADO, NO TOCAR
 El documento del contrato (carátula, constancia, AP, otro sí, paquete del cliente; todo lo que está dentro de `.sheet` en `modulos/contratos.html`) lo aprobó la dueña tal como se ve en su PDF: tablas con encabezado azul marino, títulos en Montserrat, cuadros RC/AP dorados, sin rayas doradas. Ningún cambio de diseño general debe alterarlo; antes de entregar, comparar con `git show 51a141a` (estado del 3 de diciembre).
