@@ -326,7 +326,10 @@
   .dc-p{border:1.5px dashed #b8c2d6;border-radius:8px;padding:8px 10px;font-size:.78rem;color:#6b7280;cursor:text;text-align:center}
   .dc-p:focus{outline:none;border-color:#1e3a8a;color:#1e3a8a;background:#f4f7fb}
   .dc-p.lista{border-style:solid;border-color:#2f6f57;color:#2f6f57;background:#f6fbf8;font-weight:700}
-  .dc-v{max-height:90px;max-width:100%;border:1px solid #e1e7f2;border-radius:6px}
+  .dc-ths{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
+  .dc-th{position:relative;width:44px;height:36px;border:1px solid #e1e7f2;background:#f4f7fb;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#13223f}
+  .dc-th img{width:100%;height:100%;object-fit:cover}
+  .dc-x{position:absolute;top:-7px;right:-7px;width:17px;height:17px;border-radius:50%;border:0;background:#13223f;color:#fff;font-size:12px;line-height:17px;padding:0;cursor:pointer}
   @media(max-width:760px){.fc-dl{grid-template-columns:1fr 1fr}}
 
   /* Barra de búsqueda de cliente arriba (igual que SOAT) */
@@ -383,11 +386,11 @@
   .btn-barra.con-error::after{content:" · revisar conexión";font-weight:500;opacity:.85}
 </style>
 
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -551,7 +554,7 @@
 </div>
 <footer>Protect Motos © <span id="anioActual"></span> — Clientes OMS</footer>
 
-<script src="../assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   "use strict";
@@ -865,7 +868,7 @@
     function pintarDocs(c){
       var d=estado.docs[ncd(c.cedula)],dd=d||{},el=$('fcDocs');if(!el)return;
       if(!ncd(c.cedula)){el.innerHTML='<p class="seg-nota">Este cliente no tiene cédula en la hoja; escríbala allí para poder guardar sus documentos.</p>';return}
-      el.innerHTML='<div class="fc-dl">'+DOCS_OMS.map(function(x){var a=dd[x[0]];return '<div class="fc-d '+(a?'ok':'falta')+'"><b>'+x[1]+'</b><span>'+(a?'Adjunto · <a href="'+esc(a.url)+'" target="_blank" rel="noopener">Ver</a>':(d?'Falta':'Revisando…'))+'</span><input type="file" multiple accept="image/*,application/pdf" data-dcf="'+x[0]+'"><button type="button" class="btn btn-gris btn-sm" data-dcs="'+x[0]+'">'+(a?'Reemplazar':'Subir')+'</button><div class="dc-p" tabindex="0" data-dcp="'+x[0]+'">Haga clic aquí y pegue la captura con Ctrl + V</div><img class="dc-v" alt="" data-dcv="'+x[0]+'" style="display:none"></div>'}).join('')+'</div>'+
+      el.innerHTML='<div class="fc-dl">'+DOCS_OMS.map(function(x){var a=dd[x[0]];return '<div class="fc-d '+(a?'ok':'falta')+'"><b>'+x[1]+'</b><span>'+(a?'Adjunto · <a href="'+esc(a.url)+'" target="_blank" rel="noopener">Ver</a>':(d?'Falta':'Revisando…'))+'</span><input type="file" multiple accept="image/*,application/pdf" data-dcf="'+x[0]+'"><button type="button" class="btn btn-gris btn-sm" data-dcs="'+x[0]+'">'+(a?'Reemplazar':'Subir')+'</button><div class="dc-p" tabindex="0" data-dcp="'+x[0]+'">Haga clic aquí y pegue la captura con Ctrl + V</div><div class="dc-ths" data-dcv="'+x[0]+'"></div></div>'}).join('')+'</div>'+
         '<div class="acciones-fila" style="margin-top:8px">'+(dd.carpeta?'<a class="btn btn-gris btn-sm" href="'+esc(dd.carpeta)+'" target="_blank" rel="noopener" style="text-decoration:none">Abrir carpeta del cliente</a>':'<button type="button" class="btn btn-gris btn-sm" data-carp="'+esc(c.contrato)+'">Abrir carpeta del cliente</button>')+'</div>'+(!d?'':(dd.carpeta?'':'<div class="seg-nota" style="margin-top:6px">Este cliente aún no tiene carpeta en Drive; se crea sola al subir su primer documento.</div>'))+'<div class="msg-modal" id="fcDocMsg"></div>'}
     function dmsg(t,c){var m=$('fcDocMsg');if(m){m.className='msg-modal'+(c?' '+c:'');m.textContent=t||''}}
     function subirDoc(file,c,doc){return new Promise(function(ok,fail){var r=new FileReader();r.onerror=function(){fail(new Error('No se pudo leer el archivo.'))};r.onload=function(){
@@ -881,14 +884,22 @@
         subiendoD=false;var ck=ncd(c.cedula),d=estado.docs[ck]=estado.docs[ck]||{carpeta:'',cedula:null,matricula:null,factura:null,poliza:null,consignacion:null};
         d[k]={nombre:fl[0].name,url:subs[0].url};if(subs[0].carpeta)d.carpeta=subs[0].carpeta;pintarDocs(c);if(window.pintarTodosOms)window.pintarTodosOms();if(window.PMAviso){var lb=(DOCS_OMS.filter(function(x){return x[0]===k})[0]||[k,k])[1];PMAviso.ok(lb+(subs.length>1?' (varios archivos) guardados':' guardado(a)')+' en la carpeta del cliente','Lo de '+c.cliente+' quedó guardado en su carpeta de Drive.',[['Ver archivo',subs[0].url]],subs[0].ruta||'')}dmsg((subs.length>1?subs.length+' archivos guardados ✓ ':'Guardado ✓ ')+'Quedó en Drive: '+(subs[0].ruta||'carpeta del cliente'),'ok')
       }).catch(function(e){subiendoD=false;b.disabled=false;dmsg('No se pudo subir: '+e.message,'error')})});
+    function dcMin(m,k){
+      var inp=m.querySelector('input[data-dcf="'+k+'"]'),z=m.querySelector('[data-dcp="'+k+'"]'),v=m.querySelector('[data-dcv="'+k+'"]');if(!inp||!v)return;
+      var fs=[].slice.call(inp.files);v.innerHTML='';
+      fs.forEach(function(f,i){var t=document.createElement('span');t.className='dc-th';
+        if(/^image\//.test(f.type)){var im=document.createElement('img');im.src=URL.createObjectURL(f);t.appendChild(im)}else{t.textContent='PDF'}
+        var x=document.createElement('button');x.type='button';x.className='dc-x';x.textContent='×';x.title='Quitar';x.setAttribute('data-dcq',k+'|'+i);t.appendChild(x);v.appendChild(t)});
+      if(z){if(fs.length){z.classList.add('lista');z.textContent=fs.length+' foto(s) lista(s). Pegue otra para sumarla, o pulse «Subir» / «Reemplazar».'}else{z.classList.remove('lista');z.textContent='Haga clic aquí y pegue la captura con Ctrl + V'}}
+    }
+    function dcQuitar(m,ref){var a=ref.split('|'),k=a[0],i=+a[1],inp=m.querySelector('input[data-dcf="'+k+'"]');if(!inp)return;var dt=new DataTransfer();[].slice.call(inp.files).forEach(function(f,j){if(j!==i)dt.items.add(f)});inp.files=dt.files;dcMin(m,k)}
     function dcPoner(k,f){
       var m=$('modalFicha'),inp=m.querySelector('input[data-dcf="'+k+'"]');if(!inp)return;
       var dt=new DataTransfer();[].slice.call(inp.files).forEach(function(x){dt.items.add(x)});dt.items.add(f);inp.files=dt.files;
-      var z=m.querySelector('[data-dcp="'+k+'"]'),im=m.querySelector('[data-dcv="'+k+'"]');
-      if(z){z.classList.add('lista');z.textContent=inp.files.length+' captura(s) lista(s). Pegue otra para sumarla, o pulse «Subir» / «Reemplazar».'}
-      if(im){var r=new FileReader();r.onload=function(){im.src=r.result;im.style.display='block'};r.readAsDataURL(f)}
-      dmsg('');
+      dcMin(m,k);dmsg('');
     }
+    $('modalFicha').addEventListener('change',function(ev){var t=ev.target;if(t&&t.getAttribute&&t.getAttribute('data-dcf'))dcMin($('modalFicha'),t.getAttribute('data-dcf'))});
+    $('modalFicha').addEventListener('click',function(ev){var q=ev.target.closest&&ev.target.closest('[data-dcq]');if(q)dcQuitar($('modalFicha'),q.getAttribute('data-dcq'))});
     function dcImagen(ev){var it=(ev.clipboardData||{}).items||[];for(var i=0;i<it.length;i++){if(/^image\//.test(it[i].type)){var f=it[i].getAsFile();if(f)return new File([f],'captura-'+Date.now()+'.png',{type:f.type||'image/png'})}}return null}
     $('modalFicha').addEventListener('paste',function(ev){
       var z=ev.target.closest&&ev.target.closest('[data-dcp]');if(!z)return;
@@ -1050,9 +1061,9 @@
   setInterval(function(){ if(estado.url && !document.hidden) cargar(true); }, AUTO_MS);
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script src="../assets/carpetas_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>

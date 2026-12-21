@@ -1099,3 +1099,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Cobros: varias fotos por documento
 - «Documentos del cliente» (Cobros): cada documento junta varias fotos/capturas/PDF antes de subir (con «Elegir fotos» o pegando una tras otra con Ctrl + V), muestra miniaturas con una × para quitar la que sobre, y el botón pasa a «Subir N fotos». Se suben en orden a la carpeta del cliente; si ya existe una con el mismo nombre queda como «(2)», «(3)» (nunca se reemplaza ni se borra). Solo HTML; Apps Script no cambió.
+
+## 21/12/2026 — SOAT y OMS: varias fotos por documento con miniaturas
+- Ficha de documentos de Clientes SOAT y de Clientes OMS: cada documento junta varias fotos/capturas/PDF (se eligen varias a la vez o se pega una tras otra con Ctrl + V), muestra una miniatura de cada una con una × para quitar la que sobre, y «Subir» las envía todas en orden. Si ya existe un archivo con el mismo nombre queda como «(2)», «(3)»; nunca se reemplaza ni se borra. Solo HTML; Apps Script no cambió.
