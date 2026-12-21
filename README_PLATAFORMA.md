@@ -1015,3 +1015,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — SOAT y OMS: botón «Abrir carpeta del cliente» siempre visible en documentos
 - En la ventana de documentos de SOAT y en los documentos de la ficha de OMS el botón «Abrir carpeta del cliente» ya no se esconde: enlace directo si la carpeta se conoce, o botón que la busca. Solo HTML/JS; Apps Script no cambió.
+
+## 21/12/2026 — OMS: rayas de las tarjetas en escala de azules
+- Las tarjetas de «Pago de los clientes» y de los seguimientos de OMS (Pagaron, No pagaron, Sin registrar, Renovaron, No renovarán, Vencieron sin responder…) usan la escala de azules en vez de verde/rojo/naranja/morado. Solo diseño; Apps Script no cambió.

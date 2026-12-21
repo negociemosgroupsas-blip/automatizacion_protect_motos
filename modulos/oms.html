@@ -379,11 +379,11 @@
   .btn-barra.con-error::after{content:" · revisar conexión";font-weight:500;opacity:.85}
 </style>
 
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -547,7 +547,7 @@
 </div>
 <footer>Protect Motos © <span id="anioActual"></span> — Clientes OMS</footer>
 
-<script src="../assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   "use strict";
@@ -801,7 +801,7 @@
       sm.innerHTML='<option value="0">Todos los meses</option>'+MN.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>'}).join('');sm.value=pgM;$('pgEst').value=pgE;
       var base=estado.clientes.filter(function(c){return c.fechaFirmaISO&&(pgY==='todos'||c.fechaFirmaISO.slice(0,4)===pgY)&&(pgM==='0'||+c.fechaFirmaISO.slice(5,7)===+pgM)}).map(function(c){return {c:c,x:primerPago(c)}});
       var cn=function(e){return base.filter(function(r){return r.x.est===e}).length},n=base.length,T=base.reduce(function(a,r){return a+(r.x.est==='pago'?r.x.p.valorPagado:0)},0),q=pgQ.toLowerCase();
-      $('pgTiles').innerHTML='<div class="seg-t" style="--c:#13223f"><span>Clientes en el período</span><b>'+n+'</b><small>según su fecha de venta</small></div><div class="seg-t" style="--c:#1f9d55"><span>Pagaron</span><b>'+cn('pago')+'</b><small>'+pct(cn('pago'),n)+' % · '+cop(T)+'</small></div><div class="seg-t" style="--c:#dc2626"><span>No pagaron</span><b>'+cn('no')+'</b><small>'+pct(cn('no'),n)+' %</small></div><div class="seg-t" style="--c:#d97706"><span>Sin registrar</span><b>'+cn('sin')+'</b><small>'+pct(cn('sin'),n)+' % · aún sin marcar</small></div>';
+      $('pgTiles').innerHTML='<div class="seg-t" style="--c:#13223f"><span>Clientes en el período</span><b>'+n+'</b><small>según su fecha de venta</small></div><div class="seg-t" style="--c:#1e3a8a"><span>Pagaron</span><b>'+cn('pago')+'</b><small>'+pct(cn('pago'),n)+' % · '+cop(T)+'</small></div><div class="seg-t" style="--c:#5b78c7"><span>No pagaron</span><b>'+cn('no')+'</b><small>'+pct(cn('no'),n)+' %</small></div><div class="seg-t" style="--c:#b9c6e4"><span>Sin registrar</span><b>'+cn('sin')+'</b><small>'+pct(cn('sin'),n)+' % · aún sin marcar</small></div>';
       var F=base.filter(function(r){return (pgE==='todos'||r.x.est===pgE)&&(!q||(r.c.cliente+' '+r.c.placa+' '+r.c.cedula).toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return (b.c.fechaFirmaISO||'').localeCompare(a.c.fechaFirmaISO||'')});
       $('cuerpoPagos').innerHTML=F.slice(0,300).map(function(r){var c=r.c,x=r.x;return '<tr><td data-etiqueta="Cliente"><strong>'+esc(c.cliente)+'</strong><br><small style="color:var(--texto-suave)">'+esc(c.cedula)+'</small></td><td data-etiqueta="Vehículo">'+esc(c.placa)+'</td><td data-etiqueta="Venta">'+fechaCO(c.fechaFirmaISO)+'</td><td data-etiqueta="Pago">'+badge(c)+'</td><td data-etiqueta="Valor (COP)">'+(x.est==='pago'?'<strong>'+cop(x.p.valorPagado)+'</strong>':'—')+'</td><td data-etiqueta="Fecha del pago">'+(x.est==='pago'?fechaCO(x.p.fechaPagoISO):x.est==='no'?'Marcado '+esc(x.g.fechaGestion):'—')+'</td><td data-etiqueta="Comprobante">'+(x.est==='pago'&&x.p.comprobante?'<a class="lnk" href="'+esc(x.p.comprobante)+'" target="_blank" rel="noopener">📎 Ver</a>'+(x.p.carpeta?' · <a class="lnk" href="'+esc(x.p.carpeta)+'" target="_blank" rel="noopener">📁 Carpeta</a>':''):'—')+'</td><td data-etiqueta="Nota">'+esc(x.est==='pago'?x.p.nota:'')+'</td><td data-etiqueta="Acciones"><div class="acciones-fila">'+botones(c).replace('📎 Comprobante','📎')+'</div></td></tr>'}).join('');
       $('vacioPagos').style.display=F.length?'none':'block';$('tablaPagos').style.display=F.length?'':'none';
@@ -936,7 +936,7 @@
       var sa=$('segAnio'),sm=$('segMes');sa.innerHTML='<option value="todos">Todos los años</option>'+Object.keys(ys).sort().reverse().map(function(y){return '<option>'+y+'</option>'}).join('');if(segY!=='todos'&&!ys[segY])segY='todos';sa.value=segY;
       sm.innerHTML='<option value="0">Todos los meses</option>'+MN.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>'}).join('');sm.value=segM;
       var F=L.filter(function(o){return (segY==='todos'||o.envio.slice(0,4)===segY)&&(segM==='0'||+o.envio.slice(5,7)===+segM)}),cnt=function(r){return F.filter(function(o){return o.res===r}).length},n=F.length,ac=cnt('Renovó'),no=cnt('No renovará'),ve=cnt('Venció sin responder'),es=cnt('Esperando respuesta');
-      $('segTiles').innerHTML='<div class="seg-t" style="--c:#13223f"><span>Mensajes enviados</span><b>'+n+'</b><small>clientes distintos</small></div><div class="seg-t" style="--c:#1f9d55"><span>Renovaron</span><b>'+ac+'</b><small>'+pct(ac,n)+' % de los enviados</small></div><div class="seg-t" style="--c:#d97706"><span>No renovarán</span><b>'+no+'</b><small>'+pct(no,n)+' %</small></div><div class="seg-t" style="--c:#5b78c7"><span>Esperando respuesta</span><b>'+es+'</b><small>'+pct(es,n)+' %</small></div><div class="seg-t" style="--c:#dc2626"><span>Vencieron sin responder</span><b>'+ve+'</b><small>'+pct(ve,n)+' %</small></div>';
+      $('segTiles').innerHTML='<div class="seg-t" style="--c:#13223f"><span>Mensajes enviados</span><b>'+n+'</b><small>clientes distintos</small></div><div class="seg-t" style="--c:#1e3a8a"><span>Renovaron</span><b>'+ac+'</b><small>'+pct(ac,n)+' % de los enviados</small></div><div class="seg-t" style="--c:#b9c6e4"><span>No renovarán</span><b>'+no+'</b><small>'+pct(no,n)+' %</small></div><div class="seg-t" style="--c:#5b78c7"><span>Esperando respuesta</span><b>'+es+'</b><small>'+pct(es,n)+' %</small></div><div class="seg-t" style="--c:#9db0dc"><span>Vencieron sin responder</span><b>'+ve+'</b><small>'+pct(ve,n)+' %</small></div>';
       var meses={};F.forEach(function(o){var k=o.envio.slice(0,7),m=meses[k]=meses[k]||{n:0,a:0,no:0,v:0,e:0};m.n++;if(o.res==='Renovó')m.a++;else if(o.res==='No renovará')m.no++;else if(o.res==='Venció sin responder')m.v++;else m.e++});
       $('cuerpoSeg').innerHTML=Object.keys(meses).sort().reverse().map(function(k){var m=meses[k],p=k.split('-');return '<tr><td data-etiqueta="Mes">'+MN[+p[1]-1]+' '+p[0]+'</td><td data-etiqueta="Enviados"><strong>'+m.n+'</strong></td><td data-etiqueta="Renovaron">'+m.a+'</td><td data-etiqueta="No renovarán">'+m.no+'</td><td data-etiqueta="Vencieron">'+m.v+'</td><td data-etiqueta="Esperando">'+m.e+'</td><td data-etiqueta="% renovó"><strong>'+pct(m.a,m.n)+' %</strong></td></tr>'}).join('');
       $('vacioSeg').style.display=n?'none':'block';$('tablaSeg').style.display=n?'':'none';
@@ -951,7 +951,7 @@
       return 'Hola, '+c.cliente+'\nEste es nuestro último mensaje sobre tu póliza'+pl+' ('+cuando+'). No queremos que te quedes sin respaldo.\n\nSi quieres renovar, escríbenos ahora; si ya no te interesa, cuéntanos para dejar tu solicitud cerrada. ¡Gracias por confiar en Protect Motos!'}
     function pintarSC(){
       var L=datosSeg().lista,n=L.length,ac=L.filter(function(o){return o.resp==='renovo'}),no=L.filter(function(o){return o.resp==='no'}),pe=n-ac.length-no.length,tm=L.reduce(function(t,o){return t+o.msgs},0);
-      $('scTiles').innerHTML='<div class="seg-t" style="--c:#13223f"><span>Clientes en seguimiento</span><b>'+n+'</b><small>'+tm+' mensajes en total ('+(tm-n)+' de seguimiento)</small></div><div class="seg-t" style="--c:#5b78c7"><span>Pendientes de respuesta</span><b>'+pe+'</b><small>'+pct(pe,n)+' %</small></div><div class="seg-t" style="--c:#1f9d55"><span>Renovaron</span><b>'+ac.length+'</b><small>'+pct(ac.length,n)+' % de los contactados</small></div><div class="seg-t" style="--c:#d97706"><span>No renovarán</span><b>'+no.length+'</b><small>'+pct(no.length,n)+' %</small></div><div class="seg-t" style="--c:#7c3aed"><span>Mensajes por cliente que renovó</span><b>'+(ac.length?(ac.reduce(function(t,o){return t+o.msgs},0)/ac.length).toFixed(1):'0')+'</b><small>promedio</small></div>';
+      $('scTiles').innerHTML='<div class="seg-t" style="--c:#13223f"><span>Clientes en seguimiento</span><b>'+n+'</b><small>'+tm+' mensajes en total ('+(tm-n)+' de seguimiento)</small></div><div class="seg-t" style="--c:#5b78c7"><span>Pendientes de respuesta</span><b>'+pe+'</b><small>'+pct(pe,n)+' %</small></div><div class="seg-t" style="--c:#1e3a8a"><span>Renovaron</span><b>'+ac.length+'</b><small>'+pct(ac.length,n)+' % de los contactados</small></div><div class="seg-t" style="--c:#b9c6e4"><span>No renovarán</span><b>'+no.length+'</b><small>'+pct(no.length,n)+' %</small></div><div class="seg-t" style="--c:#2c4a9a"><span>Mensajes por cliente que renovó</span><b>'+(ac.length?(ac.reduce(function(t,o){return t+o.msgs},0)/ac.length).toFixed(1):'0')+'</b><small>promedio</small></div>';
       $('cuerpoSCef').innerHTML=['Mensaje inicial de renovación','Después del seguimiento 1','Después del seguimiento 2','Después del seguimiento 3'].map(function(t,i){var k=ac.filter(function(o){return o.conCual===i}).length;return '<tr><td>'+t+'</td><td><strong>'+k+'</strong></td><td>'+pct(k,ac.length)+' %</td></tr>'}).join('');
       var q=scQ.toLowerCase(),F=L.filter(function(o){if(scF==='pend'&&o.resp)return false;if(scF==='renovo'&&o.resp!=='renovo')return false;if(scF==='no'&&o.resp!=='no')return false;return !q||(o.c.cliente+' '+o.c.placa+' '+o.c.contrato).toLowerCase().indexOf(q)>=0}).sort(function(a,b){return (a.c.finISO||'').localeCompare(b.c.finISO||'')});
       var cu=$('cuerpoSC');cu.innerHTML='';$('vacioSC').style.display=F.length?'none':'block';$('tablaSC').style.display=F.length?'':'none';
@@ -1026,9 +1026,9 @@
   setInterval(function(){ if(estado.url && !document.hidden) cargar(true); }, AUTO_MS);
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script src="../assets/carpetas_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
