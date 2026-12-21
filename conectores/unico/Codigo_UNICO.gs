@@ -2409,7 +2409,14 @@ function accionAgregar(p) {
       if (f) hoja.getRange(nueva, j + 1).setFormulaR1C1(f);
     }
     SpreadsheetApp.flush();
-    return { ok: true, mensaje: 'Cliente guardado en la hoja (fila ' + nueva + ').', fila: nueva, omitidos: omitidos };
+    // Carpeta del cliente en Drive (una por cédula, junto a la hoja de OMS). Si ya existe se usa; si no, se crea. Nunca borra ni mueve nada. Si falla, el cliente queda guardado igual.
+    var carpeta = null;
+    try {
+      var cedC = String(ced).replace(/\D/g, '').replace(/^0+/, '');
+      if (cedC) { var cf = carpetaCliente(cedC, cliente); carpeta = { ok: true, nueva: (Date.now() - cf.getDateCreated().getTime()) < 120000, nombre: cf.getName(), url: cf.getUrl() }; }
+      else carpeta = { ok: false, error: 'Sin cédula: no se creó la carpeta del cliente.' };
+    } catch (ec) { carpeta = { ok: false, error: 'No se pudo crear la carpeta en Drive: ' + ec.message }; }
+    return { ok: true, mensaje: 'Cliente guardado en la hoja (fila ' + nueva + ').', fila: nueva, omitidos: omitidos, carpeta: carpeta };
   } catch (err) {
     return { ok: false, error: 'No se pudo guardar: ' + err.message };
   } finally { lock.releaseLock(); }
