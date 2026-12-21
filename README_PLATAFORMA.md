@@ -996,3 +996,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — OMS: sin carpeta de respaldo
 - Se quitó la carpeta de respaldo «Comprobantes de pago OMS». Los documentos de OMS siempre van a la carpeta donde está la hoja de OMS (11.Polizas OMS sura / SURA), una por cédula. Si no se encontrara esa carpeta, el sistema avisa con un mensaje claro y NO inventa otra. CAMBIÓ Apps Script: hay que publicar Codigo_UNICO.gs como «Nueva versión».
+
+## 21/12/2026 — Botones sin vino ni dorado en el cuerpo (aprobado con muestra)
+- «No acepto», «No renovará», «No pagó», «Cancelar cliente», «Pendiente por consolidar» y similares: blanco con borde fino (en oscuro, transparente con borde). Guardar en las ventanas: azul marino (claro). El botón dorado del cuerpo pasa a azul en modo oscuro; el dorado queda solo en el encabezado. Regla al final de assets/corporativo.css. Solo CSS; Apps Script no cambió. Nota: en el modo oscuro Guardar sigue azul #1e3a8a.

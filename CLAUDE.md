@@ -20,6 +20,7 @@ Todo vive en `assets/corporativo.css` (bloque «UN SOLO CRM» y siguientes) y `a
 - **Tarjetas:** blancas, borde `#e1e7f2`, radio 14 px, sin sombra. **Tablas:** encabezado `#f4f7fb` en mayúsculas pequeñas, filas alternas suaves.
 - **Botones:** principal azul marino; confirmar/guardar verde sobrio; dorado solo en el encabezado; «Cancelar» vino; secundario gris claro. Radio 8 px.
 - **REGLA DE LA DUEÑA (21/12/2026): sin verde ni rojo en los botones.** Hacen ver poco profesional el CRM. Botones solo en azul marino, azul `#1e3a8a`, gris y borde fino (ej. Cotizador: «Aceptó» azul, «No aceptó» gris con borde, «Abrir WhatsApp» azul). Esto reemplaza al verde sobrio para guardar y al vino para «Cancelar» en los botones: al quitarlos del resto del CRM, primero mostrar UNA pantalla de muestra y que ella decida. Los estados (Al día/Atrasado) pueden conservar color suave. El diseño de referencia aprobado es el del 4 de diciembre (commit `978e82c`): sobrio, Lato, azul marino y dorado.
+- **Aprobado 21/12/2026:** botones «No acepto/Cancelar cliente/No pagó…» en blanco con borde fino (sin vino); Guardar azul marino; el dorado solo en el encabezado (regla al final de `assets/corporativo.css`).
 - **Rechazado por la dueña:** banda azul marino grande para los indicadores de Cobros; títulos en Montserrat; quitar colores sin rediseñar.
 - **Pendiente de decidir:** las tarjetas azul marino de arriba del Inicio siguen oscuras (pantalla principal); ofrecer pasarlas a blanco.
 
@@ -34,7 +35,7 @@ El documento del contrato (carátula, constancia, AP, otro sí, paquete del clie
 
 ## Rutina de entrega (siempre)
 1. Anotar el cambio en `README_PLATAFORMA.md`.
-2. Subir el `?v=` de los HTML (hoy `20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz`; usar la siguiente letra).
+2. Subir el `?v=` de los HTML (hoy `20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz`; usar la siguiente letra).
 3. Reconstruir el zip COMPLETO: `rm -f CRM_Protect_Motos.zip && zip -qr CRM_Protect_Motos.zip . -x ".git/*" "*.zip" "_archivo_viejo/*"`.
 4. Commit con los dos renglones finales (`Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` y `Claude-Session: …`), push a la rama indicada para la sesión. NUNCA abrir Pull Request salvo que lo pidan.
 5. Enviar archivos con SendUserFile y decir claramente si cambió el código de Apps Script o solo HTML/CSS.

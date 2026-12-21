@@ -379,3 +379,11 @@ body.pm-oscuro .pmcr-b.v,body.pm-oscuro .cn-b.v{background:#2c4a9a!important}
 .semaforo.verde .punto{background:#13223f!important}
 body.pm-oscuro .semaforo.naranja,body.pm-oscuro .semaforo.verde{background:rgba(148,170,230,.22)!important;color:#fff!important;border-color:transparent!important}
 body.pm-oscuro .semaforo.naranja .punto,body.pm-oscuro .semaforo.verde .punto{background:#9db0dc!important}
+
+/* ===== BOTONES SIN VINO NI DORADO EN EL CUERPO (aprobado por la dueña, 21/12/2026) =====
+   «No acepto», «Cancelar cliente», «Pendiente por consolidar»…: blanco con borde fino. Guardar: azul marino. Dorado solo en el encabezado. */
+body:not(:has(#v-inicio)) .btn-rojo,body:not(:has(#v-inicio)) .btn.r,body:not(:has(#v-inicio)) .btn-vino{background:#fff!important;color:#13223f!important;border:1px solid #b9c6e4!important}
+body.pm-oscuro:not(:has(#v-inicio)) .btn-rojo,body.pm-oscuro:not(:has(#v-inicio)) .btn.r,body.pm-oscuro:not(:has(#v-inicio)) .btn-vino{background:transparent!important;color:#dbe5ff!important;border:1px solid rgba(148,170,230,.45)!important}
+body:not(.pm-oscuro) .modal-acciones .btn-verde,body:not(.pm-oscuro) .modal-acciones .btn-azul{background:#13223f!important;color:#fff!important}
+body.pm-oscuro:not(:has(#v-inicio)) .btn-oro{background:#1e3a8a!important;color:#fff!important}
+body.pm-oscuro:not(:has(#v-inicio)) header .btn-oro,body.pm-oscuro:not(:has(#v-inicio)) header.app .btn-oro{background:#fdc33e!important;color:#14224f!important}
