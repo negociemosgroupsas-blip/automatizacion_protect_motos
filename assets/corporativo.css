@@ -412,3 +412,6 @@ html body.pm-oscuro:not(:has(#v-inicio)) .card>h2 span:not(:is(.sheet,.doc-scrol
 html body:not(.pm-oscuro):not(:has(#v-inicio)) .card>h2:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *){background:linear-gradient(135deg,#13223f,#1e3a8a)!important;color:#fff!important;border-bottom:0!important;border-left:0!important}
 html body:not(.pm-oscuro):not(:has(#v-inicio)) .card>h2 span:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *){color:#dbe3f6!important}
 }
+
+/* «Cancelar» en modo oscuro: transparente con borde fino, sin vino (regla de la dueña) */
+html body.pm-oscuro:not(:has(#v-inicio)) .btn.c:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *),html body.pm-oscuro:not(:has(#v-inicio)) .btn.cancelar:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *){background:transparent!important;color:#fff!important;border:1px solid rgba(148,170,230,.55)!important}
