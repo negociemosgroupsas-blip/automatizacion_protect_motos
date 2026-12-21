@@ -956,3 +956,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## Informes: ya no se queda vacío (21/12/2026)
 - El cuadro de búsqueda empieza siempre limpio (el navegador recordaba un texto viejo y no mostraba ningún informe). Nuevo botón «Quitar la búsqueda y ver todos». Solo HTML.
+
+## Cotizador: columna de acciones sobria (21/12/2026)
+- «No aceptó» pasa a vino (#9b2c3f) y «Aceptó» a verde sobrio; en oscuro la columna de acciones ya no es un bloque blanco (toma el color de la tabla). Solo CSS (corporativo.css, final). Aplica también a la tabla de renovaciones de Cobros.

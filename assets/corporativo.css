@@ -353,3 +353,15 @@ body.inicio-claro #v-inicio .in-kt b{color:#13223f!important}
 body.inicio-claro #v-inicio .in-kt span,body.inicio-claro #v-inicio .in-kt small,body.inicio-claro #v-inicio .in-ki{color:#5b6985!important}
 body.inicio-claro #v-inicio .in-kp{background:#e8edf7!important} body.inicio-claro #v-inicio .in-kp i{background:#1e3a8a!important}
 body.inicio-claro #v-inicio .card,body.inicio-claro #v-inicio .al,body.inicio-claro #v-inicio .od-card,body.inicio-claro #v-inicio .ruta{border-top-color:#e2e8f3!important}
+
+/* ===== COTIZADOR / RENOVACIONES: columna de acciones sobria (21/12/2026) =====
+   «No aceptó» en vino (no rojo fuerte), «Aceptó» en verde sobrio, y la columna fija de acciones toma el color de la tabla
+   (en oscuro ya no queda un bloque blanco a la derecha). */
+.pmcr-b.r{background:#9b2c3f!important;color:#fff!important}
+.pmcr-b.v{background:#2f6f57!important;color:#fff!important}
+.pmcr-b.g{background:#e1e7f2!important;color:#13223f!important}
+body.pm-oscuro .pmcr-tw td:last-child{background:var(--d-card,#1c2c5a)!important;box-shadow:-6px 0 8px -6px rgba(0,0,0,.35)}
+body.pm-oscuro .pmcr-tw tr:hover td:last-child{background:var(--d-hover,#243568)!important}
+body.pm-oscuro .pmcr-tw th:last-child{background:var(--d-head,#2c4180)!important}
+body.pm-oscuro .pmcr-tw .pmcr-b.g{background:rgba(148,170,230,.18)!important;color:#fff!important}
+body.pm-oscuro .pmcr-tw .pmcr-b:not(.g):not(.v):not(.r):not(.o){background:#13223f!important;border:1px solid rgba(148,170,230,.45)!important;color:#fff!important}
