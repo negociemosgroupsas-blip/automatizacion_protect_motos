@@ -930,3 +930,8 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - **Botón «Color: azul / gris carbón»** del menú (modo oscuro): no cambiaba nada por un error; ya funciona.
 - **Revisión hecha con Playwright y datos de ejemplo:** las 19 pantallas, en claro y oscuro, con las dos paletas, incluyendo las partes escondidas (pestañas, ventanas y paneles); más pulsar los botones seguros de cada pantalla. Resultado: 0 letras ilegibles y 0 errores. Los botones que escriben, borran, envían o descargan NO se pulsaron en la prueba.
 - Contrato (PDF) igual al aprobado: 0 diferencias contra el 3 de diciembre. Solo HTML/CSS/JS: Apps Script no cambió.
+
+## Contratos: enlaces a la carpeta y al PDF; tablas oscuras de Cobros (21/12/2026)
+- **Generador de contratos:** al pulsar «Guardar cliente en la hoja», debajo del mensaje aparecen los botones **«Abrir carpeta del cliente»** (primero, apenas el conector crea o encuentra la carpeta) y **«Ver PDF del contrato»** (cuando el PDF termina de subirse). El conector no cambió: ya devolvía esos enlaces; solo faltaba mostrarlos. Si el contrato ya estaba guardado («ya estaba guardado… no se duplicó») no se vuelve a buscar la carpeta, por eso no sale el enlace en ese caso.
+- **Cobros, modo oscuro:** en las tablas (Por renovar, Renovaciones enviadas, Seguimiento…) las filas alternas salían blancas con letra blanca. Ahora son oscuras en todo el CRM (regla en `assets/corporativo.css`).
+- Íconos: revisados todos los módulos; no quedan emojis (solo la «✕» de cerrar). Solo HTML/CSS/JS: Apps Script no cambió.

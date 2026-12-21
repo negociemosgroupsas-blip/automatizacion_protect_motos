@@ -328,3 +328,7 @@ body:not(.pm-oscuro):not(:has(#v-inicio)) .tabs .tab.on svg,body:not(.pm-oscuro)
 /* ===== MODO OSCURO: dos paletas (21/12/2026). Por defecto «Azul claro y nítido»; «Gris carbón» con body.pal-carbon ===== */
 body.pal-carbon{--d-page:#15171c;--d-card:#242831;--d-card2:#2a2e38;--d-head:#323744;--d-line:#454b5a;--d-line2:#5a6174;--d-input:#1a1d24;--d-hover:#3a404f;--d-mute:#e9ecf3;--d-text:#ffffff}
 body.pm-oscuro .ver-det,body.pm-oscuro .tarjeta-contador .ver-det{color:#cfdcff!important}
+
+/* MODO OSCURO — tablas: filas alternas oscuras (antes quedaban filas blancas con letra blanca) */
+body.pm-oscuro table tbody tr:nth-child(even) td:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk,.fx-win) *),body.pm-oscuro table tbody tr:nth-child(even) th:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk,.fx-win) *){background-color:rgba(120,145,210,.10)}
+body.pm-oscuro table tbody tr:hover td:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk,.fx-win) *){background-color:rgba(120,145,210,.22)!important}

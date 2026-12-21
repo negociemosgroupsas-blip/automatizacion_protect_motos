@@ -286,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header class="app no-print">
@@ -472,6 +472,7 @@ body.print-otrosi #panel-otrosi{display:block !important;}
         <div class="card no-print"><h2>Conexión con tu Google Sheet <span>(automático)</span></h2><div class="body one">
           <div class="f"><label>URL del conector (te la da Google, se pega una sola vez)</label><input autocomplete="off" id="gsUrl" value="https://script.google.com/macros/s/AKfycbzTtIFxDqYxVj7b9umSt4o0PB4fSokj-9__ei0Nn248QjGndnmxUBgqpGASEg-OrfuL/exec" placeholder="https://script.google.com/macros/s/..../exec"></div>
           <div class="toolbar"><button class="btn gold big" id="saveSheetBtn">Guardar cliente en la hoja</button><span id="saveMsg" class="hint"></span></div>
+          <div id="saveLinks" class="toolbar" style="margin-top:8px" hidden></div>
           <div class="hint">Queda guardada en este equipo. Si aún no la tienes, sigue los pasos de configuración una sola vez.</div>
         </div></div>
         <div class="card no-print"><h2>Respaldo · Copiar y pegar</h2><div class="body one copybox">
@@ -1143,6 +1144,9 @@ function printDoc(which){
 window.printDoc=printDoc;
 
 /* ---- guardar en Google Sheet (automático) ---- */
+window.pmEnlacesGuardado=function(it){var b=$("saveLinks");if(!b)return;b.innerHTML="";var n=0;
+  (it||[]).forEach(function(x){if(!x||!x[1])return;n++;var a=document.createElement("a");a.className="btn";a.href=x[1];a.target="_blank";a.rel="noopener";a.textContent=x[0];a.style.textDecoration="none";a.style.display="inline-block";b.appendChild(a);});
+  b.hidden=!n;};
 function setMsg(t,err){var m=$("saveMsg");if(!m)return;m.textContent=t;m.style.color=err?"#b23a3a":"#1c7c54";}
 try{var _u=localStorage.getItem("pm_gsurl"); if(_u) $("gsUrl").value=_u;}catch(e){}
 $("gsUrl").addEventListener("change",function(){try{localStorage.setItem("pm_gsurl",this.value.trim());}catch(e){}});
@@ -1187,6 +1191,7 @@ window.pmSubirPdfContrato=function(d,res,url){
   }).then(function(r){
     if(!r||!r.ok)throw new Error((r&&r.error)||"El conector rechazó el PDF.");
     setMsg("Guardado \u2713 \u00b7 PDF del contrato "+(r.yaExistia?"ya estaba":"subido")+" a Drive"+(r.subcarpeta?" en la carpeta «"+r.subcarpeta+"»":" en la carpeta del cliente"),false);
+    if(window.pmEnlacesGuardado)window.pmEnlacesGuardado([["Ver PDF del contrato",r.url],["Abrir carpeta del cliente",r.carpetaUrl||res.carpetaRc]]);
   }).catch(function(e){setMsg("Contrato guardado \u2713, pero el PDF no se subi\u00f3 a Drive: "+e.message+" (puedes descargarlo con el bot\u00f3n de PDF).",true);});
 };
 function sendToSheet(){
@@ -1196,7 +1201,7 @@ function sendToSheet(){
   try{localStorage.setItem("pm_gsurl",url);}catch(e){}
   if(window.__pmSaving) return;           // evita doble envío
   window.__pmSaving=true;
-  var btn=$("saveSheetBtn"); btn.disabled=true; setMsg("Guardando…",false);
+  var btn=$("saveSheetBtn"); btn.disabled=true; setMsg("Guardando…",false); if(window.pmEnlacesGuardado)window.pmEnlacesGuardado([]);
   var cb="pm_cb_"+Date.now();
   var sc=document.createElement("script");
   var to=setTimeout(function(){ finish(false,"Tardó demasiado; revisa tu internet."); },15000);
@@ -1221,6 +1226,7 @@ function sendToSheet(){
       if(res.apError) t+=" \u00b7 AP no se guard\u00f3: "+res.apError;
       try{window.__pmGuardadoClave=claveContrato(d);}catch(e){}
       finish(true,t);
+      if(res.carpetaRc&&window.pmEnlacesGuardado)window.pmEnlacesGuardado([["Abrir carpeta del cliente",res.carpetaRc]]);
       if(res.carpetaId){ try{window.pmSubirPdfContrato(d,res,url);}catch(e){} }
     } else finish(false,(res&&res.error)?("("+res.error+")"):"Error del conector.");
   };
@@ -1906,10 +1912,10 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>window.addEventListener("load",function(){var i=document.getElementById("contrato");if(i&&window.PM_CONTRATO)window.__pmCA=PM_CONTRATO.conectar(i,{estado:function(t,mal){var e=document.getElementById("contratoAuto");if(e){e.textContent=t;e.style.color=mal?"#9b2c3f":"#5f6f93"}}})});</script>
 <script>
 /* Lista de asesores para escoger (sale de assets/asesores.js; para agregar uno nuevo se agrega allí) */
@@ -1918,7 +1924,7 @@ Object.keys(PM_ASESORES).forEach(function(k){var n=PM_ASESORES[k];if(vistos[n])r
 var corto=(k==="NATALIA ALVAREZ"?"NATALIA":k).toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});
 var o=document.createElement("option");o.value=corto;o.text=n;e.appendChild(o)})})();
 </script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>
