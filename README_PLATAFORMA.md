@@ -1030,3 +1030,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Avisos emergentes en azules (opción A)
 - El círculo de los avisos emergentes pasa de verde/vino a azul (éxito: azul con palomita; error: azul marino con signo de admiración), en claro y oscuro. Solo diseño (assets/avisos.js); Apps Script no cambió.
+
+## 21/12/2026 — Avisos emergentes invertidos según el modo
+- En modo CLARO el aviso sale oscuro (azul marino); en modo OSCURO sale claro (blanco). Solo diseño (`assets/avisos.js`). Apps Script no cambió.
