@@ -1056,3 +1056,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Repaso general de colores
 - Se revisaron todas las pantallas (claro y oscuro) con datos vacíos: no quedan botones verdes ni rojos (salvo Contratos, decidido). En modo oscuro los botones dorados fuera del encabezado (Cotizador PDF/imagen, Embudo Excel, ERP, Mundial, Producto y Reportes Imprimir) pasaron a azul `#1e3a8a`; Precobros «Elegir archivo» se deja dorado. El dorado queda solo en el encabezado y en líneas de acento. Solo CSS; Apps Script no cambió.
+
+## 21/12/2026 — Modo oscuro: opción F en todo el CRM
+- Franja de título de cada panel clara con letras azul marino; cuerpo oscuro con letras blancas (también las de apoyo); indicadores/cifras en recuadros azul claro `#e9eefb` con cifra azul marino; el elegido en `#dbe3f6`. Verificación bancaria vuelve al cuerpo oscuro (se quitó el bloque blanco anterior). El veredicto de Reclamaciones se mantiene en «blanca suave». Solo CSS (`assets/corporativo.css`, final); Apps Script no cambió.
