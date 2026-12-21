@@ -324,12 +324,31 @@
   .fc-d b{color:#13223f}.fc-d.ok>span{color:#2f6f57}.fc-d.falta>span{color:#9b2c3f;font-weight:700}.fc-d a{color:#1e3a8a;text-decoration:none;font-weight:700}
   .fc-d input[type=file]{font-size:.72rem;max-width:100%}
   @media(max-width:760px){.fc-dl{grid-template-columns:1fr 1fr}}
+
+  /* Barra de búsqueda de cliente arriba (igual que SOAT) */
+  .busca-top{margin:0 0 14px;position:relative}
+  .busca-top input{width:100%!important;padding:14px 18px!important;font-size:1rem!important;border-radius:12px!important;box-sizing:border-box;background:#fff;outline:none;border:1.5px solid #c9d3e6;box-shadow:none}
+  .busca-top input:focus{border-color:#13223f}
+  .res-busca{margin-top:8px;background:#fff;border:1px solid #e1e7f2;border-radius:14px;overflow:hidden}
+  .res-busca .rb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:10px 16px;border-top:1px solid #eef1f7;cursor:pointer;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit}
+  .res-busca .rb:first-child{border-top:0}
+  .res-busca .rb:hover,.res-busca .rb:focus{background:#f4f7fb;outline:none}
+  .res-busca .rb b{color:#13223f;min-width:200px}
+  .res-busca .rb span{color:#5b6781;font-size:.88rem}
+  .res-busca .rb-n{padding:8px 16px;font-size:.82rem;color:#5b6781;background:#f4f7fb}
+  body.pm-oscuro .busca-top input{background:var(--d-input,#14224a)!important;color:var(--d-text,#fff)!important;border-color:var(--d-line2,#6a84d0)!important}
+  body.pm-oscuro .res-busca{background:var(--d-card,#1d2d5c)!important;border-color:var(--d-line,#5a74c0)!important}
+  body.pm-oscuro .res-busca .rb{border-top-color:var(--d-line,#5a74c0)!important}
+  body.pm-oscuro .res-busca .rb:hover,body.pm-oscuro .res-busca .rb:focus{background:var(--d-hover,#3a4f95)!important}
+  body.pm-oscuro .res-busca .rb b{color:var(--d-text,#fff)!important}
+  body.pm-oscuro .res-busca .rb span,body.pm-oscuro .res-busca .rb-n{color:var(--d-mute,#e6edff)!important;background:transparent!important}
 </style>
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -355,6 +374,11 @@
   <div class="acciones-top"><div class="acc-nuevo"><button class="btn btn-oro btn-registrar" id="btnNuevo" type="button">➕ Registrar cliente OMS nuevo</button><span class="acc-ayuda">Anota un cliente nuevo y se guarda solo en la hoja «Historico polizas».</span></div>
     <div class="acc-nuevo"><button class="btn btn-verde btn-registrar" id="btnPago" type="button">💳 Registrar pago</button><span class="acc-ayuda">Deja el pago de un cliente con la captura del comprobante.</span></div>
     <span class="rep-w"><button class="btn btn-verde" id="btnRep" type="button">⬇ Descarga de reportes</button><div class="rep-m" id="repM" hidden></div></span></div>
+
+  <div class="busca-top" id="buscaTop">
+    <div class="caja-busqueda" style="margin:0"><input type="text" id="inputBuscaTop" placeholder="Buscar cliente por cédula, placa, nombre o celular..." autocomplete="off"></div>
+    <div class="res-busca" id="resBuscaTop" hidden></div>
+  </div>
 
   <div id="tablero"></div>
 
@@ -485,7 +509,7 @@
 </div>
 <footer>Protect Motos © <span id="anioActual"></span> — Clientes OMS</footer>
 
-<script src="../assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   "use strict";
@@ -814,6 +838,21 @@
         d[k]={nombre:fl[0].name,url:subs[0].url};if(subs[0].carpeta)d.carpeta=subs[0].carpeta;pintarDocs(c);if(window.pintarTodosOms)window.pintarTodosOms();dmsg((subs.length>1?subs.length+' archivos guardados ✓ ':'Guardado ✓ ')+'Quedó en Drive: '+(subs[0].ruta||'carpeta del cliente'),'ok')
       }).catch(function(e){subiendoD=false;b.disabled=false;dmsg('No se pudo subir: '+e.message,'error')})});
     var fichaC=null;
+    // ---------- Barra de búsqueda de arriba ----------
+    (function(){
+      var inp=document.getElementById('inputBuscaTop'),box=document.getElementById('resBuscaTop');if(!inp)return;
+      function nrm(t){return String(t==null?'':t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+      function lista(){var q=nrm(inp.value).trim();if(!q)return [];var pal=q.split(/\s+/);
+        return (estado.clientes||[]).filter(function(c){var h=nrm([c.cliente,c.cedula,c.placa,c.celular,c.contrato].join(' '));return pal.every(function(w){return h.indexOf(w)>-1})})}
+      function pintar(){var q=inp.value.trim();if(!q){box.hidden=true;box.innerHTML='';return}
+        var L=lista();box.hidden=false;
+        if(!L.length){box.innerHTML='<div class="rb-n">No encontré ningún cliente con esa búsqueda.</div>';return}
+        box.innerHTML=L.slice(0,8).map(function(c){return '<button type="button" class="rb" data-i="'+estado.clientes.indexOf(c)+'"><b>'+esc(c.cliente||'(sin nombre)')+'</b><span>Cédula '+esc(c.cedula)+'</span><span>Vehículo '+esc(c.placa||'—')+'</span><span>'+esc(c.celular||'')+'</span></button>'}).join('')+(L.length>8?'<div class="rb-n">Se muestran 8 de '+L.length+'. Escriba más letras para acotar.</div>':'')}
+      inp.addEventListener('input',pintar);
+      inp.addEventListener('keydown',function(e){if(e.key==='Enter'){var b=box.querySelector('.rb');if(b){e.preventDefault();b.click()}}if(e.key==='Escape'){inp.value='';pintar()}});
+      box.addEventListener('click',function(e){var b=e.target.closest('.rb');if(!b)return;var c=estado.clientes[+b.dataset.i];if(c){box.hidden=true;abrirFicha(c)}});
+    })();
+
 
     // ---------- Ficha del cliente ----------
     function abrirFicha(c){
@@ -946,8 +985,8 @@
   setInterval(function(){ if(estado.url && !document.hidden) cargar(true); }, AUTO_MS);
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>

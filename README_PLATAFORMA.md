@@ -907,3 +907,8 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 ### Modo oscuro nuevo en TODO el CRM: «Azul claro y nítido» y «Gris carbón» (21/12/2026)
 - Los colores del modo oscuro (fondo, tarjetas, bordes, encabezados de tabla, campos, botones secundarios, texto) pasaron a variables `--d-page`, `--d-card`, `--d-card2`, `--d-head`, `--d-line`, `--d-line2`, `--d-input`, `--d-hover`, `--d-mute`, `--d-text`. Por defecto valen la paleta A (azul más claro, bordes visibles, letra blanca); con `body.pal-carbon` valen la paleta C (gris carbón). Definidas en `assets/corporativo.css` e `index.html`; se aplican en `index.html`, `assets/corporativo.css`, `assets/tema_modulo.js`, `assets/ficha_cliente.css` y los módulos.
 - En el menú, cuando el modo es oscuro aparece el botón «Color: azul / gris carbón» (se recuerda en `pm_paleta_oscuro` y se avisa a cada pantalla por `pmPaleta`). El modo claro no cambia. Los documentos para imprimir y el contrato siguen igual. Solo HTML/CSS/JS.
+
+## Barra de búsqueda de cliente arriba en OMS y Cobros (21/12/2026)
+- **Clientes OMS** y **Cobro a clientes** ahora tienen, arriba de la pantalla, la misma barra grande de búsqueda que SOAT («Buscar cliente por cédula, placa, nombre o celular…»). Al escribir salen hasta 8 clientes; al elegir uno (o pulsar Enter) se abre su ficha. En Cobros pasa a «Historial del cliente».
+- Las barras de «Todos los clientes» (OMS) y «Historial del cliente» (Cobros) siguen donde estaban. «Valor cobrado a Dugo Motos» y SOAT ya tenían su barra arriba.
+- Se ven bien en modo claro y oscuro (ambas paletas). Solo HTML/CSS/JS: el código de Apps Script no cambió.
