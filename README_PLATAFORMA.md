@@ -1047,3 +1047,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Reclamaciones: cuadro del veredicto en blanco
 - El cuadro «Faltan documentos / Procede / No procede» ahora es blanco también en modo oscuro, para que resalte (conserva su línea de color arriba y los botones en azul marino/blanco). Solo HTML (`modulos/reclamaciones.html`); Apps Script no cambió.
+
+## 21/12/2026 — Reclamaciones: veredicto estilo «blanca suave» (opción D)
+- El cuadro del veredicto queda blanco, con línea azul arriba, etiqueta azul clara y botones marino/gris claro (antes blanco con título de color). Solo HTML; Apps Script no cambió.
