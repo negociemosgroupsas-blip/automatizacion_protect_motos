@@ -342,13 +342,34 @@
   body.pm-oscuro .res-busca .rb:hover,body.pm-oscuro .res-busca .rb:focus{background:var(--d-hover,#3a4f95)!important}
   body.pm-oscuro .res-busca .rb b{color:var(--d-text,#fff)!important}
   body.pm-oscuro .res-busca .rb span,body.pm-oscuro .res-busca .rb-n{color:var(--d-mute,#e6edff)!important;background:transparent!important}
+  /* Acciones de las filas: dos columnas y escala de azules (opción 4 aprobada por la dueña, 21/12/2026) */
+  .acciones-fila{display:grid!important;grid-template-columns:repeat(2,minmax(118px,1fr));gap:6px;min-width:250px;align-items:stretch}
+  .acciones-fila .btn{width:100%;white-space:nowrap;text-align:center;justify-content:center;margin:0!important}
+  .acciones-fila>:last-child:nth-child(odd){grid-column:1/-1}
+  .btn-rojo{background:#fff!important;color:#13223f!important;border:1px solid #b9c6e4!important}
+  body.pm-oscuro .btn-rojo{background:transparent!important;color:#dbe5ff!important;border:1px solid rgba(148,170,230,.45)!important}
+  .acciones-fila .btn{width:100%;white-space:nowrap;text-align:center;justify-content:center;margin:0!important}
+  .acciones-fila>:last-child:nth-child(odd){grid-column:1/-1}
+  body.pm-oscuro .acciones-fila .btn-rojo{background:transparent!important;color:#dbe5ff!important;border:1px solid rgba(148,170,230,.45)!important}
+  .acciones-fila .btn-rojo{background:#fff!important;color:#13223f!important;border:1px solid #b9c6e4!important}
+  body.pm-oscuro .acciones-fila .btn-rojo{background:transparent!important;color:#dbe5ff!important;border:1px solid rgba(148,170,230,.45)!important}
+  .acciones-fila .btn-verde{background:#13223f!important;color:#fff!important;border:1px solid #13223f!important}
+  .acciones-fila .btn-azul{background:#2c4a9a!important;color:#fff!important;border:1px solid #2c4a9a!important}
+  .acciones-fila .btn-oro{background:#1e3a8a!important;color:#fff!important;border:1px solid #1e3a8a!important;text-transform:none!important;letter-spacing:0!important;font-weight:600}
+  body.pm-oscuro .acciones-fila .btn-oro{background:#1e3a8a!important;border-color:rgba(148,170,230,.45)!important}
+  .acciones-fila .btn-gris{background:#f1f4fa!important;color:#13223f!important;border:1px solid #d6dfef!important}
+  .acciones-fila .btn-gris:nth-child(3){background:#dbe5ff!important;border-color:#dbe5ff!important}
+  body.pm-oscuro .acciones-fila .btn-verde{background:#13223f!important;border-color:rgba(148,170,230,.45)!important;color:#fff!important}
+  body.pm-oscuro .acciones-fila .btn-azul{background:#2c4a9a!important;border-color:#2c4a9a!important}
+  body.pm-oscuro .acciones-fila .btn-gris{background:rgba(148,170,230,.2)!important;color:#fff!important;border-color:transparent!important}
+</style>
 </style>
 
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -509,7 +530,7 @@
 </div>
 <footer>Protect Motos © <span id="anioActual"></span> — Clientes OMS</footer>
 
-<script src="../assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   "use strict";
@@ -985,8 +1006,8 @@
   setInterval(function(){ if(estado.url && !document.hidden) cargar(true); }, AUTO_MS);
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>

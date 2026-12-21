@@ -981,3 +981,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Cobros: botones de «Por renovar»
 - «Enviar cotización» deja el dorado y las mayúsculas: ahora es azul, igual que el resto de botones de la fila (2 columnas, escala de azules). Solo cambió HTML/CSS; Apps Script no cambió.
+
+## 21/12/2026 — SOAT y OMS: botones de las filas
+- Los botones de las tablas de SOAT y OMS (WhatsApp, Carpeta, Renovó, No renovará, etc.) usan 2 columnas y la escala de azules, sin verde ni rojo. Gráficos y tarjetas no se tocaron. Solo HTML/CSS; Apps Script no cambió.
