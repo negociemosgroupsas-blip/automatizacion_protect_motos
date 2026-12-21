@@ -1087,3 +1087,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Clientes OMS: pegar capturas (Ctrl + V) al subir documentos del cliente
 - En la ficha del cliente de OMS, cada documento (Cédula, Matrícula, Factura, Póliza, Consignación) ahora tiene un cuadro «Haga clic aquí y pegue la captura con Ctrl + V», con vista previa. También funciona Ctrl + V en cualquier parte de la ficha (va al primer documento que falta) y se pueden sumar varias capturas. Igual que ya existía en Clientes SOAT. Solo HTML; Apps Script no cambió.
+
+## 21/12/2026 — Cobros: la barra de arriba vuelve a abrir directo al cliente
+- La barra de búsqueda de arriba de «Cobro a clientes» ya NO muestra una lista de coincidencias: al escribir (cédula, placa, nombre o contrato) y pulsar Enter abre el cliente con todos los contratos que tiene o ha tenido, como el buscador de siempre del Historial. Solo HTML; Apps Script no cambió.
