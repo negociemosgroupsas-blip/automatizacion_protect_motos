@@ -390,6 +390,8 @@
   /* Botones de acciones: opción 4 (escala de azules) aprobada por la dueña, 21/12/2026 */
   .acciones-fila .btn-verde{background:#13223f!important;color:#fff!important;border:1px solid #13223f!important}
   .acciones-fila .btn-azul{background:#2c4a9a!important;color:#fff!important;border:1px solid #2c4a9a!important}
+  .acciones-fila .btn-oro{background:#1e3a8a!important;color:#fff!important;border:1px solid #1e3a8a!important;text-transform:none!important;letter-spacing:0!important;font-weight:600}
+  body.pm-oscuro .acciones-fila .btn-oro{background:#1e3a8a!important;border-color:rgba(148,170,230,.45)!important}
   .acciones-fila .btn-gris{background:#f1f4fa!important;color:#13223f!important;border:1px solid #d6dfef!important}
   .acciones-fila .btn-gris:nth-child(3){background:#dbe5ff!important;border-color:#dbe5ff!important}
   body.pm-oscuro .acciones-fila .btn-verde{background:#13223f!important;border-color:rgba(148,170,230,.45)!important;color:#fff!important}
@@ -397,17 +399,17 @@
   body.pm-oscuro .acciones-fila .btn-gris{background:rgba(148,170,230,.2)!important;color:#fff!important;border-color:transparent!important}
 </style>
 
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizador_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/lato_b64.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizacion_doc.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizacion_renov.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizador_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/lato_b64.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizacion_doc.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizacion_renov.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -2019,7 +2021,7 @@
         '<td data-etiqueta="Días"><span class="semaforo '+(item.dias<0?'rojo':item.dias<=3?'naranja':'verde')+'"><span class="punto"></span>'+etiquetaDias+'</span></td>'+
         '<td data-etiqueta="Acciones"><div class="acciones-fila">'+
           '<button class="btn btn-verde btn-sm" data-accion="whatsapp-renovar">WhatsApp</button>'+
-          '<button class="btn btn-oro btn-sm" data-accion="enviar-cotizacion" title="Calcular y enviar la cotización de renovación">ENVIAR COTIZACIÓN</button>'+
+          '<button class="btn btn-oro btn-sm" data-accion="enviar-cotizacion" title="Calcular y enviar la cotización de renovación">Enviar cotización</button>'+
           '<button class="btn btn-gris btn-sm" data-accion="mensaje-enviado">Ya envié mensaje de renovación</button>'+
           '<button class="btn btn-azul btn-sm" data-accion="acepto-renovacion">Acepto renovación</button>'+
           '<button class="btn btn-rojo btn-sm" data-accion="no-acepto-renovacion">No acepto renovación</button>'+
@@ -2093,7 +2095,7 @@
         '<td data-etiqueta="Enviado">'+escapeHtml(item.gestion.fechaGestion||'—')+'</td>'+
         '<td data-etiqueta="Acciones"><div class="acciones-fila">'+
           '<button class="btn btn-verde btn-sm" data-accion="whatsapp-renovar">WhatsApp</button>'+
-          '<button class="btn btn-oro btn-sm" data-accion="enviar-cotizacion" title="Calcular y enviar la cotización de renovación">ENVIAR COTIZACIÓN</button>'+
+          '<button class="btn btn-oro btn-sm" data-accion="enviar-cotizacion" title="Calcular y enviar la cotización de renovación">Enviar cotización</button>'+
           '<button class="btn btn-azul btn-sm" data-accion="acepto-renovacion">Acepto renovación</button>'+
           '<button class="btn btn-rojo btn-sm" data-accion="no-acepto-renovacion">No acepto renovación</button>'+
         '</div></td>';
@@ -3532,10 +3534,10 @@
   }
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   var b=document.getElementById('btnBarra');if(!b)return;

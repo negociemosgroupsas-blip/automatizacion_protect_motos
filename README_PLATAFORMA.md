@@ -978,3 +978,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - Ficha (Cobros, OMS, SOAT; `assets/ficha_cliente.css`): sello de estado y chip en azules (sin naranja/rojo/verde), botones en fila compacta con la escala de azules («Cancelar cliente» en contorno) y los enlaces largos de comprobantes se muestran como «Ver comprobante» (`notaConEnlace` en cobros.html). Los datos no cambian.
 - Ficha de Cobros: el botón «Abrir carpeta del cliente» aparece SIEMPRE en la barra de «Documentos del cliente» (enlace directo si ya se conoce la carpeta; si no, la busca al pulsarlo), además del botón de la fila de acciones. Solo HTML.
 - Ficha de Cobros: nuevo botón «Editar datos del cliente» (abre el editor del Maestro de clientes, el mismo de las tablas) en clientes activos, finalizados y cancelados. En los documentos: Ver / Cambiar / Borrar (a la papelera) con «Borrar» en contorno (sin vino). Solo HTML/CSS.
+
+## 21/12/2026 — Cobros: botones de «Por renovar»
+- «Enviar cotización» deja el dorado y las mayúsculas: ahora es azul, igual que el resto de botones de la fila (2 columnas, escala de azules). Solo cambió HTML/CSS; Apps Script no cambió.
