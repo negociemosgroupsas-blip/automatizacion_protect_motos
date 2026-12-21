@@ -92,3 +92,5 @@ body.pm-oscuro:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win td a{color:#1e
 .fx-win .acciones-fila .btn.btn-rojo{background:#fff!important;color:#13223f!important;border:1px solid #b9c6e4!important}
 .fx-win td .btn.btn-gris{background:#f1f4fa!important;color:#13223f!important;border:1px solid #d6dfef!important}
 .fx-win td a.ver-comp{font-weight:700;white-space:nowrap}
+.fx-win .dcl .btn-vino{background:#fff!important;color:#13223f!important;border:1px solid #b9c6e4!important}
+.fx-win .dcl .btn-azul{background:#13223f!important;color:#fff!important}

@@ -397,17 +397,17 @@
   body.pm-oscuro .acciones-fila .btn-gris{background:rgba(148,170,230,.2)!important;color:#fff!important;border-color:transparent!important}
 </style>
 
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizador_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/lato_b64.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizacion_doc.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizacion_renov.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizador_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/lato_b64.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizacion_doc.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizacion_renov.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -3207,6 +3207,7 @@
         html += '<button class="btn btn-gris btn-sm" data-accion="gestion-hoy">Ya cobré hoy</button>';
       }
       html += '<button class="btn btn-rojo btn-sm" data-accion="cancelar">Cancelar cliente</button>';
+      html += '<button class="btn btn-gris btn-sm" data-accion="editar-ficha" title="Corregir el nombre, celular, correo y demás datos del cliente">Editar datos del cliente</button>';
       html += '<button class="btn btn-gris btn-sm" data-accion="carpeta-cliente" title="Abrir la carpeta del cliente en Drive">Carpeta del cliente</button>';
       html += '</div>';
     } else if(encontrado.estado==='FINALIZADO'){
@@ -3214,11 +3215,13 @@
       html += '<button class="btn btn-verde btn-sm" data-accion="whatsapp-renovar-ficha">WhatsApp</button>';
       html += '<button class="btn btn-azul btn-sm" data-accion="acepto-renovacion-ficha">Acepto renovación</button>';
       html += '<button class="btn btn-rojo btn-sm" data-accion="no-acepto-renovacion-ficha">No acepto renovación</button>';
+      html += '<button class="btn btn-gris btn-sm" data-accion="editar-ficha" title="Corregir el nombre, celular, correo y demás datos del cliente">Editar datos del cliente</button>';
       html += '<button class="btn btn-gris btn-sm" data-accion="carpeta-cliente" title="Abrir la carpeta del cliente en Drive">Carpeta del cliente</button>';
       html += '</div>';
     } else if(encontrado.estado==='CANCELADO'){
       html += '<div class="acciones-fila" style="margin-bottom:16px;">';
       html += '<button class="btn btn-verde btn-sm" data-accion="reactivar-ficha">Reactivar cliente</button>';
+      html += '<button class="btn btn-gris btn-sm" data-accion="editar-ficha" title="Corregir el nombre, celular, correo y demás datos del cliente">Editar datos del cliente</button>';
       html += '<button class="btn btn-gris btn-sm" data-accion="carpeta-cliente" title="Abrir la carpeta del cliente en Drive">Carpeta del cliente</button>';
       html += '</div>';
     }
@@ -3325,6 +3328,10 @@
       marcarRenovacion(encontrado, false, e.currentTarget);
     });
     try{ PMDocsCli.abrir(encontrado, tarjeta.querySelector('#docsCliente')); }catch(e){}
+    var accEditar = tarjeta.querySelector('[data-accion="editar-ficha"]');
+    if(accEditar) accEditar.addEventListener('click', function(){
+      PMEditar.abrir({contrato:encontrado.contrato,cedula:encontrado.cedula,nombre:encontrado.cliente}, function(){ cargarDatos(true); });
+    });
     var accCarpeta = tarjeta.querySelector('[data-accion="carpeta-cliente"]');
     if(accCarpeta) accCarpeta.addEventListener('click', function(e){
       abrirCarpetaCliente(encontrado, e.currentTarget);
@@ -3525,10 +3532,10 @@
   }
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   var b=document.getElementById('btnBarra');if(!b)return;
