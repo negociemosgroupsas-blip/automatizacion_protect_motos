@@ -165,7 +165,7 @@
       '<div class="cn-st" id="cn_st"></div>'+
       '<div class="cn-bar"><button class="cn-b o" id="cn_pdf" type="button">📄 Cotización en PDF</button><button class="cn-b o" id="cn_img" type="button">🖼️ Cotización en imagen</button>'+
       '<button class="cn-b" id="cn_gua" type="button">Guardar cotización</button><button class="cn-b g" id="cn_cop" type="button">Copiar mensaje</button><button class="cn-b v" id="cn_wa" type="button">Abrir WhatsApp</button><button class="cn-b g" id="cn_new" type="button">🆕 Nueva cotización</button></div>'+
-      '<p class="cn-nota">Para enviarla: descarga el PDF o la imagen, abre WhatsApp con el botón verde y adjunta el archivo. Nada se envía solo.</p>';
+      '<p class="cn-nota">Para enviarla: descarga el PDF o la imagen, abre WhatsApp con el botón «Abrir WhatsApp» y adjunta el archivo. Nada se envía solo.</p>';
     ['cn_met','cn_fac','cn_fas','cn_nom','cn_cel','cn_ced','cn_pla','cn_moto','cn_valor','cn_plz','cn_estado','cn_ref','cn_ase','cn_otra','cn_m1c','cn_m1q','cn_m2c','cn_m2q'].forEach(function(id){ $(id).addEventListener('input', recalcular); $(id).addEventListener('change', recalcular); });
     $('cn_ref').addEventListener('change', function(){ var r=refActual(); if(r){ $('cn_moto').value=[r.marca, r.nombre].filter(Boolean).join(' '); } recalcular(); });
     $('cn_ase').addEventListener('change', cargarCob); $('cn_otra').addEventListener('change', cargarCob);

@@ -159,7 +159,7 @@
       '<button class="pmcr-b g" id="pmcr_cop">Copiar mensaje</button>'+
       '<button class="pmcr-b v" id="pmcr_wa">Abrir WhatsApp</button>'+
       '<button class="pmcr-b g" id="pmcr_cer">Cerrar</button></div>'+
-      '<p class="pmcr-sub" style="margin-top:8px">Para enviarla: descarga el PDF o la imagen, abre WhatsApp con el botón verde y adjunta el archivo. Nada se envía solo.</p>');
+      '<p class="pmcr-sub" style="margin-top:8px">Para enviarla: descarga el PDF o la imagen, abre WhatsApp con el botón «Abrir WhatsApp» y adjunta el archivo. Nada se envía solo.</p>');
     var fac=$('pmcr_fac'), fas=$('pmcr_fas');
     try{ if(localStorage.getItem('pm_cot_met')==='val') $('pmcr_met').value='val'; }catch(e){}
     ['pmcr_nom','pmcr_ced','pmcr_pla','pmcr_moto','pmcr_met','pmcr_val','pmcr_fac','pmcr_fas','pmcr_plz','pmcr_ase','pmcr_otra','pmcr_m1c','pmcr_m1q','pmcr_m2c','pmcr_m2q'].forEach(function(id){ $(id).addEventListener('input', recalcular); $(id).addEventListener('change', recalcular); });

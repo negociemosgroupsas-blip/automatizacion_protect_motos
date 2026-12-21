@@ -959,3 +959,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## Cotizador: columna de acciones sobria (21/12/2026)
 - «No aceptó» pasa a vino (#9b2c3f) y «Aceptó» a verde sobrio; en oscuro la columna de acciones ya no es un bloque blanco (toma el color de la tabla). Solo CSS (corporativo.css, final). Aplica también a la tabla de renovaciones de Cobros.
+
+## Cotizador sin verde ni rojo (21/12/2026)
+- Por pedido de la dueña: en el Cotizador y la tabla de renovaciones, «Aceptó» y «Abrir WhatsApp» pasan a azul y «No aceptó» a gris con borde. Solo CSS y un texto.
