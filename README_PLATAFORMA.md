@@ -973,3 +973,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 ## Cobros: barra de conexión plegable (21/12/2026)
 - La barra con la URL, «Guardar», «Descarga de reportes», «Actualizar datos» y el mensaje verde de «Datos actualizados» quedan escondidos; se ven con el botón «Conexión y opciones». Recuerda la elección. Si aún no hay URL guardada, se muestra abierta. Los errores (mensaje rojo) siguen visibles. Solo HTML/CSS/JS de pantalla.
 - Cobros plegado: también se esconden el mensaje rojo y la línea dorada del encabezado; si hay error de conexión, el botón dice «· revisar conexión». Al desplegar vuelve todo.
+
+## Ficha del cliente con la escala de azules (21/12/2026)
+- Ficha (Cobros, OMS, SOAT; `assets/ficha_cliente.css`): sello de estado y chip en azules (sin naranja/rojo/verde), botones en fila compacta con la escala de azules («Cancelar cliente» en contorno) y los enlaces largos de comprobantes se muestran como «Ver comprobante» (`notaConEnlace` en cobros.html). Los datos no cambian.

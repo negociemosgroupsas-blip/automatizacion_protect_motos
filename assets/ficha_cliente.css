@@ -72,3 +72,23 @@ body.pm-oscuro:not(:has(#v-inicio)) .fx-win tbody tr,html body .fx-win tbody tr{
 body.pm-oscuro:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win .fx-cuerpo h3{color:#13223f!important}
 body.pm-oscuro:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win td{color:#1f2430!important;border-color:#e3e8f2!important;border-bottom:1px solid #e3e8f2!important}
 body.pm-oscuro:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win td a{color:#1e3a8a!important}
+
+/* ===== FICHA DEL CLIENTE: escala de azules (opción 4 aprobada, 21/12/2026) — Cobros, OMS y SOAT =====
+   Estados sin naranja/rojo/verde; botones en fila compacta con la misma escala; nota del comprobante como enlace. */
+.fx-win{--fx-c:#b9c6e4;--fx-t:#f1f4fa;--fx-s:rgba(255,255,255,.16);--fx-st:#fff;--fx-p:#dbe5ff}
+.fx-win.fx-naranja{--fx-c:#9db0dc;--fx-t:#dbe5ff;--fx-s:#dbe5ff;--fx-st:#13223f;--fx-p:#13223f}
+.fx-win.fx-rojo{--fx-c:#2c4a9a;--fx-t:#c9d6f6;--fx-s:#2c4a9a;--fx-st:#fff;--fx-p:#fdc33e}
+.fx-win.fx-azul{--fx-c:#2c4a9a;--fx-t:#dbe5ff;--fx-s:#2c4a9a;--fx-st:#fff;--fx-p:#dbe5ff}
+.fx-win.fx-gris{--fx-c:#b9c6e4;--fx-t:#f1f3f7;--fx-s:rgba(255,255,255,.16);--fx-st:#fff;--fx-p:#dbe5ff}
+.fx-win .fx-sello{background:var(--fx-s)!important;color:var(--fx-st)!important;border:1px solid rgba(255,255,255,.35)}
+.fx-win .fx-sello i{background:var(--fx-p)!important}
+.fx-win .acciones-fila{display:flex!important;flex-wrap:wrap;gap:8px;min-width:0!important}
+.fx-win .acciones-fila .btn{width:auto!important}
+.fx-win .acciones-fila>:last-child:nth-child(odd){grid-column:auto}
+.fx-win .acciones-fila .btn.btn-verde{background:#13223f!important;color:#fff!important}
+.fx-win .acciones-fila .btn.btn-azul{background:#2c4a9a!important;color:#fff!important}
+.fx-win .acciones-fila .btn.btn-gris{background:#f1f4fa!important;color:#13223f!important;border:1px solid #d6dfef!important}
+.fx-win .acciones-fila .btn.btn-gris:nth-child(3){background:#dbe5ff!important;border-color:#dbe5ff!important}
+.fx-win .acciones-fila .btn.btn-rojo{background:#fff!important;color:#13223f!important;border:1px solid #b9c6e4!important}
+.fx-win td .btn.btn-gris{background:#f1f4fa!important;color:#13223f!important;border:1px solid #d6dfef!important}
+.fx-win td a.ver-comp{font-weight:700;white-space:nowrap}
