@@ -965,3 +965,4 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## Cobros: logo arriba a la derecha (21/12/2026)
 - En Cobros el logo del encabezado pasó a la esquina superior derecha (a pedido de la dueña). Solo CSS en cobros.html. Se descartó la marca de agua (no le gustó).
+- Cobros: el logo de arriba a la derecha usa la versión completa (escudo + «PROTECT MOTOS»), no solo el escudo.
