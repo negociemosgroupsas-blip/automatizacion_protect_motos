@@ -1018,3 +1018,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — OMS: rayas de las tarjetas en escala de azules
 - Las tarjetas de «Pago de los clientes» y de los seguimientos de OMS (Pagaron, No pagaron, Sin registrar, Renovaron, No renovarán, Vencieron sin responder…) usan la escala de azules en vez de verde/rojo/naranja/morado. Solo diseño; Apps Script no cambió.
+
+## 21/12/2026 — Inicio: tarjetas con raya a la izquierda en escala de azules
+- Las 5 tarjetas de arriba del Inicio llevan una raya a la izquierda (escala de azules, distinta en claro y oscuro), como las tarjetas de «Pago de los clientes» de OMS. Reglas al final de assets/corporativo.css. Solo diseño; Apps Script no cambió.
