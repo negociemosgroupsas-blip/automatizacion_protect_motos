@@ -976,3 +976,4 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## Ficha del cliente con la escala de azules (21/12/2026)
 - Ficha (Cobros, OMS, SOAT; `assets/ficha_cliente.css`): sello de estado y chip en azules (sin naranja/rojo/verde), botones en fila compacta con la escala de azules («Cancelar cliente» en contorno) y los enlaces largos de comprobantes se muestran como «Ver comprobante» (`notaConEnlace` en cobros.html). Los datos no cambian.
+- Ficha de Cobros: el botón «Abrir carpeta del cliente» aparece SIEMPRE en la barra de «Documentos del cliente» (enlace directo si ya se conoce la carpeta; si no, la busca al pulsarlo), además del botón de la fila de acciones. Solo HTML.
