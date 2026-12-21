@@ -1038,3 +1038,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - «Marca» muestra las marcas de la pestaña «Codigos Fasecolda»; al elegir marca, «Línea» muestra solo las líneas de esa marca. Siempre se puede escribir una línea que no esté.
 - Al elegir la línea: si tiene un solo modelo se llena el Fasecolda, modelo y cilindraje; si tiene varios años, sale la lista para elegir el modelo. Si se cambia de línea, se limpian los datos de la moto anterior.
 - Solo HTML (`modulos/contratos.html`); Apps Script no cambió. No toca el documento del contrato.
+
+## 21/12/2026 — Contratos: el año ya no se pide para el Fasecolda
+- Al elegir marca + línea el Fasecolda se llena solo (el año no cambia el Fasecolda). Se quitó la lista de años; el modelo (año) y el cilindraje del cliente no se sobrescriben. Solo HTML (`modulos/contratos.html`); Apps Script no cambió.

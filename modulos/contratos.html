@@ -286,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header class="app no-print">
@@ -423,7 +423,7 @@ body.print-otrosi #panel-otrosi{display:block !important;}
         <div class="f"><label>Color</label><input autocomplete="off" id="color" placeholder="NEGRO"></div>
         <div class="f"><label>Marca</label><input autocomplete="off" id="marca" list="marcaList" placeholder="TVS"><datalist id="marcaList"></datalist></div>
         <div class="f"><label>Línea</label><input autocomplete="off" id="linea" list="lineaList" placeholder="APACHE 160 FI ABS NG"><datalist id="lineaList"></datalist></div>
-        <div class="f"><label>Fasecolda</label><input id="fasecolda" placeholder="Se llena solo con marca + línea" autocomplete="off"><span class="hint">Elija la marca y luego la línea de la lista (o escríbala si no está). Si hay varios modelos (años), elija uno abajo y se llena el Fasecolda. Si la línea no está, escriba usted el modelo y el Fasecolda y guárdelos.</span></div>
+        <div class="f"><label>Fasecolda</label><input id="fasecolda" placeholder="Se llena solo con marca + línea" autocomplete="off"><span class="hint">Elija la marca y luego la línea de la lista (o escríbala si no está). El año no importa: el Fasecolda se llena solo. Si la línea no está, escriba usted el modelo y el Fasecolda y guárdelos.</span></div>
         <div class="f full" id="faseOpc" hidden><label>Fasecolda guardados para esta moto (elija el modelo)</label><select autocomplete="off" id="faseSel"></select></div>
         <div class="f full"><div class="toolbar"><button class="btn" type="button" onclick="pmFaseGuardar()">Guardar Fasecolda en la base</button><span class="hint" id="faseMsg"></span></div></div>
         <div class="f"><label>Cilindraje</label><input autocomplete="off" id="cilindraje" placeholder="159"></div>
@@ -1755,24 +1755,25 @@ applyForma();
     return L;
   }
   var CAND=[];
+  /* El año NO cambia el Fasecolda: al elegir marca + línea se llena solo, sin pedir el año. */
   function refrescarOpc(auto){
-    var box=$("faseOpc"), sel=$("faseSel"); if(!box||!sel) return;
-    if(!nk(val("marca")) || !nk(val("linea"))){ box.hidden=true; setMsg("",false); return; }
-    CAND=candidatos();
+    var box=$("faseOpc"); if(box){ box.hidden=true; box.style.display="none"; }
+    if(!nk(val("marca")) || !nk(val("linea"))){ setMsg("",false); return; }
+    var m=nk(val("marca")), l=nk(val("linea"));
+    CAND=FASE_DB.filter(function(r){ return nk(r.marca)===m && nk(r.linea)===l; });
+    CAND.sort(function(a,b){ return (digits(b.modelo)||"0")-(digits(a.modelo)||"0"); });
     if(!CAND.length){
-      box.hidden=true;
-      if(FASE_DB.length) setMsg("Esta moto no está en la base: escriba el modelo y el Fasecolda y pulse «Guardar Fasecolda en la base».",false);
+      if(FASE_DB.length) setMsg("Esta moto no está en la base: escriba el Fasecolda y pulse «Guardar Fasecolda en la base».",false);
       return;
     }
-    var h='<option value="">— Elija el modelo (año) —</option>';
-    CAND.forEach(function(r,i){ h+='<option value="'+i+'">'+(r.modelo?("Modelo "+r.modelo):"Sin año")+(r.cil?" · "+r.cil+" cc":"")+" · Fasecolda "+r.fase+" · "+(r.marca||"")+" "+(r.linea||"")+'</option>'; });
-    h+='<option value="otro">Otro modelo: lo escribo yo</option>';
-    sel.innerHTML=h; box.hidden=false;
-    var actual=digits($("fasecolda").value), k=-1;
-    CAND.forEach(function(r,i){ if(r.fase===actual) k=i; });
-    if(k>=0) sel.value=String(k);
-    else if(auto && CAND.length===1 && !actual){ sel.value="0"; aplicarOpc(); }
-    setMsg(CAND.length+" opción(es) guardada(s) para esta moto.",false);
+    var r=CAND[0], actual=digits(val("fasecolda"));
+    if(auto && (!actual || dbByFase(actual) && nk(dbByFase(actual).linea)!==l)){
+      $("fasecolda").value=r.fase;
+      if($("cilindraje") && r.cil && !val("cilindraje")) $("cilindraje").value=r.cil;
+      if(typeof recalcProtect==="function") recalcProtect();
+      if(typeof render==="function") render();
+    }
+    setMsg("Moto reconocida: "+(r.marca||"")+" "+(r.linea||""),false);
   }
   function aplicarOpc(){
     var sel=$("faseSel"); if(!sel) return;
@@ -1800,12 +1801,10 @@ applyForma();
   }
   window.pmListaMarcaLinea=listaMarcaLinea;
   function reverse(){ listaMarcaLinea(); refrescarOpc(true); }
-  /* Al ELEGIR una línea de la lista: si solo hay un modelo, llena el Fasecolda aunque ya hubiera otro */
   if($("linea")) $("linea").addEventListener("change",function(){
     var ant=dbByFase(digits(val("fasecolda")));
-    if(ant && nk(ant.linea)!==nk(val("linea"))){ $("fasecolda").value=""; if($("modelo")) $("modelo").value=""; if($("cilindraje")) $("cilindraje").value=""; }
-    refrescarOpc(false);
-    if(CAND.length===1 && $("faseSel")){ $("faseSel").value="0"; aplicarOpc(); }
+    if(ant && nk(ant.linea)!==nk(val("linea"))){ $("fasecolda").value=""; if($("cilindraje")) $("cilindraje").value=""; }
+    refrescarOpc(true);
   });
   if($("faseSel")) $("faseSel").addEventListener("change",aplicarOpc);
   if($("modelo")) $("modelo").addEventListener("input",function(){ refrescarOpc(false); });
@@ -1938,10 +1937,10 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>window.addEventListener("load",function(){var i=document.getElementById("contrato");if(i&&window.PM_CONTRATO)window.__pmCA=PM_CONTRATO.conectar(i,{estado:function(t,mal){var e=document.getElementById("contratoAuto");if(e){e.textContent=t;e.style.color=mal?"#9b2c3f":"#5f6f93"}}})});</script>
 <script>
 /* Lista de asesores para escoger (sale de assets/asesores.js; para agregar uno nuevo se agrega allí) */
@@ -1950,7 +1949,7 @@ Object.keys(PM_ASESORES).forEach(function(k){var n=PM_ASESORES[k];if(vistos[n])r
 var corto=(k==="NATALIA ALVAREZ"?"NATALIA":k).toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});
 var o=document.createElement("option");o.value=corto;o.text=n;e.appendChild(o)})})();
 </script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>
