@@ -1071,3 +1071,7 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Botones: «Cancelar» en modo oscuro
 - Se mostró una hoja con todos los tipos de botón (claro y oscuro). El botón «Cancelar» (`.btn.c`) del modo oscuro estaba en vino; ahora es transparente con borde fino, como el resto de los negativos. Solo CSS; Apps Script no cambió.
+
+## 21/12/2026 — Contratos: no se guardaba el PDF (solo se creaba la carpeta) + letras
+- Causa probable: el guardado esperaba solo 15 s; con hoja + RC + AP + carpeta de Drive tarda más, la pantalla decía «No se guardó» aunque ya había escrito en las hojas y creado la carpeta, y al reintentar salía «ya estaba guardado» sin subir el PDF. Ahora: espera hasta 2 minutos; y si el contrato ya estaba en la hoja, el conector devuelve la carpeta del cliente y la pantalla sube el PDF que falte (si ya está, no lo repite). **Cambió Apps Script** (`Codigo_conector.gs` → `Codigo_UNICO.gs`): publicar «Nueva versión».
+- Modo claro: letras de apoyo (gris) un poco más oscuras para leer mejor. Solo CSS.

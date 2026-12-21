@@ -415,3 +415,8 @@ html body:not(.pm-oscuro):not(:has(#v-inicio)) .card>h2 span:not(:is(.sheet,.doc
 
 /* «Cancelar» en modo oscuro: transparente con borde fino, sin vino (regla de la dueña) */
 html body.pm-oscuro:not(:has(#v-inicio)) .btn.c:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *),html body.pm-oscuro:not(:has(#v-inicio)) .btn.cancelar:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *){background:transparent!important;color:#fff!important;border:1px solid rgba(148,170,230,.55)!important}
+
+/* Modo claro: letras de apoyo un poco más oscuras para que se lean mejor (antes gris #6b7280) */
+@media screen{
+body:not(.pm-oscuro):not(:has(#v-inicio)) .sub:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *),body:not(.pm-oscuro):not(:has(#v-inicio)) .estado:not(.ok):not(.er):not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *),body:not(.pm-oscuro):not(:has(#v-inicio)) .vacio:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *),body:not(.pm-oscuro):not(:has(#v-inicio)) small:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *){color:#44506b}
+}

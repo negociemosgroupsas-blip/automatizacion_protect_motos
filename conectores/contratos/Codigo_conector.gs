@@ -74,7 +74,18 @@ function doGet(e) {
       // --- ANTI-DUPLICADO: si el contrato ya está, no lo vuelve a pegar ---
       var yaFila = contrato ? buscarContrato_(sh, contrato) : 0;
       if (yaFila > 0) {
-        return out_(cb, { ok:true, fila:yaFila, duplicado:true });
+        // Si ya estaba (p. ej. el primer intento tardó y la pantalla no alcanzó a confirmar), devolvemos también la carpeta
+        // del cliente para que la pantalla pueda subir el PDF que faltó. Solo BUSCA o crea la carpeta; nunca borra nada.
+        var rd = { ok:true, fila:yaFila, duplicado:true };
+        try {
+          var rcF = e.parameter.rcRow ? JSON.parse(e.parameter.rcRow) : [];
+          var cedD = String(row[4] || rcF[6] || '');
+          var anioD = (String(recISO_(row[10])).match(/^(\d{4})-/) || [])[1] || String(new Date().getFullYear());
+          var conRcD = e.parameter.rc === 'SI';
+          var crd = carpetaRcCliente_(cedD, anioD, conRcD, String(row[7] || ''));
+          if (crd.ok) { rd.carpetaRc = crd.url; rd.carpetaRcNueva = false; rd.carpetaRuta = crd.ruta; rd.carpetaId = crd.id; rd.carpetaAnio = anioD; }
+        } catch (ed) {}
+        return out_(cb, rd);
       }
 
       // 1) Protect (siempre)
