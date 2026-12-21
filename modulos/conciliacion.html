@@ -145,24 +145,24 @@
   .busqueda input{border:1px solid #b9c6e4} .busqueda input:focus{outline:2px solid #d6a417}
   /* ===== Modo oscuro: TODA la letra en blanco y las tarjetas oscuras (legibilidad). Modo claro: letra oscura. ===== */
   body.pm-oscuro{color:#fff}
-  body.pm-oscuro .mm-k div,body.pm-oscuro .mk1,body.pm-oscuro .mk2,body.pm-oscuro .mk3,body.pm-oscuro .mk4{background:#131d38!important;color:#fff!important;border:1px solid #2a3b70;border-top:4px solid #d6a417}
+  body.pm-oscuro .mm-k div,body.pm-oscuro .mk1,body.pm-oscuro .mk2,body.pm-oscuro .mk3,body.pm-oscuro .mk4{background:var(--d-card,#1d2d5c)!important;color:#fff!important;border:1px solid var(--d-line,#5a74c0);border-top:4px solid #d6a417}
   body.pm-oscuro .mm-k b,body.pm-oscuro .mm-k span,body.pm-oscuro .mm-k small{color:#fff!important}
   body.pm-oscuro .mm-k small,body.pm-oscuro .mm-k span{opacity:.85}
   body.pm-oscuro .mm-aviso{background:#4a3510;color:#fff;border-left-color:#f59e0b}
-  body.pm-oscuro .mm-w,body.pm-oscuro .persona,body.pm-oscuro .ficha-inline,body.pm-oscuro .vcard,body.pm-oscuro .dato,body.pm-oscuro .ficha{background:#131d38!important;border-color:#2a3b70!important;color:#fff}
+  body.pm-oscuro .mm-w,body.pm-oscuro .persona,body.pm-oscuro .ficha-inline,body.pm-oscuro .vcard,body.pm-oscuro .dato,body.pm-oscuro .ficha{background:var(--d-card,#1d2d5c)!important;border-color:var(--d-line,#5a74c0)!important;color:#fff}
   body.pm-oscuro .mm-w h2,body.pm-oscuro .mm-w h3,body.pm-oscuro .persona h2,body.pm-oscuro .persona h3,body.pm-oscuro .ficha h2,body.pm-oscuro .fh-info h2,body.pm-oscuro .fichas-titulo,body.pm-oscuro .pagos h3,body.pm-oscuro .titulo-lista,body.pm-oscuro .vcard b,body.pm-oscuro .dato b{color:#fff!important}
-  body.pm-oscuro .mm-s,body.pm-oscuro .mm-f label,body.pm-oscuro .mm-ley,body.pm-oscuro .persona .sub,body.pm-oscuro .fh-sub,body.pm-oscuro .fsec-t,body.pm-oscuro .vcard small,body.pm-oscuro .dato small,body.pm-oscuro .vacio,body.pm-oscuro .pie,body.pm-oscuro .obs,body.pm-oscuro .tab .sub,body.pm-oscuro th{color:#e8eefc!important}
+  body.pm-oscuro .mm-s,body.pm-oscuro .mm-f label,body.pm-oscuro .mm-ley,body.pm-oscuro .persona .sub,body.pm-oscuro .fh-sub,body.pm-oscuro .fsec-t,body.pm-oscuro .vcard small,body.pm-oscuro .dato small,body.pm-oscuro .vacio,body.pm-oscuro .pie,body.pm-oscuro .obs,body.pm-oscuro .tab .sub,body.pm-oscuro th{color:var(--d-text,#ffffff)!important}
   body.pm-oscuro .tab .num,body.pm-oscuro .tab .lbl,body.pm-oscuro .tab b,body.pm-oscuro td,body.pm-oscuro .persona td{color:#fff!important}
   body.pm-oscuro .tab .tit,body.pm-oscuro .tab .sub,body.pm-oscuro .tab span:not(.num),body.pm-oscuro .tab small{color:#fff!important}
   body:not(.pm-oscuro) .tab .tit,body:not(.pm-oscuro) .tab .sub,body:not(.pm-oscuro) .tab span:not(.num),body:not(.pm-oscuro) th,body:not(.pm-oscuro) .vacio,body:not(.pm-oscuro) .pie,body:not(.pm-oscuro) .mm-ley,body:not(.pm-oscuro) .persona .sub,body:not(.pm-oscuro) .fh-sub,body:not(.pm-oscuro) .fsec-t,body:not(.pm-oscuro) .dato small,body:not(.pm-oscuro) .vcard small{color:#13223f!important}
-  body.pm-oscuro .titulo-lista{background:#1b2850}
-  body.pm-oscuro .persona th{background:#1b2850}
+  body.pm-oscuro .titulo-lista{background:var(--d-head,#2c4180)}
+  body.pm-oscuro .persona th{background:var(--d-head,#2c4180)}
   body.pm-oscuro .estado.ok{color:#bbf7d0} body.pm-oscuro .estado.error{color:#fecaca} body.pm-oscuro .estado.cargando{color:#dbe7ff}
   body:not(.pm-oscuro) .mm-k b,body:not(.pm-oscuro) .mm-k span,body:not(.pm-oscuro) .mm-k small,body:not(.pm-oscuro) .mm-s,body:not(.pm-oscuro) .mm-f label{color:#13223f!important}
   body:not(.pm-oscuro) .mm-k small,body:not(.pm-oscuro) .mm-k span,body:not(.pm-oscuro) .mm-s{color:#3b4660!important}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header>
@@ -990,8 +990,8 @@
   pintar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>

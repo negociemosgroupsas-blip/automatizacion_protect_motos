@@ -395,22 +395,24 @@
      PANEL EJECUTIVO DEL INICIO (tema oscuro, tarjetas KPI, secciones y filtro global)
      Solo cambia la presentación: los datos, filtros y gráficas de cada tarjeta siguen siendo los mismos.
      ===================================================================== */
-  body.tema-inicio{background:#0a1124}
-  body.tema-inicio main{--tarjeta:#131d38;--fondo:#1b2850;--borde:#2a3b70;--texto:#e8eefc;--suave:#a3b4d8;--titulo:#ffffff;--azul:#ffffff;--btn:#4a8fe0;--c-navy:#4a8fe0;--dorado:#fdc33e;--verde:#1f9d55;color:var(--texto)}
+  body.tema-inicio{background:var(--d-page,#101b3a)}
+  body.pal-carbon{--d-page:#15171c;--d-card:#242831;--d-card2:#2a2e38;--d-head:#323744;--d-line:#454b5a;--d-line2:#5a6174;--d-input:#1a1d24;--d-hover:#3a404f;--d-mute:#e9ecf3;--d-text:#ffffff}
+  #menuPal{display:none} body.tema-inicio #menuPal{display:block;margin-top:6px}
+  body.tema-inicio main{--tarjeta:var(--d-card,#1d2d5c);--fondo:var(--d-head,#2c4180);--borde:var(--d-line,#5a74c0);--texto:var(--d-text,#ffffff);--suave:var(--d-mute,#e6edff);--titulo:#ffffff;--azul:#ffffff;--btn:#4a8fe0;--c-navy:#4a8fe0;--dorado:#fdc33e;--verde:#1f9d55;color:var(--texto)}
   body.tema-inicio #top{background:#0e1632;border-bottom:1px solid #1f2e5b}
-  body.tema-inicio #q{background-color:#16224a;color:#e8eefc;border-color:#2a3b70}
+  body.tema-inicio #q{background-color:#16224a;color:var(--d-text,#ffffff);border-color:var(--d-line,#5a74c0)}
   body.tema-inicio #q::placeholder{color:#8ea2cd}
-  body.tema-inicio #btnRec{background:#16224a;color:#e8eefc;border-color:#2a3b70}
+  body.tema-inicio #btnRec{background:#16224a;color:var(--d-text,#ffffff);border-color:var(--d-line,#5a74c0)}
   body.tema-inicio #ultAct{color:#8ea2cd!important}
-  body.tema-inicio #res{background:#131d38;border-color:#2a3b70;box-shadow:0 14px 34px #000a}
-  body.tema-inicio .f-caja{background:#131d38;color:#e8eefc} body.tema-inicio .f-acc a,body.tema-inicio .f-acc button{background:#2f4690;color:#fff} body.tema-inicio .f-acc .sec{background:#25366a;color:#e8eefc}
-  body.tema-inicio .bd{background:#25366a;color:#e8eefc} body.tema-inicio .bd.v{background:#0f3d33;color:#6ee7b7} body.tema-inicio .bd.r{background:#4a1d2b;color:#fda4af} body.tema-inicio .bd.n{background:#4a3410;color:#fcd34d} body.tema-inicio .bd.a{background:#1e3a6b;color:#93c5fd}
-  body.tema-inicio select option{background:#0f1830;color:#e8eefc}
+  body.tema-inicio #res{background:var(--d-card,#1d2d5c);border-color:var(--d-line,#5a74c0);box-shadow:0 14px 34px #000a}
+  body.tema-inicio .f-caja{background:var(--d-card,#1d2d5c);color:var(--d-text,#ffffff)} body.tema-inicio .f-acc a,body.tema-inicio .f-acc button{background:#2f4690;color:#fff} body.tema-inicio .f-acc .sec{background:#25366a;color:var(--d-text,#ffffff)}
+  body.tema-inicio .bd{background:#25366a;color:var(--d-text,#ffffff)} body.tema-inicio .bd.v{background:#0f3d33;color:#6ee7b7} body.tema-inicio .bd.r{background:#4a1d2b;color:#fda4af} body.tema-inicio .bd.n{background:#4a3410;color:#fcd34d} body.tema-inicio .bd.a{background:#1e3a6b;color:#93c5fd}
+  body.tema-inicio select option{background:var(--d-input,#14224a);color:var(--d-text,#ffffff)}
   /* Conexiones (pantalla propia del menú) en oscuro: campos y nombres de archivo legibles */
-  body.tema-inicio #v-ayuda input,body.tema-inicio #v-ayuda textarea,body.tema-inicio #v-ayuda select{background:#0d1530!important;color:#e8eefc!important;border:1px solid #2f4284!important}
+  body.tema-inicio #v-ayuda input,body.tema-inicio #v-ayuda textarea,body.tema-inicio #v-ayuda select{background:var(--d-input,#14224a)!important;color:var(--d-text,#ffffff)!important;border:1px solid var(--d-line2,#6a84d0)!important}
   body.tema-inicio #v-ayuda input::placeholder{color:#8ea2cd}
-  body.tema-inicio #v-ayuda code,body.tema-inicio #v-ayuda kbd{background:#1b2850!important;color:#fdc33e!important;border:1px solid #2f4284}
-  body.tema-inicio #v-ayuda .card,body.tema-inicio #v-ayuda .panel{background:#131d38;border-color:#25376b;color:#e8eefc}
+  body.tema-inicio #v-ayuda code,body.tema-inicio #v-ayuda kbd{background:var(--d-head,#2c4180)!important;color:#fdc33e!important;border:1px solid var(--d-line2,#6a84d0)}
+  body.tema-inicio #v-ayuda .card,body.tema-inicio #v-ayuda .panel{background:var(--d-card,#1d2d5c);border-color:var(--d-line,#5a74c0);color:var(--d-text,#ffffff)}
   #v-inicio{background:radial-gradient(1100px 520px at 12% -8%,#1c2f6b 0,transparent 62%),radial-gradient(900px 520px at 100% 0,#2b1d63 0,transparent 58%),#0a1124}
   body.tema-inicio #v-inicio{color:var(--texto)}
 
@@ -441,20 +443,20 @@
   .in-sec i{width:9px;height:9px;border-radius:50%;background:#fdc33e;box-shadow:0 0 10px #fdc33e99} .in-sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#2a3b70,transparent)}
 
   /* tarjetas de gráficas */
-  body.tema-inicio #v-inicio .card,body.tema-inicio #v-inicio .al{background:linear-gradient(180deg,#17224a,#111a36);border:1px solid #25376b;border-top:3px solid var(--acc,#fdc33e);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.30)}
+  body.tema-inicio #v-inicio .card,body.tema-inicio #v-inicio .al{background:linear-gradient(180deg,var(--d-card2,#223565),#111a36);border:1px solid var(--d-line,#5a74c0);border-top:3px solid var(--acc,#fdc33e);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.30)}
   body.tema-inicio #v-inicio .card:hover{box-shadow:0 8px 24px rgba(0,0,0,.30);transform:none}
   #v-inicio .meta{--acc:#fdc33e} #v-inicio .asr{--acc:#1f9d55} #v-inicio .cfc{--acc:#6aa5ea} #v-inicio .seg{--acc:#7d94d8} #v-inicio .edc{--acc:#6aa5ea} #v-inicio .rcm{--acc:#c58a1b} #v-inicio .anu{--acc:#f472b6} #v-inicio .svc{--acc:#2dd4bf}
   body.tema-inicio #v-inicio .card h3{color:#fff!important}
-  body.tema-inicio #v-inicio .tot,body.tema-inicio .ed-per label{color:#a3b4d8}
-  body.tema-inicio .ed-per select,body.tema-inicio #v-inicio select{background:#0d1530;color:#e8eefc;border:1px solid #2f4284;border-radius:8px}
-  body.tema-inicio .cf-chip{background:#0d1530;color:#e8eefc;border-color:#2f4284} body.tema-inicio .cf-todos{background:#1b2850;color:#e8eefc;border-color:#2f4284}
+  body.tema-inicio #v-inicio .tot,body.tema-inicio .ed-per label{color:var(--d-mute,#e6edff)}
+  body.tema-inicio .ed-per select,body.tema-inicio #v-inicio select{background:var(--d-input,#14224a);color:var(--d-text,#ffffff);border:1px solid var(--d-line2,#6a84d0);border-radius:8px}
+  body.tema-inicio .cf-chip{background:var(--d-input,#14224a);color:var(--d-text,#ffffff);border-color:var(--d-line2,#6a84d0)} body.tema-inicio .cf-todos{background:var(--d-head,#2c4180);color:var(--d-text,#ffffff);border-color:var(--d-line2,#6a84d0)}
   body.tema-inicio .al{border-left:5px solid var(--borde)} body.tema-inicio .al.rojo{border-left-color:#fb7185} body.tema-inicio .al.nar{border-left-color:#c58a1b} body.tema-inicio .al.verde{border-left-color:#1f9d55}
-  body.tema-inicio .tk-p,body.tema-inicio .gi,body.tema-inicio .ed-big,body.tema-inicio .cf-n,body.tema-inicio .est-k{background:#1b2850}
-  body.tema-inicio .est-b{background:#0d1530} body.tema-inicio .est-tot{background:linear-gradient(135deg,#3730a3,#7c3aed)!important}
+  body.tema-inicio .tk-p,body.tema-inicio .gi,body.tema-inicio .ed-big,body.tema-inicio .cf-n,body.tema-inicio .est-k{background:var(--d-head,#2c4180)}
+  body.tema-inicio .est-b{background:var(--d-input,#14224a)} body.tema-inicio .est-tot{background:linear-gradient(135deg,#3730a3,#7c3aed)!important}
   body.tema-inicio .est-n{color:#fff} body.tema-inicio .est-tot .est-n,body.tema-inicio .est-k.est-tot b{color:#fdc33e}
-  body.tema-inicio .est-d th,body.tema-inicio .est-d td{border-color:#2a3b70}
-  body.tema-inicio .meta-p{background:#0d1530} body.tema-inicio .meta-p u{background:#fff}
-  body.tema-inicio .fila-a .pista,body.tema-inicio .dona-b,body.tema-inicio .tk-b,body.tema-inicio .rc-b{background:#0d1530}
+  body.tema-inicio .est-d th,body.tema-inicio .est-d td{border-color:var(--d-line,#5a74c0)}
+  body.tema-inicio .meta-p{background:var(--d-input,#14224a)} body.tema-inicio .meta-p u{background:#fff}
+  body.tema-inicio .fila-a .pista,body.tema-inicio .dona-b,body.tema-inicio .tk-b,body.tema-inicio .rc-b{background:var(--d-input,#14224a)}
   body.tema-inicio .sg-4{color:#06122b!important}
   body.tema-inicio .tend-l,body.tema-inicio .leg-g,body.tema-inicio .tend-l .leg-g{color:#c4d1ee}
   body.tema-inicio .ch-sub,body.tema-inicio .ch-t{fill:#c4d1ee}
@@ -463,21 +465,21 @@
   body.tema-inicio svg [fill="#021346"],body.tema-inicio svg [fill="#13223f"]{fill:var(--c-navy)}
   body.tema-inicio svg circle[stroke="#021346"],body.tema-inicio svg circle[stroke="#13223f"]{stroke:var(--c-navy)}
   body.tema-inicio [style*="background:#021346"],body.tema-inicio [style*="background:#13223f"]{background:var(--c-navy)!important}
-  body.tema-inicio #pmTip,body.tema-inicio .od-tip{border:1px solid #3b4f8f}
-  body.tema-inicio .sv-d .t-s{fill:#a3b4d8} body.tema-inicio .sv-d .t-v{fill:#fff} body.tema-inicio .sv-d .t-g{stroke:#111a36} body.tema-inicio .sv-d .t-w{fill:#06122b}
+  body.tema-inicio #pmTip,body.tema-inicio .od-tip{border:1px solid var(--d-line2,#6a84d0)}
+  body.tema-inicio .sv-d .t-s{fill:var(--d-mute,#e6edff)} body.tema-inicio .sv-d .t-v{fill:#fff} body.tema-inicio .sv-d .t-g{stroke:#111a36} body.tema-inicio .sv-d .t-w{fill:#06122b}
   /* avisos de renovación */
   body.tema-inicio .soat-aviso{background:linear-gradient(90deg,#3a2a05,#241c06);border:1px solid #7a5b0c;border-left:6px solid #fdc33e;color:#ffe9b0} body.tema-inicio .soat-aviso b,body.tema-inicio .soat-aviso u{color:#fff}
   #v-inicio .soat-aviso{order:2!important;grid-column:1/-1}
   /* tablero de Clientes OMS en oscuro */
   body.tema-inicio .od-tsa{fill:#fff!important}
   body.tema-inicio .od-k.k1{background:linear-gradient(135deg,#1b2f66,#3b5fb5)} body.tema-inicio .od-k.k2{background:linear-gradient(135deg,#d6a417,#f3c94b)} body.tema-inicio .od-k.k3{background:linear-gradient(135deg,#0f8a4a,#34c27a)} body.tema-inicio .od-k.k4{background:linear-gradient(135deg,#c0392b,#ef6b5b)} body.tema-inicio .od-k.k5{background:linear-gradient(135deg,#0e7490,#22b8d4)} body.tema-inicio .od-k.k6{background:linear-gradient(135deg,#6d28d9,#7d94d8)} body.tema-inicio .od-k.k7{background:linear-gradient(135deg,#334155,#64748b)} body.tema-inicio .od-k.k2 b,body.tema-inicio .od-k.k2 span{color:#2a1f00!important} body.tema-inicio .od-k:not(.k2) b,body.tema-inicio .od-k:not(.k2) span{color:#fff!important}
-  body.tema-inicio .od-top h2{color:#fff} body.tema-inicio .od-top label{color:#a3b4d8} body.tema-inicio .od-top select{background:#0d1530;color:#e8eefc;border-color:#2f4284}
-  body.tema-inicio .od-k{background:linear-gradient(180deg,#17224a,#111a36);border-color:#25376b;border-top-color:#fdc33e} body.tema-inicio .od-k b{color:#fff} body.tema-inicio .od-k span{color:#a3b4d8} body.tema-inicio .od-k.al b{color:#fb7185}
-  body.tema-inicio .od-card{background:linear-gradient(180deg,#17224a,#111a36);border-color:#25376b;box-shadow:0 8px 24px rgba(0,0,0,.30)} body.tema-inicio .od-card h3{color:#fff} body.tema-inicio .od-sub,body.tema-inicio .od-leg2,body.tema-inicio .od-mute,body.tema-inicio .od-ts,body.tema-inicio .od-gs,body.tema-inicio .od-leg .p,body.tema-inicio .od-rk,body.tema-inicio .od-rq{color:#a3b4d8;fill:#a3b4d8}
+  body.tema-inicio .od-top h2{color:#fff} body.tema-inicio .od-top label{color:var(--d-mute,#e6edff)} body.tema-inicio .od-top select{background:var(--d-input,#14224a);color:var(--d-text,#ffffff);border-color:var(--d-line2,#6a84d0)}
+  body.tema-inicio .od-k{background:linear-gradient(180deg,var(--d-card2,#223565),#111a36);border-color:var(--d-line,#5a74c0);border-top-color:#fdc33e} body.tema-inicio .od-k b{color:#fff} body.tema-inicio .od-k span{color:var(--d-mute,#e6edff)} body.tema-inicio .od-k.al b{color:#fb7185}
+  body.tema-inicio .od-card{background:linear-gradient(180deg,var(--d-card2,#223565),#111a36);border-color:var(--d-line,#5a74c0);box-shadow:0 8px 24px rgba(0,0,0,.30)} body.tema-inicio .od-card h3{color:#fff} body.tema-inicio .od-sub,body.tema-inicio .od-leg2,body.tema-inicio .od-mute,body.tema-inicio .od-ts,body.tema-inicio .od-gs,body.tema-inicio .od-leg .p,body.tema-inicio .od-rk,body.tema-inicio .od-rq{color:var(--d-mute,#e6edff);fill:var(--d-mute,#e6edff)}
   body.tema-inicio .od-tv,body.tema-inicio .od-gn,body.tema-inicio .od-leg b,body.tema-inicio .od-r b,body.tema-inicio .od-rn{fill:#fff;color:#fff} body.tema-inicio .od-tw{fill:#06122b}
-  body.tema-inicio .od-tg{stroke:#111a36} body.tema-inicio .od-grid{stroke:#2a3b70}
-  body.tema-inicio .od-parts div,body.tema-inicio .od-tiles div{background:#1b2850} body.tema-inicio .od-parts b,body.tema-inicio .od-tiles b{color:#fff} body.tema-inicio .od-parts span,body.tema-inicio .od-tiles span{color:#a3b4d8}
-  body.tema-inicio .od-rp,body.tema-inicio .od-band{background:#0d1530} body.tema-inicio .od-svg [fill="#13223f"]{fill:var(--c-navy)} body.tema-inicio .od-rb[style*="#13223f"]{background:var(--c-navy)!important}
+  body.tema-inicio .od-tg{stroke:#111a36} body.tema-inicio .od-grid{stroke:var(--d-line,#5a74c0)}
+  body.tema-inicio .od-parts div,body.tema-inicio .od-tiles div{background:var(--d-head,#2c4180)} body.tema-inicio .od-parts b,body.tema-inicio .od-tiles b{color:#fff} body.tema-inicio .od-parts span,body.tema-inicio .od-tiles span{color:var(--d-mute,#e6edff)}
+  body.tema-inicio .od-rp,body.tema-inicio .od-band{background:var(--d-input,#14224a)} body.tema-inicio .od-svg [fill="#13223f"]{fill:var(--c-navy)} body.tema-inicio .od-rb[style*="#13223f"]{background:var(--c-navy)!important}
 
   /* distribución (escritorio): metas y ventas → clientes y seguros → cartera → SOAT → OMS */
   @media(min-width:1181px){
@@ -532,7 +534,7 @@
   #v-inicio .ruta .ay-i{top:10px;right:12px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#dbe3f5}
   #v-inicio .card.ay-c>.ay-sub,#v-inicio .ay-c>.ay-sub{color:var(--suave,#6b7280)}
   body.tema-inicio .ay-i{color:#c4d1ee;background:rgba(160,180,230,.14);border-color:rgba(160,180,230,.45)}
-  body.tema-inicio .od-ayuda,body.tema-inicio .ay-sub{color:#a3b4d8}
+  body.tema-inicio .od-ayuda,body.tema-inicio .ay-sub{color:var(--d-mute,#e6edff)}
   body.inicio-claro .od-ayuda,body.inicio-claro .ay-sub{color:#5f6f93}
   @media(max-width:760px){.in-nav{position:static;flex-direction:column;align-items:stretch} .in-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px} #inBusca{flex:1 1 auto;width:100%}}
   #v-inicio .vmc{grid-column:1/-1;--acc:#6aa5ea} .vmc{cursor:default;max-width:none} .vmc:hover{box-shadow:none;transform:none}
@@ -600,7 +602,7 @@
   .cf-ays{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:14px} .cf-ay{background:var(--fondo,#f3f4f8);border-radius:14px;padding:12px 14px;min-width:0}
   .cf-ay-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:4px} .cf-ay-h b{font-size:1.7rem;line-height:1;display:block} .cf-ay-h span{font-size:.85rem;color:var(--suave,#6b7280)}
   .cf-ay-h label{font-size:.85rem;color:var(--suave,#6b7280);display:flex;align-items:center;gap:6px} .cf-ay-h select{border:1px solid var(--borde,#e3e6eb);background:var(--tarjeta,#fff);color:var(--texto,#1f2430);border-radius:8px;padding:4px 8px;font-size:.85rem}
-  body.tema-inicio .cf-ay{background:#1b2850}
+  body.tema-inicio .cf-ay{background:var(--d-head,#2c4180)}
   @media(max-width:560px){.cf-ays{grid-template-columns:1fr}}
 
   .in-rep{position:relative} #gRep{background:#1f9d55!important;color:#04251a!important}
@@ -660,19 +662,19 @@
   #inKpis .k-cian{background:linear-gradient(135deg,#1d4f91,#3b82c4)} #inKpis .k-vio{background:linear-gradient(135deg,#17406f,#2d6fa8)}
   #inKpis .k-azu{background:linear-gradient(135deg,#27407f,#4a64b0)} #inKpis .k-nar{background:linear-gradient(135deg,#7a4a12,#c58a1b)}
 </style>
-<script src="assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script><script src="assets/informe_diario.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script><script src="assets/mundial_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="assets/pptxgen.bundle.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<script src="assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script><script src="assets/informe_diario.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script><script src="assets/mundial_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/pptxgen.bundle.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <nav>
   <div class="marca"><img src="assets/logo.png" alt="Protect Motos"><div class="crm">SISTEMA DE GESTIÓN</div></div>
   <ul id="menu"></ul>
-  <div class="pie"><button type="button" id="menuTema" class="menu-tema" title="Cambia todo el CRM entre modo claro y modo oscuro">Cambiar a modo oscuro</button><a id="solo" href="#" target="_blank" style="color:var(--dorado2);display:none;margin-bottom:8px">↗ Abrir este módulo en pestaña propia</a><br>Negociemos Group S.A.S.<br><span style="opacity:.7">Sistema v2026.12.04 · conector crm-20</span><br>Todos los módulos usan el mismo Google Sheet.</div>
+  <div class="pie"><button type="button" id="menuTema" class="menu-tema" title="Cambia todo el CRM entre modo claro y modo oscuro">Cambiar a modo oscuro</button><button type="button" id="menuPal" class="menu-tema" title="Elige el color del modo oscuro: azul claro o gris carbón">Color: azul</button><a id="solo" href="#" target="_blank" style="color:var(--dorado2);display:none;margin-bottom:8px">↗ Abrir este módulo en pestaña propia</a><br>Negociemos Group S.A.S.<br><span style="opacity:.7">Sistema v2026.12.04 · conector crm-20</span><br>Todos los módulos usan el mismo Google Sheet.</div>
 </nav>
 <main>
   <div id="top"><input id="q" type="search" placeholder="Buscar cliente: cédula, placa, nombre o contrato" autocomplete="off" aria-label="Buscar cliente"><button id="btnRec" type="button" title="Volver a leer los datos de Cobros y Conciliación">↻ Actualizar</button><span id="ultAct" style="font-size:.85rem;color:var(--suave);white-space:nowrap" title="Se actualiza solo cada minuto">Se actualiza cada minuto</span><div id="res"></div></div>
@@ -1534,7 +1536,7 @@
     var v=document.getElementById('v-'+m.id);
     if(m.src && !v.dataset.cargado){            // carga perezosa; luego queda viva al cambiar de módulo
       v.dataset.cargado='1';
-      if(m.disponible){var f=document.createElement('iframe');f.title=m.nombre;f.addEventListener('load',function(){f.dataset.l='1'});f.src=m.src+(m.src.indexOf('?')<0?'?':'&')+'v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz';v.appendChild(f)}
+      if(m.disponible){var f=document.createElement('iframe');f.title=m.nombre;f.addEventListener('load',function(){f.dataset.l='1'});f.src=m.src+(m.src.indexOf('?')<0?'?':'&')+'v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz';v.appendChild(f)}
       else v.innerHTML=pendiente(m);
     }
     var so=document.getElementById('solo');so.style.display=m.src&&m.disponible?'inline':'none';if(m.src)so.href=m.src;
@@ -1549,11 +1551,13 @@
     document.body.classList.toggle('menu-claro',p==='claro');   /* el menú de la izquierda sigue la misma elección: claro u oscuro, en todas las pantallas */
     var b=document.getElementById('gTema');if(b)b.textContent=p==='claro'?'🌙 Fondo oscuro':'☀️ Fondo claro';
     var mt=document.getElementById('menuTema');if(mt)mt.textContent=p==='claro'?'Cambiar a modo oscuro':'Cambiar a modo claro';
+    var pal=palPref();document.body.classList.toggle('pal-carbon',pal==='carbon');var mp=document.getElementById('menuPal');if(mp)mp.textContent='Color: '+(pal==='carbon'?'gris carbón':'azul');
     avisarTema(p);
   }
-  function avisarTema(p){Array.prototype.forEach.call(document.querySelectorAll('iframe'),function(f){try{f.contentWindow.postMessage({pmTema:p},'*')}catch(e){}})}
+  function palPref(){try{return localStorage.getItem('pm_paleta_oscuro')==='carbon'?'carbon':'azul'}catch(e){return 'azul'}}
+  function avisarTema(p){Array.prototype.forEach.call(document.querySelectorAll('iframe'),function(f){try{f.contentWindow.postMessage({pmTema:p,pmPaleta:palPref()},'*')}catch(e){}})}
   window.cambiarTema=function(){try{localStorage.setItem('pm_tema_inicio',(localStorage.getItem('pm_tema_inicio')==='oscuro')?'claro':'oscuro')}catch(e){}aplicarTema();window.dispatchEvent(new Event('resize'))};
-  window.addEventListener('message',function(ev){var d=ev.data;if(d&&typeof d==='object'&&d.pmTemaPedir&&ev.source){try{ev.source.postMessage({pmTema:temaPref()},'*')}catch(e){}}});
+  window.addEventListener('message',function(ev){var d=ev.data;if(d&&typeof d==='object'&&d.pmTemaPedir&&ev.source){try{ev.source.postMessage({pmTema:temaPref(),pmPaleta:palPref()},'*')}catch(e){}}});
   window.addEventListener('hashchange',function(){mostrar(location.hash.slice(1))});
   /* La pantalla «Informes» pide abrir otro módulo (y, si hace falta, una pestaña o botón de ese módulo) */
   window.addEventListener('message',function(ev){
@@ -1570,7 +1574,7 @@
   });
   mostrar(location.hash.slice(1)||'inicio');
   /* Verificación bancaria se abre sola en segundo plano: así las hojas del banco y de Pagos se leen y se marcan cada minuto aunque usted esté en otra pantalla */
-  setTimeout(function(){try{var v=document.getElementById('v-banco');if(v&&!v.dataset.cargado&&localStorage.getItem('pm_crm_url')){v.dataset.cargado='1';var f=document.createElement('iframe');f.title='Verificación bancaria';f.addEventListener('load',function(){f.dataset.l='1'});f.src='modulos/banco.html?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz';v.appendChild(f)}}catch(e){}},3000);
+  setTimeout(function(){try{var v=document.getElementById('v-banco');if(v&&!v.dataset.cargado&&localStorage.getItem('pm_crm_url')){v.dataset.cargado='1';var f=document.createElement('iframe');f.title='Verificación bancaria';f.addEventListener('load',function(){f.dataset.l='1'});f.src='modulos/banco.html?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz';v.appendChild(f)}}catch(e){}},3000);
 
   var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   function numMes(v){v=String(v).trim().toLowerCase();if(!v)return 0;if(/^\d+$/.test(v))return +v;
@@ -2331,6 +2335,7 @@
   $('gReset').addEventListener('click',restablecerGlobal);
   $('gTema').addEventListener('click',function(){window.cambiarTema()});
   $('menuTema').addEventListener('click',function(){window.cambiarTema()});
+  $('menuPal').addEventListener('click',function(){try{localStorage.setItem('pm_paleta_oscuro',palPref()==='carbon'?'azul':'carbon')}catch(e){}aplicarTema();window.dispatchEvent(new Event('resize'))});
   if(window.aplicarTema0)window.aplicarTema0();
   setInterval(llenarGlobal,4000);setTimeout(llenarGlobal,1500);
   pintarKpis();
@@ -2679,7 +2684,7 @@
     // cargar en segundo plano los botones que tengan su conector configurado
     var pedir=[];
     MODS.forEach(function(m){if(!/^https:\/\/script\.google\.com\//.test(url(m[2])))return;repRespuestas[m[0]]=null;pedir.push(m);
-      var v=$('v-'+m[0]);if(v&&!v.dataset.cargado){v.dataset.cargado='1';var f=document.createElement('iframe');f.title=m[1];f.src='modulos/'+m[0]+'.html?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz';v.appendChild(f)}});
+      var v=$('v-'+m[0]);if(v&&!v.dataset.cargado){v.dataset.cargado='1';var f=document.createElement('iframe');f.title=m[1];f.src='modulos/'+m[0]+'.html?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz';v.appendChild(f)}});
     var t0=Date.now(),espera=Math.min(40000,0+40000);
     (function ciclo(){
       var faltan=pedir.filter(function(m){return !repRespuestas[m[0]]});
@@ -2860,11 +2865,11 @@
   /* El módulo Contratos nombra sus PDF con el título de la página: lo recibimos y lo ponemos mientras se imprime */
   (function(){var base=null;window.addEventListener('message',function(ev){var d=ev.data;if(!d||typeof d!=='object'||!('pmTitulo' in d))return;if(typeof d.pmTitulo==='string'&&d.pmTitulo){if(base===null)base=document.title;document.title=d.pmTitulo}else if(base!==null){document.title=base;base=null}})})();
 </script>
-<script src="assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="assets/recup_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="assets/dashboard.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/recup_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/dashboard.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>

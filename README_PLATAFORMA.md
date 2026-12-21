@@ -903,3 +903,7 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ### Valor cobrado a Dugo Motos: letra legible en modo oscuro y claro (21/12/2026)
 - Modo oscuro: tarjetas de totales, avisos, fichas y tablas con fondo oscuro y letra blanca (antes las tarjetas quedaban blancas con letra lila clara). Modo claro: letras en azul marino casi negro. Solo `modulos/conciliacion.html` (HTML/CSS).
+
+### Modo oscuro nuevo en TODO el CRM: «Azul claro y nítido» y «Gris carbón» (21/12/2026)
+- Los colores del modo oscuro (fondo, tarjetas, bordes, encabezados de tabla, campos, botones secundarios, texto) pasaron a variables `--d-page`, `--d-card`, `--d-card2`, `--d-head`, `--d-line`, `--d-line2`, `--d-input`, `--d-hover`, `--d-mute`, `--d-text`. Por defecto valen la paleta A (azul más claro, bordes visibles, letra blanca); con `body.pal-carbon` valen la paleta C (gris carbón). Definidas en `assets/corporativo.css` e `index.html`; se aplican en `index.html`, `assets/corporativo.css`, `assets/tema_modulo.js`, `assets/ficha_cliente.css` y los módulos.
+- En el menú, cuando el modo es oscuro aparece el botón «Color: azul / gris carbón» (se recuerda en `pm_paleta_oscuro` y se avisa a cada pantalla por `pmPaleta`). El modo claro no cambia. Los documentos para imprimir y el contrato siguen igual. Solo HTML/CSS/JS.
