@@ -2164,7 +2164,7 @@ var PM_OMS = (function () {
  *   3) Implementar > Nueva implementación > Aplicación web.  Ejecutar como: Yo.  Quién tiene acceso: Cualquier usuario.
  *   4) Copia la URL que termina en /exec y pégala en el botón «Clientes OMS» del CRM.
  *
- * Pagos y comprobantes: se guardan en la pestaña «Pagos_OMS» (se crea sola) y las imágenes en la carpeta «Comprobantes de pago OMS» de su Drive.
+ * Pagos y comprobantes: se guardan en la pestaña «Pagos_OMS» (se crea sola) y las imágenes en la carpeta de cada cliente, dentro de la carpeta donde está la hoja de OMS (11.Polizas OMS sura / SURA).
  *
  * Lee la hoja de clientes (columnas: Nombre completo, Cedula, Vehiculo, Valor a pagar, Celular, Compra, Fecha inicio,
  * Fecha fin, Estado). NO cobra: sirve para avisar la renovación al año. Guarda los avisos (mensaje enviado, renovó,
@@ -2206,7 +2206,6 @@ var COLS_OPC = [
 var ENCABEZADOS_GESTIONES = ['Fecha de gestión', 'Referencia', 'Cédula', 'Cliente', 'Acción', 'Registrado por'];
 var HOJA_PAGOS = 'Pagos_OMS';
 var ENCABEZADOS_PAGOS = ['Fecha de pago', 'Referencia', 'Cédula', 'Cliente', 'Concepto', 'Valor pagado', 'Nota', 'Registrado por', 'Comprobante', 'Carpeta'];
-var CARPETA_COMPROBANTES = 'Comprobantes de pago OMS';   // solo se usa si no se puede encontrar la carpeta donde está la hoja
 // Los comprobantes se guardan en la MISMA carpeta donde está la hoja «Historico polizas» (por ejemplo ...\11.Polizas OMS sura\SURA),
 // dentro de una subcarpeta con la cédula del cliente (se usa la que ya exista; si no, se crea).
 // Si quiere otra carpeta, pegue aquí su ID (lo que va después de /folders/ en la URL de la carpeta). Déjelo vacío para usar la de la hoja.
@@ -2565,8 +2564,8 @@ function carpetaBase() {
     var padres = DriveApp.getFileById(abrirSS().getId()).getParents();
     if (padres.hasNext()) return padres.next();           // la carpeta donde está la hoja (SURA)
   } catch (e) {}
-  var raiz = DriveApp.getFoldersByName(CARPETA_COMPROBANTES);
-  return raiz.hasNext() ? raiz.next() : DriveApp.createFolder(CARPETA_COMPROBANTES);
+  // Nunca se inventa otra carpeta: si no se encuentra la de la hoja, se avisa para corregirlo.
+  throw new Error('No encontré la carpeta de Drive donde está la hoja de Clientes OMS. Verifique que la hoja esté dentro de su carpeta (11.Polizas OMS sura / SURA).');
 }
 
 function carpetaCliente(clave, nombre) {

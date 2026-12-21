@@ -993,3 +993,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — SOAT y OMS: enlaces directos a las carpetas del cliente
 - En la ficha de SOAT y de OMS aparece «Carpetas de Drive de este cliente» con dos enlaces directos: la carpeta de la póliza (SOAT/OMS) y la carpeta de Protect Motos (la de «Carpeta de clientes»). Cada producto sigue guardando en su propia ruta; solo se busca, no se crea ni se mueve nada. Archivo nuevo: assets/carpetas_cliente.js. Solo HTML/JS; Apps Script no cambió (usa la acción carpeta_buscar que ya existe).
+
+## 21/12/2026 — OMS: sin carpeta de respaldo
+- Se quitó la carpeta de respaldo «Comprobantes de pago OMS». Los documentos de OMS siempre van a la carpeta donde está la hoja de OMS (11.Polizas OMS sura / SURA), una por cédula. Si no se encontrara esa carpeta, el sistema avisa con un mensaje claro y NO inventa otra. CAMBIÓ Apps Script: hay que publicar Codigo_UNICO.gs como «Nueva versión».
