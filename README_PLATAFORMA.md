@@ -912,3 +912,9 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - **Clientes OMS** y **Cobro a clientes** ahora tienen, arriba de la pantalla, la misma barra grande de búsqueda que SOAT («Buscar cliente por cédula, placa, nombre o celular…»). Al escribir salen hasta 8 clientes; al elegir uno (o pulsar Enter) se abre su ficha. En Cobros pasa a «Historial del cliente».
 - Las barras de «Todos los clientes» (OMS) y «Historial del cliente» (Cobros) siguen donde estaban. «Valor cobrado a Dugo Motos» y SOAT ya tenían su barra arriba.
 - Se ven bien en modo claro y oscuro (ambas paletas). Solo HTML/CSS/JS: el código de Apps Script no cambió.
+
+## Contratos: elegir el Fasecolda por marca, línea y modelo (21/12/2026)
+- En «Datos de la moto», al escribir **marca y línea** el CRM busca en la pestaña «Codigos Fasecolda» (sin importar mayúsculas, espacios ni guiones: «HUNK 125 R» = «HUNK125R») y muestra una lista para **elegir el modelo (año)**. Al elegir se llenan Fasecolda, modelo y cilindraje.
+- Si hay una sola opción y el Fasecolda está vacío, se llena solo. También se actualiza al cargar un cliente.
+- Si la moto no está en la base, se puede escribir el modelo y el Fasecolda a mano y guardarlos con «Guardar Fasecolda en la base». Las opciones «Otro modelo: lo escribo yo» también.
+- Solo HTML/JS: el código de Apps Script no cambió. El documento del contrato (PDF) no se tocó.

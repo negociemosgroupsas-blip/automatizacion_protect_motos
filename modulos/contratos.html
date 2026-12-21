@@ -286,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header class="app no-print">
@@ -423,7 +423,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
         <div class="f"><label>Color</label><input autocomplete="off" id="color" placeholder="NEGRO"></div>
         <div class="f"><label>Marca</label><input autocomplete="off" id="marca" placeholder="TVS"></div>
         <div class="f"><label>Línea</label><input autocomplete="off" id="linea" placeholder="APACHE 160 FI ABS NG"></div>
-        <div class="f"><label>Fasecolda</label><input id="fasecolda" placeholder="Se llena solo con marca + línea" autocomplete="off"><span class="hint">Escribe marca y línea y, si ya está en la base, trae el Fasecolda solo.</span></div>
+        <div class="f"><label>Fasecolda</label><input id="fasecolda" placeholder="Se llena solo con marca + línea" autocomplete="off"><span class="hint">Escribe marca y línea: si están en la base, abajo podrá elegir el modelo y se llena el Fasecolda. Si no están, escriba usted el modelo y el Fasecolda y guárdelos.</span></div>
+        <div class="f full" id="faseOpc" hidden><label>Fasecolda guardados para esta moto (elija el modelo)</label><select autocomplete="off" id="faseSel"></select></div>
         <div class="f full"><div class="toolbar"><button class="btn" type="button" onclick="pmFaseGuardar()">Guardar Fasecolda en la base</button><span class="hint" id="faseMsg"></span></div></div>
         <div class="f"><label>Cilindraje</label><input autocomplete="off" id="cilindraje" placeholder="159"></div>
         <div class="f"><label>Modelo (año)</label><input autocomplete="off" id="modelo" placeholder="2027"></div>
@@ -1569,6 +1570,7 @@ applyForma();
     if($("linea"))      $("linea").value=d.linea||"";
     if($("cilindraje")) $("cilindraje").value=d.cil||"";
     if($("fasecolda") && d.fase) $("fasecolda").value=d.fase;
+    if(window.pmFaseRefrescar) setTimeout(window.pmFaseRefrescar,0);
     var nueva=($("estadoMoto")?$("estadoMoto").value:"").toUpperCase().indexOf("USAD")<0;
     if(nueva && $("modelo")) $("modelo").value=(d.anio||"2027");
   }
@@ -1717,7 +1719,7 @@ applyForma();
   function cargarDB(){
     jsonp({action:"fase_list"}, function(res,err){
       if(res && res.ok && res.rows){ FASE_DB=res.rows; try{localStorage.setItem("pm_fasedb",JSON.stringify(FASE_DB));}catch(e){} rebuildFaseList();
-        setMsg("Base de Fasecolda cargada ("+FASE_DB.length+" códigos).",false); }
+        setMsg("Base de Fasecolda cargada ("+FASE_DB.length+" códigos).",false); if(window.pmFaseRefrescar) window.pmFaseRefrescar(); }
     });
   }
 
@@ -1729,24 +1731,58 @@ applyForma();
     if(d){ fill(d); setMsg("Moto reconocida: "+(d.marca||"")+" "+(d.linea||""),false); }
   });
 
-  function reverse(){
-    if(digits($("fasecolda").value)) return;
-    var m=val("marca"), l=val("linea");
-    if(!m || !l) return;
-    var d=dbByMarcaLinea(m,l);
-    if(d){
-      if($("fasecolda")) $("fasecolda").value=d.fase;
-      if($("cilindraje") && d.cil && !val("cilindraje")) $("cilindraje").value=d.cil;
-      if($("modelo") && d.modelo && !val("modelo")) $("modelo").value=d.modelo;
-      setMsg("Fasecolda encontrado por marca/línea: "+d.fase,false);
-      if(typeof recalcProtect==="function") recalcProtect();
-      if(typeof render==="function") render();
-    }
+  /* Búsqueda flexible: ignora mayúsculas, espacios, guiones y puntos ("HUNK 125 R" = "HUNK125R") */
+  function nk(t){ return (t||"").toString().toUpperCase().replace(/[^A-Z0-9]/g,""); }
+  function parecido(a,b){ a=nk(a); b=nk(b); if(!a||!b) return false; return a===b || (Math.min(a.length,b.length)>=3 && (a.indexOf(b)>=0 || b.indexOf(a)>=0)); }
+  function candidatos(){
+    var m=val("marca"), l=val("linea"), mo=digits(val("modelo"));
+    if(!nk(m)) return [];
+    var L=FASE_DB.filter(function(r){ return nk(r.marca)===nk(m) && (!nk(l) || parecido(r.linea,l)); });
+    if(mo.length===4){ var f=L.filter(function(r){ return digits(r.modelo)===mo; }); if(f.length) L=f; }
+    L.sort(function(a,b){ return (digits(b.modelo)||"0")-(digits(a.modelo)||"0"); });
+    return L;
   }
+  var CAND=[];
+  function refrescarOpc(auto){
+    var box=$("faseOpc"), sel=$("faseSel"); if(!box||!sel) return;
+    if(!nk(val("marca")) || !nk(val("linea"))){ box.hidden=true; setMsg("",false); return; }
+    CAND=candidatos();
+    if(!CAND.length){
+      box.hidden=true;
+      if(FASE_DB.length) setMsg("Esta moto no está en la base: escriba el modelo y el Fasecolda y pulse «Guardar Fasecolda en la base».",false);
+      return;
+    }
+    var h='<option value="">— Elija el modelo (año) —</option>';
+    CAND.forEach(function(r,i){ h+='<option value="'+i+'">'+(r.modelo?("Modelo "+r.modelo):"Sin año")+(r.cil?" · "+r.cil+" cc":"")+" · Fasecolda "+r.fase+" · "+(r.marca||"")+" "+(r.linea||"")+'</option>'; });
+    h+='<option value="otro">Otro modelo: lo escribo yo</option>';
+    sel.innerHTML=h; box.hidden=false;
+    var actual=digits($("fasecolda").value), k=-1;
+    CAND.forEach(function(r,i){ if(r.fase===actual) k=i; });
+    if(k>=0) sel.value=String(k);
+    else if(auto && CAND.length===1 && !actual){ sel.value="0"; aplicarOpc(); }
+    setMsg(CAND.length+" opción(es) guardada(s) para esta moto.",false);
+  }
+  function aplicarOpc(){
+    var sel=$("faseSel"); if(!sel) return;
+    if(sel.value==="otro"){ if($("fasecolda")) $("fasecolda").value=""; setMsg("Escriba el modelo (año) y el Fasecolda; luego pulse «Guardar Fasecolda en la base».",false); try{ $("modelo").focus(); }catch(e){} return; }
+    var r=CAND[+sel.value]; if(!r) return;
+    $("fasecolda").value=r.fase;
+    if($("marca") && r.marca) $("marca").value=r.marca;
+    if($("linea") && r.linea) $("linea").value=r.linea;
+    if($("modelo") && r.modelo) $("modelo").value=r.modelo;
+    if($("cilindraje") && r.cil) $("cilindraje").value=r.cil;
+    setMsg("Moto reconocida: "+(r.marca||"")+" "+(r.linea||"")+" "+(r.modelo||""),false);
+    if(typeof recalcProtect==="function") recalcProtect();
+    if(typeof render==="function") render();
+  }
+  function reverse(){ refrescarOpc(true); }
+  if($("faseSel")) $("faseSel").addEventListener("change",aplicarOpc);
+  if($("modelo")) $("modelo").addEventListener("input",function(){ refrescarOpc(false); });
+  window.pmFaseRefrescar=function(){ refrescarOpc(true); };
   if($("marca")) $("marca").addEventListener("input",reverse);
   if($("linea")) $("linea").addEventListener("input",reverse);
 
-  function guardarLocal(reg){ var ya=false; for(var i=0;i<FASE_DB.length;i++){ if(FASE_DB[i].fase===reg.fase){ FASE_DB[i]=reg; ya=true; break; } } if(!ya) FASE_DB.push(reg); try{localStorage.setItem("pm_fasedb",JSON.stringify(FASE_DB));}catch(e){} rebuildFaseList(); }
+  function guardarLocal(reg){ var ya=false; for(var i=0;i<FASE_DB.length;i++){ if(FASE_DB[i].fase===reg.fase){ FASE_DB[i]=reg; ya=true; break; } } if(!ya) FASE_DB.push(reg); try{localStorage.setItem("pm_fasedb",JSON.stringify(FASE_DB));}catch(e){} rebuildFaseList(); if(window.pmFaseRefrescar) setTimeout(window.pmFaseRefrescar,0); }
 
   window.pmFaseGuardar=function(){
     var code=digits($("fasecolda")?$("fasecolda").value:"");
@@ -1865,10 +1901,10 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>window.addEventListener("load",function(){var i=document.getElementById("contrato");if(i&&window.PM_CONTRATO)window.__pmCA=PM_CONTRATO.conectar(i,{estado:function(t,mal){var e=document.getElementById("contratoAuto");if(e){e.textContent=t;e.style.color=mal?"#9b2c3f":"#5f6f93"}}})});</script>
 <script>
 /* Lista de asesores para escoger (sale de assets/asesores.js; para agregar uno nuevo se agrega allí) */
@@ -1877,7 +1913,7 @@ Object.keys(PM_ASESORES).forEach(function(k){var n=PM_ASESORES[k];if(vistos[n])r
 var corto=(k==="NATALIA ALVAREZ"?"NATALIA":k).toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});
 var o=document.createElement("option");o.value=corto;o.text=n;e.appendChild(o)})})();
 </script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>
