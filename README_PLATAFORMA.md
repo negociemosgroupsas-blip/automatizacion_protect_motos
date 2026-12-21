@@ -1084,3 +1084,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Avisos: cabecera en blanco
 - La franja del título del aviso («Carpeta del cliente creada», etc.) ahora es blanca con letras azul marino, en los dos modos. Solo diseño; Apps Script no cambió.
+
+## 21/12/2026 — Clientes OMS: pegar capturas (Ctrl + V) al subir documentos del cliente
+- En la ficha del cliente de OMS, cada documento (Cédula, Matrícula, Factura, Póliza, Consignación) ahora tiene un cuadro «Haga clic aquí y pegue la captura con Ctrl + V», con vista previa. También funciona Ctrl + V en cualquier parte de la ficha (va al primer documento que falta) y se pueden sumar varias capturas. Igual que ya existía en Clientes SOAT. Solo HTML; Apps Script no cambió.
