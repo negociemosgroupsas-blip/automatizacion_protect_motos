@@ -1075,3 +1075,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 ## 21/12/2026 — Contratos: no se guardaba el PDF (solo se creaba la carpeta) + letras
 - Causa probable: el guardado esperaba solo 15 s; con hoja + RC + AP + carpeta de Drive tarda más, la pantalla decía «No se guardó» aunque ya había escrito en las hojas y creado la carpeta, y al reintentar salía «ya estaba guardado» sin subir el PDF. Ahora: espera hasta 2 minutos; y si el contrato ya estaba en la hoja, el conector devuelve la carpeta del cliente y la pantalla sube el PDF que falte (si ya está, no lo repite). **Cambió Apps Script** (`Codigo_conector.gs` → `Codigo_UNICO.gs`): publicar «Nueva versión».
 - Modo claro: letras de apoyo (gris) un poco más oscuras para leer mejor. Solo CSS.
+
+## 21/12/2026 — Avisos emergentes: cabecera con ícono, botones en una fila, chulito verde
+- Todos los avisos (`assets/avisos.js`): cabecera azul con ícono cuadrado (chulito verde en éxito, «!» vino en error), esquinas casi rectas, colores sólidos (sin degradado ni formas ovaladas), botones en una sola fila con «Entendido» resaltado. Sigue invertido según el modo (oscuro en claro / claro en oscuro). Solo diseño; Apps Script no cambió.
