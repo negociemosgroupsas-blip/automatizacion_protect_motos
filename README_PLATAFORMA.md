@@ -1041,3 +1041,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Contratos: el año ya no se pide para el Fasecolda
 - Al elegir marca + línea el Fasecolda se llena solo (el año no cambia el Fasecolda). Se quitó la lista de años; el modelo (año) y el cilindraje del cliente no se sobrescriben. Solo HTML (`modulos/contratos.html`); Apps Script no cambió.
+
+## 21/12/2026 — Clientes OMS y SOAT: columna «Documentos» sin encimarse
+- En el Histórico de OMS (y la tabla de SOAT) los botones «Faltan N / Completos» y «Abrir carpeta» se montaban uno sobre otro; ahora quedan uno debajo del otro. Solo HTML; Apps Script no cambió.
