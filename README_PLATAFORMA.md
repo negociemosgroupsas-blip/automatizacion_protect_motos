@@ -900,3 +900,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ### Menú lateral: submenús se despliegan suave (21/12/2026)
 - Antes los submenús aparecían de golpe (display none → block) y empujaban el resto del menú con un «brinco». Ahora crecen y se encogen con una animación corta (.28 s), y la barra del menú reserva su espacio para que no se mueva el ancho. Respeta «reducir movimiento». Solo HTML/CSS (`index.html`).
+
+### Valor cobrado a Dugo Motos: letra legible en modo oscuro y claro (21/12/2026)
+- Modo oscuro: tarjetas de totales, avisos, fichas y tablas con fondo oscuro y letra blanca (antes las tarjetas quedaban blancas con letra lila clara). Modo claro: letras en azul marino casi negro. Solo `modulos/conciliacion.html` (HTML/CSS).
