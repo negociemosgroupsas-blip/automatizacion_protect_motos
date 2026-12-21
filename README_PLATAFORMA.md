@@ -1012,3 +1012,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — SOAT y OMS: barra de conexión plegable
 - Igual que en Cobros: la URL, Guardar y Actualizar datos quedan plegados tras el botón «Conexión y opciones»; se recuerda la elección (pm_soat_barra / pm_oms_barra). Si no hay URL guardada se muestra abierta. Solo HTML/CSS/JS; Apps Script no cambió.
+
+## 21/12/2026 — SOAT y OMS: botón «Abrir carpeta del cliente» siempre visible en documentos
+- En la ventana de documentos de SOAT y en los documentos de la ficha de OMS el botón «Abrir carpeta del cliente» ya no se esconde: enlace directo si la carpeta se conoce, o botón que la busca. Solo HTML/JS; Apps Script no cambió.

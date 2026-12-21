@@ -379,11 +379,11 @@
   .btn-barra.con-error::after{content:" · revisar conexión";font-weight:500;opacity:.85}
 </style>
 
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -547,7 +547,7 @@
 </div>
 <footer>Protect Motos © <span id="anioActual"></span> — Clientes OMS</footer>
 
-<script src="../assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   "use strict";
@@ -860,7 +860,7 @@
       var d=estado.docs[ncd(c.cedula)],dd=d||{},el=$('fcDocs');if(!el)return;
       if(!ncd(c.cedula)){el.innerHTML='<p class="seg-nota">Este cliente no tiene cédula en la hoja; escríbala allí para poder guardar sus documentos.</p>';return}
       el.innerHTML='<div class="fc-dl">'+DOCS_OMS.map(function(x){var a=dd[x[0]];return '<div class="fc-d '+(a?'ok':'falta')+'"><b>'+x[1]+'</b><span>'+(a?'Adjunto · <a href="'+esc(a.url)+'" target="_blank" rel="noopener">Ver</a>':(d?'Falta':'Revisando…'))+'</span><input type="file" multiple accept="image/*,application/pdf" data-dcf="'+x[0]+'"><button type="button" class="btn btn-gris btn-sm" data-dcs="'+x[0]+'">'+(a?'Reemplazar':'Subir')+'</button></div>'}).join('')+'</div>'+
-        (dd.carpeta?'<div class="seg-nota" style="margin-top:6px">Carpeta en Drive: <a class="lnk" href="'+esc(dd.carpeta)+'" target="_blank" rel="noopener">abrir la carpeta de '+esc(c.cliente)+'</a> (allí puede ver, mover o cambiar los archivos).</div>':(d?'<div class="seg-nota" style="margin-top:6px">Este cliente aún no tiene carpeta en Drive; se crea sola al subir su primer documento.</div>':''))+'<div class="msg-modal" id="fcDocMsg"></div>'}
+        '<div class="acciones-fila" style="margin-top:8px">'+(dd.carpeta?'<a class="btn btn-gris btn-sm" href="'+esc(dd.carpeta)+'" target="_blank" rel="noopener" style="text-decoration:none">Abrir carpeta del cliente</a>':'<button type="button" class="btn btn-gris btn-sm" data-carp="'+esc(c.contrato)+'">Abrir carpeta del cliente</button>')+'</div>'+(!d?'':(dd.carpeta?'':'<div class="seg-nota" style="margin-top:6px">Este cliente aún no tiene carpeta en Drive; se crea sola al subir su primer documento.</div>'))+'<div class="msg-modal" id="fcDocMsg"></div>'}
     function dmsg(t,c){var m=$('fcDocMsg');if(m){m.className='msg-modal'+(c?' '+c:'');m.textContent=t||''}}
     function subirDoc(file,c,doc){return new Promise(function(ok,fail){var r=new FileReader();r.onerror=function(){fail(new Error('No se pudo leer el archivo.'))};r.onload=function(){
       fetch(estado.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:TOKEN,action:'subirComprobante',doc:doc,contrato:c.contrato,cedula:c.cedula,cliente:c.cliente,fecha:isoD(new Date()),nombreArchivo:file.name,tipoMime:file.type||'image/jpeg',datosBase64:String(r.result).split(',')[1]||''})}).then(function(x){return x.json()}).then(function(d){d.ok?ok({url:d.url,carpeta:d.carpetaUrl||'',ruta:d.ruta||''}):fail(new Error(d.error||'El conector rechazó el archivo.'))}).catch(fail)};r.readAsDataURL(file)})}
@@ -1026,9 +1026,9 @@
   setInterval(function(){ if(estado.url && !document.hidden) cargar(true); }, AUTO_MS);
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script src="../assets/carpetas_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
