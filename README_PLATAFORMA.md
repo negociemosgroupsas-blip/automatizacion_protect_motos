@@ -897,3 +897,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ### OMS: «Pago» en vez de «Primer pago» (20/12/2026)
 - La póliza OMS tiene un solo pago: en pantalla ahora dice «Pago» (botones, ficha, tablas, avisos, reportes). Por dentro se conservan los valores ya guardados en las hojas («Primer pago» como concepto y «Primer pago: no pagó» en las gestiones) para no perder datos. La consignación se pide siempre en OMS. Solo HTML.
+
+### Menú lateral: submenús se despliegan suave (21/12/2026)
+- Antes los submenús aparecían de golpe (display none → block) y empujaban el resto del menú con un «brinco». Ahora crecen y se encogen con una animación corta (.28 s), y la barra del menú reserva su espacio para que no se mueva el ancho. Respeta «reducir movimiento». Solo HTML/CSS (`index.html`).
