@@ -968,3 +968,4 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - Cobros: el logo de arriba a la derecha usa la versión completa (escudo + «PROTECT MOTOS»), no solo el escudo.
 - Cobros: botones de acciones de las tablas en dos columnas del mismo tamaño; «Cancelar» y «No acepto renovación» en gris con borde (sin rojo). Solo CSS en cobros.html.
 - Cobros: botones de acciones con la «opción 4, escala de azules» elegida por la dueña (marino, azul medio, azul claro, contorno), en claro y oscuro. Solo CSS en cobros.html.
+- Etiquetas de estado (Atrasado / Cobrar hoy / Al día) en escala de azules, opción 4 aprobada por la dueña, en Cobros, SOAT y OMS (claro y oscuro). Solo CSS en corporativo.css.

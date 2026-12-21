@@ -368,3 +368,14 @@ body.pm-oscuro .pmcr-tw .pmcr-b.g{background:rgba(148,170,230,.18)!important;col
 body.pm-oscuro .pmcr-tw .pmcr-b:not(.g):not(.v):not(.r):not(.o){background:#13223f!important;border:1px solid rgba(148,170,230,.45)!important;color:#fff!important}
 body.pm-oscuro .pmcr-tw .pmcr-b.r{background:transparent!important;color:#dbe5ff!important;border:1px solid rgba(148,170,230,.45)!important}
 body.pm-oscuro .pmcr-b.v,body.pm-oscuro .cn-b.v{background:#2c4a9a!important}
+
+/* ===== ETIQUETAS DE ESTADO: escala de azules, opción 4 aprobada por la dueña (21/12/2026) =====
+   rojo = Atrasado (azul medio, punto dorado) · naranja = Cobrar hoy (azul claro) · verde = Al día (azul muy suave) */
+.semaforo.rojo{background:#2c4a9a!important;color:#fff!important;border:1px solid #2c4a9a!important}
+.semaforo.rojo .punto{background:#fdc33e!important}
+.semaforo.naranja{background:#dbe5ff!important;color:#13223f!important;border:1px solid #dbe5ff!important}
+.semaforo.naranja .punto{background:#13223f!important}
+.semaforo.verde{background:#f1f4fa!important;color:#13223f!important;border:1px solid #d6dfef!important}
+.semaforo.verde .punto{background:#13223f!important}
+body.pm-oscuro .semaforo.naranja,body.pm-oscuro .semaforo.verde{background:rgba(148,170,230,.22)!important;color:#fff!important;border-color:transparent!important}
+body.pm-oscuro .semaforo.naranja .punto,body.pm-oscuro .semaforo.verde .punto{background:#9db0dc!important}
