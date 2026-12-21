@@ -1044,3 +1044,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Clientes OMS y SOAT: columna «Documentos» sin encimarse
 - En el Histórico de OMS (y la tabla de SOAT) los botones «Faltan N / Completos» y «Abrir carpeta» se montaban uno sobre otro; ahora quedan uno debajo del otro. Solo HTML; Apps Script no cambió.
+
+## 21/12/2026 — Reclamaciones: cuadro del veredicto en blanco
+- El cuadro «Faltan documentos / Procede / No procede» ahora es blanco también en modo oscuro, para que resalte (conserva su línea de color arriba y los botones en azul marino/blanco). Solo HTML (`modulos/reclamaciones.html`); Apps Script no cambió.

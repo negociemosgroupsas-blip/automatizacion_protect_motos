@@ -108,9 +108,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .subh{font:700 14px M,sans-serif;color:var(--navy);margin:16px 0 2px}
 .empty{color:var(--mut);padding:30px;text-align:center}
 .note{font-size:13px;color:var(--mut);margin-top:12px}
+/* Veredicto siempre blanco para que resalte (pedido 21/12/2026) */
+.verdict{color-scheme:light!important}
+html body .verdict,html body.pm-oscuro .verdict{background:#fff!important;color:#14161f!important;border-color:#e1e7f2!important}
+html body .verdict p,html body .verdict li,html body .verdict td,html body .verdict b{color:#14161f!important}
+html body .verdict h2,html body .verdict .tag{color:var(--c)!important}
+html body .verdict .warn{background:#fff6e0!important;color:#14161f!important}
+html body .verdict .vact button{background:#fff!important;color:#13223f!important;border:1px solid #13223f!important}
+html body .verdict .vact button.pri{background:#13223f!important;color:#fff!important}
+html body .verdict .vact button:disabled{opacity:.5!important}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header>
@@ -245,7 +254,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <p class="note">Herramienta de apoyo: el veredicto se basa en las condiciones del contrato Protect Motos y lo que marques aquí. Revisa cada caso antes de enviar la respuesta.</p>
 </main>
 
-<script src="../assets/reclamaciones_recursos.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/reclamaciones_recursos.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
@@ -801,7 +810,7 @@ $('cCuerpo').addEventListener('change',async e=>{const s=e.target.closest('[data
 $('sv').onclick=()=>guardar('m2');$('sv2').onclick=()=>guardar('m1');
 }
 </script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>
