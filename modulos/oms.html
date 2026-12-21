@@ -362,14 +362,14 @@
   body.pm-oscuro .acciones-fila .btn-verde{background:#13223f!important;border-color:rgba(148,170,230,.45)!important;color:#fff!important}
   body.pm-oscuro .acciones-fila .btn-azul{background:#2c4a9a!important;border-color:#2c4a9a!important}
   body.pm-oscuro .acciones-fila .btn-gris{background:rgba(148,170,230,.2)!important;color:#fff!important;border-color:transparent!important}
-</style>
+  #cuerpoPagos .acciones-fila{grid-template-columns:1fr!important;min-width:124px!important}
 </style>
 
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -400,6 +400,26 @@
     <div class="caja-busqueda" style="margin:0"><input type="text" id="inputBuscaTop" placeholder="Buscar cliente por cédula, placa, nombre o celular..." autocomplete="off"></div>
     <div class="res-busca" id="resBuscaTop" hidden></div>
   </div>
+
+  <section class="panel" id="panelTodos">
+    <div class="cabecera">
+      <h2>Histórico de clientes</h2>
+      <span class="sub">Busca por cédula, vehículo, nombre o celular</span>
+    </div>
+    <div class="contenido-panel">
+      <div class="caja-busqueda"><input type="text" id="inputBusqueda" placeholder="Cédula, vehículo, nombre o celular..."></div>
+      <div class="chips" id="chipsEstado">
+        <button data-f="todos" class="act">Todos</button><button data-f="vigente">Vigentes</button><button data-f="renovar">Por renovar</button><button data-f="vencido">Vencidos</button><button data-f="docs">Documentos incompletos</button><button data-f="renovado">Renovados</button><button data-f="cancelado">Cancelados</button>
+      </div>
+      <p class="nota-sm" id="docsResumen"></p>
+      <table>
+        <thead><tr><th>Cliente</th><th>Cédula</th><th>Vehículo</th><th>Aseguradora</th><th>Compra</th><th>Valor</th><th>Inicio</th><th>Cumple su año</th><th>Celular</th><th>Estado</th><th>Pago</th><th>Documentos</th><th>Acciones</th></tr></thead>
+        <tbody id="cuerpoTodos"></tbody>
+      </table>
+      <div class="vacio" id="vacioTodos" style="display:none;">No hay clientes para mostrar.</div>
+      <p class="nota-sm" id="notaTodos"></p>
+    </div>
+  </section>
 
   <div id="tablero"></div>
 
@@ -465,25 +485,7 @@
     </div>
   </section>
 
-  <section class="panel" id="panelTodos">
-    <div class="cabecera">
-      <h2>Todos los clientes</h2>
-      <span class="sub">Busca por cédula, vehículo, nombre o celular</span>
-    </div>
-    <div class="contenido-panel">
-      <div class="caja-busqueda"><input type="text" id="inputBusqueda" placeholder="Cédula, vehículo, nombre o celular..."></div>
-      <div class="chips" id="chipsEstado">
-        <button data-f="todos" class="act">Todos</button><button data-f="vigente">Vigentes</button><button data-f="renovar">Por renovar</button><button data-f="vencido">Vencidos</button><button data-f="docs">Documentos incompletos</button><button data-f="renovado">Renovados</button><button data-f="cancelado">Cancelados</button>
-      </div>
-      <p class="nota-sm" id="docsResumen"></p>
-      <table>
-        <thead><tr><th>Cliente</th><th>Cédula</th><th>Vehículo</th><th>Aseguradora</th><th>Compra</th><th>Valor</th><th>Inicio</th><th>Cumple su año</th><th>Celular</th><th>Estado</th><th>Pago</th><th>Documentos</th><th>Acciones</th></tr></thead>
-        <tbody id="cuerpoTodos"></tbody>
-      </table>
-      <div class="vacio" id="vacioTodos" style="display:none;">No hay clientes para mostrar.</div>
-      <p class="nota-sm" id="notaTodos"></p>
-    </div>
-  </section>
+
 </main>
 
 <div class="modal-fondo" id="modalNuevo">
@@ -530,7 +532,7 @@
 </div>
 <footer>Protect Motos © <span id="anioActual"></span> — Clientes OMS</footer>
 
-<script src="../assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   "use strict";
@@ -1009,9 +1011,9 @@
   setInterval(function(){ if(estado.url && !document.hidden) cargar(true); }, AUTO_MS);
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script src="../assets/carpetas_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>

@@ -999,3 +999,7 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Botones sin vino ni dorado en el cuerpo (aprobado con muestra)
 - «No acepto», «No renovará», «No pagó», «Cancelar cliente», «Pendiente por consolidar» y similares: blanco con borde fino (en oscuro, transparente con borde). Guardar en las ventanas: azul marino (claro). El botón dorado del cuerpo pasa a azul en modo oscuro; el dorado queda solo en el encabezado. Regla al final de assets/corporativo.css. Solo CSS; Apps Script no cambió. Nota: en el modo oscuro Guardar sigue azul #1e3a8a.
+
+## 21/12/2026 — OMS: menú desplegable y «Histórico de clientes» primero
+- «Clientes OMS» ahora tiene opciones desplegables al lado izquierdo: Histórico de clientes, Por renovar, Mensajes enviados, Seguimiento de renovaciones, Seguimiento a clientes, Pago de los clientes y Resumen y gráficas.
+- Al entrar a OMS se ve primero la barra de búsqueda y el Histórico de clientes (los gráficos quedan debajo). Tabla «Pago de los clientes»: botones Pago/No pagó uno encima del otro para que no se corten. Solo HTML/JS; Apps Script no cambió.
