@@ -1033,3 +1033,8 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Avisos emergentes invertidos según el modo
 - En modo CLARO el aviso sale oscuro (azul marino); en modo OSCURO sale claro (blanco). Solo diseño (`assets/avisos.js`). Apps Script no cambió.
+
+## 21/12/2026 — Contratos: Marca y Línea con lista desplegable
+- «Marca» muestra las marcas de la pestaña «Codigos Fasecolda»; al elegir marca, «Línea» muestra solo las líneas de esa marca. Siempre se puede escribir una línea que no esté.
+- Al elegir la línea: si tiene un solo modelo se llena el Fasecolda, modelo y cilindraje; si tiene varios años, sale la lista para elegir el modelo. Si se cambia de línea, se limpian los datos de la moto anterior.
+- Solo HTML (`modulos/contratos.html`); Apps Script no cambió. No toca el documento del contrato.

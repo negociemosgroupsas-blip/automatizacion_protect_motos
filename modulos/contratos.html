@@ -286,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header class="app no-print">
@@ -421,9 +421,9 @@ body.print-otrosi #panel-otrosi{display:block !important;}
       <div class="card"><h2>5 · Datos de la moto</h2><div class="body">
         <div class="f"><label>Placa</label><input autocomplete="off" id="placa" placeholder="OFD63I"></div>
         <div class="f"><label>Color</label><input autocomplete="off" id="color" placeholder="NEGRO"></div>
-        <div class="f"><label>Marca</label><input autocomplete="off" id="marca" placeholder="TVS"></div>
-        <div class="f"><label>Línea</label><input autocomplete="off" id="linea" placeholder="APACHE 160 FI ABS NG"></div>
-        <div class="f"><label>Fasecolda</label><input id="fasecolda" placeholder="Se llena solo con marca + línea" autocomplete="off"><span class="hint">Escribe marca y línea: si están en la base, abajo podrá elegir el modelo y se llena el Fasecolda. Si no están, escriba usted el modelo y el Fasecolda y guárdelos.</span></div>
+        <div class="f"><label>Marca</label><input autocomplete="off" id="marca" list="marcaList" placeholder="TVS"><datalist id="marcaList"></datalist></div>
+        <div class="f"><label>Línea</label><input autocomplete="off" id="linea" list="lineaList" placeholder="APACHE 160 FI ABS NG"><datalist id="lineaList"></datalist></div>
+        <div class="f"><label>Fasecolda</label><input id="fasecolda" placeholder="Se llena solo con marca + línea" autocomplete="off"><span class="hint">Elija la marca y luego la línea de la lista (o escríbala si no está). Si hay varios modelos (años), elija uno abajo y se llena el Fasecolda. Si la línea no está, escriba usted el modelo y el Fasecolda y guárdelos.</span></div>
         <div class="f full" id="faseOpc" hidden><label>Fasecolda guardados para esta moto (elija el modelo)</label><select autocomplete="off" id="faseSel"></select></div>
         <div class="f full"><div class="toolbar"><button class="btn" type="button" onclick="pmFaseGuardar()">Guardar Fasecolda en la base</button><span class="hint" id="faseMsg"></span></div></div>
         <div class="f"><label>Cilindraje</label><input autocomplete="off" id="cilindraje" placeholder="159"></div>
@@ -1731,7 +1731,7 @@ applyForma();
   function cargarDB(){
     jsonp({action:"fase_list"}, function(res,err){
       if(res && res.ok && res.rows){ FASE_DB=res.rows; try{localStorage.setItem("pm_fasedb",JSON.stringify(FASE_DB));}catch(e){} rebuildFaseList();
-        setMsg("Base de Fasecolda cargada ("+FASE_DB.length+" códigos).",false); if(window.pmFaseRefrescar) window.pmFaseRefrescar(); }
+        listaMarcaLinea(); setMsg("Base de Fasecolda cargada ("+FASE_DB.length+" códigos).",false); if(window.pmFaseRefrescar) window.pmFaseRefrescar(); }
     });
   }
 
@@ -1787,7 +1787,26 @@ applyForma();
     if(typeof recalcProtect==="function") recalcProtect();
     if(typeof render==="function") render();
   }
-  function reverse(){ refrescarOpc(true); }
+  /* Listas desplegables: marcas de la base y, según la marca, sus líneas. Siempre se puede escribir una que no esté. */
+  function listaMarcaLinea(){
+    var dm=$("marcaList"), dl=$("lineaList"); if(!dm||!dl) return;
+    var ms={}, ls={}, m=nk(val("marca"));
+    FASE_DB.forEach(function(r){
+      var km=nk(r.marca); if(km && !ms[km]) ms[km]=r.marca;
+      var kl=nk(r.linea); if(m && km===m && kl && !ls[kl]) ls[kl]=r.linea;
+    });
+    function op(o){ return Object.keys(o).map(function(k){ return o[k]; }).sort().map(function(t){ return '<option value="'+String(t).replace(/"/g,"&quot;")+'">'; }).join(""); }
+    dm.innerHTML=op(ms); dl.innerHTML=op(ls);
+  }
+  window.pmListaMarcaLinea=listaMarcaLinea;
+  function reverse(){ listaMarcaLinea(); refrescarOpc(true); }
+  /* Al ELEGIR una línea de la lista: si solo hay un modelo, llena el Fasecolda aunque ya hubiera otro */
+  if($("linea")) $("linea").addEventListener("change",function(){
+    var ant=dbByFase(digits(val("fasecolda")));
+    if(ant && nk(ant.linea)!==nk(val("linea"))){ $("fasecolda").value=""; if($("modelo")) $("modelo").value=""; if($("cilindraje")) $("cilindraje").value=""; }
+    refrescarOpc(false);
+    if(CAND.length===1 && $("faseSel")){ $("faseSel").value="0"; aplicarOpc(); }
+  });
   if($("faseSel")) $("faseSel").addEventListener("change",aplicarOpc);
   if($("modelo")) $("modelo").addEventListener("input",function(){ refrescarOpc(false); });
   window.pmFaseRefrescar=function(){ refrescarOpc(true); };
@@ -1816,6 +1835,7 @@ applyForma();
   });
 
   rebuildFaseList();
+  listaMarcaLinea();
   cargarDB();
 })();
 
@@ -1918,10 +1938,10 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>window.addEventListener("load",function(){var i=document.getElementById("contrato");if(i&&window.PM_CONTRATO)window.__pmCA=PM_CONTRATO.conectar(i,{estado:function(t,mal){var e=document.getElementById("contratoAuto");if(e){e.textContent=t;e.style.color=mal?"#9b2c3f":"#5f6f93"}}})});</script>
 <script>
 /* Lista de asesores para escoger (sale de assets/asesores.js; para agregar uno nuevo se agrega allí) */
@@ -1930,7 +1950,7 @@ Object.keys(PM_ASESORES).forEach(function(k){var n=PM_ASESORES[k];if(vistos[n])r
 var corto=(k==="NATALIA ALVAREZ"?"NATALIA":k).toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});
 var o=document.createElement("option");o.value=corto;o.text=n;e.appendChild(o)})})();
 </script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>
