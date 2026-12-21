@@ -1003,3 +1003,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 ## 21/12/2026 — OMS: menú desplegable y «Histórico de clientes» primero
 - «Clientes OMS» ahora tiene opciones desplegables al lado izquierdo: Histórico de clientes, Por renovar, Mensajes enviados, Seguimiento de renovaciones, Seguimiento a clientes, Pago de los clientes y Resumen y gráficas.
 - Al entrar a OMS se ve primero la barra de búsqueda y el Histórico de clientes (los gráficos quedan debajo). Tabla «Pago de los clientes»: botones Pago/No pagó uno encima del otro para que no se corten. Solo HTML/JS; Apps Script no cambió.
+
+## 21/12/2026 — OMS y SOAT: botones principales con colores distintos (escala de azules)
+- «Registrar … nuevo», «Registrar pago» y «Descarga de reportes» se diferencian con la escala de azules ya aprobada (marino, azul medio y azul claro), en claro y oscuro. Solo CSS; Apps Script no cambió.
