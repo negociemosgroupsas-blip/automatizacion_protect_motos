@@ -418,13 +418,13 @@
   body.pm-oscuro .acciones-fila .btn-gris{background:rgba(148,170,230,.2)!important;color:#fff!important;border-color:transparent!important}
 </style>
 </style>
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_diario.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_soat.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_diario.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script><script src="../assets/informe_soat.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -567,6 +567,7 @@
     <div><span class="fx-chip"><i></i><span id="fiChipT"></span></span></div>
     <div class="acciones-fila" style="margin:4px 0 8px"><button class="btn btn-gris" id="fiWA" type="button">WhatsApp</button><button class="btn btn-verde" id="fiCons" type="button">Consignación</button><button class="btn" id="fiCarpeta" type="button">Carpeta del cliente</button><button class="btn btn-gris" id="fiCerrar" type="button">Cerrar</button></div>
     <div class="fi-t">Carpeta y documentos del cliente</div>
+    <div id="fiCarpetas"></div>
     <div id="fiDocsLista"></div>
     <div class="acciones-fila" style="margin:8px 0 0"><button class="btn" id="fiDocs" type="button">Subir o cambiar documentos</button></div>
     <div class="fi-t">Datos del cliente en la hoja (se pueden corregir)</div>
@@ -1181,6 +1182,7 @@
       $('fiSelloT').textContent=e?e[1]:'';$('fiChipT').textContent=e?e[1]:'';
       var pc=pedirCons(S),DL=[['cedula','Cédula'],['matricula','Matrícula'],['soat','SOAT']].concat(pc||(d&&d.consignacion)?[['consignacion','Consignación']]:[]),dd=d||{};
       $('fiDocsLista').innerHTML='<div class="fi-dl">'+DL.map(function(x){var a=dd[x[0]];return '<div class="fi-d '+(a?'ok':'falta')+'"><b>'+x[1]+'</b><span>'+(a?'Adjunto · <a href="'+esc(a.url)+'" target="_blank" rel="noopener">Ver</a>':(d?'Falta':'Sin revisar'))+'</span></div>'}).join('')+(pc||(d&&d.consignacion)?'':'<div class="fi-d na"><b>Consignación</b><span>No aplica (pagó en efectivo)</span></div>')+'</div>'+(dd.carpeta?'<div class="nota-sm" style="margin-top:6px">Carpeta en Drive: <a href="'+esc(dd.carpeta)+'" target="_blank" rel="noopener">abrir la carpeta de '+esc(S.cliente)+'</a> (allí puede ver, mover o cambiar los archivos).</div>':'<div class="nota-sm" style="margin-top:6px">Este cliente aún no tiene carpeta en Drive; se crea sola al subir su primer documento.</div>');
+      PMCarpetas.pintar($('fiCarpetas'),{cedula:S.cedula,nombre:S.cliente,propiaUrl:d&&d.carpeta,propiaEtiqueta:'carpeta del SOAT'});
       $('fiResumen').innerHTML=it.filter(function(x){return x[1]!==''&&x[1]!=null}).map(function(x){return '<div><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>'}).join('');
       var cs=compDe(S),g=estado.gestiones.filter(function(x){return x.clave===claveSoat(S)||(x.cedula&&x.cedula===S.cedula&&x.placa===S.placa)});
       $('fiSeg').innerHTML=(g.length?g.map(function(x){return esc(x.fecha)+' · '+esc(x.accion)+(x.registradoPor?' ('+esc(x.registradoPor)+')':'')}).join('<br>'):'Sin gestiones de renovación registradas.')+'<br>'+
@@ -1369,9 +1371,10 @@
 /* Desde la pantalla «Informes»: abre el informe para el jefe */
 window.addEventListener('message',function(ev){var d=ev.data;if(d&&d.pmAccion==='informe'){var b=document.getElementById('btnInfJefe');if(b)b.click()}});
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>(function(){var a=document.getElementById('nvArchivo');if(a&&window.PMMulti)window.multiNv=PMMulti.crear(a,{raiz:document.getElementById('modalNuevo')})})();</script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/carpetas_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>

@@ -990,3 +990,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — OMS: ficha del cliente con «Editar datos del cliente»
 - La ficha de OMS ahora tiene el botón «Editar datos del cliente» (abre el Maestro de clientes en ventana flotante, como en Cobros). Solo HTML/JS; Apps Script no cambió.
+
+## 21/12/2026 — SOAT y OMS: enlaces directos a las carpetas del cliente
+- En la ficha de SOAT y de OMS aparece «Carpetas de Drive de este cliente» con dos enlaces directos: la carpeta de la póliza (SOAT/OMS) y la carpeta de Protect Motos (la de «Carpeta de clientes»). Cada producto sigue guardando en su propia ruta; solo se busca, no se crea ni se mueve nada. Archivo nuevo: assets/carpetas_cliente.js. Solo HTML/JS; Apps Script no cambió (usa la acción carpeta_buscar que ya existe).
