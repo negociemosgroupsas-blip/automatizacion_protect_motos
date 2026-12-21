@@ -962,3 +962,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## Cotizador sin verde ni rojo (21/12/2026)
 - Por pedido de la dueña: en el Cotizador y la tabla de renovaciones, «Aceptó» y «Abrir WhatsApp» pasan a azul y «No aceptó» a gris con borde. Solo CSS y un texto.
+
+## Cobros: logo arriba a la derecha (21/12/2026)
+- En Cobros el logo del encabezado pasó a la esquina superior derecha (a pedido de la dueña). Solo CSS en cobros.html. Se descartó la marca de agua (no le gustó).
