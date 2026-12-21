@@ -333,27 +333,6 @@ body.pm-oscuro .ver-det,body.pm-oscuro .tarjeta-contador .ver-det{color:#cfdcff!
 body.pm-oscuro table tbody tr:nth-child(even) td:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk,.fx-win) *),body.pm-oscuro table tbody tr:nth-child(even) th:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk,.fx-win) *){background-color:rgba(120,145,210,.10)}
 body.pm-oscuro table tbody tr:hover td:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk,.fx-win) *){background-color:rgba(120,145,210,.22)!important}
 
-/* ===== INICIO = MISMO ESTILO QUE DASHBOARD (21/12/2026) =====
-   Tarjetas de indicadores y paneles del Inicio iguales a las del Dashboard: fondo del tablero, borde fino, sin línea dorada,
-   sin degradado, sin círculo decorativo; etiqueta pequeña en mayúsculas y cifra grande. */
-#v-inicio .in-k,#v-inicio .in-k.k-oro,#v-inicio .in-k.k-cian,#v-inicio .in-k.k-vio,#v-inicio .in-k.k-azu,#v-inicio .in-k.k-nar,#v-inicio .in-k.k-ros{background:#111c3a!important;border:1px solid rgba(148,170,230,.16)!important;border-top:1px solid rgba(148,170,230,.16)!important;border-radius:14px!important;box-shadow:none!important;color:#eaf0ff!important;padding:14px 18px!important;transform:none!important}
-#v-inicio .in-k:hover{border-color:rgba(148,170,230,.4)!important}
-#v-inicio .in-k::after{display:none!important}
-#v-inicio .in-kt{padding-right:30px}
-#v-inicio .in-kt span{font-size:.74rem!important;font-weight:600!important;letter-spacing:.04em!important;color:#9db0dc!important;opacity:1!important}
-#v-inicio .in-kt b{font-size:1.7rem!important;font-weight:800!important;color:#fff!important;margin:4px 0 2px!important}
-#v-inicio .in-kt small{color:#9db0dc!important;opacity:1!important}
-#v-inicio .in-ki{background:transparent!important;width:26px!important;height:26px!important;right:14px!important;top:12px!important;color:#9db0dc!important}
-#v-inicio .in-kp{background:rgba(148,170,230,.2)!important;height:5px!important} #v-inicio .in-kp i{background:#7aa7ff!important}
-/* paneles del Inicio: sin línea dorada arriba, como en Dashboard */
-#v-inicio .card,#v-inicio .al,#v-inicio .od-card,#v-inicio .ruta{border-top:1px solid rgba(148,170,230,.16)!important;border-top-color:rgba(148,170,230,.16)!important;box-shadow:none!important}
-/* claro */
-body.inicio-claro #v-inicio .in-k,body.inicio-claro #v-inicio .in-k.k-oro,body.inicio-claro #v-inicio .in-k.k-cian,body.inicio-claro #v-inicio .in-k.k-vio,body.inicio-claro #v-inicio .in-k.k-azu,body.inicio-claro #v-inicio .in-k.k-nar,body.inicio-claro #v-inicio .in-k.k-ros{background:#fff!important;border-color:#e2e8f3!important;border-top-color:#e2e8f3!important;color:#13223f!important}
-body.inicio-claro #v-inicio .in-kt b{color:#13223f!important}
-body.inicio-claro #v-inicio .in-kt span,body.inicio-claro #v-inicio .in-kt small,body.inicio-claro #v-inicio .in-ki{color:#5b6985!important}
-body.inicio-claro #v-inicio .in-kp{background:#e8edf7!important} body.inicio-claro #v-inicio .in-kp i{background:#1e3a8a!important}
-body.inicio-claro #v-inicio .card,body.inicio-claro #v-inicio .al,body.inicio-claro #v-inicio .od-card,body.inicio-claro #v-inicio .ruta{border-top-color:#e2e8f3!important}
-
 /* ===== COTIZADOR / RENOVACIONES: columna de acciones sobria (21/12/2026) =====
    «No aceptó» en vino (no rojo fuerte), «Aceptó» en verde sobrio, y la columna fija de acciones toma el color de la tabla
    (en oscuro ya no queda un bloque blanco a la derecha). */
@@ -387,9 +366,3 @@ body.pm-oscuro:not(:has(#v-inicio)) .btn-rojo,body.pm-oscuro:not(:has(#v-inicio)
 body:not(.pm-oscuro) .modal-acciones .btn-verde,body:not(.pm-oscuro) .modal-acciones .btn-azul{background:#13223f!important;color:#fff!important}
 body.pm-oscuro:not(:has(#v-inicio)) .btn-oro{background:#1e3a8a!important;color:#fff!important}
 body.pm-oscuro:not(:has(#v-inicio)) header .btn-oro,body.pm-oscuro:not(:has(#v-inicio)) header.app .btn-oro{background:#fdc33e!important;color:#14224f!important}
-
-/* ===== INICIO: tarjetas con raya a la izquierda en escala de azules (pedido de la dueña, 21/12/2026), como «Pago de los clientes» ===== */
-#v-inicio .in-kpis .in-k{border-left:5px solid var(--rk,#5b78c7)!important}
-#v-inicio .in-kpis .in-k:nth-child(1){--rk:#7aa7ff} #v-inicio .in-kpis .in-k:nth-child(2){--rk:#5b78c7} #v-inicio .in-kpis .in-k:nth-child(3){--rk:#9db0dc} #v-inicio .in-kpis .in-k:nth-child(4){--rk:#b9c6e4} #v-inicio .in-kpis .in-k:nth-child(5){--rk:#2c4a9a}
-body.inicio-claro #v-inicio .in-kpis .in-k:nth-child(1){--rk:#13223f} body.inicio-claro #v-inicio .in-kpis .in-k:nth-child(2){--rk:#1e3a8a} body.inicio-claro #v-inicio .in-kpis .in-k:nth-child(3){--rk:#2c4a9a} body.inicio-claro #v-inicio .in-kpis .in-k:nth-child(4){--rk:#5b78c7} body.inicio-claro #v-inicio .in-kpis .in-k:nth-child(5){--rk:#9db0dc}
-body.inicio-claro #v-inicio .in-kpis .in-k{border-left:5px solid var(--rk,#5b78c7)!important;border-left-color:var(--rk,#5b78c7)!important}

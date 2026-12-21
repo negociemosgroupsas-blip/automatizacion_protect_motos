@@ -23,7 +23,7 @@ Todo vive en `assets/corporativo.css` (bloque «UN SOLO CRM» y siguientes) y `a
 - **Aprobado 21/12/2026:** botones «No acepto/Cancelar cliente/No pagó…» en blanco con borde fino (sin vino); Guardar azul marino; el dorado solo en el encabezado (regla al final de `assets/corporativo.css`).
 - **Aprobado 21/12/2026 (OMS y SOAT):** botones de arriba diferenciados con la gama de la muestra: «Registrar … nuevo» marino (claro) / azul `#1e3a8a` (oscuro); «Registrar pago» azul `#1e3a8a` (claro) / marino con borde (oscuro); «Descarga de reportes» gris. OMS tiene menú desplegable y entra mostrando el Histórico de clientes con la búsqueda arriba.
 - **Rechazado por la dueña:** banda azul marino grande para los indicadores de Cobros; títulos en Montserrat; quitar colores sin rediseñar.
-- **Pendiente de decidir:** las tarjetas azul marino de arriba del Inicio siguen oscuras (pantalla principal); ofrecer pasarlas a blanco.
+- **Inicio (21/12/2026):** la dueña probó el Inicio con el estilo del Dashboard y con rayas azules, y prefirió el diseño ORIGINAL (tarjetas con línea dorada arriba, círculo y recuadro de ícono). Se dejó el original; no cambiarlo sin que lo pida.
 
 ## CONTRATO (documento PDF): YA APROBADO, NO TOCAR
 El documento del contrato (carátula, constancia, AP, otro sí, paquete del cliente; todo lo que está dentro de `.sheet` en `modulos/contratos.html`) lo aprobó la dueña tal como se ve en su PDF: tablas con encabezado azul marino, títulos en Montserrat, cuadros RC/AP dorados, sin rayas doradas. Ningún cambio de diseño general debe alterarlo; antes de entregar, comparar con `git show 51a141a` (estado del 3 de diciembre).
@@ -36,7 +36,7 @@ El documento del contrato (carátula, constancia, AP, otro sí, paquete del clie
 
 ## Rutina de entrega (siempre)
 1. Anotar el cambio en `README_PLATAFORMA.md`.
-2. Subir el `?v=` de los HTML (hoy `20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz`; usar la siguiente letra).
+2. Subir el `?v=` de los HTML (hoy `20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz`; usar la siguiente letra).
 3. Reconstruir el zip COMPLETO: `rm -f CRM_Protect_Motos.zip && zip -qr CRM_Protect_Motos.zip . -x ".git/*" "*.zip" "_archivo_viejo/*"`.
 4. Commit con los dos renglones finales (`Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` y `Claude-Session: …`), push a la rama indicada para la sesión. NUNCA abrir Pull Request salvo que lo pidan.
 5. Enviar archivos con SendUserFile y decir claramente si cambió el código de Apps Script o solo HTML/CSS.
