@@ -1081,3 +1081,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Avisos: vuelven las formas redondeadas
 - La dueña prefirió las formas ovaladas: ícono en círculo (chulito verde / «!» vino), esquinas redondeadas y botones redondeados; se mantienen los colores sólidos y los botones en una fila. Solo diseño; Apps Script no cambió.
+
+## 21/12/2026 — Avisos: cabecera en blanco
+- La franja del título del aviso («Carpeta del cliente creada», etc.) ahora es blanca con letras azul marino, en los dos modos. Solo diseño; Apps Script no cambió.
