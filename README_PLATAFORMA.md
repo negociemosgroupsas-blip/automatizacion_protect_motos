@@ -1062,3 +1062,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Tableros del Inicio se conservan
 - Se confirmó que el Inicio (tarjetas oscuras con línea dorada e ícono) no cambió con la opción F. Solo se anotó la regla en CLAUDE.md.
+
+## 21/12/2026 — Modo claro «con color» (opción B, menos plano)
+- Franja de título de paneles en degradado azul marino → azul con letras blancas; recuadros de indicadores con degradado suave y línea azul arriba; encabezado de tablas azul claro y filas alternas azuladas; botón principal en degradado. Solo modo claro (el oscuro sigue en la opción F); no toca Inicio/Dashboard ni el documento del contrato. Solo CSS; Apps Script no cambió.
