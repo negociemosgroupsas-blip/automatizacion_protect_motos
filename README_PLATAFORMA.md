@@ -1093,3 +1093,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Cobros: cuadro visible para pegar capturas en «Documentos del cliente»
 - En la ficha de Cobros, «Documentos del cliente» ahora tiene un cuadro «Haga clic aquí y pegue la captura con Ctrl + V» y un botón «Pegar» en cada documento (Cédula, Matrícula, Factura, SOAT, Pedido…) para elegir a cuál va la captura. Antes solo se podía pegar sin ningún aviso en pantalla y «Subir» abría el explorador de archivos. Solo HTML; Apps Script no cambió.
+
+## 21/12/2026 — Cobros: el cuadro de pegar va al frente de cada documento
+- «Documentos del cliente» (Cobros): se quitó el cuadro general y el botón «Pegar»; ahora cada documento (Cédula, Matrícula, Factura, SOAT, Pedido…) trae su propio cuadro «Pegar captura aquí (Ctrl + V)» entre el nombre y el botón «Subir». Se hace clic en el cuadro del documento y Ctrl + V. Solo HTML; Apps Script no cambió.
