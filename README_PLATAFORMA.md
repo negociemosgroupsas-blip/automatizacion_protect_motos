@@ -1090,3 +1090,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Cobros: la barra de arriba vuelve a abrir directo al cliente
 - La barra de búsqueda de arriba de «Cobro a clientes» ya NO muestra una lista de coincidencias: al escribir (cédula, placa, nombre o contrato) y pulsar Enter abre el cliente con todos los contratos que tiene o ha tenido, como el buscador de siempre del Historial. Solo HTML; Apps Script no cambió.
+
+## 21/12/2026 — Cobros: cuadro visible para pegar capturas en «Documentos del cliente»
+- En la ficha de Cobros, «Documentos del cliente» ahora tiene un cuadro «Haga clic aquí y pegue la captura con Ctrl + V» y un botón «Pegar» en cada documento (Cédula, Matrícula, Factura, SOAT, Pedido…) para elegir a cuál va la captura. Antes solo se podía pegar sin ningún aviso en pantalla y «Subir» abría el explorador de archivos. Solo HTML; Apps Script no cambió.
