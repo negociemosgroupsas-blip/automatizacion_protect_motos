@@ -941,3 +941,9 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - Contratos: al guardar, aviso de que el contrato (PDF) quedó en la carpeta del cliente (con enlaces y ruta), o aviso rojo si el PDF o la carpeta NO se crearon.
 - Consignación/comprobante: aviso al guardarse en Cobros, SOAT y OMS; también al subir documentos (cédula, matrícula, etc.) en SOAT y OMS.
 - Solo HTML/JS; Apps Script no cambió (requiere tener publicado Codigo_UNICO.gs como «Nueva versión»).
+
+## Contratos: aviso de carpeta más confiable (21/12/2026)
+- Al guardar el contrato sale enseguida el aviso «Carpeta del cliente creada / encontrada»; luego lo reemplaza el aviso del PDF guardado.
+- Si el contrato ya estaba guardado, también sale un aviso (con enlace a la carpeta si existe).
+- Si armar el PDF tarda más de 90 s, sale aviso rojo en vez de quedarse callado.
+- Solo HTML/JS; Apps Script no cambió.

@@ -286,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header class="app no-print">
@@ -1182,19 +1182,20 @@ window.pmPdfContratoBase64=function(d){
     });
   });},Promise.resolve()).then(function(){limpiar();return pdf.output("datauristring").split(",")[1];},function(e){limpiar();throw e;});
 };
+function quitarAvisos(){try{[].slice.call(document.querySelectorAll(".pma-fondo")).forEach(function(n){n.parentNode.removeChild(n)})}catch(e){}}
 window.pmSubirPdfContrato=function(d,res,url){
   var base=String(url).split("?")[0];
   setMsg("Contrato guardado \u2713. Armando el PDF para la carpeta del cliente\u2026",false);
-  return window.pmPdfContratoBase64(d).then(function(b64){
+  return Promise.race([window.pmPdfContratoBase64(d),new Promise(function(_,no){setTimeout(function(){no(new Error("tardó demasiado armando el PDF"))},90000)})]).then(function(b64){
     var nom=("Contrato "+String(d.contrato||"").trim()+" "+String(d.titular||"").trim()).replace(/\s+/g," ").trim()+".pdf";
     return fetch(base,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:TOKEN,action:"contrato_pdf",carpetaId:res.carpetaId,renovacion:!res.carpetaRcNueva,anio:res.carpetaAnio,nombreArchivo:nom,datosBase64:b64})}).then(function(x){return x.json()});
   }).then(function(r){
     if(!r||!r.ok)throw new Error((r&&r.error)||"El conector rechazó el PDF.");
     setMsg("Guardado \u2713 \u00b7 PDF del contrato "+(r.yaExistia?"ya estaba":"subido")+" a Drive"+(r.subcarpeta?" en la carpeta «"+r.subcarpeta+"»":" en la carpeta del cliente"),false);
     if(window.pmEnlacesGuardado)window.pmEnlacesGuardado([["Ver PDF del contrato",r.url],["Abrir carpeta del cliente",r.carpetaUrl||res.carpetaRc]]);
-    if(window.PMAviso)PMAviso.ok(r.yaExistia?"El contrato ya estaba en la carpeta del cliente":"Contrato guardado en la carpeta del cliente","El PDF del contrato de "+String(d.titular||"").trim()+" (N.° "+String(d.contrato||"").trim()+") "+(r.yaExistia?"ya estaba guardado":"quedó guardado")+" en su carpeta de Drive.",[["Ver PDF del contrato",r.url],["Abrir carpeta del cliente",r.carpetaUrl||res.carpetaRc]],(res.carpetaRuta||"")+(r.subcarpeta?" / "+r.subcarpeta:""));
+    quitarAvisos();if(window.PMAviso)PMAviso.ok(r.yaExistia?"El contrato ya estaba en la carpeta del cliente":"Contrato guardado en la carpeta del cliente","El PDF del contrato de "+String(d.titular||"").trim()+" (N.° "+String(d.contrato||"").trim()+") "+(r.yaExistia?"ya estaba guardado":"quedó guardado")+" en su carpeta de Drive.",[["Ver PDF del contrato",r.url],["Abrir carpeta del cliente",r.carpetaUrl||res.carpetaRc]],(res.carpetaRuta||"")+(r.subcarpeta?" / "+r.subcarpeta:""));
   }).catch(function(e){setMsg("Contrato guardado \u2713, pero el PDF no se subi\u00f3 a Drive: "+e.message+" (puedes descargarlo con el bot\u00f3n de PDF).",true);
-    if(window.PMAviso)PMAviso.error("El PDF NO quedó en la carpeta del cliente","El contrato sí se guardó en la hoja, pero el PDF no se pudo subir a Drive: "+e.message+". Descárguelo con el botón «Descargar PDF completo» y súbalo a mano.",[["Abrir carpeta del cliente",res.carpetaRc]]);});
+    quitarAvisos();if(window.PMAviso)PMAviso.error("El PDF NO quedó en la carpeta del cliente","El contrato sí se guardó en la hoja, pero el PDF no se pudo subir a Drive: "+e.message+". Descárguelo con el botón «Descargar PDF completo» y súbalo a mano.",[["Abrir carpeta del cliente",res.carpetaRc]]);});
 };
 function sendToSheet(){
   var url=val("gsUrl"), d=data();
@@ -1218,12 +1219,13 @@ function sendToSheet(){
   }
   window[cb]=function(res){
     if(res&&res.ok){
-      if(res.duplicado){ try{window.__pmGuardadoClave=claveContrato(d);}catch(e){} finish(true,"Este contrato ya estaba guardado (fila "+res.fila+"). No se duplicó."); return; }
+      if(res.duplicado){ try{window.__pmGuardadoClave=claveContrato(d);}catch(e){} if(window.PMAviso)PMAviso.ok("Este contrato ya estaba guardado","El contrato ya está en la hoja (fila "+res.fila+"), por eso no se duplicó."+(res.carpetaRc?"":" No se creó carpeta nueva ni se volvió a subir el PDF."),res.carpetaRc?[["Abrir carpeta del cliente",res.carpetaRc]]:[],res.carpetaRuta||""); finish(true,"Este contrato ya estaba guardado (fila "+res.fila+"). No se duplicó."); return; }
       var t="Guardado \u2713 en Seguimiento (fila "+res.fila+")";
       if(res.fila2) t+=" \u00b7 RC (fila "+res.fila2+")";
       if(res.fila3) t+=" \u00b7 AP (fila "+res.fila3+")";
       if(res.carpetaRc) t+=(res.carpetaRcNueva?" \u00b7 Carpeta de Drive creada: "+(res.carpetaTipo||"Clientes")+" / cédula":" \u00b7 Carpeta de Drive ya existía: "+(res.carpetaRuta||""));
       if(res.carpetaRcError) t+=" \u00b7 La carpeta de Drive no se creó: "+res.carpetaRcError;
+      if(res.carpetaRc&&!res.carpetaRcError&&window.PMAviso)PMAviso.ok(res.carpetaRcNueva?"Carpeta del cliente creada":"Carpeta del cliente encontrada",(res.carpetaRcNueva?"Se creó la carpeta de Drive de ":"Ya existía la carpeta de Drive de ")+String(d.titular||"").trim()+". Ahora se está guardando el PDF del contrato dentro; espere el siguiente aviso.",[["Abrir carpeta del cliente",res.carpetaRc]],res.carpetaRuta||"");
       if(res.carpetaRcError&&window.PMAviso)PMAviso.error("No se creó la carpeta del cliente","El contrato se guardó en la hoja, pero la carpeta de Drive no se pudo crear: "+res.carpetaRcError);
       if(res.rcError) t+=" \u00b7 RC no se guard\u00f3: "+res.rcError;
       if(res.apError) t+=" \u00b7 AP no se guard\u00f3: "+res.apError;
@@ -1916,10 +1918,10 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>window.addEventListener("load",function(){var i=document.getElementById("contrato");if(i&&window.PM_CONTRATO)window.__pmCA=PM_CONTRATO.conectar(i,{estado:function(t,mal){var e=document.getElementById("contratoAuto");if(e){e.textContent=t;e.style.color=mal?"#9b2c3f":"#5f6f93"}}})});</script>
 <script>
 /* Lista de asesores para escoger (sale de assets/asesores.js; para agregar uno nuevo se agrega allí) */
@@ -1928,7 +1930,7 @@ Object.keys(PM_ASESORES).forEach(function(k){var n=PM_ASESORES[k];if(vistos[n])r
 var corto=(k==="NATALIA ALVAREZ"?"NATALIA":k).toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});
 var o=document.createElement("option");o.value=corto;o.text=n;e.appendChild(o)})})();
 </script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>
