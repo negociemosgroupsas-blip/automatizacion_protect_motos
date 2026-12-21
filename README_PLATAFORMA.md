@@ -1027,3 +1027,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — OMS y SOAT: carpeta del cliente al registrarlo, con aviso emergente
 - Al registrar un cliente nuevo en OMS se crea (o se encuentra) su carpeta junto a la hoja de OMS (una por cédula) y sale el aviso «Carpeta del cliente creada» con el botón «Abrir carpeta». SOAT ya la creaba; ahora también muestra el aviso. Nunca borra ni mueve nada. CAMBIÓ Apps Script: publicar Codigo_UNICO.gs como «Nueva versión».
+
+## 21/12/2026 — Avisos emergentes en azules (opción A)
+- El círculo de los avisos emergentes pasa de verde/vino a azul (éxito: azul con palomita; error: azul marino con signo de admiración), en claro y oscuro. Solo diseño (assets/avisos.js); Apps Script no cambió.
