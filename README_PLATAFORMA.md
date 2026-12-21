@@ -1096,3 +1096,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Cobros: el cuadro de pegar va al frente de cada documento
 - «Documentos del cliente» (Cobros): se quitó el cuadro general y el botón «Pegar»; ahora cada documento (Cédula, Matrícula, Factura, SOAT, Pedido…) trae su propio cuadro «Pegar captura aquí (Ctrl + V)» entre el nombre y el botón «Subir». Se hace clic en el cuadro del documento y Ctrl + V. Solo HTML; Apps Script no cambió.
+
+## 21/12/2026 — Cobros: varias fotos por documento
+- «Documentos del cliente» (Cobros): cada documento junta varias fotos/capturas/PDF antes de subir (con «Elegir fotos» o pegando una tras otra con Ctrl + V), muestra miniaturas con una × para quitar la que sobre, y el botón pasa a «Subir N fotos». Se suben en orden a la carpeta del cliente; si ya existe una con el mismo nombre queda como «(2)», «(3)» (nunca se reemplaza ni se borra). Solo HTML; Apps Script no cambió.
