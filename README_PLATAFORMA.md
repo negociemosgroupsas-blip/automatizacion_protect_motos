@@ -1053,3 +1053,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Verificación bancaria: modo oscuro en «blanca suave» (opción D)
 - Tarjetas de año, panel principal y desplegables en blanco con línea azul arriba; botones marino / gris claro; pestañas y meses en azul claro; fila de cada mes en azul muy claro. Solo modo oscuro y solo HTML (`modulos/banco.html`); Apps Script no cambió.
+
+## 21/12/2026 — Repaso general de colores
+- Se revisaron todas las pantallas (claro y oscuro) con datos vacíos: no quedan botones verdes ni rojos (salvo Contratos, decidido). En modo oscuro los botones dorados fuera del encabezado (Cotizador PDF/imagen, Embudo Excel, ERP, Mundial, Producto y Reportes Imprimir) pasaron a azul `#1e3a8a`; Precobros «Elegir archivo» se deja dorado. El dorado queda solo en el encabezado y en líneas de acento. Solo CSS; Apps Script no cambió.

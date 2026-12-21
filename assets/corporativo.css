@@ -366,3 +366,9 @@ body.pm-oscuro:not(:has(#v-inicio)) .btn-rojo,body.pm-oscuro:not(:has(#v-inicio)
 body:not(.pm-oscuro) .modal-acciones .btn-verde,body:not(.pm-oscuro) .modal-acciones .btn-azul{background:#13223f!important;color:#fff!important}
 body.pm-oscuro:not(:has(#v-inicio)) .btn-oro{background:#1e3a8a!important;color:#fff!important}
 body.pm-oscuro:not(:has(#v-inicio)) header .btn-oro,body.pm-oscuro:not(:has(#v-inicio)) header.app .btn-oro{background:#fdc33e!important;color:#14224f!important}
+
+/* ===== Modo oscuro: el dorado solo en el encabezado; los botones de acción van en azul #1e3a8a (repaso general 21/12/2026) =====
+   Excepción decidida por la dueña: «Elegir archivo» de Precobros se deja dorado. */
+body.pm-oscuro:not(:has(#v-inicio)) :is(.btn.d,.btn.o,.cn-b.o,.pmcr-b.o,.bt.o):not(#bElegir){background:#1e3a8a!important;color:#fff!important}
+body.pm-oscuro:not(:has(#v-inicio)) header :is(.btn.d,.btn.o,.btn-oro,.cn-b.o){background:#fdc33e!important;color:#14224f!important}
+body.pm-oscuro:not(:has(#v-inicio)) #fModo.tag{background:#e9eefb!important;color:#1e3a8a!important}
