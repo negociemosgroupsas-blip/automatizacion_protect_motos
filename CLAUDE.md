@@ -19,6 +19,7 @@ Todo vive en `assets/corporativo.css` (bloque «UN SOLO CRM» y siguientes) y `a
 - **Indicadores (KPI):** tarjeta blanca, borde fino, línea dorada de 3 px arriba, cifra azul marino 1.7rem en negrilla, etiqueta en mayúsculas pequeña gris. Vino solo para alertas. Dentro de grupos (Cobros: Cartera / Cobro / Renovaciones) llevan barra izquierda en vez de línea dorada.
 - **Tarjetas:** blancas, borde `#e1e7f2`, radio 14 px, sin sombra. **Tablas:** encabezado `#f4f7fb` en mayúsculas pequeñas, filas alternas suaves.
 - **Botones:** principal azul marino; confirmar/guardar verde sobrio; dorado solo en el encabezado; «Cancelar» vino; secundario gris claro. Radio 8 px.
+- **REGLA DE LA DUEÑA (21/12/2026): sin verde ni rojo en los botones.** Hacen ver poco profesional el CRM. Botones solo en azul marino, azul `#1e3a8a`, gris y borde fino (ej. Cotizador: «Aceptó» azul, «No aceptó» gris con borde, «Abrir WhatsApp» azul). Esto reemplaza al verde sobrio para guardar y al vino para «Cancelar» en los botones: al quitarlos del resto del CRM, primero mostrar UNA pantalla de muestra y que ella decida. Los estados (Al día/Atrasado) pueden conservar color suave. El diseño de referencia aprobado es el del 4 de diciembre (commit `978e82c`): sobrio, Lato, azul marino y dorado.
 - **Rechazado por la dueña:** banda azul marino grande para los indicadores de Cobros; títulos en Montserrat; quitar colores sin rediseñar.
 - **Pendiente de decidir:** las tarjetas azul marino de arriba del Inicio siguen oscuras (pantalla principal); ofrecer pasarlas a blanco.
 
