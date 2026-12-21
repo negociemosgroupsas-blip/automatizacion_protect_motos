@@ -404,3 +404,11 @@ body:not(.pm-oscuro):not(:has(#v-inicio)) table:not(.sheet table) th:not(:is(.sh
 body:not(.pm-oscuro):not(:has(#v-inicio)) table:not(.sheet table) tbody tr:nth-child(even) td:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *){background:#f4f7fd}
 body:not(.pm-oscuro):not(:has(#v-inicio)) .btn:not(.g):not(.c):not(.v):not(.d):not(.o):not(.btn-gris):not(.btn-rojo):not(.btn-oro):not(.btn-verde):not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *),body:not(.pm-oscuro):not(:has(#v-inicio)) .bb.p1:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *){background:linear-gradient(135deg,#13223f,#1e3a8a)!important;color:#fff!important}
 }
+
+/* Pantallas con tarjetas «.card>h2» (Contratos y otras): mismo estilo nuevo (claro = B, oscuro = F) */
+@media screen{
+html body.pm-oscuro:not(:has(#v-inicio)) .card>h2:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *){background:#f4f7fb!important;color:#13223f!important;border-bottom:1px solid #e1e7f2!important;border-left:0!important}
+html body.pm-oscuro:not(:has(#v-inicio)) .card>h2 span:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *){color:#44506b!important}
+html body:not(.pm-oscuro):not(:has(#v-inicio)) .card>h2:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *){background:linear-gradient(135deg,#13223f,#1e3a8a)!important;color:#fff!important;border-bottom:0!important;border-left:0!important}
+html body:not(.pm-oscuro):not(:has(#v-inicio)) .card>h2 span:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *){color:#dbe3f6!important}
+}

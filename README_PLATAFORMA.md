@@ -1065,3 +1065,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Modo claro «con color» (opción B, menos plano)
 - Franja de título de paneles en degradado azul marino → azul con letras blancas; recuadros de indicadores con degradado suave y línea azul arriba; encabezado de tablas azul claro y filas alternas azuladas; botón principal en degradado. Solo modo claro (el oscuro sigue en la opción F); no toca Inicio/Dashboard ni el documento del contrato. Solo CSS; Apps Script no cambió.
+
+## 21/12/2026 — Contratos (pantalla) con el estilo nuevo
+- Las tarjetas «1 · Cotización», «2 · Valores», «Conexión con tu Google Sheet», etc. usan el estilo nuevo: claro = franja en degradado azul marino → azul; oscuro = franja clara con letras azul marino. Los botones verdes de Contratos y el documento del contrato (`.sheet`) NO se tocaron. Solo CSS; Apps Script no cambió.
