@@ -49,6 +49,9 @@
     'body.pm-oscuro #hoja,body.pm-oscuro .inf,body.pm-oscuro .infk{background:#fff;color:#1f2430;--texto:#1f2430;--azul:#13223f}   /* los informes para imprimir siguen en blanco */',
     '#pmTemaBtn{position:fixed;left:14px;bottom:14px;z-index:9998;border:1px solid #c9d1e4;background:#fff;color:#13223f;border-radius:999px;padding:8px 14px;font:700 .82rem system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}',
     'body.pm-oscuro #pmTemaBtn{background:var(--d-head,#2c4180);color:#fff;border-color:var(--d-line2,#6a84d0)}',
+    'body.pm-oscuro .os-card:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *),body.pm-oscuro .modal .caja:not(:is(.sheet,.doc-scroll,#carta,#vwDoc,#pCarta,#hoja,.inf,.infk) *){background:var(--d-card,#1d2d5c)!important;border-color:var(--d-line,#5a74c0)!important;color:var(--d-text,#ffffff)}',
+    'body.pm-oscuro .otrosi-cob .oc{color:var(--d-text,#ffffff)} body.pm-oscuro .otrosi-cob .oc.on{background:#17304a!important;color:#fff!important;border-color:#2f6f57!important} body.pm-oscuro .otrosi-cob .oc .rd{color:#cfdcff!important}',
+    'body.pm-oscuro #ccPanel{background:var(--d-card,#1d2d5c)!important;border-color:var(--d-line,#5a74c0)!important;border-left-color:#2f6f57!important} body.pm-oscuro #visor .barra{background:var(--d-card,#1d2d5c)!important;border-bottom-color:var(--d-line,#5a74c0)!important}',
     '@media print{#pmTemaBtn{display:none!important}}'
   ].join('\n');
   document.head.appendChild(css);
@@ -63,3 +66,6 @@
   b.addEventListener('click',function(){ var o=!body.classList.contains('pm-oscuro'); try{ localStorage.setItem(K,o?'oscuro':'claro'); }catch(e){} aplicar(o); pintar(); });
   body.appendChild(b); pintar();
 })();
+
+/* letra siempre legible: carga el revisor de contraste */
+(function(){try{var me=document.currentScript&&document.currentScript.src;var u=me?me.replace(/tema_modulo\.js/,'contraste.js'):'../assets/contraste.js';var x=document.createElement('script');x.src=u;document.head.appendChild(x);}catch(e){}})();
