@@ -1050,3 +1050,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Reclamaciones: veredicto estilo «blanca suave» (opción D)
 - El cuadro del veredicto queda blanco, con línea azul arriba, etiqueta azul clara y botones marino/gris claro (antes blanco con título de color). Solo HTML; Apps Script no cambió.
+
+## 21/12/2026 — Verificación bancaria: modo oscuro en «blanca suave» (opción D)
+- Tarjetas de año, panel principal y desplegables en blanco con línea azul arriba; botones marino / gris claro; pestañas y meses en azul claro; fila de cada mes en azul muy claro. Solo modo oscuro y solo HTML (`modulos/banco.html`); Apps Script no cambió.
