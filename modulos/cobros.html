@@ -371,6 +371,11 @@
   body.pm-oscuro .res-busca .rb:hover,body.pm-oscuro .res-busca .rb:focus{background:var(--d-hover,#3a4f95)!important}
   body.pm-oscuro .res-busca .rb b{color:var(--d-text,#fff)!important}
   body.pm-oscuro .res-busca .rb span,body.pm-oscuro .res-busca .rb-n{color:var(--d-mute,#e6edff)!important;background:transparent!important}
+  /* Barra de conexión y mensaje verde plegables: se ven solo si se despliegan (pedido de la dueña, 21/12/2026) */
+  .btn-barra{margin-top:8px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:5px 12px;font:600 .82rem Lato,system-ui,sans-serif;cursor:pointer}
+  .btn-barra:hover{background:rgba(255,255,255,.2)} .btn-barra .fl{display:inline-block;transition:transform .15s} .btn-barra[aria-expanded="true"] .fl{transform:rotate(180deg)}
+  body.barra-cerrada .barra-conector{display:none!important}
+  body.barra-cerrada .estado-conexion.ok,body.barra-cerrada .estado-conexion.cargando{display:none!important}
   /* Logo arriba a la derecha del encabezado (pedido de la dueña, 21/12/2026) */
   header{position:relative}
   header img.pm-hlogo{position:absolute!important;right:24px;top:14px;margin:0!important;height:auto!important;width:104px!important;box-sizing:content-box!important;padding:6px 8px!important;content:url(../assets/logo.png)}
@@ -390,17 +395,17 @@
   body.pm-oscuro .acciones-fila .btn-gris{background:rgba(148,170,230,.2)!important;color:#fff!important;border-color:transparent!important}
 </style>
 
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizador_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/lato_b64.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizacion_doc.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizacion_renov.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizador_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/lato_b64.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizacion_doc.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizacion_renov.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -410,6 +415,7 @@
       <h1>Cobro a clientes</h1>
       <p>Garantía suplementaria para motos — Medellín</p>
       <p style="font-size:.8rem;opacity:.6;margin-top:4px">Versión de la pantalla: <b>CB-04dic-B</b></p>
+      <button type="button" id="btnBarra" class="btn-barra" aria-expanded="false">Conexión y opciones <span class="fl">▾</span></button>
     </div>
   </div>
   <div class="barra-conector">
@@ -3506,9 +3512,22 @@
   }
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script>
+(function(){
+  var b=document.getElementById('btnBarra');if(!b)return;
+  function url(){try{return localStorage.getItem('pm_cobros_url_conector')||''}catch(e){return ''}}
+  function pref(){try{return localStorage.getItem('pm_cobros_barra')}catch(e){return null}}
+  function poner(abierta,guardar){
+    document.body.classList.toggle('barra-cerrada',!abierta);b.setAttribute('aria-expanded',abierta?'true':'false');
+    if(guardar){try{localStorage.setItem('pm_cobros_barra',abierta?'1':'0')}catch(e){}}
+  }
+  var p=pref();poner(p===null?!url():p==='1',false);   // sin URL guardada se muestra abierta para poder pegarla
+  b.addEventListener('click',function(){poner(document.body.classList.contains('barra-cerrada'),true)});
+})();
+</script>
 </body>
 </html>

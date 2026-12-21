@@ -969,3 +969,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - Cobros: botones de acciones de las tablas en dos columnas del mismo tamaño; «Cancelar» y «No acepto renovación» en gris con borde (sin rojo). Solo CSS en cobros.html.
 - Cobros: botones de acciones con la «opción 4, escala de azules» elegida por la dueña (marino, azul medio, azul claro, contorno), en claro y oscuro. Solo CSS en cobros.html.
 - Etiquetas de estado (Atrasado / Cobrar hoy / Al día) en escala de azules, opción 4 aprobada por la dueña, en Cobros, SOAT y OMS (claro y oscuro). Solo CSS en corporativo.css.
+
+## Cobros: barra de conexión plegable (21/12/2026)
+- La barra con la URL, «Guardar», «Descarga de reportes», «Actualizar datos» y el mensaje verde de «Datos actualizados» quedan escondidos; se ven con el botón «Conexión y opciones». Recuerda la elección. Si aún no hay URL guardada, se muestra abierta. Los errores (mensaje rojo) siguen visibles. Solo HTML/CSS/JS de pantalla.
