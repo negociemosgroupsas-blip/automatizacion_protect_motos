@@ -972,3 +972,4 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## Cobros: barra de conexión plegable (21/12/2026)
 - La barra con la URL, «Guardar», «Descarga de reportes», «Actualizar datos» y el mensaje verde de «Datos actualizados» quedan escondidos; se ven con el botón «Conexión y opciones». Recuerda la elección. Si aún no hay URL guardada, se muestra abierta. Los errores (mensaje rojo) siguen visibles. Solo HTML/CSS/JS de pantalla.
+- Cobros plegado: también se esconden el mensaje rojo y la línea dorada del encabezado; si hay error de conexión, el botón dice «· revisar conexión». Al desplegar vuelve todo.
