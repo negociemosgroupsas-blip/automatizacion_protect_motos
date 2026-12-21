@@ -7,17 +7,17 @@
   var css=document.createElement('style');
   css.textContent=[
     '.pma-fondo{position:fixed;inset:0;z-index:99999;background:rgba(19,34,63,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Lato,"Segoe UI",system-ui,sans-serif}',
-    '.pma-caja{background:#1d2d5c;color:#fff;border:1px solid #5a74c0;border-radius:6px;max-width:460px;width:100%;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35)}',
+    '.pma-caja{background:#1d2d5c;color:#fff;border:1px solid #5a74c0;border-radius:16px;max-width:460px;width:100%;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35)}',
     '.pma-top{display:flex;gap:12px;align-items:center;padding:16px 20px;background:#2c4180;border-bottom:1px solid #5a74c0}',
-    '.pma-ico{flex:0 0 36px;height:36px;border-radius:4px;display:flex;align-items:center;justify-content:center;background:#2f6f57}',
+    '.pma-ico{flex:0 0 38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2f6f57}',
     '.pma-caja.pma-err .pma-ico{background:#9b2c3f}',
-    '.pma-ico svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:square;stroke-linejoin:miter}',
+    '.pma-ico svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}',
     '.pma-top h3{margin:0;font-size:1.05rem;font-weight:800;color:#fff}',
     '.pma-cuerpo{padding:16px 20px 6px;font-size:.95rem;line-height:1.5;color:#fff}',
     '.pma-cuerpo p{margin:0 0 10px}',
-    '.pma-ruta{background:#14224a;border:1px solid #5a74c0;border-radius:4px;padding:8px 10px;font-size:.85rem;color:#e6edff;word-break:break-word}',
+    '.pma-ruta{background:#14224a;border:1px solid #5a74c0;border-radius:10px;padding:8px 10px;font-size:.85rem;color:#e6edff;word-break:break-word}',
     '.pma-pie{display:flex;gap:8px;padding:14px 20px 18px}',
-    '.pma-pie a,.pma-pie button{flex:1 1 0;text-align:center;font:inherit;font-weight:700;font-size:.9rem;border-radius:4px;padding:10px 12px;cursor:pointer;text-decoration:none;border:1px solid #8fa4e0;background:transparent;color:#fff}',
+    '.pma-pie a,.pma-pie button{flex:1 1 0;text-align:center;font:inherit;font-weight:700;font-size:.9rem;border-radius:10px;padding:10px 12px;cursor:pointer;text-decoration:none;border:1px solid #8fa4e0;background:transparent;color:#fff}',
     '.pma-pie .pma-si{background:#fff;border-color:#fff;color:#13223f}',
     /* Modo oscuro de la pantalla: el aviso se ve CLARO (al revés del fondo), pedido de la dueña 21/12/2026 */
     'body.pm-oscuro .pma-caja,body.tema-inicio .pma-caja{background:#fff;color:#13223f;border-color:#e1e7f2}',

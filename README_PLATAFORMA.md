@@ -1078,3 +1078,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — Avisos emergentes: cabecera con ícono, botones en una fila, chulito verde
 - Todos los avisos (`assets/avisos.js`): cabecera azul con ícono cuadrado (chulito verde en éxito, «!» vino en error), esquinas casi rectas, colores sólidos (sin degradado ni formas ovaladas), botones en una sola fila con «Entendido» resaltado. Sigue invertido según el modo (oscuro en claro / claro en oscuro). Solo diseño; Apps Script no cambió.
+
+## 21/12/2026 — Avisos: vuelven las formas redondeadas
+- La dueña prefirió las formas ovaladas: ícono en círculo (chulito verde / «!» vino), esquinas redondeadas y botones redondeados; se mantienen los colores sólidos y los botones en una fila. Solo diseño; Apps Script no cambió.
