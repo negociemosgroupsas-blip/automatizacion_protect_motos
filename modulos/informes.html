@@ -31,15 +31,15 @@
   .vacio{display:none;color:var(--suave);padding:30px;text-align:center}
   @media(max-width:1000px){.rej{grid-template-columns:repeat(2,1fr)}} @media(max-width:640px){.rej{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header><div><h1>📑 Informes</h1><p>Todos los informes para los jefes en un solo lugar: elija el que necesita y se abre listo para sacarlo</p></div></header>
 <main>
-  <div class="busca"><input type="text" id="bus" placeholder="Buscar un informe: comisiones, SOAT, caja, Mundial…"></div>
+  <div class="busca"><input type="text" id="bus" autocomplete="off" placeholder="Buscar un informe: comisiones, SOAT, caja, Mundial…"></div>
   <div id="lista"></div>
-  <div class="vacio" id="vacio">No hay informes con esa palabra.</div>
+  <div class="vacio" id="vacio">No hay informes con esa palabra. <button class="btn" id="limpiaBus" type="button" style="margin-left:8px">Quitar la búsqueda y ver todos</button></div>
 </main>
 <div id="visor"><div class="barra"><button class="btn g" id="atras" type="button">← Volver a Informes</button><b id="visorT"></b></div><iframe id="marco" title="Informe"></iframe></div>
 
@@ -98,14 +98,16 @@
     document.getElementById('lista').innerHTML=h;document.getElementById('vacio').style.display=n?'none':'block';
   }
   document.getElementById('bus').addEventListener('input',pintar);
+  document.getElementById('limpiaBus').addEventListener('click',function(){document.getElementById('bus').value='';pintar()});
+  window.addEventListener('pageshow',function(){document.getElementById('bus').value='';pintar()});
   document.getElementById('lista').addEventListener('click',function(e){var b=e.target.closest('button[data-s]');if(!b)return;var x=SECCIONES[+b.dataset.s].i[+b.dataset.i];
     if(x.aqui){document.getElementById('marco').src=x.aqui;document.getElementById('visorT').textContent=x.t;document.body.classList.add('ver')}
     else if(x.a){try{window.parent.postMessage({pmAbrir:x.a.id,accion:x.a.x||''},'*')}catch(err){window.alert('Abra el botón «'+x.t+'» del menú.')}}});
   document.getElementById('atras').addEventListener('click',function(){document.body.classList.remove('ver');document.getElementById('marco').src='about:blank'});
-  pintar();
+  document.getElementById('bus').value='';pintar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>

@@ -953,3 +953,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## Inicio con el mismo estilo del Dashboard (21/12/2026)
 - Tarjetas de indicadores del Inicio: fondo del tablero, borde fino, sin degradado ni círculo ni línea dorada, etiqueta pequeña y cifra grande (claro y oscuro). Paneles del Inicio sin línea dorada arriba. Solo CSS (`assets/corporativo.css`, al final).
+
+## Informes: ya no se queda vacío (21/12/2026)
+- El cuadro de búsqueda empieza siempre limpio (el navegador recordaba un texto viejo y no mostraba ningún informe). Nuevo botón «Quitar la búsqueda y ver todos». Solo HTML.
