@@ -1009,3 +1009,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — OMS y SOAT: botones principales con la gama de la muestra
 - «Registrar … nuevo», «Registrar pago» y «Descarga de reportes» usan la misma gama aprobada en la muestra (marino, azul #1e3a8a y gris), en claro y oscuro. Solo CSS; Apps Script no cambió.
+
+## 21/12/2026 — SOAT y OMS: barra de conexión plegable
+- Igual que en Cobros: la URL, Guardar y Actualizar datos quedan plegados tras el botón «Conexión y opciones»; se recuerda la elección (pm_soat_barra / pm_oms_barra). Si no hay URL guardada se muestra abierta. Solo HTML/CSS/JS; Apps Script no cambió.
