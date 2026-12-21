@@ -947,3 +947,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - Si el contrato ya estaba guardado, también sale un aviso (con enlace a la carpeta si existe).
 - Si armar el PDF tarda más de 90 s, sale aviso rojo en vez de quedarse callado.
 - Solo HTML/JS; Apps Script no cambió.
+
+## Cobros: documentos del cliente siempre visibles (21/12/2026)
+- En la ficha, la lista de documentos (cédula, matrícula, factura, SOAT, pedido, contratos) se muestra SIEMPRE. En contratos anteriores al 20/12/2026 sale una nota gris «no son obligatorios, pero puede subirlos» en vez de esconderla. Solo HTML.
