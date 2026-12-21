@@ -984,3 +984,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — SOAT y OMS: botones de las filas
 - Los botones de las tablas de SOAT y OMS (WhatsApp, Carpeta, Renovó, No renovará, etc.) usan 2 columnas y la escala de azules, sin verde ni rojo. Gráficos y tarjetas no se tocaron. Solo HTML/CSS; Apps Script no cambió.
+
+## 21/12/2026 — OMS: tabla «Pago de los clientes»
+- «No pagó» ya no es vino: queda en contorno fino; «Pago» en azul marino (regla de la dueña: sin verde ni rojo en botones). Solo HTML/CSS; Apps Script no cambió.
