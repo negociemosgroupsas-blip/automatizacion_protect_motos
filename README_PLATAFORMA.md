@@ -950,3 +950,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## Cobros: documentos del cliente siempre visibles (21/12/2026)
 - En la ficha, la lista de documentos (cédula, matrícula, factura, SOAT, pedido, contratos) se muestra SIEMPRE. En contratos anteriores al 20/12/2026 sale una nota gris «no son obligatorios, pero puede subirlos» en vez de esconderla. Solo HTML.
+
+## Inicio con el mismo estilo del Dashboard (21/12/2026)
+- Tarjetas de indicadores del Inicio: fondo del tablero, borde fino, sin degradado ni círculo ni línea dorada, etiqueta pequeña y cifra grande (claro y oscuro). Paneles del Inicio sin línea dorada arriba. Solo CSS (`assets/corporativo.css`, al final).
