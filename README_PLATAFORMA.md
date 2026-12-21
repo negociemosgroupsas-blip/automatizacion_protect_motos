@@ -1006,3 +1006,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — OMS y SOAT: botones principales con colores distintos (escala de azules)
 - «Registrar … nuevo», «Registrar pago» y «Descarga de reportes» se diferencian con la escala de azules ya aprobada (marino, azul medio y azul claro), en claro y oscuro. Solo CSS; Apps Script no cambió.
+
+## 21/12/2026 — OMS y SOAT: botones principales con la gama de la muestra
+- «Registrar … nuevo», «Registrar pago» y «Descarga de reportes» usan la misma gama aprobada en la muestra (marino, azul #1e3a8a y gris), en claro y oscuro. Solo CSS; Apps Script no cambió.
