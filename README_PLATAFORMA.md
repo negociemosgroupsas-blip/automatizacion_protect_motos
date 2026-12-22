@@ -1145,3 +1145,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 22/12/2026 — Cobros: círculo verde con chulito blanco y marcado automático
 - El círculo de cada documento, al marcarse, queda verde (`#2f6f57`) con chulito blanco. Si el documento ya tiene archivo en la carpeta, el círculo sale marcado solo (y bloqueado). Solo HTML; Apps Script no cambió respecto a la entrega anterior.
+
+## 22/12/2026 — Contratos: arreglo de la franja roja vacía bajo el cilindraje
+- La franja de «moto restringida» se veía vacía aunque la moto sí aplicaba (el atributo `hidden` perdía contra el estilo del campo). Ahora se oculta de verdad y solo aparece con el aviso escrito. Solo HTML.
