@@ -1157,3 +1157,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 22/12/2026 — Fichas de cliente: letra del encabezado ilegible
 - En la banda azul de la ficha (Cobros, OMS, SOAT) la línea «CC … · Placa … · Contrato …» salía en gris oscuro sobre azul marino y casi no se leía. Ahora sale en azul muy claro (`assets/ficha_cliente.css`). Solo CSS.
+
+## 22/12/2026 — Cobros: «Contratos y otros archivos de la carpeta» desalineado
+- Al agregar el círculo, las filas de «Contratos y otros archivos» quedaron con una columna de menos: el nombre se apretaba y «Ver» se montaba encima. Ahora esas filas tienen su propia distribución (nombre ancho, «Ver» y «Borrar» a la derecha). Solo HTML.
