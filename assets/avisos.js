@@ -26,14 +26,20 @@
     'body.pm-oscuro .pma-ruta,body.tema-inicio .pma-ruta{background:#f4f7fb;border-color:#e1e7f2;color:#44506b}',
     'body.pm-oscuro .pma-pie a,body.pm-oscuro .pma-pie button,body.tema-inicio .pma-pie a,body.tema-inicio .pma-pie button{background:#fff;color:#13223f;border-color:#13223f}',
     'body.pm-oscuro .pma-pie .pma-si,body.tema-inicio .pma-pie .pma-si{background:#13223f;border-color:#13223f;color:#fff}',
+    '.pma-alerta{text-align:center;padding-top:24px;border-color:#e53935;border-width:2px}',
+    '.pma-alerta .pma-tri svg{width:84px;height:84px;display:block;margin:0 auto}',
+    '.pma-alerta .pma-at{margin:12px 22px 0;font-size:1.25rem;font-weight:800;color:inherit}',
+    '.pma-alerta .pma-cuerpo{padding:12px 24px 4px;text-align:center}',
+    '.pma-alerta .pma-pie{justify-content:center}.pma-alerta .pma-pie button{flex:0 1 220px}',
     '@media print{.pma-fondo{display:none!important}}'
   ].join('\n');
   document.head.appendChild(css);
   var OK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', ER='<svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/></svg>';
+  var AL='<svg viewBox="0 0 100 100"><path d="M50 9 L94 87 H6 Z" fill="#e53935" stroke="#e53935" stroke-width="8" stroke-linejoin="round"/><rect x="45" y="34" width="10" height="30" rx="5" fill="#fff"/><circle cx="50" cy="74" r="6" fill="#fff"/></svg>';
   function esc(t){ var d=document.createElement('div'); d.textContent=t==null?'':String(t); return d.innerHTML; }
   function abrir(tipo,titulo,texto,enlaces,ruta){
     var f=document.createElement('div'); f.className='pma-fondo'; f.setAttribute('role','alertdialog'); f.setAttribute('aria-modal','true');
-    var h='<div class="pma-caja'+(tipo==='err'?' pma-err':'')+'"><div class="pma-top"><span class="pma-ico">'+(tipo==='err'?ER:OK)+'</span><h3>'+esc(titulo)+'</h3></div><div class="pma-cuerpo">'+(texto?'<p>'+esc(texto)+'</p>':'')+(ruta?'<div class="pma-ruta">'+esc(ruta)+'</div>':'')+'</div><div class="pma-pie">';
+    var h=(tipo==='alerta')?'<div class="pma-caja pma-alerta"><div class="pma-tri">'+AL+'</div><h3 class="pma-at">'+esc(titulo)+'</h3><div class="pma-cuerpo">'+(texto?'<p>'+esc(texto)+'</p>':'')+(ruta?'<div class="pma-ruta">'+esc(ruta)+'</div>':'')+'</div><div class="pma-pie">':'<div class="pma-caja'+(tipo==='err'?' pma-err':'')+'"><div class="pma-top"><span class="pma-ico">'+(tipo==='err'?ER:OK)+'</span><h3>'+esc(titulo)+'</h3></div><div class="pma-cuerpo">'+(texto?'<p>'+esc(texto)+'</p>':'')+(ruta?'<div class="pma-ruta">'+esc(ruta)+'</div>':'')+'</div><div class="pma-pie">';
     (enlaces||[]).forEach(function(x){ if(x&&x[1]) h+='<a href="'+esc(x[1])+'" target="_blank" rel="noopener">'+esc(x[0])+'</a>'; });
     h+='<button type="button" class="pma-si">Entendido</button></div></div>';
     f.innerHTML=h; document.body.appendChild(f);
@@ -43,5 +49,5 @@
     document.addEventListener('keydown',tecla); try{ f.querySelector('.pma-si').focus(); }catch(e){}
     return {cerrar:cerrar};
   }
-  window.PMAviso={ ok:function(t,x,e,r){ return abrir('ok',t,x,e,r); }, error:function(t,x,e,r){ return abrir('err',t,x,e,r); } };
+  window.PMAviso={ alerta:function(t,x,e,r){ return abrir('alerta',t,x,e,r); }, ok:function(t,x,e,r){ return abrir('ok',t,x,e,r); }, error:function(t,x,e,r){ return abrir('err',t,x,e,r); } };
 })();
