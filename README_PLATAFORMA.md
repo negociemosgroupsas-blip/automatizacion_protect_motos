@@ -1151,3 +1151,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 22/12/2026 — Cobros: botón «Subir todos los documentos»
 - Cuando hay fotos listas en uno o más documentos, aparece arriba y abajo de la lista el botón «Subir todos los documentos (N archivos en M documentos)»: sube todo de una vez, en orden, cada foto a su documento. Los botones «Subir N fotos» de cada fila siguen funcionando. Solo HTML; Apps Script no cambió.
+
+## 22/12/2026 — Cobros: «Clientes con documentos pendientes»
+- Nuevo indicador «Clientes con documentos pendientes» (grupo «Documentos») y panel con tabla: cliente, contrato, firmado, documentos que le faltan y «Abrir ficha». Solo cuenta contratos firmados desde el 22/12/2026, no cancelados; no cuenta los documentos ya subidos ni marcados con el círculo verde. Se calcula sola al cargar Cobros y con el botón «Actualizar» (revisa las carpetas una por una, solo lectura). Solo HTML; usa la acción `docs_cliente_estado` que ya existe (necesita el Apps Script con `marcados`, de la entrega del círculo).
