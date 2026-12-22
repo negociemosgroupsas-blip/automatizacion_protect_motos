@@ -757,6 +757,12 @@ function contratoPdf_(b) {
   if (!b.carpetaId) return { ok:false, error:'Falta la carpeta del cliente.' };
   if (!b.datosBase64) return { ok:false, error:'No se recibió el PDF.' };
   var carp = DriveApp.getFolderById(String(b.carpetaId)), destino = carp, sub = '';
+  if (b.duplicado) {   // reintento de un contrato ya guardado: si su PDF ya está en la carpeta (o en una «Renovación»), no se crea nada nuevo
+    var nom0 = String(b.nombreArchivo || 'Contrato.pdf').replace(/[\\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim(); if (!/\.pdf$/i.test(nom0)) nom0 += '.pdf';
+    var cands = [carp], fi = carp.getFolders();
+    while (fi.hasNext()) { var sf = fi.next(); if (/^renovaci/i.test(sf.getName())) cands.push(sf); }
+    for (var q = 0; q < cands.length; q++) { var hit = cands[q].getFilesByName(nom0); if (hit.hasNext()) { var h0 = hit.next(); return { ok:true, yaExistia:true, url:h0.getUrl(), carpetaUrl:cands[q].getUrl(), subcarpeta: q ? cands[q].getName() : '' }; } }
+  }
   if (b.renovacion) {
     sub = 'Renovación ' + String(b.anio || new Date().getFullYear());
     var it = carp.getFoldersByName(sub);
