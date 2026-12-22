@@ -1148,3 +1148,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 22/12/2026 — Contratos: arreglo de la franja roja vacía bajo el cilindraje
 - La franja de «moto restringida» se veía vacía aunque la moto sí aplicaba (el atributo `hidden` perdía contra el estilo del campo). Ahora se oculta de verdad y solo aparece con el aviso escrito. Solo HTML.
+
+## 22/12/2026 — Cobros: botón «Subir todos los documentos»
+- Cuando hay fotos listas en uno o más documentos, aparece arriba y abajo de la lista el botón «Subir todos los documentos (N archivos en M documentos)»: sube todo de una vez, en orden, cada foto a su documento. Los botones «Subir N fotos» de cada fila siguen funcionando. Solo HTML; Apps Script no cambió.
