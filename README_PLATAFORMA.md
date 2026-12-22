@@ -1137,3 +1137,8 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - En «Documentos del cliente», al marcar «La moto es usada» salen 5 documentos más: **foto de la moto: frente, atrás, lado derecho, lado izquierdo y tacómetro**. Al marcar «Es una renovación» salen esas mismas 5 fotos y además **Video de la moto** (máx. 30 MB, solo acepta video). Cada una tiene su cuadro de pegar y «Elegir fotos».
 - «Es una renovación» se marca solo si el contrato del cliente está dentro de una subcarpeta «Renovación <año>» (o se marca a mano).
 - **Cambió Apps Script** (`Codigo_conector.gs` → `Codigo_UNICO.gs`): reconoce foto_frente/atras/der/izq/tacometro y video, y `docs_cliente_estado` devuelve `renov`.
+
+## 22/12/2026 — Cobros: círculo «ya está» en cada documento y conteo desde hoy
+- Cada documento de «Documentos del cliente» tiene al frente un **círculo** para marcarlo como listo aunque no tenga archivo; un documento marcado NO cuenta como faltante. Se guarda por cliente + contrato + documento en la hoja nueva «Docs_Marcados» (solo se agregan filas; no se borra nada) y se puede quitar la marca.
+- El conteo «Faltan N documento(s)» solo corre para contratos firmados **desde el 22/12/2026**; los anteriores no muestran faltantes (se pueden seguir subiendo/marcando).
+- **Cambió Apps Script** (`Codigo_conector.gs` → `Codigo_UNICO.gs`): acción `doc_marcar` y `docs_cliente_estado` devuelve `marcados`. Sin publicarlo la marca no se guarda (avisa).

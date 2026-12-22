@@ -137,6 +137,10 @@ function doGet(e) {
     }
     // ===== N° de contrato automático: el siguiente en consecutivo y si un número ya está en la hoja Protect (solo lee) =====
     // ===== Documentos del cliente en su carpeta de Drive: qué hay y qué falta (solo lee) =====
+    if (accion === 'doc_marcar') {   // la dueña da por bueno (o quita) un documento aunque no tenga archivo; solo AGREGA una fila en «Docs_Marcados»
+      if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
+      return out_(cb, docMarcar_(e.parameter));
+    }
     if (accion === 'docs_cliente_estado') {
       if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
       return out_(cb, docsClienteEstado_(e.parameter));
@@ -854,11 +858,36 @@ function subMotoPorContrato_(carp, contrato) {
   while (it.hasNext()) { var f = it.next(); if (re.test(f.getName())) return f; }
   return null;
 }
+// Marcas «ya está» de documentos. Hoja «Docs_Marcados» (solo se agregan filas; la última de cada cédula+contrato+documento manda).
+function docMarcar_(p) {
+  var ced = recDig_(p.cedula), doc = String(p.doc || ''), ok = false;
+  for (var i = 0; i < DOCS_CLIENTE.length; i++) if (DOCS_CLIENTE[i].k === doc) ok = true;
+  if (!ced || !ok) return { ok:false, error:'Datos no válidos.' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok:false, error:'El sistema está ocupado, intenta de nuevo.' };
+  try {
+    var ss = SpreadsheetApp.openById(SHEET_ID), h = ss.getSheetByName('Docs_Marcados');
+    if (!h) { h = ss.insertSheet('Docs_Marcados'); h.appendRow(['Fecha', 'Cédula', 'Contrato', 'Documento', 'Marcado', 'Por']); h.setFrozenRows(1); }
+    h.appendRow([new Date(), "'" + ced, "'" + String(p.contrato || ''), doc, p.valor === 'SI' ? 'SI' : 'NO', String(p.por || '')]);
+    return { ok:true };
+  } finally { lock.releaseLock(); }
+}
+function marcasDocs_(ced, contrato) {
+  var out = {};
+  try {
+    var h = SpreadsheetApp.openById(SHEET_ID).getSheetByName('Docs_Marcados'); if (!h || h.getLastRow() < 2) return out;
+    h.getRange(2, 1, h.getLastRow() - 1, 5).getValues().forEach(function (r) {
+      if (recDig_(r[1]) === ced && String(r[2]).trim() === String(contrato || '').trim()) out[String(r[3])] = (String(r[4]) === 'SI');
+    });
+  } catch (err) {}
+  var res = {}; for (var k in out) if (out[k]) res[k] = true;
+  return res;
+}
 function docsClienteEstado_(p) {
   var ced = recDig_(p.cedula), nombre = String(p.nombre || '');
   if (!ced) return { ok:false, error:'Falta la cédula.' };
   var f = carpetaBuscarCliente_(ced, nombre, true), usada = motoUsada_(ced), docs = {};
-  if (!f.ok) return { ok:true, encontrada:false, usada:usada, docs:docs };
+  if (!f.ok) return { ok:true, marcados:marcasDocs_(ced, p.contrato), encontrada:false, usada:usada, docs:docs };
   var principal = DriveApp.getFolderById(f.id), sm = subMotoPorContrato_(principal, p.contrato);
   var folders = [principal], it = principal.getFolders();
   if (sm) folders = [principal, sm];   // contrato de «otra moto»: sus documentos están en su subcarpeta; de la principal solo vale la cédula (no se pide dos veces)
@@ -880,7 +909,7 @@ function docsClienteEstado_(p) {
   // «otros»: todo lo que no es el documento vigente de cada tipo (contratos, versiones anteriores, otros archivos)
   var vigentes = {}; for (var k in docs) vigentes[docs[k].id] = 1;
   var otros = todos.filter(function (x) { return !vigentes[x.id]; }).sort(function (a, b) { return b.t - a.t; });
-  return { ok:true, encontrada:true, url:(sm ? sm.getUrl() : f.url), ruta:f.ruta + (sm ? ' / ' + sm.getName() : ''), usada:usada, docs:docs, otros:otros, subcarpeta:(sm ? sm.getName() : ''), renov:renov };
+  return { ok:true, marcados:marcasDocs_(ced, p.contrato), encontrada:true, url:(sm ? sm.getUrl() : f.url), ruta:f.ruta + (sm ? ' / ' + sm.getName() : ''), usada:usada, docs:docs, otros:otros, subcarpeta:(sm ? sm.getName() : ''), renov:renov };
 }
 // Sube un documento a la carpeta del cliente (si no tiene carpeta, la crea). Nunca borra ni reemplaza: si ya hay uno igual, el nuevo queda como «(2)».
 function docClienteSubir_(b) {
