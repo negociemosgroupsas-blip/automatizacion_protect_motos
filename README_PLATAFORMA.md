@@ -1109,3 +1109,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 22/12/2026 — Contratos: ya no se crea «Renovación <año>» al reintentar un contrato nuevo
 - Causa: al repetir el guardado de un contrato que ya estaba en la hoja (doble clic o reintento tras una espera larga), el CRM creía que el cliente «ya tenía carpeta» y mandaba el PDF a una subcarpeta «Renovación <año>». Ahora, en un reintento (`duplicado`), el PDF se busca primero en la carpeta del cliente y en sus «Renovación…»; si ya está no se crea nada, y si falta se sube a la carpeta principal. La subcarpeta «Renovación» solo se crea cuando de verdad es un cliente que renueva. **Cambió Apps Script** (`contratoPdf_` en `Codigo_conector.gs` → `Codigo_UNICO.gs`). Nunca borra nada.
+
+## 22/12/2026 — Contratos: pregunta si es renovación u otra moto
+- Si al guardar un contrato el cliente YA tenía carpeta en Drive, el CRM pregunta: «¿Es una renovación o compró otra moto?». Renovación → el PDF va a la subcarpeta «Renovación <año>»; Otra moto → va a la carpeta principal del cliente. Cliente nuevo: no pregunta. En un reintento de un contrato ya guardado tampoco pregunta (busca el PDF y no crea subcarpetas). Solo HTML (`modulos/contratos.html`); Apps Script no cambió respecto a la entrega anterior.
