@@ -1142,3 +1142,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - Cada documento de «Documentos del cliente» tiene al frente un **círculo** para marcarlo como listo aunque no tenga archivo; un documento marcado NO cuenta como faltante. Se guarda por cliente + contrato + documento en la hoja nueva «Docs_Marcados» (solo se agregan filas; no se borra nada) y se puede quitar la marca.
 - El conteo «Faltan N documento(s)» solo corre para contratos firmados **desde el 22/12/2026**; los anteriores no muestran faltantes (se pueden seguir subiendo/marcando).
 - **Cambió Apps Script** (`Codigo_conector.gs` → `Codigo_UNICO.gs`): acción `doc_marcar` y `docs_cliente_estado` devuelve `marcados`. Sin publicarlo la marca no se guarda (avisa).
+
+## 22/12/2026 — Cobros: círculo verde con chulito blanco y marcado automático
+- El círculo de cada documento, al marcarse, queda verde (`#2f6f57`) con chulito blanco. Si el documento ya tiene archivo en la carpeta, el círculo sale marcado solo (y bloqueado). Solo HTML; Apps Script no cambió respecto a la entrega anterior.
