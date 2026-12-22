@@ -92,6 +92,7 @@ function doGet(e) {
       var fila = lastRowByCol_(sh, 14) + 1;
       sh.getRange(fila, 1, 1, row.length).setValues([row]);
       var res = { ok:true, fila:fila };
+      if (e.parameter.ben) { try { var bj = JSON.parse(e.parameter.ben); beneficiarioGuardar_({ contrato:contrato, cedula:row[4], cliente:row[7], nombre:bj.nombre, tipo:bj.tipo, id:bj.id, por:'contrato' }); } catch (eb) { res.benError = String(eb); } }
 
       // 2) Responsabilidad Civil (solo CON RC)
       if (e.parameter.rc === 'SI' && e.parameter.rcRow) {
@@ -137,6 +138,10 @@ function doGet(e) {
     }
     // ===== N° de contrato automático: el siguiente en consecutivo y si un número ya está en la hoja Protect (solo lee) =====
     // ===== Documentos del cliente en su carpeta de Drive: qué hay y qué falta (solo lee) =====
+    if (accion === 'beneficiario_leer' || accion === 'beneficiario_guardar') {   // beneficiario del contrato: hoja «Beneficiarios» (solo se agregan filas)
+      if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
+      return out_(cb, accion === 'beneficiario_leer' ? beneficiarioLeer_(e.parameter) : beneficiarioGuardar_(e.parameter));
+    }
     if (accion === 'doc_marcar') {   // la dueña da por bueno (o quita) un documento aunque no tenga archivo; solo AGREGA una fila en «Docs_Marcados»
       if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
       return out_(cb, docMarcar_(e.parameter));
@@ -857,6 +862,28 @@ function subMotoPorContrato_(carp, contrato) {
   var re = new RegExp('^moto\\b.*contrato\\s*' + c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$', 'i'), it = carp.getFolders();
   while (it.hasNext()) { var f = it.next(); if (re.test(f.getName())) return f; }
   return null;
+}
+// Beneficiario de cada contrato. Hoja «Beneficiarios» (Fecha, Contrato, Cédula, Cliente, Beneficiario, Tipo doc., Identificación, Por): solo se agregan filas; la última de cada contrato manda.
+function beneficiarioGuardar_(p) {
+  var nombre = String(p.nombre || '').trim();
+  if (!p.contrato || !nombre) return { ok:false, error:'Falta el contrato o el nombre del beneficiario.' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok:false, error:'El sistema está ocupado, intenta de nuevo.' };
+  try {
+    var ss = SpreadsheetApp.openById(SHEET_ID), h = ss.getSheetByName('Beneficiarios');
+    if (!h) { h = ss.insertSheet('Beneficiarios'); h.appendRow(['Fecha', 'Contrato', 'Cédula', 'Cliente', 'Beneficiario', 'Tipo doc.', 'Identificación', 'Por']); h.setFrozenRows(1); }
+    h.appendRow([new Date(), "'" + String(p.contrato).trim(), "'" + recDig_(p.cedula), String(p.cliente || ''), nombre, String(p.tipo || 'Cc'), "'" + String(p.id || '').trim(), String(p.por || '')]);
+    return { ok:true };
+  } finally { lock.releaseLock(); }
+}
+function beneficiarioLeer_(p) {
+  var c = String(p.contrato || '').trim(), out = { ok:true, encontrado:false };
+  try {
+    var h = SpreadsheetApp.openById(SHEET_ID).getSheetByName('Beneficiarios'); if (!h || h.getLastRow() < 2) return out;
+    var v = h.getRange(2, 1, h.getLastRow() - 1, 7).getValues();
+    for (var i = v.length - 1; i >= 0; i--) if (String(v[i][1]).trim() === c) return { ok:true, encontrado:true, nombre:String(v[i][4]), tipo:String(v[i][5]), id:String(v[i][6]) };
+  } catch (err) {}
+  return out;
 }
 // Marcas «ya está» de documentos. Hoja «Docs_Marcados» (solo se agregan filas; la última de cada cédula+contrato+documento manda).
 function docMarcar_(p) {

@@ -1160,3 +1160,8 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 22/12/2026 — Cobros: «Contratos y otros archivos de la carpeta» desalineado
 - Al agregar el círculo, las filas de «Contratos y otros archivos» quedaron con una columna de menos: el nombre se apretaba y «Ver» se montaba encima. Ahora esas filas tienen su propia distribución (nombre ancho, «Ver» y «Borrar» a la derecha). Solo HTML.
+
+## 22/12/2026 — Beneficiario del cliente en la ficha
+- Hasta hoy el beneficiario solo salía en el PDF del contrato; no se guardaba en ninguna hoja. Ahora, al guardar un contrato con beneficiario, se anota en una hoja NUEVA «Beneficiarios» (Fecha, Contrato, Cédula, Cliente, Beneficiario, Tipo doc., Identificación, Por). Solo se agregan filas; no se toca la hoja Protect.
+- La ficha de Cobros muestra «Beneficiario» (nombre y cédula) y un enlace «Agregar/Cambiar» que pide nombre y cédula y agrega una fila nueva (así se pueden completar contratos viejos; la última fila de cada contrato manda).
+- **Cambió Apps Script**: acciones `beneficiario_leer` y `beneficiario_guardar`, y `save` acepta `ben`. El documento del contrato no se tocó.
