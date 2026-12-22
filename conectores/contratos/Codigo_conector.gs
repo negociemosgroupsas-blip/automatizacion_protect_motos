@@ -151,7 +151,7 @@ function doGet(e) {
       if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
       var cedB = String(e.parameter.cedula || '').replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, '');
       var fB = carpetaBuscarCliente_(cedB, String(e.parameter.nombre || ''), true);
-      return out_(cb, fB.ok ? { ok:true, encontrada:true, url:fB.url, ruta:fB.ruta } : { ok:true, encontrada:false });
+      return out_(cb, fB.ok ? { ok:true, encontrada:true, id:fB.id, url:fB.url, ruta:fB.ruta } : { ok:true, encontrada:false });
     }
     if (accion === 'contrato_siguiente') {
       if (e.parameter.token !== TOKEN) return out_(cb, { ok:false, error:'CLAVE_INCORRECTA' });
