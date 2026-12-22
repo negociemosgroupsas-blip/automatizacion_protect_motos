@@ -1112,3 +1112,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 22/12/2026 — Contratos: pregunta si es renovación u otra moto
 - Si al guardar un contrato el cliente YA tenía carpeta en Drive, el CRM pregunta: «¿Es una renovación o compró otra moto?». Renovación → el PDF va a la subcarpeta «Renovación <año>»; Otra moto → va a la carpeta principal del cliente. Cliente nuevo: no pregunta. En un reintento de un contrato ya guardado tampoco pregunta (busca el PDF y no crea subcarpetas). Solo HTML (`modulos/contratos.html`); Apps Script no cambió respecto a la entrega anterior.
+
+## 22/12/2026 — Contratos: aviso al guardar otra vez un contrato ya guardado
+- Si en la misma pantalla se pulsa «Guardar cliente en la hoja» de un contrato que ya se guardó y cuyo PDF ya está en la carpeta, ya no se envía nada al conector: sale el aviso «Este contrato ya se guardó. La carpeta del cliente ya se creó…» con el botón «Abrir carpeta del cliente». Si el PDF no llegó a subirse (falló o tardó), el botón sigue permitiendo reintentar y solo sube el PDF que falta. Solo HTML; Apps Script no cambió respecto a la entrega anterior.

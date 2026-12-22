@@ -286,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header class="app no-print">
@@ -1206,6 +1206,7 @@ window.pmSubirPdfContrato=function(d,res,url,duplicado){
     return fetch(base,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:TOKEN,action:"contrato_pdf",carpetaId:res.carpetaId,renovacion:(duplicado?false:(typeof res.__renov==="boolean"?res.__renov:!res.carpetaRcNueva)),duplicado:!!duplicado,anio:res.carpetaAnio,nombreArchivo:nom,datosBase64:b64})}).then(function(x){return x.json()});
   }).then(function(r){
     if(!r||!r.ok)throw new Error((r&&r.error)||"El conector rechazó el PDF.");
+    try{window.__pmPdfClave=claveContrato(d);window.__pmCarpetaUrl=r.carpetaUrl||res.carpetaRc||"";}catch(e){}
     setMsg("Guardado \u2713 \u00b7 PDF del contrato "+(r.yaExistia?"ya estaba":"subido")+" a Drive"+(r.subcarpeta?" en la carpeta «"+r.subcarpeta+"»":" en la carpeta del cliente"),false);
     if(window.pmEnlacesGuardado)window.pmEnlacesGuardado([["Ver PDF del contrato",r.url],["Abrir carpeta del cliente",r.carpetaUrl||res.carpetaRc]]);
     quitarAvisos();if(window.PMAviso)PMAviso.ok(r.yaExistia?"El contrato ya estaba en la carpeta del cliente":"Contrato guardado en la carpeta del cliente","El PDF del contrato de "+String(d.titular||"").trim()+" (N.° "+String(d.contrato||"").trim()+") "+(r.yaExistia?"ya estaba guardado":"quedó guardado")+" en su carpeta de Drive.",[["Ver PDF del contrato",r.url],["Abrir carpeta del cliente",r.carpetaUrl||res.carpetaRc]],(res.carpetaRuta||"")+(r.subcarpeta?" / "+r.subcarpeta:""));
@@ -1218,6 +1219,10 @@ function sendToSheet(){
   if(!d.titular || !d.contrato){ setMsg("Falta el nombre del titular y el N° de contrato.",true); return; }
   try{localStorage.setItem("pm_gsurl",url);}catch(e){}
   if(window.__pmSaving) return;           // evita doble envío
+  if(window.__pmPdfClave===claveContrato(d)){   // ya se guardó en esta pantalla y su PDF ya está en la carpeta: no se guarda otra vez
+    if(window.PMAviso)PMAviso.ok("Este contrato ya se guardó","La carpeta del cliente ya se creó y el PDF del contrato ya está dentro. No hace falta guardar otra vez; guardarlo de nuevo solo podría dejar carpetas repetidas (por ejemplo una de «Renovación»). Para guardar otro contrato pulsa «Nuevo contrato (limpiar todo)».",window.__pmCarpetaUrl?[["Abrir carpeta del cliente",window.__pmCarpetaUrl]]:[]);
+    setMsg("Este contrato ya está guardado; su carpeta ya se creó.",false);return;
+  }
   window.__pmSaving=true;
   var btn=$("saveSheetBtn"); btn.disabled=true; setMsg("Guardando…",false); if(window.pmEnlacesGuardado)window.pmEnlacesGuardado([]);
   var cb="pm_cb_"+Date.now();
@@ -1952,10 +1957,10 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>window.addEventListener("load",function(){var i=document.getElementById("contrato");if(i&&window.PM_CONTRATO)window.__pmCA=PM_CONTRATO.conectar(i,{estado:function(t,mal){var e=document.getElementById("contratoAuto");if(e){e.textContent=t;e.style.color=mal?"#9b2c3f":"#5f6f93"}}})});</script>
 <script>
 /* Lista de asesores para escoger (sale de assets/asesores.js; para agregar uno nuevo se agrega allí) */
@@ -1964,7 +1969,7 @@ Object.keys(PM_ASESORES).forEach(function(k){var n=PM_ASESORES[k];if(vistos[n])r
 var corto=(k==="NATALIA ALVAREZ"?"NATALIA":k).toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});
 var o=document.createElement("option");o.value=corto;o.text=n;e.appendChild(o)})})();
 </script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>
