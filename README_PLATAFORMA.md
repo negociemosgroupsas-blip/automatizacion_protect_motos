@@ -1102,3 +1102,7 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 21/12/2026 — SOAT y OMS: varias fotos por documento con miniaturas
 - Ficha de documentos de Clientes SOAT y de Clientes OMS: cada documento junta varias fotos/capturas/PDF (se eligen varias a la vez o se pega una tras otra con Ctrl + V), muestra una miniatura de cada una con una × para quitar la que sobre, y «Subir» las envía todas en orden. Si ya existe un archivo con el mismo nombre queda como «(2)», «(3)»; nunca se reemplaza ni se borra. Solo HTML; Apps Script no cambió.
+
+## 22/12/2026 — Cobros: la ficha ya no se cierra sola + Pólizas RC y AP
+- La ficha del cliente en Cobros ya NO se repinta con las actualizaciones automáticas de fondo (cada minuto, vigencias, RC/AP desde el Inicio): antes desaparecía a los pocos segundos y perdía las fotos pegadas. Se actualiza al cerrarla o al volver a buscar. Solo HTML.
+- «Documentos del cliente»: si el contrato lleva RC se pide también «Póliza RC», y si lleva AP, «Póliza AP» (cuentan en «Faltan N documentos»). **Cambió Apps Script** (`Codigo_conector.gs` → `Codigo_UNICO.gs`): acepta y reconoce `poliza_rc` y `poliza_ap`; hay que publicar «Nueva versión» o saldrá «Documento no válido» al subirlas.

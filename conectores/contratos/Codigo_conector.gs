@@ -781,10 +781,14 @@ var DOCS_CLIENTE = [
   { k:'pedido',   n:'Pedido' },
   { k:'mat_ant',  n:'Matrícula del propietario anterior', usada:true },
   { k:'mat_nueva',n:'Matrícula nueva', usada:true },
+  { k:'poliza_rc',n:'Póliza RC' },   // solo si el contrato lleva RC
+  { k:'poliza_ap',n:'Póliza AP' },   // solo si el contrato lleva AP
   { k:'contrato', n:'Contrato', extra:true }   // se puede subir otro contrato a la carpeta (no se exige)
 ];
 function docTipoNombre_(nombre) {
   var t = String(nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (/poliza/.test(t) && /\brc\b|responsabilidad civil/.test(t)) return 'poliza_rc';
+  if (/poliza/.test(t) && /\bap\b|accidentes personales/.test(t)) return 'poliza_ap';
   if (/matri|licencia de transito|tarjeta de propiedad/.test(t)) {
     if (/anterior|propietario|previo|vendedor/.test(t)) return 'mat_ant';
     if (/nueva|nuevo/.test(t)) return 'mat_nueva';
