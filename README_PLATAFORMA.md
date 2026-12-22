@@ -1169,3 +1169,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 ## 22/12/2026 — Cobros: ver en qué carpeta está cada documento
 - La ficha ahora dice «Carpeta que revisa el CRM: …», cada documento muestra «en «carpeta»» y, si el cliente tiene más de una carpeta parecida (por cédula o por nombre), avisa con enlaces a todas. Sirve para saber por qué un archivo que el CRM ve no aparece en la carpeta que se abre.
 - **Cambió Apps Script**: `docs_cliente_estado` acepta `todas=1` y devuelve `carpetas`, `carpetaPrincipal` y la carpeta de cada archivo (solo lectura).
+
+## 22/12/2026 — Contratos: aviso desde 300 cc
+- El aviso rojo de «moto que no aplica a Protect Motos» ahora sale también con **300 cc exactos** (antes solo con más de 300). Menos de 300 cc no avisa. Solo HTML.

@@ -38,7 +38,7 @@ El documento del contrato (carátula, constancia, AP, otro sí, paquete del clie
 
 ## Rutina de entrega (siempre)
 1. Anotar el cambio en `README_PLATAFORMA.md`.
-2. Subir el `?v=` de los HTML (hoy `20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz`; usar la siguiente letra).
+2. Subir el `?v=` de los HTML (hoy `20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz`; usar la siguiente letra).
 3. Reconstruir el zip COMPLETO: `rm -f CRM_Protect_Motos.zip && zip -qr CRM_Protect_Motos.zip . -x ".git/*" "*.zip" "_archivo_viejo/*"`.
 4. Commit con los dos renglones finales (`Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` y `Claude-Session: …`), push a la rama indicada para la sesión. NUNCA abrir Pull Request salvo que lo pidan.
 5. Enviar archivos con SendUserFile y decir claramente si cambió el código de Apps Script o solo HTML/CSS.
@@ -52,7 +52,7 @@ El documento del contrato (carátula, constancia, AP, otro sí, paquete del clie
 - Cuenta de cobro en Word de Kelli: sin datos bancarios ni celular.
 - Maestro de clientes escribe solo en columnas permitidas de la hoja Protect y deja registro en «Cambios_Clientes».
 - Restricción de edad del AP (Contratos): edad mínima de ingreso 18 años; máxima de ingreso 69 años y 364 días; máxima de permanencia 75 años y 364 días (aplica si el contrato ya traía AP: renovación/carga de contrato). Si no cumple, el AP queda bloqueado (casilla desactivada, aviso rojo). Protect Motos y RC no tienen restricción de edad: solo avisar si es menor de 18. La edad se calcula SIEMPRE con la fecha de nacimiento contra la fecha de HOY (no con la fecha de inicio del contrato). El Otro Sí no valida edad (no trae la fecha de nacimiento).
-- Restricción de motos (Contratos, 22/12/2026): Protect Motos NO asegura las líneas NKD, SZ, NMAX ni BOXER, y solo asegura hasta 300 cc; esas motos (y las de más de 300 cc) van con SURA. Al detectarlo sale un aviso emergente rojo con triángulo de advertencia (`PMAviso.alerta`) y una franja roja bajo el cilindraje; el contrato se puede guardar igual (solo avisa). Está en `modulos/contratos.html` (bloque «RESTRICCIÓN DE MOTOS»).
+- Restricción de motos (Contratos, 22/12/2026): Protect Motos NO asegura las líneas NKD, SZ, NMAX ni BOXER, y solo asegura motos de MENOS de 300 cc (decisión 22/12/2026: con 300 cc exactos ya sale el aviso); esas motos (y las de 300 cc o más) van con SURA. Al detectarlo sale un aviso emergente rojo con triángulo de advertencia (`PMAviso.alerta`) y una franja roja bajo el cilindraje; el contrato se puede guardar igual (solo avisa). Está en `modulos/contratos.html` (bloque «RESTRICCIÓN DE MOTOS»).
 - Al agregar un módulo nuevo en `MODULOS` de `index.html`, crear TAMBIÉN su `<section class="vista" id="v-ID"></section>` (si falta, la pantalla sale en blanco). Probar siempre abriendo `index.html#ID` y no solo el HTML suelto.
 
 ## REGLA DE ORO: NUNCA BORRAR (hojas de Google y precobros)
