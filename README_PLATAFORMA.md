@@ -1154,3 +1154,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 22/12/2026 — Cobros: «Clientes con documentos pendientes»
 - Nuevo indicador «Clientes con documentos pendientes» (grupo «Documentos») y panel con tabla: cliente, contrato, firmado, documentos que le faltan y «Abrir ficha». Solo cuenta contratos firmados desde el 22/12/2026, no cancelados; no cuenta los documentos ya subidos ni marcados con el círculo verde. Se calcula sola al cargar Cobros y con el botón «Actualizar» (revisa las carpetas una por una, solo lectura). Solo HTML; usa la acción `docs_cliente_estado` que ya existe (necesita el Apps Script con `marcados`, de la entrega del círculo).
+
+## 22/12/2026 — Fichas de cliente: letra del encabezado ilegible
+- En la banda azul de la ficha (Cobros, OMS, SOAT) la línea «CC … · Placa … · Contrato …» salía en gris oscuro sobre azul marino y casi no se leía. Ahora sale en azul muy claro (`assets/ficha_cliente.css`). Solo CSS.
