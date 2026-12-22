@@ -4071,12 +4071,26 @@ var DOCS_CLIENTE = [
   { k:'pedido',   n:'Pedido' },
   { k:'mat_ant',  n:'Matrícula del propietario anterior', usada:true },
   { k:'mat_nueva',n:'Matrícula nueva', usada:true },
+  { k:'foto_frente',n:'Foto frente' },         // moto usada o renovación
+  { k:'foto_atras',n:'Foto atras' },
+  { k:'foto_der',n:'Foto lado derecho' },
+  { k:'foto_izq',n:'Foto lado izquierdo' },
+  { k:'foto_tacometro',n:'Foto tacometro' },
+  { k:'video',n:'Video moto' },                // solo renovación
   { k:'poliza_rc',n:'Póliza RC' },   // solo si el contrato lleva RC
   { k:'poliza_ap',n:'Póliza AP' },   // solo si el contrato lleva AP
   { k:'contrato', n:'Contrato', extra:true }   // se puede subir otro contrato a la carpeta (no se exige)
 ];
 function docTipoNombre_(nombre) {
   var t = String(nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (/\bvideo\b/.test(t)) return 'video';
+  if (/foto/.test(t)) {
+    if (/frente|adelante/.test(t)) return 'foto_frente';
+    if (/atras/.test(t)) return 'foto_atras';
+    if (/derech/.test(t)) return 'foto_der';
+    if (/izquierd/.test(t)) return 'foto_izq';
+    if (/tacometro|kilometraje/.test(t)) return 'foto_tacometro';
+  }
   if (/poliza/.test(t) && /\brc\b|responsabilidad civil/.test(t)) return 'poliza_rc';
   if (/poliza/.test(t) && /\bap\b|accidentes personales/.test(t)) return 'poliza_ap';
   if (/matri|licencia de transito|tarjeta de propiedad/.test(t)) {
@@ -4115,12 +4129,13 @@ function docsClienteEstado_(p) {
   var folders = [principal], it = principal.getFolders();
   if (sm) folders = [principal, sm];   // contrato de «otra moto»: sus documentos están en su subcarpeta; de la principal solo vale la cédula (no se pide dos veces)
   else while (it.hasNext()) { var sub = it.next(); if (/^renovaci/i.test(sub.getName())) folders.push(sub); }   // también se miran las subcarpetas «Renovación»
-  var todos = [];
+  var todos = [], renov = false, reContrato = p.contrato ? new RegExp('^contrato\\s+' + String(p.contrato).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\s|$)', 'i') : null;
   folders.forEach(function (fo, ix) {
     var fs = fo.getFiles(), subn = ix === 0 ? '' : fo.getName();
     while (fs.hasNext()) {
       var file = fs.next(); if (file.isTrashed()) continue;
       var t = docTipoNombre_(file.getName());
+      if (!sm && ix > 0 && reContrato && reContrato.test(file.getName())) renov = true;   // su contrato está dentro de «Renovación <año>»
       if (sm && ix === 0 && t !== 'cedula') continue;
       var ms = file.getLastUpdated().getTime();
       var info = { id:file.getId(), nombre:file.getName(), url:file.getUrl(), t:ms, sub:subn, fecha:Utilities.formatDate(file.getLastUpdated(), Session.getScriptTimeZone(), 'dd/MM/yyyy') };
@@ -4131,7 +4146,7 @@ function docsClienteEstado_(p) {
   // «otros»: todo lo que no es el documento vigente de cada tipo (contratos, versiones anteriores, otros archivos)
   var vigentes = {}; for (var k in docs) vigentes[docs[k].id] = 1;
   var otros = todos.filter(function (x) { return !vigentes[x.id]; }).sort(function (a, b) { return b.t - a.t; });
-  return { ok:true, encontrada:true, url:(sm ? sm.getUrl() : f.url), ruta:f.ruta + (sm ? ' / ' + sm.getName() : ''), usada:usada, docs:docs, otros:otros, subcarpeta:(sm ? sm.getName() : '') };
+  return { ok:true, encontrada:true, url:(sm ? sm.getUrl() : f.url), ruta:f.ruta + (sm ? ' / ' + sm.getName() : ''), usada:usada, docs:docs, otros:otros, subcarpeta:(sm ? sm.getName() : ''), renov:renov };
 }
 // Sube un documento a la carpeta del cliente (si no tiene carpeta, la crea). Nunca borra ni reemplaza: si ya hay uno igual, el nuevo queda como «(2)».
 function docClienteSubir_(b) {

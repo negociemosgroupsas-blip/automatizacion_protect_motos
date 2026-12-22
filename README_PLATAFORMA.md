@@ -1132,3 +1132,8 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 22/12/2026 — Contratos: restricción de motos (NKD, SZ, NMAX, BOXER y más de 300 cc)
 - Protect Motos no asegura las líneas NKD, SZ, NMAX ni BOXER, y solo asegura hasta 300 cc; esas motos van con SURA. Al escribir/elegir la marca, línea, referencia o cilindraje, sale un aviso emergente ROJO en el centro, con triángulo de advertencia, «Esta moto NO aplica a Protect Motos…», y queda una franja roja bajo el cilindraje. Solo avisa: el contrato se puede guardar. Nuevo `PMAviso.alerta` en `assets/avisos.js`. Solo HTML; Apps Script no cambió. El documento del contrato (`.sheet`) no se tocó.
+
+## 22/12/2026 — Cobros: fotos de la moto (usada o renovación) y video (renovación)
+- En «Documentos del cliente», al marcar «La moto es usada» salen 5 documentos más: **foto de la moto: frente, atrás, lado derecho, lado izquierdo y tacómetro**. Al marcar «Es una renovación» salen esas mismas 5 fotos y además **Video de la moto** (máx. 30 MB, solo acepta video). Cada una tiene su cuadro de pegar y «Elegir fotos».
+- «Es una renovación» se marca solo si el contrato del cliente está dentro de una subcarpeta «Renovación <año>» (o se marca a mano).
+- **Cambió Apps Script** (`Codigo_conector.gs` → `Codigo_UNICO.gs`): reconoce foto_frente/atras/der/izq/tacometro y video, y `docs_cliente_estado` devuelve `renov`.

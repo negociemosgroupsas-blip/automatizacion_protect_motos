@@ -405,17 +405,17 @@
   body.pm-oscuro .acciones-fila .btn-gris{background:rgba(148,170,230,.2)!important;color:#fff!important;border-color:transparent!important}
 </style>
 
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizador_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/lato_b64.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizacion_doc.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizacion_renov.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizador_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/lato_b64.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizacion_doc.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizacion_renov.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -914,11 +914,11 @@
   var PMDocsCli = (function(){
     // Los documentos solo se exigen a los contratos firmados desde esta fecha (los anteriores no se pueden gestionar). Cámbiela aquí si hace falta.
     var DOCS_DESDE_ISO = '2026-12-20', verAntiguo = false;
-    var DOCS = [['cedula','Cédula'],['matricula','Matrícula'],['factura','Factura'],['soat','SOAT'],['pedido','Pedido'],['mat_ant','Matrícula del propietario anterior',1],['mat_nueva','Matrícula nueva',1],['poliza_rc','Póliza RC',2],['poliza_ap','Póliza AP',3]];
-    var CTOKEN = 'PM-9K3ZQ-2026', C = null, R = null, el = null, activo = '', usada = false, msg = '', ocupado = false;
-    var input = document.createElement('input'); input.type = 'file'; input.multiple = true; input.accept = 'image/*,application/pdf'; input.style.display = 'none'; document.body.appendChild(input);
+    var DOCS = [['cedula','Cédula'],['matricula','Matrícula'],['factura','Factura'],['soat','SOAT'],['pedido','Pedido'],['mat_ant','Matrícula del propietario anterior',1],['mat_nueva','Matrícula nueva',1],['foto_frente','Foto de la moto: frente',4],['foto_atras','Foto de la moto: atrás',4],['foto_der','Foto de la moto: lado derecho',4],['foto_izq','Foto de la moto: lado izquierdo',4],['foto_tacometro','Foto del tacómetro (kilometraje)',4],['video','Video de la moto',5],['poliza_rc','Póliza RC',2],['poliza_ap','Póliza AP',3]];
+    var CTOKEN = 'PM-9K3ZQ-2026', C = null, R = null, el = null, activo = '', usada = false, renov = false, renovManual = false, msg = '', ocupado = false, VIDEO_MAX_MB = 30;
+    var input = document.createElement('input'); input.type = 'file'; input.multiple = true; input.accept = 'image/*,application/pdf,video/*'; input.style.display = 'none'; document.body.appendChild(input);
     function esc(t){ return escapeHtml(String(t==null?'':t)); }
-    function lista(){ return DOCS.filter(function(d){ if(!d[2]) return true; if(d[2]===1) return usada; if(d[2]===2) return valorExtra(C,'rc')==='SI'; return valorExtra(C,'ap')==='SI'; }); }   /* 1 = moto usada · 2 = lleva RC · 3 = lleva AP */
+    function lista(){ return DOCS.filter(function(d){ if(!d[2]) return true; if(d[2]===1) return usada; if(d[2]===2) return valorExtra(C,'rc')==='SI'; if(d[2]===3) return valorExtra(C,'ap')==='SI'; if(d[2]===4) return usada || renov; return renov; }); }   /* 1 = moto usada · 2 = lleva RC · 3 = lleva AP · 4 = fotos de la moto (usada o renovación) · 5 = video (renovación) */
     function faltan(){ return lista().filter(function(d){ return !(R && R.docs && R.docs[d[0]]); }); }
     function aplica(){ return !!(C && C.fechaFirmaISO && C.fechaFirmaISO >= DOCS_DESDE_ISO); }
     function chip(txt, clase){
@@ -937,7 +937,8 @@
         ? '<div class="dcl-av mal">⚠ Faltan '+falt.length+' documento(s): '+falt.map(function(d){return esc(d[1]);}).join(', ')+'</div>'
         : '<div class="dcl-av bien">✓ El cliente tiene todos los documentos.</div>';
       if(!R.encontrada) h += '<div class="dcl-pie" style="border-top:0">Este cliente aún no tiene carpeta: se crea sola al subir el primer documento.</div>';
-      h += '<label class="us"><input type="checkbox" id="dclUsada"'+(usada?' checked':'')+'> La moto es usada (pide matrícula del propietario anterior y matrícula nueva)</label>';
+      h += '<label class="us"><input type="checkbox" id="dclUsada"'+(usada?' checked':'')+'> La moto es usada (pide matrícula del propietario anterior y matrícula nueva, y fotos de la moto)</label>';
+      h += '<label class="us"><input type="checkbox" id="dclRenov"'+(renov?' checked':'')+'> Es una renovación (pide fotos de la moto: frente, atrás, cada lado y tacómetro, y un video)</label>';
       liberarP();
       lista().forEach(function(d){
         var x = R.docs && R.docs[d[0]];
@@ -945,7 +946,7 @@
           '<span><b>'+esc(d[1])+'</b><br><small>'+(x?esc(x.nombre)+' · '+esc(x.fecha):'Falta')+'</small></span>'+
           '<div class="dcl-pz" tabindex="0" data-pz="'+d[0]+'">'+zonaHtml(d[0])+'</div>'+
           '<span class="dcl-b">'+(x?'<a class="btn btn-gris btn-sm" href="'+esc(x.url)+'" target="_blank" rel="noopener">Ver</a>':'')+'</span>'+
-          '<span class="dcl-b">'+((pend[d[0]]||[]).length?'<button class="btn btn-azul btn-sm" data-enviar="'+d[0]+'"'+(ocupado?' disabled':'')+'>Subir '+pend[d[0]].length+' foto'+(pend[d[0]].length>1?'s':'')+'</button>':'<button class="btn '+(x?'btn-gris':'btn-azul')+' btn-sm" data-subir="'+d[0]+'"'+(ocupado?' disabled':'')+'>'+(x?'Agregar más':'Elegir fotos')+'</button>')+(x&&x.id?' <button class="btn btn-vino btn-sm" data-borrar="'+esc(x.id)+'" data-nom="'+esc(x.nombre)+'"'+(ocupado?' disabled':'')+'>Borrar</button>':'')+'</span></div>';
+          '<span class="dcl-b">'+((pend[d[0]]||[]).length?'<button class="btn btn-azul btn-sm" data-enviar="'+d[0]+'"'+(ocupado?' disabled':'')+'>Subir '+pend[d[0]].length+(d[0]==='video'?' video':' foto')+(pend[d[0]].length>1?'s':'')+'</button>':'<button class="btn '+(x?'btn-gris':'btn-azul')+' btn-sm" data-subir="'+d[0]+'"'+(ocupado?' disabled':'')+'>'+(d[0]==='video'?(x?'Cambiar video':'Elegir video'):(x?'Agregar más':'Elegir fotos'))+'</button>')+(x&&x.id?' <button class="btn btn-vino btn-sm" data-borrar="'+esc(x.id)+'" data-nom="'+esc(x.nombre)+'"'+(ocupado?' disabled':'')+'>Borrar</button>':'')+'</span></div>';
       });
       // Contratos, versiones anteriores y otros archivos de la carpeta
       h += '<div class="dcl-sub">Contratos y otros archivos de la carpeta <button class="btn btn-azul btn-sm" data-subir="contrato"'+(ocupado?' disabled':'')+'>Subir contrato</button></div>';
@@ -971,13 +972,14 @@
     var cola = [], subidas = 0, pend = {}, urlsP = [];
     function liberarP(){ urlsP.forEach(function(u){ try{ URL.revokeObjectURL(u); }catch(e){} }); urlsP = []; }
     function zonaHtml(k){
-      var fs = pend[k]||[]; if(!fs.length) return 'Pegar captura aquí (Ctrl + V)';
+      var fs = pend[k]||[]; if(!fs.length) return k==='video' ? 'Elija el video del celular (máx. '+VIDEO_MAX_MB+' MB)' : 'Pegar captura aquí (Ctrl + V)';
       var t = fs.map(function(f,i){ var u = ''; if(/^image\//.test(f.type)){ u = URL.createObjectURL(f); urlsP.push(u); }
-        return '<span class="dcl-th">'+(u?'<img src="'+u+'" alt="">':'<b>PDF</b>')+'<button type="button" class="dcl-x" data-quitar="'+k+'" data-i="'+i+'" title="Quitar">×</button></span>'; }).join('');
-      return '<div class="dcl-ths">'+t+'</div><div>'+fs.length+' foto'+(fs.length>1?'s':'')+' lista'+(fs.length>1?'s':'')+'. Pegue otra para sumarla.</div>';
+        return '<span class="dcl-th">'+(u?'<img src="'+u+'" alt="">':'<b>'+(/^video\//.test(f.type)?'VIDEO':'PDF')+'</b>')+'<button type="button" class="dcl-x" data-quitar="'+k+'" data-i="'+i+'" title="Quitar">×</button></span>'; }).join('');
+      return '<div class="dcl-ths">'+t+'</div><div>'+fs.length+(k==='video'?' video':' foto')+(fs.length>1?'s':'')+' lista'+(fs.length>1?'s':'')+(k==='video'?'.':'. Pegue otra para sumarla.')+'</div>';
     }
     function agregarFotos(doc, files){
-      files = files.filter(function(f){ return /^image\//.test(f.type) || f.type==='application/pdf'; });
+      files = files.filter(function(f){ return doc==='video' ? /^video\//.test(f.type) : (/^image\//.test(f.type) || f.type==='application/pdf'); });
+      if(!files.length){ msg = doc==='video' ? 'En «Video de la moto» solo se puede subir un video.' : 'Aquí solo se pueden subir fotos o PDF (el video va en «Video de la moto»).'; pintar(); return; }
       if(!files.length) return;
       if(doc==='contrato'){ encolar(doc, files); return; }   /* el contrato se sube directo */
       files.forEach(function(f, i){ if(!f.name || /^image\.(png|jpe?g)$/i.test(f.name)){ try{ f = new File([f], 'captura-'+Date.now()+'-'+i+(/png/.test(f.type)?'.png':'.jpg'), {type:f.type}); }catch(e){} } (pend[doc] = pend[doc]||[]).push(f); });
@@ -1001,14 +1003,15 @@
     }
     function subirUno(doc, file){
       var quien=''; try{ quien = localStorage.getItem('pm_cobros_registrado_por')||''; }catch(e){}
+      if(/^video\//.test(file.type||'') && file.size > VIDEO_MAX_MB*1024*1024) return Promise.reject(new Error('El video pesa '+Math.round(file.size/1048576)+' MB y el máximo es '+VIDEO_MAX_MB+' MB. Recórtelo o grábelo en menor calidad.'));
       return leer(file).then(function(u){ return reducir(u, file.type||'image/jpeg'); }).then(function(r){
-        var ext = r.tipo==='application/pdf' ? '.pdf' : (r.tipo==='image/png' ? '.png' : '.jpg');
+        var ext = r.tipo==='application/pdf' ? '.pdf' : (r.tipo==='image/png' ? '.png' : (/^video\//.test(r.tipo) ? ((String(file.name||'').match(/\.[a-zA-Z0-9]+$/)||['.mp4'])[0]) : '.jpg'));
         return fetch(estado.urlConector, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({token:CTOKEN, action:'doc_cliente_subir', cedula:C.cedula, nombre:C.cliente, contrato:C.contrato||'', doc:doc, conRc:valorExtra(C,'rc')==='SI', nombreArchivo:'doc'+ext, tipoMime:r.tipo, datosBase64:r.data.split(',')[1]||'', subidoPor:quien})}).then(function(x){ return x.json(); });
       }).then(function(r){ if(!r || !r.ok) throw new Error((r && r.error) || 'El conector rechazó el archivo.'); return r; });
     }
     function cargar(){
       llamarConector({token:CTOKEN, action:'docs_cliente_estado', cedula:C.cedula||'', nombre:C.cliente||'', contrato:C.contrato||''}).then(function(r){
-        if(r && r.ok){ R = r; if(!usadaManual) usada = !!r.usada; } else R = {error:(r&&r.error)||'Sin respuesta'};
+        if(r && r.ok){ R = r; if(!usadaManual) usada = !!r.usada; if(!renovManual) renov = !!r.renov; } else R = {error:(r&&r.error)||'Sin respuesta'};
         pintar();
       }).catch(function(e){ R = {error:e.message}; pintar(); });
     }
@@ -1039,6 +1042,7 @@
       if(bc){ ev.preventDefault(); abrirCarpetaCliente(C, bc); return; }
       if(ev.target.id === 'dclVerAnt'){ ev.preventDefault(); verAntiguo = true; pintar(); if(!R) cargar(); return; }
       var u = ev.target.closest && ev.target.closest('#dclUsada'); if(u){ usada = u.checked; usadaManual = true; pintar(); }
+      var rn = ev.target.closest && ev.target.closest('#dclRenov'); if(rn){ renov = rn.checked; renovManual = true; pintar(); }
     });
     document.addEventListener('focusin', function(ev){ var z = ev.target.closest && ev.target.closest('[data-pz]'); if(!z || !el || !el.contains(z)) return; activo = z.getAttribute('data-pz'); [].forEach.call(el.querySelectorAll('.dcl-f'), function(r){ r.classList.toggle('act', r.getAttribute('data-doc')===activo); }); if(!(pend[activo]||[]).length) z.textContent = 'Pegue ahora con Ctrl + V'; });
     input.addEventListener('change', function(){ if(input.files && input.files.length && activo) agregarFotos(activo, [].slice.call(input.files)); input.value = ''; });
@@ -1050,7 +1054,7 @@
       if(!activo && !faltan().length && !cola.length){ msg = 'Ya están todos los documentos. Usa «Cambiar» en el que quieras reemplazar y pega ahí.'; pintar(); return; }
       ev.preventDefault(); agregarFotos(activo || (faltan()[0]||[])[0] || 'cedula', fs);
     });
-    return { abrir:function(cliente, caja){ C = cliente; el = caja; R = null; activo = ''; pend = {}; msg = ''; usada = false; usadaManual = false; ocupado = false; verAntiguo = false; pintar(); cargar(); } };
+    return { abrir:function(cliente, caja){ C = cliente; el = caja; R = null; activo = ''; pend = {}; renov = false; renovManual = false; msg = ''; usada = false; usadaManual = false; ocupado = false; verAntiguo = false; pintar(); cargar(); } };
   })();
 
 
@@ -3570,10 +3574,10 @@
   }
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   var b=document.getElementById('btnBarra');if(!b)return;
