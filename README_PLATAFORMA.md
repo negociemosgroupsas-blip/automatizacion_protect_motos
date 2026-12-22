@@ -1121,3 +1121,7 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - Cobros → Documentos del cliente: para un contrato con subcarpeta de moto, los documentos (matrícula, factura, SOAT, pedido, pólizas RC/AP) se miran y se suben en ESA subcarpeta; la cédula se comparte desde la carpeta principal y no se pide dos veces. Contratos sin subcarpeta de moto funcionan igual que antes.
 - Una carpeta ya creada a mano se puede «convertir» renombrándola en Drive como «Moto <año> - Contrato <n.º>»; el CRM la reconoce por el nombre.
 - **Cambió Apps Script** (`Codigo_conector.gs` → `Codigo_UNICO.gs`: `contratoPdf_`, `docsClienteEstado_`, `docClienteSubir_`, nueva `subMotoPorContrato_`). Nunca borra nada.
+
+## 22/12/2026 — Contratos: revisión del cliente antes de elegir renovación u otra moto
+- Cuando el cliente ya tiene carpeta, el aviso de «renovación / otra moto» ahora MUESTRA primero lo que encontró: nombre de la carpeta, si coincide con la CÉDULA del contrato (o si solo se encontró por el nombre, con advertencia), si ya tiene documento de cédula y si el número del archivo coincide, y las subcarpetas que ya tiene. También dice exactamente qué subcarpeta se va a crear: «Renovación <año>» o «Moto <año> - Contrato <n.º>». Botones: «Compró otra moto», «Es una renovación» y «Decidir después» (guarda el contrato y no sube el PDF hasta que vuelva a pulsar Guardar y elija).
+- **Cambió Apps Script** (`Codigo_conector.gs` → `Codigo_UNICO.gs`): nueva acción de solo lectura `carpeta_revisar` (`carpetaRevisar_`). No crea ni borra nada.

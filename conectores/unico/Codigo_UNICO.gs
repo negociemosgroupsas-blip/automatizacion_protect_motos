@@ -4013,11 +4013,25 @@ function doPost(e) {
     var b = (e && e.postData && e.postData.contents) ? JSON.parse(e.postData.contents) : {};
     if (b.token !== TOKEN) salida = { ok:false, error:'CLAVE_INCORRECTA' };
     else if (b.action === 'contrato_pdf') salida = contratoPdf_(b);
+    else if (b.action === 'carpeta_revisar') salida = carpetaRevisar_(b);
     else if (b.action === 'doc_cliente_subir') salida = docClienteSubir_(b);
     else if (b.action === 'doc_cliente_borrar') salida = docClienteBorrar_(b);
     else salida = { ok:false, error:'Acción desconocida: ' + b.action };
   } catch (err) { salida = { ok:false, error:'Error en el servidor: ' + err.message }; }
   return ContentService.createTextOutput(JSON.stringify(salida)).setMimeType(ContentService.MimeType.JSON);
+}
+// Solo LEE: antes de elegir «renovación» u «otra moto», muestra si la carpeta encontrada es del mismo cliente (cédula/nombre), si ya tiene su cédula y qué subcarpetas tiene.
+function carpetaRevisar_(b) {
+  if (!b.carpetaId) return { ok:false, error:'Falta la carpeta del cliente.' };
+  var ced = recDig_(b.cedula), carp = DriveApp.getFolderById(String(b.carpetaId)), nom = carp.getName();
+  var partes = nom.split(/[^0-9A-Za-z]+/).map(function (x) { return x.replace(/^0+/, ''); });
+  var pal = carpetaPalabras_(b.nombre || '');
+  var coincideCedula = !!ced && partes.indexOf(ced) >= 0;
+  var coincideNombre = !!pal.length && carpetaMismoNombre_(pal, carpetaPalabras_(nom));
+  var cedDocs = [], numOk = null, fs = carp.getFiles();
+  while (fs.hasNext()) { var f = fs.next(); if (f.isTrashed()) continue; if (docTipoNombre_(f.getName()) === 'cedula') { cedDocs.push(f.getName()); var dig = recDig_(f.getName().replace(/\(\d+\)/g, '').replace(/\.[A-Za-z0-9]+$/, '')); if (dig) numOk = (numOk !== false) && dig === ced; } }
+  var subs = [], it = carp.getFolders(); while (it.hasNext()) { var sf = it.next(); if (!/^pagos$/i.test(sf.getName())) subs.push(sf.getName()); }
+  return { ok:true, nombreCarpeta:nom, coincideCedula:coincideCedula, coincideNombre:coincideNombre, cedulaDocs:cedDocs, cedulaNumeroOk:numOk, subcarpetas:subs };
 }
 function contratoPdf_(b) {
   if (!b.carpetaId) return { ok:false, error:'Falta la carpeta del cliente.' };
