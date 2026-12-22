@@ -286,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header class="app no-print">
@@ -1189,7 +1189,7 @@ window.pmPreguntarRenovacion=function(d){   /* cliente que ya tenía carpeta: ¿
     var nom=String(d.titular||"").trim();
     f.innerHTML='<div class="pma-caja"><div class="pma-top"><span class="pma-ico" style="background:#1e3a8a;color:#fff;font-weight:900;font-size:20px">?</span><h3>Este cliente ya tiene carpeta</h3></div>'+
       '<div class="pma-cuerpo"><p>'+(nom?nom+' ya tiene una carpeta en Drive. ':'Este cliente ya tiene una carpeta en Drive. ')+'\u00bfEste contrato es una <b>renovaci\u00f3n</b> o compr\u00f3 <b>otra moto</b>?</p>'+
-      '<div class="pma-ruta">Renovaci\u00f3n: el PDF va a la subcarpeta \u00abRenovaci\u00f3n '+(new Date().getFullYear())+'\u00bb.<br>Otra moto: el PDF va a la carpeta principal del cliente.</div></div>'+
+      '<div class="pma-ruta">Renovaci\u00f3n: el PDF va a la subcarpeta \u00abRenovaci\u00f3n '+(new Date().getFullYear())+'\u00bb.<br>Otra moto: se crea una subcarpeta propia de esa moto (\u00abMoto \u2026 - Contrato \u2026\u00bb) dentro de la carpeta del cliente.</div></div>'+
       '<div class="pma-pie"><button type="button" data-r="otra">Compr\u00f3 otra moto</button><button type="button" class="pma-si" data-r="renov">Es una renovaci\u00f3n</button></div></div>';
     document.body.appendChild(f);
     f.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-r]");if(!b)return;if(f.parentNode)f.parentNode.removeChild(f);ok(b.getAttribute("data-r")==="renov")});
@@ -1203,7 +1203,7 @@ window.pmSubirPdfContrato=function(d,res,url,duplicado){
   setMsg("Contrato guardado \u2713. Armando el PDF para la carpeta del cliente\u2026",false);
   return Promise.race([window.pmPdfContratoBase64(d),new Promise(function(_,no){setTimeout(function(){no(new Error("tardó demasiado armando el PDF"))},90000)})]).then(function(b64){
     var nom=("Contrato "+String(d.contrato||"").trim()+" "+String(d.titular||"").trim()).replace(/\s+/g," ").trim()+".pdf";
-    return fetch(base,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:TOKEN,action:"contrato_pdf",carpetaId:res.carpetaId,renovacion:(duplicado?false:(typeof res.__renov==="boolean"?res.__renov:!res.carpetaRcNueva)),duplicado:!!duplicado,anio:res.carpetaAnio,nombreArchivo:nom,datosBase64:b64})}).then(function(x){return x.json()});
+    return fetch(base,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:TOKEN,action:"contrato_pdf",carpetaId:res.carpetaId,renovacion:(duplicado?false:(typeof res.__renov==="boolean"?res.__renov:!res.carpetaRcNueva)),subcarpeta:((!duplicado&&res.__renov===false)?("Moto "+new Date().getFullYear()+" - Contrato "+String(d.contrato||"").trim()):""),duplicado:!!duplicado,anio:res.carpetaAnio,nombreArchivo:nom,datosBase64:b64})}).then(function(x){return x.json()});
   }).then(function(r){
     if(!r||!r.ok)throw new Error((r&&r.error)||"El conector rechazó el PDF.");
     try{window.__pmPdfClave=claveContrato(d);window.__pmCarpetaUrl=r.carpetaUrl||res.carpetaRc||"";}catch(e){}
@@ -1957,10 +1957,10 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>window.addEventListener("load",function(){var i=document.getElementById("contrato");if(i&&window.PM_CONTRATO)window.__pmCA=PM_CONTRATO.conectar(i,{estado:function(t,mal){var e=document.getElementById("contratoAuto");if(e){e.textContent=t;e.style.color=mal?"#9b2c3f":"#5f6f93"}}})});</script>
 <script>
 /* Lista de asesores para escoger (sale de assets/asesores.js; para agregar uno nuevo se agrega allí) */
@@ -1969,7 +1969,7 @@ Object.keys(PM_ASESORES).forEach(function(k){var n=PM_ASESORES[k];if(vistos[n])r
 var corto=(k==="NATALIA ALVAREZ"?"NATALIA":k).toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});
 var o=document.createElement("option");o.value=corto;o.text=n;e.appendChild(o)})})();
 </script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>

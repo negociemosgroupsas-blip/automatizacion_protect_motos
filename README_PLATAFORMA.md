@@ -1115,3 +1115,9 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 22/12/2026 — Contratos: aviso al guardar otra vez un contrato ya guardado
 - Si en la misma pantalla se pulsa «Guardar cliente en la hoja» de un contrato que ya se guardó y cuyo PDF ya está en la carpeta, ya no se envía nada al conector: sale el aviso «Este contrato ya se guardó. La carpeta del cliente ya se creó…» con el botón «Abrir carpeta del cliente». Si el PDF no llegó a subirse (falló o tardó), el botón sigue permitiendo reintentar y solo sube el PDF que falta. Solo HTML; Apps Script no cambió respecto a la entrega anterior.
+
+## 22/12/2026 — Cliente que compra OTRA moto: subcarpeta por moto (misma carpeta del cliente)
+- Contratos: al responder «Compró otra moto», el PDF va a una subcarpeta propia dentro de la carpeta del cliente: «Moto <año> - Contrato <n.º>» (la renovación sigue yendo a «Renovación <año>»). Reintentos de un contrato ya guardado buscan también en estas subcarpetas y no crean nada.
+- Cobros → Documentos del cliente: para un contrato con subcarpeta de moto, los documentos (matrícula, factura, SOAT, pedido, pólizas RC/AP) se miran y se suben en ESA subcarpeta; la cédula se comparte desde la carpeta principal y no se pide dos veces. Contratos sin subcarpeta de moto funcionan igual que antes.
+- Una carpeta ya creada a mano se puede «convertir» renombrándola en Drive como «Moto <año> - Contrato <n.º>»; el CRM la reconoce por el nombre.
+- **Cambió Apps Script** (`Codigo_conector.gs` → `Codigo_UNICO.gs`: `contratoPdf_`, `docsClienteEstado_`, `docClienteSubir_`, nueva `subMotoPorContrato_`). Nunca borra nada.

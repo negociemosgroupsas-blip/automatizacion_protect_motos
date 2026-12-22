@@ -760,10 +760,14 @@ function contratoPdf_(b) {
   if (b.duplicado) {   // reintento de un contrato ya guardado: si su PDF ya está en la carpeta (o en una «Renovación»), no se crea nada nuevo
     var nom0 = String(b.nombreArchivo || 'Contrato.pdf').replace(/[\\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim(); if (!/\.pdf$/i.test(nom0)) nom0 += '.pdf';
     var cands = [carp], fi = carp.getFolders();
-    while (fi.hasNext()) { var sf = fi.next(); if (/^renovaci/i.test(sf.getName())) cands.push(sf); }
+    while (fi.hasNext()) { var sf = fi.next(); if (/^renovaci|^moto\b/i.test(sf.getName())) cands.push(sf); }
     for (var q = 0; q < cands.length; q++) { var hit = cands[q].getFilesByName(nom0); if (hit.hasNext()) { var h0 = hit.next(); return { ok:true, yaExistia:true, url:h0.getUrl(), carpetaUrl:cands[q].getUrl(), subcarpeta: q ? cands[q].getName() : '' }; } }
   }
-  if (b.renovacion) {
+  if (b.subcarpeta) {   // cliente que compró OTRA moto: subcarpeta propia de esa moto («Moto 2026 - Contrato 16208»)
+    sub = String(b.subcarpeta).replace(/[\\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    var it0 = carp.getFoldersByName(sub);
+    destino = it0.hasNext() ? it0.next() : carp.createFolder(sub);
+  } else if (b.renovacion) {
     sub = 'Renovación ' + String(b.anio || new Date().getFullYear());
     var it = carp.getFoldersByName(sub);
     destino = it.hasNext() ? it.next() : carp.createFolder(sub);
@@ -815,19 +819,29 @@ function motoUsada_(ced) {
     return usada;   // si tiene varios contratos, vale el más reciente
   } catch (x) { return false; }
 }
+// Subcarpeta de una moto («Moto <año> - Contrato <n.º>») dentro de la carpeta del cliente; null si no existe. Solo busca.
+function subMotoPorContrato_(carp, contrato) {
+  var c = String(contrato || '').trim(); if (!c) return null;
+  var re = new RegExp('^moto\\b.*contrato\\s*' + c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$', 'i'), it = carp.getFolders();
+  while (it.hasNext()) { var f = it.next(); if (re.test(f.getName())) return f; }
+  return null;
+}
 function docsClienteEstado_(p) {
   var ced = recDig_(p.cedula), nombre = String(p.nombre || '');
   if (!ced) return { ok:false, error:'Falta la cédula.' };
   var f = carpetaBuscarCliente_(ced, nombre, true), usada = motoUsada_(ced), docs = {};
   if (!f.ok) return { ok:true, encontrada:false, usada:usada, docs:docs };
-  var folders = [DriveApp.getFolderById(f.id)], it = folders[0].getFolders();
-  while (it.hasNext()) { var sub = it.next(); if (/^renovaci/i.test(sub.getName())) folders.push(sub); }   // también se miran las subcarpetas «Renovación»
+  var principal = DriveApp.getFolderById(f.id), sm = subMotoPorContrato_(principal, p.contrato);
+  var folders = [principal], it = principal.getFolders();
+  if (sm) folders = [principal, sm];   // contrato de «otra moto»: sus documentos están en su subcarpeta; de la principal solo vale la cédula (no se pide dos veces)
+  else while (it.hasNext()) { var sub = it.next(); if (/^renovaci/i.test(sub.getName())) folders.push(sub); }   // también se miran las subcarpetas «Renovación»
   var todos = [];
   folders.forEach(function (fo, ix) {
     var fs = fo.getFiles(), subn = ix === 0 ? '' : fo.getName();
     while (fs.hasNext()) {
       var file = fs.next(); if (file.isTrashed()) continue;
       var t = docTipoNombre_(file.getName());
+      if (sm && ix === 0 && t !== 'cedula') continue;
       var ms = file.getLastUpdated().getTime();
       var info = { id:file.getId(), nombre:file.getName(), url:file.getUrl(), t:ms, sub:subn, fecha:Utilities.formatDate(file.getLastUpdated(), Session.getScriptTimeZone(), 'dd/MM/yyyy') };
       todos.push(info);
@@ -837,7 +851,7 @@ function docsClienteEstado_(p) {
   // «otros»: todo lo que no es el documento vigente de cada tipo (contratos, versiones anteriores, otros archivos)
   var vigentes = {}; for (var k in docs) vigentes[docs[k].id] = 1;
   var otros = todos.filter(function (x) { return !vigentes[x.id]; }).sort(function (a, b) { return b.t - a.t; });
-  return { ok:true, encontrada:true, url:f.url, ruta:f.ruta, usada:usada, docs:docs, otros:otros };
+  return { ok:true, encontrada:true, url:(sm ? sm.getUrl() : f.url), ruta:f.ruta + (sm ? ' / ' + sm.getName() : ''), usada:usada, docs:docs, otros:otros, subcarpeta:(sm ? sm.getName() : '') };
 }
 // Sube un documento a la carpeta del cliente (si no tiene carpeta, la crea). Nunca borra ni reemplaza: si ya hay uno igual, el nuevo queda como «(2)».
 function docClienteSubir_(b) {
@@ -856,6 +870,7 @@ function docClienteSubir_(b) {
       if (!cr.ok) return { ok:false, error:cr.error };
       carp = DriveApp.getFolderById(cr.id); creada = !!cr.nueva;
     }
+    if (b.contrato && def.k !== 'cedula') { var smu = subMotoPorContrato_(carp, b.contrato); if (smu) carp = smu; }   // «otra moto»: los documentos de esa moto van a su subcarpeta (la cédula queda en la principal)
     var ext = (String(b.nombreArchivo || '').match(/\.[a-zA-Z0-9]+$/) || [''])[0] || '.jpg';
     var base = def.n + ' ' + ced, nom = base + ext, n = 1;
     while (carp.getFilesByName(nom).hasNext()) { n++; nom = base + ' (' + n + ')' + ext; }
