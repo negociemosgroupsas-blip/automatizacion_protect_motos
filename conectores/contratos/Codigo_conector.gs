@@ -910,6 +910,25 @@ function marcasDocs_(ced, contrato) {
   var res = {}; for (var k in out) if (out[k]) res[k] = true;
   return res;
 }
+// Todas las carpetas que parecen ser de este cliente (por cédula o por nombre), para avisar si hay más de una. Solo lectura.
+function carpetasDelCliente_(ced, nombre) {
+  var out = [], pal = carpetaPalabras_(nombre), bases = [];
+  [true, false].forEach(function (rc) { try { var b = carpetaRcBase_(rc, true); if (b) bases.push(b); } catch (x) {} });
+  bases.forEach(function (base) {
+    var ia = base.getFolders();
+    while (ia.hasNext()) {
+      var fa = ia.next(); if (!/^\d{4}$/.test(fa.getName().trim())) continue;
+      var subs = fa.getFolders();
+      while (subs.hasNext() && out.length < 8) {
+        var sf = subs.next(), nom = sf.getName();
+        var partes = nom.split(/[^0-9A-Za-z]+/).map(function (x) { return x.replace(/^0+/, ''); });
+        if ((ced && partes.indexOf(ced) >= 0) || (pal.length && carpetaMismoNombre_(pal, carpetaPalabras_(nom))))
+          out.push({ id:sf.getId(), url:sf.getUrl(), ruta:base.getName() + ' / ' + fa.getName() + ' / ' + nom });
+      }
+    }
+  });
+  return out;
+}
 function docsClienteEstado_(p) {
   var ced = recDig_(p.cedula), nombre = String(p.nombre || '');
   if (!ced) return { ok:false, error:'Falta la cédula.' };
@@ -928,7 +947,7 @@ function docsClienteEstado_(p) {
       if (!sm && ix > 0 && reContrato && reContrato.test(file.getName())) renov = true;   // su contrato está dentro de «Renovación <año>»
       if (sm && ix === 0 && t !== 'cedula') continue;
       var ms = file.getLastUpdated().getTime();
-      var info = { id:file.getId(), nombre:file.getName(), url:file.getUrl(), t:ms, sub:subn, fecha:Utilities.formatDate(file.getLastUpdated(), Session.getScriptTimeZone(), 'dd/MM/yyyy') };
+      var info = { id:file.getId(), nombre:file.getName(), url:file.getUrl(), t:ms, sub:subn, carpeta:fo.getName(), fecha:Utilities.formatDate(file.getLastUpdated(), Session.getScriptTimeZone(), 'dd/MM/yyyy') };
       todos.push(info);
       if (t && (!docs[t] || ms > docs[t].t)) docs[t] = info;
     }
@@ -936,7 +955,7 @@ function docsClienteEstado_(p) {
   // «otros»: todo lo que no es el documento vigente de cada tipo (contratos, versiones anteriores, otros archivos)
   var vigentes = {}; for (var k in docs) vigentes[docs[k].id] = 1;
   var otros = todos.filter(function (x) { return !vigentes[x.id]; }).sort(function (a, b) { return b.t - a.t; });
-  return { ok:true, marcados:marcasDocs_(ced, p.contrato), encontrada:true, url:(sm ? sm.getUrl() : f.url), ruta:f.ruta + (sm ? ' / ' + sm.getName() : ''), usada:usada, docs:docs, otros:otros, subcarpeta:(sm ? sm.getName() : ''), renov:renov };
+  return { ok:true, carpetas:(p.todas === '1' ? carpetasDelCliente_(ced, nombre) : []), carpetaPrincipal:f.ruta, marcados:marcasDocs_(ced, p.contrato), encontrada:true, url:(sm ? sm.getUrl() : f.url), ruta:f.ruta + (sm ? ' / ' + sm.getName() : ''), usada:usada, docs:docs, otros:otros, subcarpeta:(sm ? sm.getName() : ''), renov:renov };
 }
 // Sube un documento a la carpeta del cliente (si no tiene carpeta, la crea). Nunca borra ni reemplaza: si ya hay uno igual, el nuevo queda como «(2)».
 function docClienteSubir_(b) {

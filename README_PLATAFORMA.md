@@ -1165,3 +1165,7 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - Hasta hoy el beneficiario solo salía en el PDF del contrato; no se guardaba en ninguna hoja. Ahora, al guardar un contrato con beneficiario, se anota en una hoja NUEVA «Beneficiarios» (Fecha, Contrato, Cédula, Cliente, Beneficiario, Tipo doc., Identificación, Por). Solo se agregan filas; no se toca la hoja Protect.
 - La ficha de Cobros muestra «Beneficiario» (nombre y cédula) y un enlace «Agregar/Cambiar» que pide nombre y cédula y agrega una fila nueva (así se pueden completar contratos viejos; la última fila de cada contrato manda).
 - **Cambió Apps Script**: acciones `beneficiario_leer` y `beneficiario_guardar`, y `save` acepta `ben`. El documento del contrato no se tocó.
+
+## 22/12/2026 — Cobros: ver en qué carpeta está cada documento
+- La ficha ahora dice «Carpeta que revisa el CRM: …», cada documento muestra «en «carpeta»» y, si el cliente tiene más de una carpeta parecida (por cédula o por nombre), avisa con enlaces a todas. Sirve para saber por qué un archivo que el CRM ve no aparece en la carpeta que se abre.
+- **Cambió Apps Script**: `docs_cliente_estado` acepta `todas=1` y devuelve `carpetas`, `carpetaPrincipal` y la carpeta de cada archivo (solo lectura).
