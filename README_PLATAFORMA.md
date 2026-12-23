@@ -1175,3 +1175,7 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 23/12/2026 — Contratos: el aviso de cilindraje vuelve a ser «mayor de 300»
 - Por decisión de la dueña, el aviso rojo sale solo con **más de 300 cc** (con 300 exactos la moto sí se asegura). Las líneas NKD, SZ, NMAX y BOXER siguen avisando siempre. Solo HTML.
+
+## 23/12/2026 — Más rápido: buscar la carpeta del cliente
+- Antes, cada subida de documento y cada creación de carpeta recorría TODAS las carpetas de todos los años para ver si el cliente ya tenía una (cada vez más lento). Ahora: 1) se recuerda la carpeta usada para esa cédula (6 horas) y 2) si no, se pregunta a la búsqueda de Drive en una sola consulta (por cédula y por nombre) y se aplica la misma regla de siempre. La carpeta nueva también se recuerda para que los documentos siguientes no la dupliquen.
+- **Cambió Apps Script** (`carpetaBuscarCliente_`, `carpetaCandidatas_`, `carpetasDelCliente_`). Sin publicarlo todo sigue como antes (lento). Probado con un Drive de ejemplo (2.000 carpetas): 1 búsqueda en vez de recorrer todo; la 2.ª vez 0.

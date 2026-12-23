@@ -690,24 +690,65 @@ function carpetaMismoNombre_(a, b) {
 // Antes de crear, BUSCA si el cliente ya tiene carpeta en cualquiera de las dos rutas («Clientes RC» o «CLIENTES-protect-motos») y en cualquier año
 // (por cédula en el nombre de la carpeta o por el nombre del cliente). Si la encuentra, la usa; solo si no existe en ninguna la crea.
 function carpetaBuscarCliente_(ced, nombre, conRc) {
-  var pal = carpetaPalabras_(nombre), bases = [carpetaRcBase_(conRc)], otra = null;
+  var bases = [carpetaRcBase_(conRc)], otra = null;
   try { otra = carpetaRcBase_(!conRc, true); } catch (x) {}
   if (otra) bases.push(otra);
-  for (var b = 0; b < bases.length; b++) {
-    var anios = [], ia = bases[b].getFolders();
-    while (ia.hasNext()) { var fa = ia.next(); if (/^\d{4}$/.test(fa.getName().trim())) anios.push(fa); }
-    anios.sort(function (x, y) { return (y.getName() > x.getName()) ? 1 : -1; });   // el año más reciente primero
-    for (var i = 0; i < anios.length; i++) {
-      var subs = anios[i].getFolders();
-      while (subs.hasNext()) {
-        var sf = subs.next(), nom = sf.getName();
-        var partes = nom.split(/[^0-9A-Za-z]+/).map(function (x) { return x.replace(/^0+/, ''); });
-        if ((ced && partes.indexOf(ced) >= 0) || (pal.length && carpetaMismoNombre_(pal, carpetaPalabras_(nom))))
-          return { ok:true, id: sf.getId(), url: sf.getUrl(), nueva:false, ruta: bases[b].getName() + ' / ' + anios[i].getName() + ' / ' + nom, bases: bases, base: bases[b] };
+  // 1) Memoria: la última carpeta usada para esta cédula (instantáneo). Se comprueba que siga existiendo y no esté en la papelera.
+  var cache = null, kc = 'cf_' + (ced || '');
+  try { cache = CacheService.getScriptCache(); } catch (x0) {}
+  if (cache && ced) {
+    try {
+      var idc = cache.get(kc);
+      if (idc) {
+        var fc = DriveApp.getFolderById(idc);
+        if (!fc.isTrashed()) { var rc = carpetaRutaDe_(fc, bases); if (rc) return { ok:true, id:idc, url:fc.getUrl(), nueva:false, ruta:rc.ruta, bases:bases, base:rc.base }; }
       }
-    }
+    } catch (x1) {}
   }
-  return { ok:false, bases: bases };
+  // 2) Búsqueda directa de Drive (una sola consulta; antes se recorrían todas las carpetas de todos los años)
+  var c = carpetaCandidatas_(ced, nombre, bases, true);
+  if (c.length) {
+    if (cache && ced) { try { cache.put(kc, c[0].id, 21600); } catch (x2) {} }
+    return { ok:true, id:c[0].id, url:c[0].url, nueva:false, ruta:c[0].ruta, bases:bases, base:c[0].base };
+  }
+  return { ok:false, bases:bases };
+}
+// Ruta «Base / Año / Carpeta» de una carpeta de cliente si está dentro de alguna de las bases; null si no.
+function carpetaRutaDe_(f, bases) {
+  try {
+    var py = f.getParents(); if (!py.hasNext()) return null;
+    var anio = py.next(); if (!/^\d{4}$/.test(anio.getName().trim())) return null;
+    var pb = anio.getParents(); if (!pb.hasNext()) return null;
+    var b = pb.next();
+    for (var i = 0; i < bases.length; i++) if (bases[i].getId() === b.getId()) return { ruta:b.getName() + ' / ' + anio.getName() + ' / ' + f.getName(), base:bases[i], anio:anio.getName(), bi:i };
+  } catch (x) {}
+  return null;
+}
+// Carpetas de cliente que coinciden por cédula (en el nombre) o por nombre. Usa la búsqueda de Drive y luego aplica la misma regla de siempre.
+// soloUna=true corta en cuanto hay una buena (la de la base preferida y el año más reciente).
+function carpetaCandidatas_(ced, nombre, bases, soloUna) {
+  var pal = carpetaPalabras_(nombre), q = [], vistos = {};
+  function lim(w) { return String(w).replace(/[\\']/g, ''); }
+  if (ced) q.push("title contains '" + lim(ced) + "'");
+  String(nombre || '').split(/\s+/).filter(function (w) { return w.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g, '').length >= 5; })
+    .sort(function (a, b) { return b.length - a.length; }).slice(0, 2).forEach(function (w) {
+      var w1 = lim(w.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g, '')), w2 = w1.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      q.push("title contains '" + w1 + "'"); if (w2 !== w1) q.push("title contains '" + w2 + "'");
+    });
+  if (!q.length) return [];
+  var out = [], it = DriveApp.searchFolders('trashed = false and mimeType = "application/vnd.google-apps.folder" and (' + q.join(' or ') + ')');
+  var n = 0;
+  while (it.hasNext() && n < 400) {
+    n++;
+    var sf = it.next(), id = sf.getId(); if (vistos[id]) continue; vistos[id] = 1;
+    var nom = sf.getName();
+    var partes = nom.split(/[^0-9A-Za-z]+/).map(function (x) { return x.replace(/^0+/, ''); });
+    if (!((ced && partes.indexOf(ced) >= 0) || (pal.length && carpetaMismoNombre_(pal, carpetaPalabras_(nom))))) continue;
+    var r = carpetaRutaDe_(sf, bases); if (!r) continue;
+    out.push({ id:id, url:sf.getUrl(), ruta:r.ruta, base:r.base, bi:r.bi, anio:r.anio });
+  }
+  out.sort(function (a, b) { return (a.bi - b.bi) || (b.anio > a.anio ? 1 : (b.anio < a.anio ? -1 : 0)); });
+  return out;
 }
 // Cada carpeta de cliente lleva su subcarpeta «Pagos» (ahí van los comprobantes de pago). Solo la CREA si falta.
 function carpetaAsegurarPagos_(idCarpeta) {
@@ -743,6 +784,7 @@ function carpetaRcCliente_(cedula, anio, conRc, nombre) {
   var base = bases[0], ya = base.getFoldersByName(String(anio)), carpAnio = ya.hasNext() ? ya.next() : base.createFolder(String(anio));
   var nueva = carpAnio.createFolder(ced);
   carpetaAsegurarPagos_(nueva.getId());
+  try { CacheService.getScriptCache().put('cf_' + ced, nueva.getId(), 21600); } catch (xc) {}
   return { ok:true, id: nueva.getId(), url: nueva.getUrl(), nueva:true, ruta: base.getName() + ' / ' + anio + ' / ' + ced };
 }
 
@@ -912,22 +954,9 @@ function marcasDocs_(ced, contrato) {
 }
 // Todas las carpetas que parecen ser de este cliente (por cédula o por nombre), para avisar si hay más de una. Solo lectura.
 function carpetasDelCliente_(ced, nombre) {
-  var out = [], pal = carpetaPalabras_(nombre), bases = [];
+  var bases = [];
   [true, false].forEach(function (rc) { try { var b = carpetaRcBase_(rc, true); if (b) bases.push(b); } catch (x) {} });
-  bases.forEach(function (base) {
-    var ia = base.getFolders();
-    while (ia.hasNext()) {
-      var fa = ia.next(); if (!/^\d{4}$/.test(fa.getName().trim())) continue;
-      var subs = fa.getFolders();
-      while (subs.hasNext() && out.length < 8) {
-        var sf = subs.next(), nom = sf.getName();
-        var partes = nom.split(/[^0-9A-Za-z]+/).map(function (x) { return x.replace(/^0+/, ''); });
-        if ((ced && partes.indexOf(ced) >= 0) || (pal.length && carpetaMismoNombre_(pal, carpetaPalabras_(nom))))
-          out.push({ id:sf.getId(), url:sf.getUrl(), ruta:base.getName() + ' / ' + fa.getName() + ' / ' + nom });
-      }
-    }
-  });
-  return out;
+  return carpetaCandidatas_(ced, nombre, bases, false).slice(0, 8).map(function (c) { return { id:c.id, url:c.url, ruta:c.ruta }; });
 }
 function docsClienteEstado_(p) {
   var ced = recDig_(p.cedula), nombre = String(p.nombre || '');
