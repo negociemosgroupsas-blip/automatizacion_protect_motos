@@ -94,3 +94,12 @@ body.pm-oscuro:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win td a{color:#1e
 .fx-win td a.ver-comp{font-weight:700;white-space:nowrap}
 .fx-win .dcl .btn-vino{background:#fff!important;color:#13223f!important;border:1px solid #b9c6e4!important}
 .fx-win .dcl .btn-azul{background:#13223f!important;color:#fff!important}
+
+/* Resumen al terminar un contrato (Cobros) */
+.fx-resumen{background:#fff;border:1px solid #e1e7f2;border-radius:14px;margin:0 auto 14px;max-width:1100px;overflow:hidden}
+.fx-resumen .fx-res-t{background:#f4f7fb;border-bottom:1px solid #e1e7f2;color:#13223f;font-weight:800;font-size:.95rem;text-transform:uppercase;padding:10px 16px}
+.fx-resumen .fx-res-i{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid #eef2f8;font-size:.95rem;color:#13223f}
+.fx-resumen .fx-res-i i{display:inline-flex;width:22px;height:22px;flex:none}
+.fx-resumen .fx-res-i svg{width:22px;height:22px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fx-resumen .ok i svg{stroke:#2f6f57}.fx-resumen .no{color:#9b2c3f;font-weight:700}.fx-resumen .no i svg{stroke:#9b2c3f}.fx-resumen .n{color:#5f6f93}.fx-resumen .n i svg{stroke:#9aa7c4}
+.fx-resumen .fx-res-p{padding:10px 16px;font-size:.88rem;color:#5f6f93}

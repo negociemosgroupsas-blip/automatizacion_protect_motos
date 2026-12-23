@@ -1183,3 +1183,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 ## 23/12/2026 — Subir todos los documentos, mucho más rápido
 - «Subir todos los documentos» ahora manda las fotos/PDF JUNTAS en un solo viaje (acción nueva `doc_cliente_subir_varios`): una sola búsqueda de carpeta y un solo registro en «Documentos_Clientes» (antes se repetía por cada foto). Las fotos se achican a 1600 px (antes 1800) y los videos siguen yendo uno por uno. Si un archivo falla, queda listo para reintentar. El dato «usada» también se recuerda 5 min.
 - **Cambió Apps Script y cobros.html.** Sin publicar el código nuevo, «Subir todos» daría error (usar «Subir N fotos» de cada documento mientras tanto). Probado: sintaxis y carga sin errores; el envío real NO se probó (ni Drive ni hojas reales).
+
+## 23/12/2026 — Al terminar un contrato se abre la ficha del cliente
+- Después de guardar el contrato y cerrar los avisos, el CRM pasa solo a «Cobro a clientes» y abre la ficha del cliente con un resumen con chulitos: cliente guardado en Protect, carpeta creada/encontrada, PDF en la carpeta, y si lleva RC y AP (guardados o con error). Debajo queda «Documentos del cliente» para subirlos de una vez. Solo cambió HTML/CSS (no Apps Script). Probado con datos de ejemplo; hojas y Drive reales NO.

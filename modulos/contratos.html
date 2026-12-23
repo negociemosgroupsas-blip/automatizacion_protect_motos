@@ -286,8 +286,8 @@ body.print-otrosi #panel-otrosi{display:block !important;}
     @page{size:A4;margin:10mm;}
   }
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header class="app no-print">
@@ -1213,6 +1213,21 @@ window.pmPreguntarRenovacion=function(d,res,url,antes){   /* cliente que ya ten�
     });
   });
 };
+/* Al terminar: espera a que se cierren los avisos y abre la ficha del cliente (en Cobros) con el resumen de lo que se guardó para subir los documentos */
+window.pmAbrirFichaDespues=function(d,res,pdf){
+  if(window.parent===window)return;
+  var it=[],rc=String(d.rc||"").toUpperCase()==="SI",ap=/^(SI|S[IÍ])$/i.test(String(d.asistencias||"").trim());
+  it.push(res.fila?{e:"ok",t:"Cliente guardado en Protect (fila "+res.fila+")"}:{e:"no",t:"El cliente NO se guardó en Protect"});
+  if(res.carpetaRcError||!res.carpetaRc)it.push({e:"no",t:"La carpeta del cliente NO se creó"+(res.carpetaRcError?": "+res.carpetaRcError:"")});
+  else it.push({e:"ok",t:res.carpetaRcNueva?"Carpeta del cliente creada en Drive":"Carpeta del cliente encontrada en Drive"});
+  if(pdf===true)it.push({e:"ok",t:"PDF del contrato guardado en la carpeta"});
+  else if(pdf===false)it.push({e:"no",t:"El PDF del contrato NO quedó en la carpeta (descárguelo y súbalo a mano)"});
+  it.push(rc?(res.fila2&&!res.rcError?{e:"ok",t:"Lleva RC: guardado en la hoja RC (fila "+res.fila2+")"}:{e:"no",t:"Lleva RC, pero NO se guardó"+(res.rcError?": "+res.rcError:"")}):{e:"n",t:"No lleva RC"});
+  it.push(ap?(res.fila3&&!res.apError?{e:"ok",t:"Lleva AP: guardado en la hoja AP (fila "+res.fila3+")"}:{e:"no",t:"Lleva AP, pero NO se guardó"+(res.apError?": "+res.apError:"")}):{e:"n",t:"No lleva AP"});
+  var sum={contrato:String(d.contrato||"").trim(),cedula:String(d.cedula||"").trim(),items:it},n=0;
+  (function esperar(){ if(document.querySelector(".pma-fondo")&&n++<600)return setTimeout(esperar,400);
+    try{window.parent.postMessage({pmAbrir:"cobros",accion:"ficha:"+encodeURIComponent(JSON.stringify(sum))},"*");}catch(e){} })();
+};
 window.pmSubirPdfContrato=function(d,res,url,duplicado){
   if(!duplicado&&res&&typeof res.__renov==="undefined"&&window.__pmEleccion&&window.__pmEleccion.clave===claveContrato(d)&&typeof window.__pmEleccion.renov==="boolean"){res.__renov=window.__pmEleccion.renov;}
   if(!duplicado&&res&&res.carpetaRcNueva===false&&res.carpetaId&&typeof res.__renov==="undefined"){
@@ -1230,8 +1245,10 @@ window.pmSubirPdfContrato=function(d,res,url,duplicado){
     try{window.__pmPdfClave=claveContrato(d);window.__pmCarpetaUrl=r.carpetaUrl||res.carpetaRc||"";}catch(e){}
     setMsg("Guardado \u2713 \u00b7 PDF del contrato "+(r.yaExistia?"ya estaba":"subido")+" a Drive"+(r.subcarpeta?" en la carpeta «"+r.subcarpeta+"»":" en la carpeta del cliente"),false);
     if(window.pmEnlacesGuardado)window.pmEnlacesGuardado([["Ver PDF del contrato",r.url],["Abrir carpeta del cliente",r.carpetaUrl||res.carpetaRc]]);
+    try{window.pmAbrirFichaDespues(d,res,true);}catch(e){}
     quitarAvisos();if(window.PMAviso)PMAviso.ok(r.yaExistia?"El contrato ya estaba en la carpeta del cliente":"Contrato guardado en la carpeta del cliente","El PDF del contrato de "+String(d.titular||"").trim()+" (N.° "+String(d.contrato||"").trim()+") "+(r.yaExistia?"ya estaba guardado":"quedó guardado")+" en su carpeta de Drive.",[["Ver PDF del contrato",r.url],["Abrir carpeta del cliente",r.carpetaUrl||res.carpetaRc]],(res.carpetaRuta||"")+(r.subcarpeta?" / "+r.subcarpeta:""));
   }).catch(function(e){setMsg("Contrato guardado \u2713, pero el PDF no se subi\u00f3 a Drive: "+e.message+" (puedes descargarlo con el bot\u00f3n de PDF).",true);
+    try{window.pmAbrirFichaDespues(d,res,false);}catch(e2){}
     quitarAvisos();if(window.PMAviso)PMAviso.error("El PDF NO quedó en la carpeta del cliente","El contrato sí se guardó en la hoja, pero el PDF no se pudo subir a Drive: "+e.message+". Descárguelo con el botón «Descargar PDF completo» y súbalo a mano.",[["Abrir carpeta del cliente",res.carpetaRc]]);});
 };
 window.pmPrecheckCarpeta=function(url,d){   /* devuelve true (renovación) · false (otra moto) · "cancel" · undefined (sin carpeta o no se pudo revisar: se guarda normal) */
@@ -1303,7 +1320,7 @@ function sendToSheet(){
       finish(true,t);
       if(res.carpetaRc&&window.pmEnlacesGuardado)window.pmEnlacesGuardado([["Abrir carpeta del cliente",res.carpetaRc]]);
       if(res.carpetaId){ try{window.pmSubirPdfContrato(d,res,url);}catch(e){} }
-      else if(!res.carpetaRcError&&window.PMAviso)PMAviso.error("El PDF no se guardó en la carpeta del cliente","El contrato se guardó en la hoja, pero el conector no devolvió la carpeta del cliente. Falta publicar la última versión de «Codigo_UNICO.gs» como «Nueva versión» en Apps Script.");
+      else { try{window.pmAbrirFichaDespues(d,res,false);}catch(e){} if(!res.carpetaRcError&&window.PMAviso)PMAviso.error("El PDF no se guardó en la carpeta del cliente","El contrato se guardó en la hoja, pero el conector no devolvió la carpeta del cliente. Falta publicar la última versión de «Codigo_UNICO.gs» como «Nueva versión» en Apps Script."); }
     } else finish(false,(res&&res.error)?("("+res.error+")"):"Error del conector.");
   };
   sc.onerror=function(){ finish(false,"No se pudo conectar (revisa la URL o el internet)."); };
@@ -2029,10 +2046,10 @@ render();
 </script>
 <script>/* Si el navegador reabre el contrato desde su memoria (atrás/adelante), se recarga limpio: nunca queda el contrato anterior */
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});</script>
-<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/html2canvas.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/vendor/jspdf.umd.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>window.addEventListener("load",function(){var i=document.getElementById("contrato");if(i&&window.PM_CONTRATO)window.__pmCA=PM_CONTRATO.conectar(i,{estado:function(t,mal){var e=document.getElementById("contratoAuto");if(e){e.textContent=t;e.style.color=mal?"#9b2c3f":"#5f6f93"}}})});</script>
 <script>
 /* Lista de asesores para escoger (sale de assets/asesores.js; para agregar uno nuevo se agrega allí) */
@@ -2041,7 +2058,7 @@ Object.keys(PM_ASESORES).forEach(function(k){var n=PM_ASESORES[k];if(vistos[n])r
 var corto=(k==="NATALIA ALVAREZ"?"NATALIA":k).toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});
 var o=document.createElement("option");o.value=corto;o.text=n;e.appendChild(o)})})();
 </script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>
