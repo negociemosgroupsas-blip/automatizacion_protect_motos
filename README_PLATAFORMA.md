@@ -1172,3 +1172,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 22/12/2026 — Contratos: aviso desde 300 cc
 - El aviso rojo de «moto que no aplica a Protect Motos» ahora sale también con **300 cc exactos** (antes solo con más de 300). Menos de 300 cc no avisa. Solo HTML.
+
+## 23/12/2026 — Contratos: el aviso de cilindraje vuelve a ser «mayor de 300»
+- Por decisión de la dueña, el aviso rojo sale solo con **más de 300 cc** (con 300 exactos la moto sí se asegura). Las líneas NKD, SZ, NMAX y BOXER siguen avisando siempre. Solo HTML.
