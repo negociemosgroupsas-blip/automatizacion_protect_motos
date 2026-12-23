@@ -4066,6 +4066,7 @@ function doPost(e) {
     else if (b.action === 'contrato_pdf') salida = contratoPdf_(b);
     else if (b.action === 'carpeta_revisar') salida = carpetaRevisar_(b);
     else if (b.action === 'doc_cliente_subir') salida = docClienteSubir_(b);
+    else if (b.action === 'doc_cliente_subir_varios') salida = docClienteSubirVarios_(b);
     else if (b.action === 'doc_cliente_borrar') salida = docClienteBorrar_(b);
     else salida = { ok:false, error:'Acción desconocida: ' + b.action };
   } catch (err) { salida = { ok:false, error:'Error en el servidor: ' + err.message }; }
@@ -4157,6 +4158,13 @@ function docTipoNombre_(nombre) {
 }
 // ¿La moto es usada? Se lee de la hoja Protect (columna «estado de la moto») por cédula. Solo lee.
 function motoUsada_(ced) {
+  var cch = null, kk = 'mu_' + ced;
+  try { cch = CacheService.getScriptCache(); var cv = ced ? cch.get(kk) : null; if (cv !== null && cv !== undefined) return cv === '1'; } catch (xq) {}
+  var r = motoUsadaLeer_(ced);
+  try { if (cch && ced) cch.put(kk, r ? '1' : '0', 300); } catch (xw) {}
+  return r;
+}
+function motoUsadaLeer_(ced) {
   try {
     var sh = getSheet_(), last = sh.getLastRow(); if (last < 2 || !ced) return false;
     var v = sh.getRange(2, 1, last - 1, 30).getValues(), usada = false;
@@ -4285,6 +4293,49 @@ function docClienteSubir_(b) {
   } finally { lock.releaseLock(); }
 }
 
+
+// Sube VARIOS documentos de una sola vez (un solo viaje: una sola búsqueda de carpeta, un solo registro en la hoja). Igual que docClienteSubir_: nunca borra ni reemplaza.
+function docClienteSubirVarios_(b) {
+  var t0 = new Date().getTime(), ced = recDig_(b.cedula), nombre = String(b.nombre || ''), items = b.items || [];
+  if (!ced) return { ok:false, error:'Falta la cédula.' };
+  if (!items.length) return { ok:false, error:'No se recibió ningún archivo.' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return { ok:false, error:'El sistema está ocupado, intenta de nuevo en unos segundos.' };
+  try {
+    var f = carpetaBuscarCliente_(ced, nombre, true), carp, creada = false;
+    if (f.ok) carp = DriveApp.getFolderById(f.id);
+    else {
+      var cr = carpetaRcCliente_(ced, String(new Date().getFullYear()), !!b.conRc, nombre);
+      if (!cr.ok) return { ok:false, error:cr.error };
+      carp = DriveApp.getFolderById(cr.id); creada = !!cr.nueva;
+    }
+    var smu = null; if (b.contrato) smu = subMotoPorContrato_(carp, b.contrato);
+    var res = [], filas = [];
+    items.forEach(function (it) {
+      try {
+        var def = null; for (var i = 0; i < DOCS_CLIENTE.length; i++) if (DOCS_CLIENTE[i].k === it.doc) def = DOCS_CLIENTE[i];
+        if (!def) { res.push({ doc:it.doc, ok:false, error:'Documento no válido.' }); return; }
+        if (!it.datosBase64) { res.push({ doc:it.doc, ok:false, error:'No se recibió el archivo.' }); return; }
+        var dest = (smu && def.k !== 'cedula') ? smu : carp;
+        var ext = (String(it.nombreArchivo || '').match(/\.[a-zA-Z0-9]+$/) || [''])[0] || '.jpg';
+        var base = def.n + ' ' + ced, nom = base + ext, n = 1;
+        while (dest.getFilesByName(nom).hasNext()) { n++; nom = base + ' (' + n + ')' + ext; }
+        var archivo = dest.createFile(Utilities.newBlob(Utilities.base64Decode(it.datosBase64), String(it.tipoMime || 'image/jpeg'), nom));
+        res.push({ doc:it.doc, ok:true, url:archivo.getUrl(), nombre:nom, repetido:n > 1 });
+        filas.push([new Date(), ced, nombre, def.n, nom, archivo.getUrl(), dest.getUrl(), String(b.subidoPor || '')]);
+      } catch (e1) { res.push({ doc:it.doc, ok:false, error:String(e1.message || e1) }); }
+    });
+    if (filas.length) {
+      try {
+        var ss = SpreadsheetApp.openById(SHEET_ID), lg = ss.getSheetByName('Documentos_Clientes');
+        if (!lg) { lg = ss.insertSheet('Documentos_Clientes'); lg.appendRow(['Fecha', 'Cédula', 'Cliente', 'Documento', 'Archivo', 'Enlace', 'Carpeta', 'Subido por']); lg.setFrozenRows(1); }
+        lg.getRange(lg.getLastRow() + 1, 1, filas.length, 8).setValues(filas);
+      } catch (x) {}
+    }
+    return { ok:true, resultados:res, carpetaUrl:carp.getUrl(), carpetaCreada:creada, ms:new Date().getTime() - t0 };
+  } catch (err) { return { ok:false, error:'No se pudo subir: ' + err.message };
+  } finally { lock.releaseLock(); }
+}
 
 // Borrar un archivo de la carpeta del cliente (lo pidió la dueña). NO es definitivo: el archivo va a la PAPELERA de Drive y se puede recuperar.
 // Solo borra archivos que estén dentro de la carpeta de ESE cliente (o de su subcarpeta «Renovación»). Nunca borra carpetas. Queda anotado en «Documentos_Clientes».

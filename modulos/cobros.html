@@ -408,17 +408,17 @@
   body.pm-oscuro .acciones-fila .btn-gris{background:rgba(148,170,230,.2)!important;color:#fff!important;border-color:transparent!important}
 </style>
 
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizador_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/lato_b64.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizacion_doc.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizacion_renov.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizador_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/lato_b64.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizacion_doc.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizacion_renov.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -988,8 +988,8 @@
     function reducir(dataUrl, tipo){   // las fotos grandes se achican para que suban rápido
       if(!/^image\//.test(tipo) || /gif|svg/.test(tipo)) return Promise.resolve({data:dataUrl, tipo:tipo});
       return new Promise(function(ok){ var im = new Image(); im.onerror = function(){ ok({data:dataUrl, tipo:tipo}); };
-        im.onload = function(){ var m = 1800, k = Math.min(1, m/Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width*k); cv.height = Math.round(im.height*k);
-          var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,cv.width,cv.height); g.drawImage(im,0,0,cv.width,cv.height); ok({data:cv.toDataURL('image/jpeg',0.85), tipo:'image/jpeg'}); };
+        im.onload = function(){ var m = 1600, k = Math.min(1, m/Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width*k); cv.height = Math.round(im.height*k);
+          var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,cv.width,cv.height); g.drawImage(im,0,0,cv.width,cv.height); ok({data:cv.toDataURL('image/jpeg',0.8), tipo:'image/jpeg'}); };
         im.src = dataUrl; });
     }
     // Varias capturas a la vez: se ponen en fila y se suben una tras otra. Si no se marcó documento, cada captura va al siguiente que falte.
@@ -1010,7 +1010,41 @@
       msg = ''; pintar(); var z = el && el.querySelector('[data-pz="'+doc+'"]'); if(z) z.focus();
     }
     function totalPend(){ var n = 0, d = 0; Object.keys(pend).forEach(function(k){ if((pend[k]||[]).length){ n += pend[k].length; d++; } }); return {n:n, d:d}; }
-    function enviarTodos(){ if(ocupado) return; Object.keys(pend).forEach(function(k){ var fs = pend[k]||[]; if(!fs.length) return; pend[k] = []; fs.forEach(function(f){ cola.push({doc:k, f:f}); }); }); if(cola.length && !ocupado){ ocupado = true; subidas = 0; siguiente(); } }
+    // «Subir todos»: las fotos/PDF van juntas en UN solo viaje (mucho más rápido); los videos pesan demasiado y van uno por uno.
+    function enviarTodos(){
+      if(ocupado) return;
+      var fotos = [], videos = [];
+      Object.keys(pend).forEach(function(k){ (pend[k]||[]).forEach(function(f){ (/^video\//.test(f.type||'') ? videos : fotos).push({doc:k, f:f}); }); pend[k] = []; });
+      if(!fotos.length && !videos.length) return;
+      var quien=''; try{ quien = localStorage.getItem('pm_cobros_registrado_por')||''; }catch(e){}
+      var t0 = Date.now(); ocupado = true; msg = 'Preparando '+fotos.length+' archivo(s)…'; pintar();
+      Promise.all(fotos.map(function(x){ return leer(x.f).then(function(u){ return reducir(u, x.f.type||'image/jpeg'); }).then(function(r){
+        var ext = r.tipo==='application/pdf' ? '.pdf' : (r.tipo==='image/png' ? '.png' : '.jpg');
+        return {doc:x.doc, f:x.f, nombreArchivo:'doc'+ext, tipoMime:r.tipo, datosBase64:r.data.split(',')[1]||''};
+      }); })).then(function(items){
+        var lotes = [], cur = [], tam = 0;
+        items.forEach(function(it){ if(cur.length && tam + it.datosBase64.length > 9000000){ lotes.push(cur); cur = []; tam = 0; } cur.push(it); tam += it.datosBase64.length; });
+        if(cur.length) lotes.push(cur);
+        var ok = 0, fallos = [], i = 0;
+        function lote(){
+          if(i >= lotes.length) return Promise.resolve();
+          var L = lotes[i++]; msg = 'Subiendo '+L.length+' archivo(s) juntos… (lote '+i+' de '+lotes.length+')'; pintar();
+          return fetch(estado.urlConector, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({token:CTOKEN, action:'doc_cliente_subir_varios', cedula:C.cedula, nombre:C.cliente, contrato:C.contrato||'', conRc:valorExtra(C,'rc')==='SI', subidoPor:quien, items:L.map(function(x){ return {doc:x.doc, nombreArchivo:x.nombreArchivo, tipoMime:x.tipoMime, datosBase64:x.datosBase64}; })})}).then(function(x){ return x.json(); }).then(function(r){
+            if(!r || !r.ok) throw new Error((r && r.error) || 'El conector rechazó los archivos.');
+            (r.resultados||[]).forEach(function(q, ix){
+              if(q.ok){ ok++; R = R || {docs:{}}; R.docs = R.docs || {}; R.docs[q.doc] = {nombre:q.nombre, url:q.url||'#', fecha:'hoy'}; }
+              else { fallos.push(nombreDoc(q.doc)+': '+(q.error||'no se pudo')); var orig = L[ix]; if(orig){ pend[orig.doc] = (pend[orig.doc]||[]).concat([orig.f]); } }
+            });
+          }).then(lote);
+        }
+        return lote().then(function(){ return {ok:ok, fallos:fallos}; });
+      }).then(function(r){
+        if(videos.length){ videos.forEach(function(v){ cola.push({doc:v.doc, f:v.f}); }); subidas = r.ok; ocupado = true; msg = (r.ok?r.ok+' archivo(s) guardados ✓. ':'')+'Subiendo video…'; siguiente(); return; }
+        ocupado = false; activo = '';
+        msg = (r.ok ? r.ok+' archivo(s) guardados ✓ en '+Math.max(1,Math.round((Date.now()-t0)/1000))+' s. Quedó anotado en «Documentos_Clientes».' : '')+(r.fallos.length ? ' No se pudo subir: '+r.fallos.join(' · ') : '');
+        cargar();
+      }).catch(function(e){ ocupado = false; msg = 'No se pudo subir: '+e.message+'. Las fotos siguen listas: pulsa otra vez «Subir todos».'; fotos.forEach(function(x){ pend[x.doc] = (pend[x.doc]||[]).concat([x.f]); }); videos.forEach(function(x){ pend[x.doc] = (pend[x.doc]||[]).concat([x.f]); }); pintar(); });
+    }
     function barraTodos(){ var t = totalPend(); return t.n ? '<div class="dcl-todos"><button type="button" class="btn btn-azul" data-enviar-todos="1"'+(ocupado?' disabled':'')+'>Subir todos los documentos ('+t.n+' archivo'+(t.n>1?'s':'')+' en '+t.d+' documento'+(t.d>1?'s':'')+')</button></div>' : ''; }
     function enviarPend(doc){ var fs = pend[doc]||[]; if(!fs.length||ocupado) return; pend[doc] = []; encolar(doc, fs); }
     function nombreDoc(k){ return k==='contrato' ? 'Contrato' : (DOCS.filter(function(d){return d[0]===k;})[0]||[,k])[1]; }
@@ -3666,10 +3700,10 @@
   }
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   var b=document.getElementById('btnBarra');if(!b)return;
