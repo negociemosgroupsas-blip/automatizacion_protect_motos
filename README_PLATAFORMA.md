@@ -1204,3 +1204,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 24/12/2026 — Cliente con dos contratos: documentos del contrato activo
 - Antes, con 2 contratos el panel de documentos (que es uno solo) quedaba pegado en el último y el contrato activo se quedaba en «Revisando la carpeta…». Ahora los documentos se abren en el contrato ACTIVO (el primero) y en los demás sale el botón «Ver y subir los documentos de este contrato»; al pulsarlo pasan a ese contrato. Solo HTML (cobros.html). Probado con datos de ejemplo; hojas y Drive reales NO.
+
+## 24/12/2026 — Cobros: un solo buscador
+- Se quitó (ocultó) el buscador repetido del panel «Historial del cliente»; se busca con la barra de arriba, que abre la ficha igual que antes. Solo HTML (cobros.html). El buscador general de arriba del CRM no se tocó.
