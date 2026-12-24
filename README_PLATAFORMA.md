@@ -1186,3 +1186,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 23/12/2026 — Al terminar un contrato se abre la ficha del cliente
 - Después de guardar el contrato y cerrar los avisos, el CRM pasa solo a «Cobro a clientes» y abre la ficha del cliente con un resumen con chulitos: cliente guardado en Protect, carpeta creada/encontrada, PDF en la carpeta, y si lleva RC y AP (guardados o con error). Debajo queda «Documentos del cliente» para subirlos de una vez. Solo cambió HTML/CSS (no Apps Script). Probado con datos de ejemplo; hojas y Drive reales NO.
+
+## 24/12/2026 — Ayuda de ventas en PDF
+- Nuevo `material_ventas/Ayuda_Ventas_Protect_Motos.pdf` (2 hojas; fuente editable `material_ventas/ayuda_ventas.html`): coberturas de Protect Motos (hurto/pérdida total 80 %, RC, AP, Carro taller), cómo se paga, motos que NO se aseguran y frases para el cliente. Los datos salen del Cotizador y de Contratos. No cambió el CRM ni Apps Script.
