@@ -1198,3 +1198,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 24/12/2026 — Ayuda de ventas: coberturas corregidas
 - `Ayuda_Ventas_Media_Hoja.pdf` vuelve a listar TODAS las coberturas con sus valores exactos (RC, AP, Carro taller) tomadas del Cotizador; antes estaban resumidas y mezcladas. Sigue en media hoja carta y sin diseño.
+
+## 24/12/2026 — Ayuda de ventas sin valores
+- `Ayuda_Ventas_Media_Hoja.pdf`: solo los nombres de las coberturas, sin valores en pesos ni porcentajes de pago (queda el 80 % y la restricción de motos). Media hoja carta, sin diseño.
