@@ -1195,3 +1195,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 24/12/2026 — Ayuda de ventas sin diseño
 - `Ayuda_Ventas_Media_Hoja.pdf` ahora es solo texto negro sobre blanco (sin logo, colores ni recuadros), a pedido de la dueña. No cambió el CRM ni Apps Script.
+
+## 24/12/2026 — Ayuda de ventas: coberturas corregidas
+- `Ayuda_Ventas_Media_Hoja.pdf` vuelve a listar TODAS las coberturas con sus valores exactos (RC, AP, Carro taller) tomadas del Cotizador; antes estaban resumidas y mezcladas. Sigue en media hoja carta y sin diseño.
