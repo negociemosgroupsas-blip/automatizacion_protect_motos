@@ -1210,3 +1210,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 24/12/2026 — Ficha: botón «Ir a la carpeta del cliente» + ubicación desplegable
 - En el espacio vacío de la ficha (a la derecha, junto a Beneficiario) ahora hay un botón «Ir a la carpeta del cliente» (abre Drive) y debajo «Ver ubicación de la carpeta», cerrado por defecto, que muestra la ruta. Se quitó la línea «Carpeta que revisa el CRM» de Documentos (ya está ahí). El correo largo ya no se monta sobre Beneficiario. Solo HTML/CSS. Probado con datos de ejemplo; Drive real NO.
+
+## 24/12/2026 — Ficha: el desplegable lista TODAS las carpetas del cliente
+- Si el cliente tiene 2 o más carpetas, «Ver ubicación de la carpeta» muestra cada una con su ruta, un enlace «Abrir esta carpeta» y la marca «la que revisa el CRM». Solo HTML. Probado con datos de ejemplo; Drive real NO.
