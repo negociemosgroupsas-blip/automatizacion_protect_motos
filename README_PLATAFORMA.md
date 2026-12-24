@@ -1213,3 +1213,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 24/12/2026 — Ficha: el desplegable lista TODAS las carpetas del cliente
 - Si el cliente tiene 2 o más carpetas, «Ver ubicación de la carpeta» muestra cada una con su ruta, un enlace «Abrir esta carpeta» y la marca «la que revisa el CRM». Solo HTML. Probado con datos de ejemplo; Drive real NO.
+
+## 24/12/2026 — Ficha: carpeta en una franja a lo ancho
+- El botón «Ir a la carpeta del cliente» y su desplegable ahora van en una franja al final de los datos (sin huecos en blanco); el aviso de «2 carpetas» ya no repite las rutas (se ven en el desplegable). Solo HTML/CSS.

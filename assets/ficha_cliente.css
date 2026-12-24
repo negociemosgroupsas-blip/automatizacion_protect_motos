@@ -104,10 +104,12 @@ body.pm-oscuro:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win td a{color:#1e
 .fx-resumen .ok i svg{stroke:#2f6f57}.fx-resumen .no{color:#9b2c3f;font-weight:700}.fx-resumen .no i svg{stroke:#9b2c3f}.fx-resumen .n{color:#5f6f93}.fx-resumen .n i svg{stroke:#9aa7c4}
 .fx-resumen .fx-res-p{padding:10px 16px;font-size:.88rem;color:#5f6f93}
 
-/* Botón de la carpeta del cliente dentro de la ficha (recuadro de la derecha) */
+/* Carpeta del cliente: una sola franja a lo ancho al final de los datos (sin huecos en blanco) */
 .fx-carp[hidden]{display:none!important}
+.fx-carp{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 16px;border-top:1px solid #e1e7f2;padding-top:8px;margin-top:2px}
 .fx-carp .btn{display:inline-block;text-decoration:none}
-.fx-carp .fx-ubic{margin-top:8px;font-size:.85rem;color:#5f6f93}
+.fx-carp .fx-ubic{flex:1 1 260px;font-size:.85rem;color:#5f6f93;align-self:center}
 .fx-carp .fx-ubic summary{cursor:pointer;font-weight:700;color:#13223f}
-.fx-carp .fx-ubic div{margin-top:6px;padding:8px 10px;background:#f4f7fb;border:1px solid #e1e7f2;border-radius:8px;color:#13223f;overflow-wrap:anywhere}
+.fx-carp .fx-ubic>div{margin-top:6px;padding:6px 10px;background:#fff;border:1px solid #e1e7f2;border-radius:8px;color:#13223f;overflow-wrap:anywhere}
+.fx-carp .fx-ubic>div a{margin-left:8px}
 .fx-win .campo .valor{overflow-wrap:anywhere}
