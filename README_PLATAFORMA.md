@@ -1192,3 +1192,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 24/12/2026 — Ayuda de ventas en media hoja carta
 - Nuevo `material_ventas/Ayuda_Ventas_Media_Hoja.pdf` (5,5 x 8,5 in, 1 página, versión sencilla; fuente `ayuda_ventas_media.html`). No cambió el CRM ni Apps Script.
+
+## 24/12/2026 — Ayuda de ventas sin diseño
+- `Ayuda_Ventas_Media_Hoja.pdf` ahora es solo texto negro sobre blanco (sin logo, colores ni recuadros), a pedido de la dueña. No cambió el CRM ni Apps Script.
