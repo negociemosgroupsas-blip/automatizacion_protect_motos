@@ -408,17 +408,17 @@
   body.pm-oscuro .acciones-fila .btn-gris{background:rgba(148,170,230,.2)!important;color:#fff!important;border-color:transparent!important}
 </style>
 
-<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizador_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/lato_b64.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizacion_doc.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/cotizacion_renov.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<script src="../assets/multi_capturas.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizador_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/lato_b64.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizacion_doc.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/cotizacion_renov.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 
@@ -945,6 +945,17 @@
     function pintar(){
       if(!el) return;
       var falt = faltan();
+      try{
+        var fw0 = el.closest ? el.closest('.fx-win') : null, sl = fw0 ? fw0.querySelector('[data-carp-slot]') : null;
+        if(sl && R && !R.error){
+          var ruta = (R.carpetaPrincipal||'') + (R.subcarpeta ? ' / '+R.subcarpeta : '');
+          sl.hidden = false;
+          sl.innerHTML = R.encontrada && R.url
+            ? '<a class="btn btn-azul btn-sm" href="'+esc(R.url)+'" target="_blank" rel="noopener">Ir a la carpeta del cliente</a>'+
+              '<details class="fx-ubic"><summary>Ver ubicación de la carpeta</summary><div>'+esc(ruta||'—')+'</div></details>'
+            : '<div class="etiqueta">Carpeta del cliente</div><div class="valor">Aún no tiene carpeta; se crea sola al subir el primer documento.</div>';
+        }
+      }catch(e){}
       if(R && !R.error) chip(aplica() ? (falt.length ? 'Faltan '+falt.length+' documento(s)' : 'Documentos completos') : '', falt.length ? 'rojo' : 'verde');
       var h = '<h4>Documentos del cliente<span>'+(R&&R.encontrada&&R.url?'<a class="btn btn-azul btn-sm" href="'+esc(R.url)+'" target="_blank" rel="noopener">Abrir carpeta del cliente</a>':'<button type="button" class="btn btn-azul btn-sm" data-abrir-carpeta="1">Abrir carpeta del cliente</button>')+'</span></h4>';
       if(!R){ el.innerHTML = h+'<div class="dcl-av">Revisando la carpeta del cliente…</div>'; return; }
@@ -955,7 +966,7 @@
         : '<div class="dcl-av bien">✓ El cliente tiene todos los documentos.</div>';
       if(!R.encontrada) h += '<div class="dcl-pie" style="border-top:0">Este cliente aún no tiene carpeta: se crea sola al subir el primer documento.</div>';
       else {
-        h += '<div class="dcl-pie" style="border-top:0">Carpeta que revisa el CRM: <b>'+esc(R.carpetaPrincipal||'')+'</b>'+(R.subcarpeta?' / '+esc(R.subcarpeta):'')+'</div>';
+        /* la ubicación de la carpeta ahora está en la ficha de arriba (botón «Ir a la carpeta» y su desplegable) */
         if((R.carpetas||[]).length > 1) h += '<div class="dcl-av mal">⚠ Hay '+R.carpetas.length+' carpetas que parecen de este cliente (los archivos pueden estar repartidos): '+R.carpetas.map(function(c){ return '<a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+esc(c.ruta)+'</a>'; }).join(' · ')+'</div>';
       }
       h += '<label class="us"><input type="checkbox" id="dclUsada"'+(usada?' checked':'')+'> La moto es usada (pide matrícula del propietario anterior y matrícula nueva, y fotos de la moto)</label>';
@@ -3371,6 +3382,7 @@
       campoFicha('Celular', encontrado.celular)+
       campoFicha('Correo', encontrado.correo || ((extrasCRM[encontrado.contrato]||{}).correo) || '—')+
       '<div class="campo"><div class="etiqueta">Beneficiario</div><div class="valor" id="fxBen">Consultando…</div></div>'+
+      '<div class="campo fx-carp" data-carp-slot="1" hidden></div>'+
     '</div>';
     html += '<div class="vig-det" hidden>'+alarmasVigenciaDe([encontrado])+'</div>';
 
@@ -3748,10 +3760,10 @@
   }
 })();
 </script>
-<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/wa_limpio.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   var b=document.getElementById('btnBarra');if(!b)return;

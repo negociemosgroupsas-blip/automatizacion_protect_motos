@@ -1207,3 +1207,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 24/12/2026 — Cobros: un solo buscador
 - Se quitó (ocultó) el buscador repetido del panel «Historial del cliente»; se busca con la barra de arriba, que abre la ficha igual que antes. Solo HTML (cobros.html). El buscador general de arriba del CRM no se tocó.
+
+## 24/12/2026 — Ficha: botón «Ir a la carpeta del cliente» + ubicación desplegable
+- En el espacio vacío de la ficha (a la derecha, junto a Beneficiario) ahora hay un botón «Ir a la carpeta del cliente» (abre Drive) y debajo «Ver ubicación de la carpeta», cerrado por defecto, que muestra la ruta. Se quitó la línea «Carpeta que revisa el CRM» de Documentos (ya está ahí). El correo largo ya no se monta sobre Beneficiario. Solo HTML/CSS. Probado con datos de ejemplo; Drive real NO.
