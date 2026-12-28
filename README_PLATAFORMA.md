@@ -1233,3 +1233,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - Un pago con varias cuotas (ej. «2-3-4-5») ya no se cuenta como «No aparece en el banco»: queda como «Varias cuotas · revisar a mano» (el banco no lo muestra con ese valor exacto) y no suma a los que no aparecen. Solo HTML. Pendiente: averiguar por qué otros pagos que la dueña sí encontró en el banco salen como «no aparece» (se necesitan ejemplos).
 
 - Ajuste: la etiqueta de pagos de varias cuotas quedó solo como «Varias cuotas» (sin «revisar a mano»), pedido de la dueña.
+
+## 28/12/2026 — Verificación bancaria: resumen por año y mes solo con la hoja del banco
+- «Con pago registrado / Sin comprobante» pasan a «Con cliente / Sin identificar» y se calculan SOLO con la hoja del banco: con cliente = la fila ya tiene nombre escrito en la hoja del banco. Ya no usa la hoja Pagos. Solo HTML. Probado solo la sintaxis; hoja real NO.
