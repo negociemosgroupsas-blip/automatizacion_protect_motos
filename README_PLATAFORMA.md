@@ -1216,3 +1216,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 24/12/2026 — Ficha: carpeta en una franja a lo ancho
 - El botón «Ir a la carpeta del cliente» y su desplegable ahora van en una franja al final de los datos (sin huecos en blanco); el aviso de «2 carpetas» ya no repite las rutas (se ven en el desplegable). Solo HTML/CSS.
+
+## 28/12/2026 — Verificación bancaria: el resumen por año y mes sube al inicio
+- «Resumen del dinero que entra por año y mes» ahora está arriba, al inicio de la hoja (antes estaba abajo, después de «Pagos registrados que no aparecen en el banco»). Mismo contenido y mismo diseño; aparece cuando carga el banco, igual que el resto. Solo HTML (banco.html). Probado con datos de ejemplo (sin conector); hojas reales NO.

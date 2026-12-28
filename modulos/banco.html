@@ -80,13 +80,27 @@
   body.pm-oscuro #mnVen{background:var(--d-input,#14224a)!important;border-color:var(--d-line,#5a74c0)!important}
   body.pm-oscuro #mnVen div,body.pm-oscuro #mnVen label,body.pm-oscuro #mnVen span,body.pm-oscuro #mnVen summary{color:#c9d6f5!important}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
 <main>
   <p class="estado estl nop" id="est">Cargando…</p><p class="estado estl nop" id="estBanco"></p>
+  <div id="resultado3" style="display:none">   <!-- Resumen del dinero por año y mes: arriba, al inicio de la hoja; se muestra junto con el resto de resultados -->
+    <details class="panel acc"><summary>Resumen del dinero que entra por año y mes</summary>
+    <section id="pRes" style="margin-top:10px">
+      <p class="sub" style="margin:0 0 10px">Suma de TODO lo que entró al banco según la hoja. «Con pago registrado» = aparece en Pagos con esa fecha y valor; «Sin comprobante» = entró plata y no hay un pago registrado.</p>
+      <div class="fil nop"><label>Año <select id="rsAnio"></select></label></div>
+      <div class="tiles" id="rsTiles" style="margin-top:10px"></div>
+      <details id="rsDet" style="margin:6px 0 12px"><summary style="cursor:pointer;font-weight:700">🧹 ¿Qué cuenta como consignación de cliente? <span id="rsExN" style="font-weight:400;color:var(--suave)"></span></summary>
+        <p class="sub" style="margin:8px 0">Estas son todas las descripciones distintas que traen las entradas del banco. <b>Marque las que NO son consignaciones de clientes</b> (traslados suyos, préstamos, reintegros…) y quedan fuera de los totales. Se guarda para la próxima vez. Los números dentro de la descripción se ignoran para agrupar.</p>
+        <div class="fil nop"><label>Buscar descripción<input type="search" id="rsBus" placeholder="ej. traslado"></label><button class="btn v" id="rsSug" type="button">✨ Marcar las que parecen no ser de clientes</button><button class="btn d" id="rsLimpia" type="button">Quitar todas las marcas</button><span class="estado" id="rsSugT" style="margin:0"></span></div>
+        <div class="scroll" style="max-height:340px;overflow:auto"><table><thead><tr><th>No es de cliente</th><th>Descripción (ejemplo)</th><th class="num">Veces</th><th class="num">Total</th></tr></thead><tbody id="rsDesc"></tbody></table></div></details>
+      <div class="scroll"><table><thead><tr><th id="rsTh">Período</th><th class="num">Total que entró</th><th class="num">Con pago registrado</th><th class="num">Sin comprobante</th><th class="num">% sin comprobante</th><th class="num">Consignaciones</th></tr></thead><tbody id="rsCuerpo"></tbody></table></div>
+    
+    </section></details>
+  </div>
   <div class="yrs" id="yrs"></div>
   <section class="bp">
     <div class="bt nop">
@@ -127,25 +141,14 @@
 <details class="panel acc"><summary>Pagos registrados que no aparecen en el banco <span id="nSin"></span></summary>
     <section class="panel" id="pSin"><h3 class="sec">Pagos registrados que no aparecen en el banco</h3><p class="sub" id="subSin"></p><div class="scroll"><table><thead><tr><th>Fecha del pago</th><th>Cliente</th><th>Contrato · cuota</th><th class="num">Valor</th><th>Estado</th><th>Observación</th></tr></thead><tbody id="cuerpoSin"></tbody></table></div></section>
     </details>
-    <details class="panel acc"><summary>Resumen del dinero que entra por año y mes</summary>
-    <section id="pRes" style="margin-top:10px">
-      <p class="sub" style="margin:0 0 10px">Suma de TODO lo que entró al banco según la hoja. «Con pago registrado» = aparece en Pagos con esa fecha y valor; «Sin comprobante» = entró plata y no hay un pago registrado.</p>
-      <div class="fil nop"><label>Año <select id="rsAnio"></select></label></div>
-      <div class="tiles" id="rsTiles" style="margin-top:10px"></div>
-      <details id="rsDet" style="margin:6px 0 12px"><summary style="cursor:pointer;font-weight:700">🧹 ¿Qué cuenta como consignación de cliente? <span id="rsExN" style="font-weight:400;color:var(--suave)"></span></summary>
-        <p class="sub" style="margin:8px 0">Estas son todas las descripciones distintas que traen las entradas del banco. <b>Marque las que NO son consignaciones de clientes</b> (traslados suyos, préstamos, reintegros…) y quedan fuera de los totales. Se guarda para la próxima vez. Los números dentro de la descripción se ignoran para agrupar.</p>
-        <div class="fil nop"><label>Buscar descripción<input type="search" id="rsBus" placeholder="ej. traslado"></label><button class="btn v" id="rsSug" type="button">✨ Marcar las que parecen no ser de clientes</button><button class="btn d" id="rsLimpia" type="button">Quitar todas las marcas</button><span class="estado" id="rsSugT" style="margin:0"></span></div>
-        <div class="scroll" style="max-height:340px;overflow:auto"><table><thead><tr><th>No es de cliente</th><th>Descripción (ejemplo)</th><th class="num">Veces</th><th class="num">Total</th></tr></thead><tbody id="rsDesc"></tbody></table></div></details>
-      <div class="scroll"><table><thead><tr><th id="rsTh">Período</th><th class="num">Total que entró</th><th class="num">Con pago registrado</th><th class="num">Sin comprobante</th><th class="num">% sin comprobante</th><th class="num">Consignaciones</th></tr></thead><tbody id="rsCuerpo"></tbody></table></div>
-    
-    </section></details>
+
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/recup_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/venta_recuperada.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/recup_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/venta_recuperada.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   'use strict';
@@ -767,7 +770,7 @@
     return norm([bonita(m.fecha),m.desc,m.valor,m.cli,m.det,(m.obs||[]).join(' ')].join(' ')).indexOf(q)>=0;
   }
   function pintar(){
-    $('resultado').style.display='block';$('resultado2').style.display='block';
+    $('resultado').style.display='block';$('resultado2').style.display='block';$('resultado3').style.display='block';
     try{pintarResumen()}catch(e){}try{pintarAnotar()}catch(e){}
     var EX=exclSet(),base=ARCH.movs.filter(entV);
     if(!base.length){$('yrs').innerHTML='';$('tabs').innerHTML='';$('mesr').innerHTML='';$('cuerpo').innerHTML='';$('avisos').innerHTML='';$('vacio').style.display='block';$('vacio').textContent='La hoja del banco no tiene consignaciones de entrada para mostrar.';$('meta').textContent='';return}
@@ -819,7 +822,7 @@
     $('cuerpo').innerHTML=h;
     $('vacio').style.display=L.length?'none':'block';$('vacio').textContent='Ningún movimiento en esta vista.';
     var sumP=P.reduce(function(s,m){return s+(m.rep?0:m.valor)},0),nEx=Object.keys(EX).length;
-    $('meta').textContent='Versión 20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz · '+L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
+    $('meta').textContent='Versión 20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz · '+L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
     $('subSin').textContent=SIN.length?(pe+' pendiente(s) de banco y '+ns+' que no aparecen.'):'Todos los pagos registrados aparecen en el banco.';
     $('cuerpoSin').innerHTML=SIN.map(function(r){var p=r.p;return '<tr><td>'+bonita(p.fecha)+'</td><td class="cli">'+esc(p.cliente)+'</td><td>'+esc([p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · '))+'</td><td class="num"><b>'+cop(p.valor)+'</b></td><td>'+etq(r.est)+'</td><td class="obs">'+r.obs.map(function(o){return '<div>• '+esc(o)+'</div>'}).join('')+'</td></tr>'}).join('');
   }
@@ -850,7 +853,7 @@
   function procesar(file){
     if(!file)return;var rd=new FileReader();
     rd.onload=function(){try{ARCH=leerBanco(new Uint8Array(rd.result),file.name);ARCH.origen='archivo';filtro='';$('dropTxt').textContent='Archivo cargado: '+file.name+' ('+ARCH.movs.length+' movimientos). Puede subir otro cuando quiera.';
-      if(!PAGOS){est('Esperando la hoja Pagos… pulse «Volver a leer la hoja Pagos» si no carga.','er');return}cruzar()}catch(e){ARCH=null;$('resultado').style.display='none';$('resultado2').style.display='none';$('dropTxt').textContent=''+e.message}};
+      if(!PAGOS){est('Esperando la hoja Pagos… pulse «Volver a leer la hoja Pagos» si no carga.','er');return}cruzar()}catch(e){ARCH=null;$('resultado').style.display='none';$('resultado2').style.display='none';$('resultado3').style.display='none';$('dropTxt').textContent=''+e.message}};
     rd.readAsArrayBuffer(file);
   }
   $('bElegir').addEventListener('click',function(e){e.stopPropagation();$('archivo').click()});
@@ -863,7 +866,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>
