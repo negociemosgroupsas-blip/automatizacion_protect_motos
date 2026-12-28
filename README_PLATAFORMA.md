@@ -1231,3 +1231,5 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 28/12/2026 — Verificación bancaria: pagos de varias cuotas
 - Un pago con varias cuotas (ej. «2-3-4-5») ya no se cuenta como «No aparece en el banco»: queda como «Varias cuotas · revisar a mano» (el banco no lo muestra con ese valor exacto) y no suma a los que no aparecen. Solo HTML. Pendiente: averiguar por qué otros pagos que la dueña sí encontró en el banco salen como «no aparece» (se necesitan ejemplos).
+
+- Ajuste: la etiqueta de pagos de varias cuotas quedó solo como «Varias cuotas» (sin «revisar a mano»), pedido de la dueña.
