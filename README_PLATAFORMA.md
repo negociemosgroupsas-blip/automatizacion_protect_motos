@@ -1219,3 +1219,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 28/12/2026 — Verificación bancaria: el resumen por año y mes sube al inicio
 - «Resumen del dinero que entra por año y mes» ahora está arriba, al inicio de la hoja (antes estaba abajo, después de «Pagos registrados que no aparecen en el banco»). Mismo contenido y mismo diseño; aparece cuando carga el banco, igual que el resto. Solo HTML (banco.html). Probado con datos de ejemplo (sin conector); hojas reales NO.
+
+## 28/12/2026 — Verificación bancaria: «Fila repetida» muestra lo que dice la hoja Pagos
+- La regla ya era: una fila del banco es repetida solo si hay MÁS filas iguales (misma persona, fecha y valor) que pagos registrados en la hoja Pagos (si el cliente pagó dos veces y hay 2 pagos, las dos cuentan). Ahora, en la pestaña «Repetidas», cada fila dice cuántos pagos hay en Pagos, cuántas filas iguales hay en el banco y cuántas sobran. El CRM sigue sin borrar nada. Solo HTML (banco.html). Probado con datos de ejemplo.
