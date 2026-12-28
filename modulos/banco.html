@@ -80,8 +80,8 @@
   body.pm-oscuro #mnVen{background:var(--d-input,#14224a)!important;border-color:var(--d-line,#5a74c0)!important}
   body.pm-oscuro #mnVen div,body.pm-oscuro #mnVen label,body.pm-oscuro #mnVen span,body.pm-oscuro #mnVen summary{color:#c9d6f5!important}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -100,6 +100,14 @@
       <div class="scroll"><table><thead><tr><th id="rsTh">Período</th><th class="num">Total que entró</th><th class="num">Con pago registrado</th><th class="num">Sin comprobante</th><th class="num">% sin comprobante</th><th class="num">Consignaciones</th></tr></thead><tbody id="rsCuerpo"></tbody></table></div>
     
     </section></details>
+  
+    <details class="panel acc" id="prDet"><summary>Pagos repetidos en la hoja Pagos <span id="prN"></span></summary>
+      <section id="prSec" style="margin-top:10px">
+        <p class="sub" style="margin:0 0 8px">Son pagos de la hoja <b>Pagos</b> con el mismo cliente, contrato, cuota, fecha y valor. Decida usted: si son dos pagos de verdad, marque «Está bien»; si es un pago anotado dos veces, marque «Es un pago repetido» y borre en la hoja la fila que se indica (el CRM no borra nada). Su decisión queda guardada en este navegador.</p>
+        <div class="fil nop"><label>Ver <select id="prFil"><option value="pend">Por decidir</option><option value="rep">Marcados como repetidos</option><option value="ok">Marcados como «está bien»</option><option value="todos">Todos</option></select></label></div>
+        <div id="prLista"></div>
+      </section>
+    </details>
   </div>
   <div class="yrs" id="yrs"></div>
   <section class="bp">
@@ -144,11 +152,11 @@
 
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/recup_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/venta_recuperada.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/recup_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/venta_recuperada.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   'use strict';
@@ -196,11 +204,36 @@
     }).then(function(r){if(!r||r.ok===false)throw new Error((r&&r.error)||'Respuesta inválida.');return r});
   }
   function est(t,c){var e=$('est');e.textContent=t;e.className='estado estl nop '+(c||'')}
+
+  /* ---------- Pagos repetidos en la hoja Pagos: la dueña decide si «está bien» o «es un pago repetido» (solo se guarda en este navegador; el CRM no borra nada) ---------- */
+  function prDec(){try{return JSON.parse(LS('pm_pagos_rep')||'{}')}catch(e){return {}}}
+  function prGuardar(o){try{localStorage.setItem('pm_pagos_rep',JSON.stringify(o))}catch(e){}}
+  function prGrupos(){
+    var g={};(PAGOS||[]).forEach(function(p){if(!p.fila)return;var k=[norm(p.cliente),String(p.contrato||'').trim(),String(p.cuota||'').trim(),p.fecha,p.valor].join('|');(g[k]=g[k]||[]).push(p)});
+    return Object.keys(g).filter(function(k){return g[k].length>1}).map(function(k){var L=g[k].slice().sort(function(a,b){return a.fila-b.fila});return {k:k,filas:L}}).sort(function(a,b){return b.filas[0].fecha<a.filas[0].fecha?-1:1});
+  }
+  function pintarPagRep(){
+    var det=$('prDet');if(!det||!PAGOS)return;
+    var G=prGrupos(),D=prDec(),f=$('prFil').value;
+    var pend=G.filter(function(x){return !D[x.k]}).length;
+    $('prN').textContent=G.length?'· '+(pend?pend+' por decidir':'todos decididos')+' (de '+G.length+')':'· ninguno';
+    var V=G.filter(function(x){var d=D[x.k]&&D[x.k].d;return f==='todos'||(f==='pend'&&!d)||(f==='rep'&&d==='rep')||(f==='ok'&&d==='ok')});
+    if(!V.length){$('prLista').innerHTML='<p class="sub">'+(G.length?'No hay pagos en esta lista.':'No hay pagos repetidos en la hoja Pagos.')+'</p>';return}
+    $('prLista').innerHTML=V.map(function(x){
+      var d=D[x.k]&&D[x.k].d,p0=x.filas[0],borrar=x.filas.slice(1).map(function(p){return p.fila}).join(', ');
+      var tr=x.filas.map(function(p,i){return '<tr><td>'+p.fila+'</td><td>'+esc(p.cliente)+'</td><td>'+esc(p.contrato)+'</td><td>'+esc(p.cuota)+'</td><td>'+bonita(p.fecha)+'</td><td class="num">'+cop(p.valor)+'</td><td>'+esc(p.nota||'')+'</td><td>'+(d==='rep'?(i?'<b>Borrar esta fila</b>':'Se queda'):'')+'</td></tr>'}).join('');
+      var acc=d==='rep'?'<p class="sub" style="margin:6px 0"><b>Marcado como pago repetido.</b> Borre en la hoja Pagos la fila '+borrar+' (la primera, fila '+p0.fila+', se queda). Cuando la borre, pulse «Volver a leer la hoja Pagos». <button type="button" class="bb" data-pr="'+esc(x.k)+'" data-d="">Deshacer</button></p>'
+        :d==='ok'?'<p class="sub" style="margin:6px 0"><b>Marcado: está bien</b> (son '+x.filas.length+' pagos de verdad). <button type="button" class="bb" data-pr="'+esc(x.k)+'" data-d="">Deshacer</button></p>'
+        :'<p style="margin:6px 0"><button type="button" class="bb" data-pr="'+esc(x.k)+'" data-d="ok">Está bien: son '+x.filas.length+' pagos</button> <button type="button" class="bb" data-pr="'+esc(x.k)+'" data-d="rep">Es un pago repetido</button></p>';
+      return '<div style="border:1px solid #e1e7f2;border-radius:12px;padding:8px 12px;margin:0 0 10px"><div class="scroll"><table><thead><tr><th>Fila en Pagos</th><th>Cliente</th><th>Contrato</th><th>Cuota</th><th>Fecha</th><th class="num">Valor</th><th>Nota</th><th></th></tr></thead><tbody>'+tr+'</tbody></table></div>'+acc+'</div>'}).join('');
+  }
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pr]');if(!b)return;var D=prDec(),k=b.getAttribute('data-pr'),d=b.getAttribute('data-d');if(d)D[k]={d:d,t:Date.now()};else delete D[k];prGuardar(D);pintarPagRep()});
+  document.addEventListener('change',function(e){if(e.target&&e.target.id==='prFil')pintarPagRep()});
   function cargar(){
     est('Leyendo la hoja Pagos…');$('bRec').disabled=true;
     return llamar().then(function(r){
       PAGOS_OK=true;PAGOS=(r.pagos||[]).filter(function(p){return p.fechaPagoISO&&Number(p.valorPagado)>0}).map(function(p,i){return {i:i,fecha:p.fechaPagoISO,valor:Math.round(Number(p.valorPagado)),cliente:p.cliente||'',contrato:p.contrato||'',cuota:p.cuota||'',nota:p.nota||'',fila:p.fila||0,cruceBanco:p.cruceBanco||'',usado:false}});
-      CONTR=(r.contratos||[]).filter(function(c){return c.cliente||c.contrato});
+      CONTR=(r.contratos||[]).filter(function(c){return c.cliente||c.contrato});try{pintarPagRep()}catch(e){}
       var f=PAGOS.map(function(p){return p.fecha}).sort();
       est('Conectado · '+PAGOS.length+' pagos registrados'+(f.length?' (del '+bonita(f[0])+' al '+bonita(f[f.length-1])+')':''),'ok');
       if(ARCH)cruzar();else leerHojaBanco();
@@ -822,7 +855,7 @@
     $('cuerpo').innerHTML=h;
     $('vacio').style.display=L.length?'none':'block';$('vacio').textContent='Ningún movimiento en esta vista.';
     var sumP=P.reduce(function(s,m){return s+(m.rep?0:m.valor)},0),nEx=Object.keys(EX).length;
-    $('meta').textContent='Versión 20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz · '+L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
+    $('meta').textContent='Versión 20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz · '+L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
     $('subSin').textContent=SIN.length?(pe+' pendiente(s) de banco y '+ns+' que no aparecen.'):'Todos los pagos registrados aparecen en el banco.';
     $('cuerpoSin').innerHTML=SIN.map(function(r){var p=r.p;return '<tr><td>'+bonita(p.fecha)+'</td><td class="cli">'+esc(p.cliente)+'</td><td>'+esc([p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · '))+'</td><td class="num"><b>'+cop(p.valor)+'</b></td><td>'+etq(r.est)+'</td><td class="obs">'+r.obs.map(function(o){return '<div>• '+esc(o)+'</div>'}).join('')+'</td></tr>'}).join('');
   }
@@ -866,7 +899,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>

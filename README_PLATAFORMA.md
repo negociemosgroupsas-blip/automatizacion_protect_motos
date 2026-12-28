@@ -1222,3 +1222,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 28/12/2026 — Verificación bancaria: «Fila repetida» muestra lo que dice la hoja Pagos
 - La regla ya era: una fila del banco es repetida solo si hay MÁS filas iguales (misma persona, fecha y valor) que pagos registrados en la hoja Pagos (si el cliente pagó dos veces y hay 2 pagos, las dos cuentan). Ahora, en la pestaña «Repetidas», cada fila dice cuántos pagos hay en Pagos, cuántas filas iguales hay en el banco y cuántas sobran. El CRM sigue sin borrar nada. Solo HTML (banco.html). Probado con datos de ejemplo.
+
+## 28/12/2026 — Verificación bancaria: «Pagos repetidos en la hoja Pagos»
+- Nuevo panel arriba (bajo el resumen por año y mes) que lista los pagos de la hoja Pagos con el mismo cliente, contrato, cuota, fecha y valor, con el número de fila de cada uno. Por cada grupo la dueña decide: «Está bien: son N pagos» o «Es un pago repetido» (entonces indica qué filas borrar en la hoja Pagos; la primera se queda). La decisión se guarda en el navegador y se puede deshacer; el CRM NO borra nada. Solo HTML (banco.html). Probado con datos de ejemplo; hoja real NO.
