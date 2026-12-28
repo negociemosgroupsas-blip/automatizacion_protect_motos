@@ -1246,3 +1246,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 28/12/2026 — Verificación bancaria: tarjetas como las del Inicio
 - Las tarjetas de años y las del Resumen por año y mes ahora son como las del Inicio: azul marino con degradado, línea dorada arriba, círculo y recuadro de ícono; iguales en modo claro y oscuro (pedido de la dueña). Solo HTML (banco.html). Probado con datos de ejemplo; hoja real NO.
+
+## 28/12/2026 — Verificación bancaria: «Entró en [mes]» con más relevancia
+- Opción C elegida por la dueña: la cifra del mes va grande (2.4rem) en una tarjeta con borde dorado a la izquierda sobre franja gris suave; en modo oscuro la tarjeta es azul marino. Solo HTML (banco.html). Probado con datos de ejemplo; hoja real NO.
