@@ -80,8 +80,8 @@
   body.pm-oscuro #mnVen{background:var(--d-input,#14224a)!important;border-color:var(--d-line,#5a74c0)!important}
   body.pm-oscuro #mnVen div,body.pm-oscuro #mnVen label,body.pm-oscuro #mnVen span,body.pm-oscuro #mnVen summary{color:#c9d6f5!important}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -152,11 +152,11 @@
 
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/recup_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/venta_recuperada.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/recup_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/venta_recuperada.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   'use strict';
@@ -723,6 +723,25 @@
   });
 
   /* ---------- cruce: fecha + valor ---------- */
+
+  /* Para un pago que «no aparece»: busca en la hoja del banco el movimiento más parecido y explica por qué no se unió */
+  function pistaBanco(p,obs){
+    try{
+      var M=(ARCH.todos||[]).filter(function(m){return m.entra});
+      var mismoV=M.filter(function(m){return m.valor===p.valor&&Math.abs(dif(m.fecha,p.fecha))<=45}).sort(function(a,b){return Math.abs(dif(a.fecha,p.fecha))-Math.abs(dif(b.fecha,p.fecha))});
+      if(mismoV.length){
+        var m=mismoV[0],d=Math.abs(dif(m.fecha,p.fecha)),nom=m.anot&&String(m.anot).replace(/^[\s\-–.]+$/,'')?m.anot:'';
+        var t='En el banco SÍ hay un movimiento de '+cop(m.valor)+' el '+bonita(m.fecha)+(d?' (a '+d+' día'+(d===1?'':'s')+' del pago)':' (misma fecha)')+', fila '+filaReal(m)+' de su hoja del banco';
+        if(nom)t+=', con el nombre «'+nom+'» escrito: por eso el CRM no lo une con «'+p.cliente+'» (el nombre escrito manda). Si es el mismo cliente, escriba en esa fila el nombre tal como está en Pagos.';
+        else if(d>2)t+=': la fecha se aleja más de lo que permite la tolerancia (suba «Tolerancia de fecha» o corrija la fecha del pago).';
+        else t+=': ya lo está usando otro pago igual.';
+        obs.unshift(t);return;
+      }
+      var cerca=M.filter(function(m){return Math.abs(dif(m.fecha,p.fecha))<=2&&Math.abs(m.valor-p.valor)<=Math.max(1000,p.valor*0.05)}).sort(function(a,b){return Math.abs(a.valor-p.valor)-Math.abs(b.valor-p.valor)});
+      if(cerca.length){var c=cerca[0];obs.unshift('El movimiento más parecido del banco es de '+cop(c.valor)+' el '+bonita(c.fecha)+' (fila '+filaReal(c)+'), con '+cop(Math.abs(c.valor-p.valor))+' de diferencia. Si es este, corrija el valor del pago en la hoja Pagos.');return}
+      obs.unshift('No hay en el banco ningún movimiento de '+cop(p.valor)+' cerca de esa fecha (revisé 45 días antes y después).');
+    }catch(e){}
+  }
   function cruzar(){
     if(!ARCH||!PAGOS)return;
     if(!ARCH.todos)ARCH.todos=ARCH.movs;
@@ -793,7 +812,7 @@
       if(/\d+\s*(-|–|,|;| y | a )\s*\d+/i.test(String(p.cuota||''))){r.est='mul';r.obs.push('Este pago junta varias cuotas ('+p.cuota+'): por eso no sale en el banco con ese valor. Es normal: no se marca como «no aparece».')}
       else if(p.fecha>f1){r.est='pen';r.obs.push('Es posterior al último movimiento del archivo ('+bonita(f1)+'): todavía no se puede comparar: cuando el banco lo muestre, pulse «Guardar y leer el banco».')}
       else if(dias<=2){r.est='pen';r.obs.push('Registrado hace '+dias+' día'+(dias===1?'':'s')+': es normal que el banco aún no lo muestre.')}
-      else{r.est='nof';r.obs.push('Ya pasaron '+dias+' días y no hay un movimiento con ese valor'+(tol?' en esa fecha o cerca':' en esa fecha')+'. Revise el comprobante o si el cliente pagó otro valor.')}
+      else{r.est='nof';r.obs.push('Ya pasaron '+dias+' días y no hay un movimiento con ese valor'+(tol?' en esa fecha o cerca':' en esa fecha')+'. Revise el comprobante o si el cliente pagó otro valor.');pistaBanco(p,r.obs)}
       return r});
     pintar();
   }
@@ -866,7 +885,7 @@
     $('cuerpo').innerHTML=h;
     $('vacio').style.display=L.length?'none':'block';$('vacio').textContent='Ningún movimiento en esta vista.';
     var sumP=P.reduce(function(s,m){return s+(m.rep?0:m.valor)},0),nEx=Object.keys(EX).length;
-    $('meta').textContent='Versión 20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz · '+L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
+    $('meta').textContent='Versión 20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz · '+L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
     var nm=SIN.filter(function(r){return r.est==='mul'}).length;$('subSin').textContent=SIN.length?(pe+' pendiente(s) de banco y '+ns+' que no aparecen'+(nm?'; además '+nm+' pago(s) de varias cuotas (es normal que no salgan en el banco)':'')+'.'):'Todos los pagos registrados aparecen en el banco.';
     $('cuerpoSin').innerHTML=SIN.map(function(r){var p=r.p;return '<tr><td>'+bonita(p.fecha)+'</td><td class="cli">'+esc(p.cliente)+'</td><td>'+esc([p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · '))+'</td><td class="num"><b>'+cop(p.valor)+'</b></td><td>'+etq(r.est)+'</td><td class="obs">'+r.obs.map(function(o){return '<div>• '+esc(o)+'</div>'}).join('')+'</td></tr>'}).join('');
   }
@@ -910,7 +929,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>

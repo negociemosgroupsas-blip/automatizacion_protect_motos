@@ -1238,3 +1238,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - «Con pago registrado / Sin comprobante» pasan a «Con cliente / Sin identificar» y se calculan SOLO con la hoja del banco: con cliente = la fila ya tiene nombre escrito en la hoja del banco. Ya no usa la hoja Pagos. Solo HTML. Probado solo la sintaxis; hoja real NO.
 
 - Resumen por año y mes: se quitó la separación «Con cliente / Sin identificar»; ahora solo Total que entró y Consignaciones, todo de la hoja del banco sin importar si tiene cliente (pedido de la dueña). Solo HTML.
+
+## 28/12/2026 — Verificación bancaria: por qué un pago «no aparece en el banco»
+- Cada pago que no aparece ahora trae una pista: si en la hoja del banco hay un movimiento del mismo valor (±45 días) dice la fila, la fecha y si lo impide un nombre ya escrito o la tolerancia de fecha; si hay uno casi igual (±2 días, diferencia pequeña) lo indica; si no hay nada, lo dice. Solo HTML; no cambia ningún dato.
