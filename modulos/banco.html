@@ -80,8 +80,8 @@
   body.pm-oscuro #mnVen{background:var(--d-input,#14224a)!important;border-color:var(--d-line,#5a74c0)!important}
   body.pm-oscuro #mnVen div,body.pm-oscuro #mnVen label,body.pm-oscuro #mnVen span,body.pm-oscuro #mnVen summary{color:#c9d6f5!important}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -152,11 +152,11 @@
 
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/recup_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/venta_recuperada.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/recup_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/venta_recuperada.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   'use strict';
@@ -790,7 +790,8 @@
     var fechas=ARCH.todos.map(function(m){return m.fecha}).sort(),f0=ARCH.f0,f1=fechas[fechas.length-1],hoy=iso(new Date());
     SIN=PAGOS.filter(function(p){return !p.usado&&p.fecha>=f0}).map(function(p){
       var r={p:p,obs:[]},dias=dif(hoy,p.fecha);
-      if(p.fecha>f1){r.est='pen';r.obs.push('Es posterior al último movimiento del archivo ('+bonita(f1)+'): todavía no se puede comparar: cuando el banco lo muestre, pulse «Guardar y leer el banco».')}
+      if(/\d+\s*(-|–|,|;| y | a )\s*\d+/i.test(String(p.cuota||''))){r.est='mul';r.obs.push('Este pago junta varias cuotas ('+p.cuota+'): en el banco no sale con ese valor exacto (puede ser una sola consignación o varias). No se marca como «no aparece»; compárelo a mano con el banco.')}
+      else if(p.fecha>f1){r.est='pen';r.obs.push('Es posterior al último movimiento del archivo ('+bonita(f1)+'): todavía no se puede comparar: cuando el banco lo muestre, pulse «Guardar y leer el banco».')}
       else if(dias<=2){r.est='pen';r.obs.push('Registrado hace '+dias+' día'+(dias===1?'':'s')+': es normal que el banco aún no lo muestre.')}
       else{r.est='nof';r.obs.push('Ya pasaron '+dias+' días y no hay un movimiento con ese valor'+(tol?' en esa fecha o cerca':' en esa fecha')+'. Revise el comprobante o si el cliente pagó otro valor.')}
       return r});
@@ -798,7 +799,7 @@
   }
 
   /* ---------- pantalla ---------- */
-  function etq(e){return {ok:'<span class="tag si">Identificado</span>',cer:'<span class="tag sd">≈ Fecha cercana</span>',dud:'<span class="tag sd">? Dudoso</span>',sin:'<span class="tag sn">Sin identificar</span>',sal:'<span class="tag sg">Salida / sin valor de entrada</span>',ya:'<span class="tag sp">Ya anotado</span>',ign:'<span class="tag sg">Ignorado</span>',pen:'<span class="tag sp">Pendiente de banco</span>',nof:'<span class="tag sn">No aparece en el banco</span>'}[e]||''}
+  function etq(e){return {ok:'<span class="tag si">Identificado</span>',cer:'<span class="tag sd">≈ Fecha cercana</span>',dud:'<span class="tag sd">? Dudoso</span>',sin:'<span class="tag sn">Sin identificar</span>',sal:'<span class="tag sg">Salida / sin valor de entrada</span>',ya:'<span class="tag sp">Ya anotado</span>',ign:'<span class="tag sg">Ignorado</span>',pen:'<span class="tag sp">Pendiente de banco</span>',mul:'<span class="tag sp">Varias cuotas · revisar a mano</span>',nof:'<span class="tag sn">No aparece en el banco</span>'}[e]||''}
   var MC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
   function ent(m){return m.entra&&m.est!=='ign'&&m.est!=='rep'}
   function entV(m){return m.entra&&m.est!=='ign'}
@@ -865,8 +866,8 @@
     $('cuerpo').innerHTML=h;
     $('vacio').style.display=L.length?'none':'block';$('vacio').textContent='Ningún movimiento en esta vista.';
     var sumP=P.reduce(function(s,m){return s+(m.rep?0:m.valor)},0),nEx=Object.keys(EX).length;
-    $('meta').textContent='Versión 20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz · '+L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
-    $('subSin').textContent=SIN.length?(pe+' pendiente(s) de banco y '+ns+' que no aparecen.'):'Todos los pagos registrados aparecen en el banco.';
+    $('meta').textContent='Versión 20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz · '+L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
+    var nm=SIN.filter(function(r){return r.est==='mul'}).length;$('subSin').textContent=SIN.length?(pe+' pendiente(s) de banco y '+ns+' que no aparecen'+(nm?'; además '+nm+' pago(s) de varias cuotas que se revisan a mano (el banco no los muestra con ese valor exacto)':'')+'.'):'Todos los pagos registrados aparecen en el banco.';
     $('cuerpoSin').innerHTML=SIN.map(function(r){var p=r.p;return '<tr><td>'+bonita(p.fecha)+'</td><td class="cli">'+esc(p.cliente)+'</td><td>'+esc([p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · '))+'</td><td class="num"><b>'+cop(p.valor)+'</b></td><td>'+etq(r.est)+'</td><td class="obs">'+r.obs.map(function(o){return '<div>• '+esc(o)+'</div>'}).join('')+'</td></tr>'}).join('');
   }
   $('yrs').addEventListener('click',function(e){var b=e.target.closest('[data-y]');if(!b)return;Y=b.dataset.y;MS='';if(ARCH&&PAGOS)pintar()});
@@ -882,7 +883,7 @@
     var ET={rep:'Fila repetida',ok:'Identificado',cer:'Fecha cercana',dud:'Por confirmar',sin:'Sin identificar',ya:'Ya anotado',ign:'Ignorado',sal:''};
     var rows=[cab].concat(ARCH.movs.map(function(m){return m.fila.slice(0,ult).map(function(c){return c instanceof Date?bonita(iso(c)):c}).concat([m.cli||'',m.det||'',ET[m.est]||'',(m.obs||[]).join(' | ')])}));
     var wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=cab.map(function(_,i){return {wch:i>=ult?28:18}});XLSX.utils.book_append_sheet(wb,ws,'Movimientos del banco');
-    var s2=[['Fecha del pago','Cliente','Contrato','Cuota','Valor','Estado','Observación']].concat(SIN.map(function(r){return [bonita(r.p.fecha),r.p.cliente,r.p.contrato,r.p.cuota,r.p.valor,r.est==='pen'?'Pendiente de banco':'No aparece en el banco',r.obs.join(' | ')]}));
+    var s2=[['Fecha del pago','Cliente','Contrato','Cuota','Valor','Estado','Observación']].concat(SIN.map(function(r){return [bonita(r.p.fecha),r.p.cliente,r.p.contrato,r.p.cuota,r.p.valor,r.est==='pen'?'Pendiente de banco':r.est==='mul'?'Varias cuotas (revisar a mano)':'No aparece en el banco',r.obs.join(' | ')]}));
     var w2=XLSX.utils.aoa_to_sheet(s2);w2['!cols']=[14,30,16,10,14,24,90].map(function(w){return {wch:w}});XLSX.utils.book_append_sheet(wb,w2,'Pagos sin movimiento');
     var mi=ARCH.movs.filter(function(m){return m.entra&&m.est!=='ign'&&m.est!=='rep'}),h=iso(new Date());
     var s3=[['VERIFICACIÓN BANCARIA'],['Archivo',ARCH.nombre],['Fecha',h],['Regla','Se compara la fecha y el valor de cada movimiento de entrada con los pagos registrados en la hoja Pagos.'],[],['Estado','Movimientos','Valor']];
@@ -909,7 +910,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>

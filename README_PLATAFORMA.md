@@ -1228,3 +1228,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 28/12/2026 — Botón «Borrar fila» para pagos repetidos (hoja Pagos)
 - En «Pagos repetidos en la hoja Pagos» cada fila tiene «Borrar fila N». Pide confirmación y el conector (`pago_borrar_repetido`) solo borra si: la fila sigue siendo exactamente ese pago, existe OTRA fila igual, y antes copia la fila completa a la pestaña nueva «Pagos_Borrados». Autorizado por la dueña el 28/12/2026 (queda en CLAUDE.md). **Cambió Apps Script**: hay que publicar `Codigo_UNICO.gs`. Probado con una hoja de ejemplo (borra una de dos iguales; rechaza el único, la fila cambiada y el encabezado); hoja real NO.
+
+## 28/12/2026 — Verificación bancaria: pagos de varias cuotas
+- Un pago con varias cuotas (ej. «2-3-4-5») ya no se cuenta como «No aparece en el banco»: queda como «Varias cuotas · revisar a mano» (el banco no lo muestra con ese valor exacto) y no suma a los que no aparecen. Solo HTML. Pendiente: averiguar por qué otros pagos que la dueña sí encontró en el banco salen como «no aparece» (se necesitan ejemplos).
