@@ -32,9 +32,14 @@
   .al.v{background:#fde8ea;color:#7a1f2e;border-color:#f2b8c0} .al.u{background:#ffe9cc;color:#7a3b00;border-color:#f0c28a} .al.p{background:#fff4d6;color:#6b4a00;border-color:#f0cf6a} .al.s{background:#eef0f4;color:#374151;border-color:#d5d9e2} .al.ok{background:#e3f6ea;color:#14532d;border-color:#b6e2c6}
   .vacio{padding:14px;color:var(--suave);font-size:.9rem} .nota{font-size:.82rem;color:var(--suave);margin:8px 0 0;line-height:1.4}
   .t,.t.am,.t.ro,.t.az,.t.vd{background:#fff;color:var(--azul);border:1px solid #d5dcea;border-top:4px solid #d6a417;border-radius:12px} .t span,.t small{color:#5b6985;opacity:1}
+#pAl [data-niv],#pAl [data-fac]{cursor:pointer}
+#pLista table{font-size:.74rem}#pLista th,#pLista td{padding:6px 4px!important}#pLista th{font-size:.64rem!important}#pLista .btn.s{padding:3px 8px!important;font-size:.7rem!important}
+#pLista tr.edit td{background:#e8efff!important}#pLista td:first-child button+button{margin-top:3px}
+#pLista input.ed{width:100%;padding:4px 6px;border:2px solid #1e3a8a;border-radius:6px;background:#fff;color:#13223f;font:inherit}
+body.pm-oscuro #pLista tr.edit td{background:#223a78!important}body.pm-oscuro #pLista input.ed{background:#14224a;color:#fff;border-color:#8fb0ff}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header><h1>Facturación Mundial</h1><p>Lo que se le ha pagado a Seguros Mundial, lo que se le debe, las facturas pendientes y el retorno que recibe Negociemos por comisión. Solo lee la hoja «Estado de Facturas»; no la modifica.</p></header>
@@ -46,6 +51,13 @@
     </details>
   </section>
 
+  <section class="panel" id="pLista">
+    <h2>Cobros registrados en la hoja</h2>
+    <div id="chipF" hidden style="display:none;align-items:center;gap:10px;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line,#5a74c0);border-radius:10px;font-size:.9rem"><b id="chipT"></b><button type="button" class="btn s" id="chipX" style="margin-left:auto">Ver todas las filas</button></div>
+    <div class="fil"><label>Buscar<input type="text" id="lBus" placeholder="factura, póliza, estado u observación"></label><label>Póliza<select id="lPol"><option value="">Todas</option><option value="2000725842">AP · 2000725842</option><option value="2000722986">RC · 2000722986</option><option value="2000743946">VG · 2000743946</option></select></label></div>
+    <div class="scroll" style="max-height:560px;overflow:auto"><table><thead><tr><th></th><th>Fila</th><th>Factura</th><th>Período</th><th class="n"># cobro</th><th>Póliza</th><th>Prod.</th><th class="n">Valor cobrado</th><th class="n">Prima base</th><th>Carpeta</th><th class="n">Retorno NG</th><th class="n">%</th><th>Estado</th><th>Límite</th><th>Obs.</th></tr></thead><tbody id="lCuerpo"></tbody></table></div>
+    <p class="nota" id="lNota"></p>
+  </section>
   <section class="panel" id="pAl" hidden>
     <h2>Alertas de pago a Mundial</h2>
     <p class="sub" id="alSub"></p>
@@ -79,12 +91,6 @@
     <p class="nota">En RC el retorno es el 3,75 % de la prima base y en AP el 10 % (se calcula solo al escribir la prima base y se puede cambiar a mano). La VG no genera retorno. Las fechas se escriben en la hoja como día/mes/año. Nunca se borran filas desde aquí.</p>
   </section>
 
-  <section class="panel" id="pLista">
-    <h2>Cobros registrados en la hoja</h2>
-    <div class="fil"><label>Buscar<input type="text" id="lBus" placeholder="factura, póliza, estado u observación"></label><label>Póliza<select id="lPol"><option value="">Todas</option><option value="2000725842">AP · 2000725842</option><option value="2000722986">RC · 2000722986</option><option value="2000743946">VG · 2000743946</option></select></label></div>
-    <div class="scroll" style="max-height:480px;overflow:auto"><table><thead><tr><th></th><th>Fila</th><th>Factura</th><th>Período</th><th class="n"># cobro</th><th>Póliza</th><th>Prod.</th><th class="n">Valor cobrado</th><th class="n">Prima base</th><th>Carpeta</th><th class="n">Retorno NG</th><th class="n">%</th><th>Estado</th><th>Límite</th><th>Obs.</th></tr></thead><tbody id="lCuerpo"></tbody></table></div>
-    <p class="nota" id="lNota"></p>
-  </section>
 
   <div id="res" style="display:none">
     <section class="panel">
@@ -119,7 +125,7 @@
     </section>
   </div>
 </main>
-<script src="../assets/mundial_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/mundial_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   'use strict';
@@ -134,7 +140,7 @@
   function fecha(v){var t=String(v==null?'':v).trim(),m=/^(\d{4})-(\d{2})-(\d{2})/.exec(t);if(m)return {y:+m[1],m:+m[2],d:+m[3],iso:m[1]+'-'+m[2]+'-'+m[3]};m=/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/.exec(t);return m?{y:+m[3],m:+m[2],d:+m[1],iso:m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2)}:null}
   function fbonita(f){return f?('0'+f.d).slice(-2)+'/'+('0'+f.m).slice(-2)+'/'+f.y:'—'}
   function idDe(l){var m=/\/d\/([A-Za-z0-9_-]{20,})/.exec(l)||/^\s*([A-Za-z0-9_-]{25,})\s*$/.exec(l);return m?m[1]:''}
-  var cnt=0,FILAS=null,RAW=[],CFG={};
+  var cnt=0,FILAS=null,RAW=[],CFG={},INL=0,FF=null;
   function llamar(id,hoja){
     return new Promise(function(ok,mal){
       var url=LS('pm_crm_url'),tok=LS('pm_crm_token')||'PM-CRM-2026';
@@ -155,14 +161,14 @@
     var L=PMMundial.pendientes(FILAS),R=PMMundial.resumenAlertas(L),pan=$('pAl');pan.hidden=false;
     $('alSub').textContent=L.length?L.length+' factura(s) por pagar a Mundial. La alerta se calcula con la «Fecha límite de pago» de la hoja.':'';
     $('alTiles').innerHTML=
-      '<div class="t ro"><span>Vencidas sin pagar</span><b>'+R.ven+'</b><small>'+cop(R.vVen)+' · ya pasó la fecha límite</small></div>'+
-      '<div class="t am"><span>Vencen en 3 días o menos</span><b>'+R.urg+'</b><small>'+cop(R.vUrg)+' · pagar ya</small></div>'+
-      '<div class="t az"><span>Vencen en 4 a 7 días</span><b>'+R.pro+'</b><small>'+cop(R.vPro)+' · programar el pago</small></div>'+
-      '<div class="t"><span>Sin fecha límite</span><b>'+R.sin+'</b><small>factura(s) pendiente(s) sin fecha en la hoja</small></div>';
+      '<div class="t ro" data-niv="vencida" title="Pulse para ver estas facturas en la tabla"><span>Vencidas sin pagar</span><b>'+R.ven+'</b><small>'+cop(R.vVen)+' · ya pasó la fecha límite</small></div>'+
+      '<div class="t am" data-niv="urgente" title="Pulse para ver estas facturas en la tabla"><span>Vencen en 3 días o menos</span><b>'+R.urg+'</b><small>'+cop(R.vUrg)+' · pagar ya</small></div>'+
+      '<div class="t az" data-niv="pronto" title="Pulse para ver estas facturas en la tabla"><span>Vencen en 4 a 7 días</span><b>'+R.pro+'</b><small>'+cop(R.vPro)+' · programar el pago</small></div>'+
+      '<div class="t" data-niv="sinfecha" title="Pulse para ver estas facturas en la tabla"><span>Sin fecha límite</span><b>'+R.sin+'</b><small>factura(s) pendiente(s) sin fecha en la hoja</small></div>';
     var h=L.filter(function(o){return o.nivel!=='enplazo'}).map(function(o){
       var cl=o.nivel==='vencida'?'v':o.nivel==='urgente'?'u':o.nivel==='pronto'?'p':'s',ic=o.nivel==='vencida'?'⛔':o.nivel==='sinfecha'?'ⓘ':'⚠';
       var tx=o.nivel==='vencida'?'NO SE HA PAGADO: debía pagarse el '+fbonita(o.lim)+' (hace '+(-o.dias)+' día'+(-o.dias===1?'':'s')+')':o.nivel==='sinfecha'?'Pendiente de pago y sin fecha límite en la hoja':(o.dias===0?'DEBE PAGARSE HOY ('+fbonita(o.lim)+')':'Debe pagarse el '+fbonita(o.lim)+' (en '+o.dias+' día'+(o.dias===1?'':'s')+')');
-      return '<div class="al '+cl+'"><span>'+ic+'</span><div><b>Factura '+esc(o.fac)+' · '+cop(o.val)+'</b> · '+o.n+' póliza(s)<small>'+tx+' · período '+fbonita(o.des)+' al '+fbonita(o.has)+'</small></div></div>'}).join('');
+      return '<div class="al '+cl+'" data-fac="'+esc(o.fac)+'" title="Pulse para ver las filas de esta factura en la tabla"><span>'+ic+'</span><div><b>Factura '+esc(o.fac)+' · '+cop(o.val)+'</b> · '+o.n+' póliza(s)<small>'+tx+' · período '+fbonita(o.des)+' al '+fbonita(o.has)+'</small></div></div>'}).join('');
     $('alLista').innerHTML=h||(L.length?'<div class="al ok"><span>✔</span><div><b>Sin alertas por ahora.</b> Todas las facturas pendientes están en plazo (más de 7 días).</div></div>':'<div class="al ok"><span>✔</span><div><b>No hay facturas pendientes de pago.</b></div></div>');
   }
   function pintar(){
@@ -239,7 +245,7 @@
   $('f_pct').addEventListener('input',function(){pctManual=true;if(!retManual)recalcular()});
   $('f_pol').addEventListener('change',function(){$('f_prod').value=POL[this.value]||'';pctManual=false;retManual=false;recalcular()});
   function fest(t,c){var e=$('fEst');e.textContent=t;e.className='estado '+(c||'');e.style.margin='0'}
-  function limpiarForm(){EDIT=null;pctManual=false;retManual=false;['f_fac','f_des','f_has','f_rh','f_rc','f_cob','f_pol','f_prod','f_val','f_pri','f_car','f_ret','f_pct','f_est','f_lim','f_obs'].forEach(function(i){$(i).value=''});$('fModo').textContent='Cobro nuevo';$('bGuardar').textContent='Guardar cobro nuevo';fest('');recalcular()}
+  function limpiarForm(){EDIT=null;INL=0;pctManual=false;retManual=false;['f_fac','f_des','f_has','f_rh','f_rc','f_cob','f_pol','f_prod','f_val','f_pri','f_car','f_ret','f_pct','f_est','f_lim','f_obs'].forEach(function(i){$(i).value=''});$('fModo').textContent='Cobro nuevo';$('bGuardar').textContent='Guardar cobro nuevo';fest('');recalcular()}
   $('bLimpiar').addEventListener('click',limpiarForm);
   function datos(){return {factura:$('f_fac').value.trim(),desde:$('f_des').value,hasta:$('f_has').value,radHome:$('f_rh').value,radCorreo:$('f_rc').value,carpeta:$('f_car').value,cobro:$('f_cob').value,poliza:$('f_pol').value,valor:num($('f_val').value)||'',prima:num($('f_pri').value)||'',retorno:SIN_RETORNO[$('f_pol').value]?'':(num($('f_ret').value)||''),pct:SIN_RETORNO[$('f_pol').value]?'':($('f_pct').value.trim()===''?'':num($('f_pct').value)),estado:$('f_est').value,limite:$('f_lim').value,obs:$('f_obs').value}}
   function guardarLlamar(params){
@@ -266,26 +272,56 @@
     guardarLlamar(par).then(function(r){fest('Guardado en la fila '+r.fila+' de la hoja.','ok');var f=r.fila;limpiarForm();fest('Guardado en la fila '+f+' de la hoja.','ok');return leer(true)})
       .catch(function(e){fest(e.message,'er')}).then(function(){$('bGuardar').disabled=false});
   });
-  function editar(r){
+  function editar(r,sinScroll){
     EDIT={fila:r.fila,esperada:r.facRaw+'|'+r.pol.replace(/\D/g,'')};pctManual=true;retManual=true;
     var set=function(i,v){$(i).value=v==null?'':v};
     set('f_fac',r.facRaw);set('f_des',r.des?r.des.iso:'');set('f_has',r.has?r.has.iso:'');set('f_rh',r.rh);set('f_rc',r.rc);set('f_cob',r.cob);set('f_car',r.car);set('f_pol',r.pol.replace(/\D/g,''));$('f_prod').value=POL[r.pol.replace(/\D/g,'')]||r.prod;
     set('f_val',r.val?String(Math.round(r.val)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'):'');set('f_pri',r.prima?String(Math.round(r.prima)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'):'');set('f_ret',r.ret?String(Math.round(r.ret)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'):'');
     set('f_pct',r.pct===''?'':String(r.pct).replace('.',','));set('f_est',r.est);set('f_lim',r.lim?r.lim.iso:'');set('f_obs',r.obs);
     recalcular();$('fModo').textContent='Corrigiendo la fila '+r.fila;$('bGuardar').textContent='Guardar cambios de la fila '+r.fila;fest('');
-    $('pForm').scrollIntoView({behavior:'smooth',block:'start'});
+    if(!sinScroll)$('pForm').scrollIntoView({behavior:'smooth',block:'start'});
   }
   function pintarLista(){
     if(!FILAS)return;var q=norm($('lBus').value),pl=$('lPol').value;
-    var L=FILAS.filter(function(r){return(!pl||r.pol.replace(/\D/g,'')===pl)&&(!q||norm([r.facRaw,r.pol,r.est,r.obs,r.prod].join(' ')).indexOf(q)>=0)}).slice().reverse();
+    var L=FILAS.filter(function(r){return(!FF||FF.set[r.fac])&&(!pl||r.pol.replace(/\D/g,'')===pl)&&(!q||norm([r.facRaw,r.pol,r.est,r.obs,r.prod].join(' ')).indexOf(q)>=0)}).slice().reverse();
     $('lCuerpo').innerHTML=L.slice(0,300).map(function(r){return '<tr><td><button class="btn s" data-f="'+r.fila+'" type="button">Editar</button></td><td>'+r.fila+'</td><td><b>'+esc(r.facRaw)+'</b></td><td>'+fbonita(r.des)+' al '+fbonita(r.has)+'</td><td class="n">'+esc(r.cob)+'</td><td>'+esc(r.pol)+'</td><td>'+esc(r.prod)+'</td><td class="n">'+cop(r.val)+'</td><td class="n">'+cop(r.prima)+'</td><td>'+esc(r.car)+'</td><td class="n">'+cop(r.ret)+'</td><td class="n">'+esc(r.pct===''?'':String(r.pct).replace('.',','))+(function(){var e=retornoEsperado(r.pol.replace(/\D/g,''),r.prima);return(e!==null&&r.ret&&Math.abs(e-r.ret)>1)?' <span class="bd d" title="Según la regla el retorno debería ser '+cop(e)+'">revisar</span>':''})()+'</td><td>'+esc(r.est)+'</td><td>'+fbonita(r.lim)+'</td><td>'+esc(r.obs)+'</td></tr>'}).join('')||'<tr><td colspan="16" class="vacio">No hay cobros con ese filtro.</td></tr>';
+    $('chipF').style.display=FF?'flex':'none';if(FF)$('chipT').textContent=FF.tit;
+    if(INL){var trs=$('lCuerpo').children;L.slice(0,300).forEach(function(r,i){if(r.fila===INL&&trs[i])filaEditable(trs[i],r)})}
     $('lNota').textContent=L.length+' cobro(s)'+(L.length>300?' · se muestran los 300 más recientes; use el buscador':'')+' · lo último de la hoja va arriba.';
     var fs={},es={};FILAS.forEach(function(r){if(r.facRaw)fs[r.facRaw]=1;if(r.est)es[r.est]=1});
     $('dlFac').innerHTML=Object.keys(fs).map(function(x){return '<option value="'+esc(x)+'">'}).join('');
     $('dlEst').innerHTML=Object.keys(es).concat(['Pendiente','Pagado']).filter(function(x,i,a){return a.indexOf(x)===i}).map(function(x){return '<option value="'+esc(x)+'">'}).join('');
   }
+  function miles(n){return n?String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'):''}
+  function filaEditable(tr,r){
+    var c=tr.children,I=function(k,v,w,ex){return '<input class="ed" data-k="'+k+'" value="'+esc(v)+'" style="min-width:'+w+'px"'+(ex||'')+'>'};
+    tr.className='edit';
+    c[0].innerHTML='<button class="btn s" type="button" data-g="1">Guardar</button><button class="btn s" type="button" data-x="1">Cancelar</button>';
+    c[2].innerHTML=I('f_fac',r.facRaw,40,' list="dlFac"');
+    c[7].innerHTML=I('f_val',miles(r.val),78);
+    c[10].innerHTML=I('f_ret',miles(r.ret),56);
+    c[12].innerHTML=I('f_est',r.est,86,' list="dlEst"');
+    c[13].innerHTML='<input class="ed" type="date" data-k="f_lim" value="'+(r.lim?r.lim.iso:'')+'" style="min-width:118px">';
+    c[14].innerHTML=I('f_obs',r.obs,110);
+  }
+  function guardarEnFila(){
+    var r=FILAS.filter(function(x){return x.fila===INL})[0];if(!r)return;
+    var vals={};[].forEach.call($('lCuerpo').querySelectorAll('input.ed'),function(i){vals[i.getAttribute('data-k')]=i.value});
+    editar(r,true);Object.keys(vals).forEach(function(k){$(k).value=vals[k]});
+    $('bGuardar').click();   /* mismo resumen, misma confirmación y mismas revisiones del formulario */
+  }
+  function verFiltro(f,t){FF=f?{set:f,tit:t}:null;pintarLista();if(f)try{$('pLista').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
+  $('chipX').addEventListener('click',function(){verFiltro(null)});
+  $('pAl').addEventListener('click',function(ev){
+    var a=ev.target.closest('[data-fac]'),t=ev.target.closest('[data-niv]'),L=PMMundial.pendientes(FILAS),set={};
+    if(a){set[a.getAttribute('data-fac')]=1;verFiltro(set,'Mostrando solo: factura '+a.getAttribute('data-fac'))}
+    else if(t){var n=t.getAttribute('data-niv'),nom=t.querySelector('span').textContent;L.forEach(function(o){if(o.nivel===n)set[o.fac]=1});verFiltro(set,'Mostrando solo: '+nom.toLowerCase()+' ('+Object.keys(set).length+' factura(s))')}
+  });
   $('lBus').addEventListener('input',pintarLista);$('lPol').addEventListener('change',pintarLista);
-  $('lCuerpo').addEventListener('click',function(ev){var b=ev.target.closest('[data-f]');if(!b)return;var r=FILAS.filter(function(x){return x.fila===+b.getAttribute('data-f')})[0];if(r)editar(r)});
+  $('lCuerpo').addEventListener('click',function(ev){
+    if(ev.target.closest('[data-g]')){guardarEnFila();return}
+    if(ev.target.closest('[data-x]')){INL=0;pintarLista();return}
+    var b=ev.target.closest('[data-f]');if(!b)return;var r=FILAS.filter(function(x){return x.fila===+b.getAttribute('data-f')})[0];if(r){INL=r.fila;pintarLista()}});
   function est(t,c){var e=$('mEst');e.textContent=t;e.className='estado '+(c||'')}
   function leer(silencioso){
     var l=$('mLink').value.trim(),id=l?idDe(l):'';
@@ -300,10 +336,10 @@
   $('fColRet').addEventListener('change',function(){LSs('pm_mundial_colret',this.value);if(RAW.length){FILAS=interpretar(RAW);pintar()}});
   (function(){var id=LS('pm_mundial_sheet');if(id)$('mLink').value='https://docs.google.com/spreadsheets/d/'+id+'/edit';$('mTab').value=LS('pm_mundial_tab');
     if(LS('pm_crm_url'))leer(false);else est('Falta conectar el conector único: en el menú, Conexiones → Conector único.','er')})();
-  setInterval(function(){if(!document.hidden&&FILAS)leer(true)},60000);
+  setInterval(function(){if(!document.hidden&&FILAS&&!INL)leer(true)},60000);
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>

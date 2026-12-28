@@ -1253,3 +1253,9 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 ## 28/12/2026 — Modo oscuro: se retira la paleta «gris carbón» (casi negra)
 - La paleta «Color: gris carbón» (botón del menú) dejaba el CRM casi negro (`#15171c`). Se quitó el botón y el modo oscuro es SIEMPRE el azul oscuro definido (`#101b3a`), aunque el navegador tuviera «carbón» guardado.
 - Archivos: `index.html` (`palPref` fijo en azul, botón oculto) y `assets/tema_modulo.js`. Solo HTML/JS; el código de Apps Script NO cambió.
+
+## 28/12/2026 — Facturación Mundial: tabla de la hoja arriba, alertas que filtran y edición en la misma fila (opción B)
+- «Cobros registrados en la hoja» sube justo debajo de los botones; luego las alertas y al final el formulario.
+- Las tarjetas y las alertas son pulsables: filtran la tabla a esas facturas (aviso «Mostrando solo…» y botón «Ver todas las filas»).
+- «Editar» convierte la fila en cajas (factura, valor, retorno, estado, fecha límite, obs.) con Guardar/Cancelar. Guardar usa el mismo resumen/confirmación y las mismas revisiones del formulario (fila esperada, retorno), y nunca borra filas. Mientras se edita no se refresca solo.
+- Solo `modulos/mundial.html`; el código de Apps Script NO cambió. Probado con hoja simulada; hojas reales NO probadas.
