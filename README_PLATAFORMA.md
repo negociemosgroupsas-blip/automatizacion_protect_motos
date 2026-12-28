@@ -1225,3 +1225,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 28/12/2026 — Verificación bancaria: «Pagos repetidos en la hoja Pagos»
 - Nuevo panel arriba (bajo el resumen por año y mes) que lista los pagos de la hoja Pagos con el mismo cliente, contrato, cuota, fecha y valor, con el número de fila de cada uno. Por cada grupo la dueña decide: «Está bien: son N pagos» o «Es un pago repetido» (entonces indica qué filas borrar en la hoja Pagos; la primera se queda). La decisión se guarda en el navegador y se puede deshacer; el CRM NO borra nada. Solo HTML (banco.html). Probado con datos de ejemplo; hoja real NO.
+
+## 28/12/2026 — Botón «Borrar fila» para pagos repetidos (hoja Pagos)
+- En «Pagos repetidos en la hoja Pagos» cada fila tiene «Borrar fila N». Pide confirmación y el conector (`pago_borrar_repetido`) solo borra si: la fila sigue siendo exactamente ese pago, existe OTRA fila igual, y antes copia la fila completa a la pestaña nueva «Pagos_Borrados». Autorizado por la dueña el 28/12/2026 (queda en CLAUDE.md). **Cambió Apps Script**: hay que publicar `Codigo_UNICO.gs`. Probado con una hoja de ejemplo (borra una de dos iguales; rechaza el único, la fila cambiada y el encabezado); hoja real NO.

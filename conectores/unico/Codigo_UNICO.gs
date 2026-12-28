@@ -965,6 +965,8 @@ function doGet(e) {
         salida = accionPagosEstadoBanco(params);
       } else if (accion === 'banco_estado_cruce') {
         salida = accionBancoEstadoCruce(params);
+      } else if (accion === 'pago_borrar_repetido') {
+        salida = accionPagoBorrarRepetido(params);
       } else if (accion === 'banco_pago_manual') {
         salida = accionBancoPagoManual(params);
       } else if (accion === 'erp_protect') {
@@ -1629,6 +1631,40 @@ function valorCOP_(v) {
   else t = t.replace(/,/g, '');
   return Number(t) || 0;
 }
+// BORRAR UN PAGO REPETIDO de la hoja Pagos (autorizado por la dueña el 28/12/2026; es la ÚNICA excepción de borrado en hojas).
+// Protecciones: 1) la fila debe seguir siendo exactamente la que la dueña vio (fecha, contrato, cliente, cuota y valor);
+// 2) debe existir OTRA fila igual (nunca se borra el único registro de un pago); 3) antes de borrar se copia la fila completa a la pestaña «Pagos_Borrados».
+function accionPagoBorrarRepetido(p) {
+  var fila = parseInt(p.fila, 10), iso = String(p.fecha || '').trim(), valor = Math.round(valorCOP_(p.valor));
+  var contrato = String(p.contrato || '').trim(), cuota = String(p.cuota || '').trim(), cliente = String(p.cliente || '').trim();
+  if (!(fila >= 2)) return { ok: false, error: 'Fila inválida.' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { ok: false, error: 'El sistema está ocupado, intenta de nuevo en unos segundos.' };
+  try {
+    var ss = SpreadsheetApp.openById(SHEET_ID), hoja = ss.getSheetByName(HOJA_PAGOS);
+    if (!hoja) return { ok: false, error: 'No se encontró la pestaña Pagos.' };
+    var ult = hoja.getLastRow(), anc = hoja.getLastColumn();
+    if (fila > ult) return { ok: false, error: 'La fila ' + fila + ' ya no existe: vuelva a leer la hoja Pagos.' };
+    var nrm = function (t) { return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+    var datos = hoja.getRange(2, 1, ult - 1, anc).getValues();
+    var igual = function (r) {
+      return formatoISO(r[0]) === iso && String(r[1] || '').trim() === contrato && String(r[4] || '').trim() === cuota &&
+             Math.round(Number(r[5] || 0)) === valor && nrm(r[3]) === nrm(cliente);
+    };
+    var objetivo = datos[fila - 2];
+    if (!igual(objetivo)) return { ok: false, error: 'La fila ' + fila + ' cambió desde que la leyó (ya no es ese pago). No se borró nada: vuelva a leer la hoja Pagos.' };
+    var otras = 0;
+    for (var i = 0; i < datos.length; i++) { if (i !== fila - 2 && igual(datos[i])) otras++; }
+    if (!otras) return { ok: false, error: 'No hay otra fila igual a esta: es el único registro de ese pago, por eso no se borra.' };
+    var reg = ss.getSheetByName('Pagos_Borrados');
+    if (!reg) { reg = ss.insertSheet('Pagos_Borrados'); reg.appendRow(['Borrado el', 'Fila que tenía', 'Borrado por'].concat(hoja.getRange(1, 1, 1, anc).getValues()[0])); reg.setFrozenRows(1); }
+    reg.appendRow([new Date(), fila, String(p.por || '')].concat(objetivo));
+    hoja.deleteRow(fila);
+    return { ok: true, borrada: fila, quedan: otras };
+  } catch (err) { return { ok: false, error: 'No se pudo borrar: ' + err.message };
+  } finally { lock.releaseLock(); }
+}
+
 function accionBancoPagoManual(p) {
   var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(p.fecha || '').trim());
   var valor = Math.round(valorCOP_(p.valor));
