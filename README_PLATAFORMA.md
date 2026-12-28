@@ -1241,3 +1241,5 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 28/12/2026 — Verificación bancaria: por qué un pago «no aparece en el banco»
 - Cada pago que no aparece ahora trae una pista: si en la hoja del banco hay un movimiento del mismo valor (±45 días) dice la fila, la fecha y si lo impide un nombre ya escrito o la tolerancia de fecha; si hay uno casi igual (±2 días, diferencia pequeña) lo indica; si no hay nada, lo dice. Solo HTML; no cambia ningún dato.
+
+- «Pagos que no aparecen en el banco»: nueva columna «Qué hacer» con botones: «Unir con la fila N del banco» (solo si esa fila no tiene nombre; escribe el nombre en la celda vacía, no reemplaza nada), «Ya revisé: sí está» / «Ya revisé: no está» (queda anotado en este navegador y se puede deshacer; no cambia hojas). Solo HTML.
