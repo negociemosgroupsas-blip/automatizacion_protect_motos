@@ -1236,3 +1236,5 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 28/12/2026 — Verificación bancaria: resumen por año y mes solo con la hoja del banco
 - «Con pago registrado / Sin comprobante» pasan a «Con cliente / Sin identificar» y se calculan SOLO con la hoja del banco: con cliente = la fila ya tiene nombre escrito en la hoja del banco. Ya no usa la hoja Pagos. Solo HTML. Probado solo la sintaxis; hoja real NO.
+
+- Resumen por año y mes: se quitó la separación «Con cliente / Sin identificar»; ahora solo Total que entró y Consignaciones, todo de la hoja del banco sin importar si tiene cliente (pedido de la dueña). Solo HTML.

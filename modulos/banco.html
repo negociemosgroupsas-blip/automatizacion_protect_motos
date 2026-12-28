@@ -80,8 +80,8 @@
   body.pm-oscuro #mnVen{background:var(--d-input,#14224a)!important;border-color:var(--d-line,#5a74c0)!important}
   body.pm-oscuro #mnVen div,body.pm-oscuro #mnVen label,body.pm-oscuro #mnVen span,body.pm-oscuro #mnVen summary{color:#c9d6f5!important}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -90,14 +90,14 @@
   <div id="resultado3" style="display:none">   <!-- Resumen del dinero por año y mes: arriba, al inicio de la hoja; se muestra junto con el resto de resultados -->
     <details class="panel acc"><summary>Resumen del dinero que entra por año y mes</summary>
     <section id="pRes" style="margin-top:10px">
-      <p class="sub" style="margin:0 0 10px">Suma de TODO lo que entró al banco, leído solo de la hoja del banco. «Con cliente» = la fila ya tiene escrito el nombre del cliente en su hoja del banco; «Sin identificar» = entró plata y la fila todavía no tiene nombre. No usa la hoja Pagos.</p>
+      <p class="sub" style="margin:0 0 10px">Suma de TODO lo que entró al banco, leído solo de la hoja del banco, tengan o no nombre de cliente. No usa la hoja Pagos.</p>
       <div class="fil nop"><label>Año <select id="rsAnio"></select></label></div>
       <div class="tiles" id="rsTiles" style="margin-top:10px"></div>
       <details id="rsDet" style="margin:6px 0 12px"><summary style="cursor:pointer;font-weight:700">🧹 ¿Qué cuenta como consignación de cliente? <span id="rsExN" style="font-weight:400;color:var(--suave)"></span></summary>
         <p class="sub" style="margin:8px 0">Estas son todas las descripciones distintas que traen las entradas del banco. <b>Marque las que NO son consignaciones de clientes</b> (traslados suyos, préstamos, reintegros…) y quedan fuera de los totales. Se guarda para la próxima vez. Los números dentro de la descripción se ignoran para agrupar.</p>
         <div class="fil nop"><label>Buscar descripción<input type="search" id="rsBus" placeholder="ej. traslado"></label><button class="btn v" id="rsSug" type="button">✨ Marcar las que parecen no ser de clientes</button><button class="btn d" id="rsLimpia" type="button">Quitar todas las marcas</button><span class="estado" id="rsSugT" style="margin:0"></span></div>
         <div class="scroll" style="max-height:340px;overflow:auto"><table><thead><tr><th>No es de cliente</th><th>Descripción (ejemplo)</th><th class="num">Veces</th><th class="num">Total</th></tr></thead><tbody id="rsDesc"></tbody></table></div></details>
-      <div class="scroll"><table><thead><tr><th id="rsTh">Período</th><th class="num">Total que entró</th><th class="num">Con cliente</th><th class="num">Sin identificar</th><th class="num">% sin comprobante</th><th class="num">Consignaciones</th></tr></thead><tbody id="rsCuerpo"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th id="rsTh">Período</th><th class="num">Total que entró</th><th class="num">Consignaciones</th></tr></thead><tbody id="rsCuerpo"></tbody></table></div>
     
     </section></details>
   
@@ -152,11 +152,11 @@
 
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/recup_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/venta_recuperada.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/recup_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/venta_recuperada.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   'use strict';
@@ -492,9 +492,9 @@
     else{th='Año';filas=ys.slice().reverse().map(function(y){return[y,G(D.filter(function(d){return d.f.slice(0,4)===y}))]})}
     var sel=RS.anio?G(D.filter(function(d){return d.f.slice(0,4)===RS.anio})):all;
     var pc=function(g){return g.t?Math.round(g.s*100/g.t*10)/10+' %':'—'};
-    $('rsTiles').innerHTML=[['Total que entró'+(RS.anio?' en '+RS.anio:' (todo el historial)'),sel.t,sel.n+' consignaciones','#4a8fe0'],['Con cliente',sel.r,'Ya tienen el nombre en la hoja del banco','#5b78c7'],['Sin identificar',sel.s,pc(sel)+' del total','#fdc33e']].map(function(x){return'<div class="t" style="--c:'+x[3]+'"><span>'+x[0]+'</span><b>'+cop(x[1])+'</b><small>'+x[2]+'</small></div>'}).join('');
+    $('rsTiles').innerHTML=[['Total que entró'+(RS.anio?' en '+RS.anio:' (todo el historial)'),sel.t,sel.n+' consignaciones','#4a8fe0'],['Consignaciones',sel.n,'Movimientos que entraron','#5b78c7']].map(function(x){return'<div class="t" style="--c:'+x[3]+'"><span>'+x[0]+'</span><b>'+(x[0]==='Consignaciones'?x[1]:cop(x[1]))+'</b><small>'+x[2]+'</small></div>'}).join('');
     $('rsTh').textContent=th;
-    $('rsCuerpo').innerHTML=filas.map(function(f){var g=f[1];return'<tr><td><b>'+f[0]+'</b></td><td class="num"><b>'+cop(g.t)+'</b></td><td class="num">'+cop(g.r)+'</td><td class="num">'+cop(g.s)+'</td><td class="num">'+pc(g)+'</td><td class="num">'+g.n+'</td></tr>'}).join('')+'<tr><td><b>Total</b></td><td class="num"><b>'+cop(sel.t)+'</b></td><td class="num">'+cop(sel.r)+'</td><td class="num">'+cop(sel.s)+'</td><td class="num">'+pc(sel)+'</td><td class="num">'+sel.n+'</td></tr>';
+    $('rsCuerpo').innerHTML=filas.map(function(f){var g=f[1];return'<tr><td><b>'+f[0]+'</b></td><td class="num"><b>'+cop(g.t)+'</b></td><td class="num">'+g.n+'</td></tr>'}).join('')+'<tr><td><b>Total</b></td><td class="num"><b>'+cop(sel.t)+'</b></td><td class="num">'+sel.n+'</td></tr>';
   }
   $('rsAnio').addEventListener('change',function(){RS.anio=this.value;pintarResumen()});
 
@@ -866,7 +866,7 @@
     $('cuerpo').innerHTML=h;
     $('vacio').style.display=L.length?'none':'block';$('vacio').textContent='Ningún movimiento en esta vista.';
     var sumP=P.reduce(function(s,m){return s+(m.rep?0:m.valor)},0),nEx=Object.keys(EX).length;
-    $('meta').textContent='Versión 20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz · '+L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
+    $('meta').textContent='Versión 20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz · '+L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
     var nm=SIN.filter(function(r){return r.est==='mul'}).length;$('subSin').textContent=SIN.length?(pe+' pendiente(s) de banco y '+ns+' que no aparecen'+(nm?'; además '+nm+' pago(s) de varias cuotas (es normal que no salgan en el banco)':'')+'.'):'Todos los pagos registrados aparecen en el banco.';
     $('cuerpoSin').innerHTML=SIN.map(function(r){var p=r.p;return '<tr><td>'+bonita(p.fecha)+'</td><td class="cli">'+esc(p.cliente)+'</td><td>'+esc([p.contrato,p.cuota?'cuota '+p.cuota:''].filter(Boolean).join(' · '))+'</td><td class="num"><b>'+cop(p.valor)+'</b></td><td>'+etq(r.est)+'</td><td class="obs">'+r.obs.map(function(o){return '<div>• '+esc(o)+'</div>'}).join('')+'</td></tr>'}).join('');
   }
@@ -910,7 +910,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>
