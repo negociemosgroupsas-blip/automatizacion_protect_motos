@@ -55,9 +55,9 @@
     '@media print{#pmTemaBtn{display:none!important}}'
   ].join('\n');
   document.head.appendChild(css);
-  function pal(){ try{ return localStorage.getItem('pm_paleta_oscuro')==='carbon'; }catch(e){ return false; } }
+  function pal(){ return false; } /* paleta carbón retirada: siempre azul oscuro */
   function aplicar(o){ body.classList.toggle('pm-oscuro',o); body.classList.toggle('pal-carbon',pal()); if(window.dispatchEvent) setTimeout(function(){ window.dispatchEvent(new Event('resize')); },30); }
-  window.addEventListener('message',function(ev){ var d=ev.data; if(d&&typeof d==='object'&&d.pmTema){ if(d.pmPaleta) body.classList.toggle('pal-carbon',d.pmPaleta==='carbon'); aplicar(d.pmTema==='oscuro'); if(d.pmPaleta) body.classList.toggle('pal-carbon',d.pmPaleta==='carbon'); } });
+  window.addEventListener('message',function(ev){ var d=ev.data; if(d&&typeof d==='object'&&d.pmTema){  aplicar(d.pmTema==='oscuro');  } });
   window.addEventListener('storage',function(ev){ if(ev.key===K||ev.key==='pm_paleta_oscuro') aplicar(leer()); });
   aplicar(leer());
   if(enMarco){ try{ window.parent.postMessage({pmTemaPedir:true},'*'); }catch(e){} return; }   // dentro del CRM no hace falta botón propio: el menú lo cambia

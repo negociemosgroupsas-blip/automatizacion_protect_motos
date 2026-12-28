@@ -1249,3 +1249,7 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 28/12/2026 — Verificación bancaria: «Entró en [mes]» con más relevancia
 - Opción C elegida por la dueña: la cifra del mes va grande (2.4rem) en una tarjeta con borde dorado a la izquierda sobre franja gris suave; en modo oscuro la tarjeta es azul marino. Solo HTML (banco.html). Probado con datos de ejemplo; hoja real NO.
+
+## 28/12/2026 — Modo oscuro: se retira la paleta «gris carbón» (casi negra)
+- La paleta «Color: gris carbón» (botón del menú) dejaba el CRM casi negro (`#15171c`). Se quitó el botón y el modo oscuro es SIEMPRE el azul oscuro definido (`#101b3a`), aunque el navegador tuviera «carbón» guardado.
+- Archivos: `index.html` (`palPref` fijo en azul, botón oculto) y `assets/tema_modulo.js`. Solo HTML/JS; el código de Apps Script NO cambió.
