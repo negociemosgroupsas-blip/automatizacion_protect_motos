@@ -1259,3 +1259,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - Las tarjetas y las alertas son pulsables: filtran la tabla a esas facturas (aviso «Mostrando solo…» y botón «Ver todas las filas»).
 - «Editar» convierte la fila en cajas (factura, valor, retorno, estado, fecha límite, obs.) con Guardar/Cancelar. Guardar usa el mismo resumen/confirmación y las mismas revisiones del formulario (fila esperada, retorno), y nunca borra filas. Mientras se edita no se refresca solo.
 - Solo `modulos/mundial.html`; el código de Apps Script NO cambió. Probado con hoja simulada; hojas reales NO probadas.
+
+## 28/12/2026 — Ficha del cliente (Cobros): letras fijas en modo oscuro
+- La ventana del cliente es siempre clara; se fijaron con más fuerza (`assets/ficha_cliente.css`, al final) los colores de etiquetas, valores, título «Documentos del cliente», sello «Al día» y botón «Cancelar cliente», para que el modo oscuro no los aclare. Solo CSS; Apps Script NO cambió. En la prueba con datos de ejemplo las letras ya se leían: si en tu pantalla siguen claras, puede ser una versión guardada del navegador.

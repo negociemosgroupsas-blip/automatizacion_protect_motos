@@ -113,3 +113,13 @@ body.pm-oscuro:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win td a{color:#1e
 .fx-carp .fx-ubic>div{margin-top:6px;padding:6px 10px;background:#fff;border:1px solid #e1e7f2;border-radius:8px;color:#13223f;overflow-wrap:anywhere}
 .fx-carp .fx-ubic>div a{margin-left:8px}
 .fx-win .campo .valor{overflow-wrap:anywhere}
+
+/* 28/12/2026 — La ventana del cliente es SIEMPRE clara: sus letras quedan fijas (no las cambia el modo oscuro, el zoom ni la versión guardada del tema) */
+html body:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win{--suave:#52617f;--texto:#1f2430;--titulo:#13223f;--borde:#d9e0ee;--tarjeta:#fff;--fondo:#f1f3f7;color:#1f2430!important}
+html body:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win .etiqueta{color:#52617f!important}
+html body:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win .valor,html body:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win .campo{color:#13223f!important}
+html body:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win .dcl h4{color:#13223f!important}
+html body:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win .dcl h4 span{color:#4a5878!important}
+html body:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win .semaforo{color:#13223f!important}
+html body:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win .acciones-fila .btn-rojo{color:#13223f!important;background:#fff!important}
+html body:not(#z1):not(#z2):not(#z3):not(#z4) .fx-win.fx-win .acciones-fila .btn[disabled]{opacity:.75}
