@@ -79,9 +79,21 @@
   /* modo oscuro: el cuadro de la venta recuperada era claro con letra clara */
   body.pm-oscuro #mnVen{background:var(--d-input,#14224a)!important;border-color:var(--d-line,#5a74c0)!important}
   body.pm-oscuro #mnVen div,body.pm-oscuro #mnVen label,body.pm-oscuro #mnVen span,body.pm-oscuro #mnVen summary{color:#c9d6f5!important}
+
+  /* Tarjetas de indicadores iguales a las del Inicio (pedido de la dueña 28/12/2026): azul marino con degradado, línea dorada arriba, círculo y recuadro de ícono; igual en modo claro y oscuro */
+  html body #yrs#yrs#yrs .yc.yc.yc,html body #rsTiles#rsTiles#rsTiles .t.t.t{position:relative;overflow:hidden;background:linear-gradient(135deg,#1b2c4d,#13223f)!important;background-image:linear-gradient(135deg,#1b2c4d,#13223f)!important;border:0!important;border-top:3px solid #d6a417!important;border-radius:18px!important;padding:16px 16px 14px!important;color:#fff!important;box-shadow:0 10px 22px rgba(30,50,100,.18)!important;text-align:left}
+  html body.pm-oscuro #yrs#yrs#yrs .yc.yc.yc,html body.pm-oscuro #rsTiles#rsTiles#rsTiles .t.t.t{box-shadow:0 10px 26px rgba(0,0,0,.35)!important}
+  html body #yrs#yrs#yrs .yc.yc.yc::after,html body #rsTiles#rsTiles#rsTiles .t.t.t::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+  html body #yrs#yrs#yrs .yc.yc.yc small,html body #rsTiles#rsTiles#rsTiles .t.t.t span{display:block;font-size:.82rem!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.04em;color:#fff!important;max-width:calc(100% - 52px)}
+  html body #yrs#yrs#yrs .yc.yc.yc b,html body #rsTiles#rsTiles#rsTiles .t.t.t b{display:block;font-size:1.7rem!important;font-weight:700!important;color:#fff!important;margin:8px 0 2px!important;line-height:1.15}
+  html body #yrs#yrs#yrs .yc.yc.yc em,html body #rsTiles#rsTiles#rsTiles .t.t.t small{display:block;font-style:normal;font-size:.84rem!important;color:#d6def2!important}
+  html body #yrs#yrs#yrs .yc.yc.yc .yi{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;z-index:1}
+  html body #yrs#yrs#yrs .yc .yi svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  html body #yrs#yrs#yrs .yc.yc.yc.on{box-shadow:0 0 0 3px #8fb0ff,0 10px 22px rgba(30,50,100,.18)!important}
+  html body #yrs#yrs#yrs .yc.yc.yc:hover{transform:translateY(-2px)}
 </style>
-<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="../assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <header><div><h1>Verificación bancaria</h1><p>Lo que hay en el banco, al momento.</p></div><div class="vivo noimp off" id="vivo"><span class="pto"></span><span id="vivoT">Conectando…</span></div></header>
@@ -152,11 +164,11 @@
 
   </div>
 </main>
-<script src="../assets/xlsx.mini.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/recup_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/venta_recuperada.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/xlsx.mini.min.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/recup_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/contrato_auto.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/venta_recuperada.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 <script>
 (function(){
   'use strict';
@@ -845,8 +857,8 @@
     var ys={},yl=[];base.forEach(function(m){var y=m.fecha.slice(0,4);if(yl.indexOf(y)<0)yl.push(y);if(EX[claveDesc(m.desc)]||m.rep)return;var o=ys[y]=ys[y]||{t:0,n:0};o.t+=m.valor;o.n++});
     yl.sort().reverse();if(Y===null||(Y!==''&&yl.indexOf(Y)<0))Y=yl[0];
     var tot={t:0,n:0};yl.forEach(function(y){if(ys[y]){tot.t+=ys[y].t;tot.n+=ys[y].n}});
-    var cards=yl.slice(0,4).map(function(y){var o=ys[y]||{t:0,n:0};return '<button type="button" class="yc'+(Y===y?' on':'')+'" data-y="'+y+'"><small>Entró en '+y+'</small><b>'+cop(o.t)+'</b><em>'+o.n+' consignaciones</em></button>'});
-    if(yl.length>1)cards.push('<button type="button" class="yc'+(Y===''?' on':'')+'" data-y=""><small>Total de todos los años</small><b>'+cop(tot.t)+'</b><em>'+tot.n+' consignaciones</em></button>');
+    var cards=yl.slice(0,4).map(function(y){var o=ys[y]||{t:0,n:0};return '<button type="button" class="yc'+(Y===y?' on':'')+'" data-y="'+y+'"><i class="yi"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></i><small>Entró en '+y+'</small><b>'+cop(o.t)+'</b><em>'+o.n+' consignaciones</em></button>'});
+    if(yl.length>1)cards.push('<button type="button" class="yc'+(Y===''?' on':'')+'" data-y=""><i class="yi"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></i><small>Total de todos los años</small><b>'+cop(tot.t)+'</b><em>'+tot.n+' consignaciones</em></button>');
     $('yrs').innerHTML=cards.join('');
     /* meses del año elegido */
     var delY=Y?base.filter(function(m){return m.fecha.slice(0,4)===Y}):base,ms=[];
@@ -889,7 +901,7 @@
     $('cuerpo').innerHTML=h;
     $('vacio').style.display=L.length?'none':'block';$('vacio').textContent='Ningún movimiento en esta vista.';
     var sumP=P.reduce(function(s,m){return s+(m.rep?0:m.valor)},0),nEx=Object.keys(EX).length;
-    $('meta').textContent='Versión 20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz · '+L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
+    $('meta').textContent='Versión 20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz · '+L.length+' de '+P.length+' consignaciones · '+cop(sumP)+' en esta vista · las más recientes arriba · se comparó con '+PAGOS.length+' pagos registrados'+(ARCH.origen==='hoja'?' · hoja del banco: '+ARCH.nombre:'')+(nEx?' · los totales por año no cuentan las descripciones que usted marcó como «no es de cliente»':'');
     var nm=SIN.filter(function(r){return r.est==='mul'}).length;$('subSin').textContent=SIN.length?(pe+' pendiente(s) de banco y '+ns+' que no aparecen'+(nm?'; además '+nm+' pago(s) de varias cuotas (es normal que no salgan en el banco)':'')+'.'):'Todos los pagos registrados aparecen en el banco.';
     $('cuerpoSin').innerHTML=SIN.map(function(r){var p=r.p;var tolN=+$('tol').value||0,cd=r.cand,btn='';
       if(r.est==='nof'){
@@ -958,7 +970,7 @@
   cargar();
 })();
 </script>
-<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/tema_modulo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="../assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>
