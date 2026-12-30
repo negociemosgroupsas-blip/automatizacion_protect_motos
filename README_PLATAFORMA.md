@@ -1266,3 +1266,8 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 ## 30/12/2026 — Reporte PowerPoint: lámina «SOAT: ventas y ganancia» corregida
 - Con el histórico y SOAT vendidos en un solo año (2026), la lámina mostraba una sola columna y un solo punto (la línea de ganancia no se veía). Ahora, en ese caso, se muestra mes a mes del año (columnas de SOAT vendidos y línea de ganancia). Si hay SOAT de varios años, sigue por año.
 - Solo `index.html` (generador del reporte). Apps Script NO cambió. Probado con datos de ejemplo; hojas reales NO probadas.
+
+## 30/12/2026 — Reporte PowerPoint: dos láminas nuevas con el dinero que entró a la cuenta bancaria
+- Se AGREGAN al final del reporte (las láminas que ya existían no cambian): «Dinero que entró a la cuenta bancaria, por año» (años anteriores y el año en curso, con el total y las consignaciones de cada año) y «…mes a mes» (un color por año).
+- Salen de la hoja del banco, con los mismos totales de Verificación bancaria → «Resumen por año y mes» (respetan las exclusiones). `modulos/banco.html` guarda esa copia (`pm_banco_resumen`) y, al pulsar «Descarga de reportes → PowerPoint», `index.html` abre Verificación bancaria en segundo plano (hasta 40 s) para ponerla al día antes de armar el reporte. Si no hay conector o no responde, el reporte sale sin esas láminas.
+- Apps Script NO cambió. Probado con datos de ejemplo; hoja real del banco NO probada.
