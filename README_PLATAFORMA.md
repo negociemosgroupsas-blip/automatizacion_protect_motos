@@ -1290,3 +1290,7 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 ## 30/12/2026 — Reporte PowerPoint: colores y flechas como en las muestras aprobadas
 - Las láminas nuevas con un año por columna (resumen de los años, dinero al banco por año, Facturación Mundial por año, ¿Hemos crecido?) ahora usan azul claro para los años anteriores y azul marino para el último, como en las muestras. Dugo Motos: azul muy claro / azul claro / azul marino.
 - «¿Hemos crecido? Año por año» (opción B) lleva flechas con el porcentaje frente al año anterior (verde sube, vino baja, gris igual). Solo `index.html`; Apps Script NO cambió.
+
+## 30/12/2026 — Reporte PowerPoint: años futuros, banco y SOAT en la lámina de crecimiento
+- Las láminas de crecimiento y «Resumen de los años» ya no cuentan años posteriores al actual (había contratos con fecha de 2027 que hacían comparar «2027 frente a 2026», con SOAT y banco en cero).
+- Lectura del banco más segura: `modulos/banco.html` avisa al Inicio el resumen por mensaje (además de guardarlo), el reporte espera hasta 2 minutos y reutiliza la lectura si es de hace menos de 10 minutos; si no puede leer el banco, lo dice en pantalla. Solo HTML; Apps Script NO cambió.
