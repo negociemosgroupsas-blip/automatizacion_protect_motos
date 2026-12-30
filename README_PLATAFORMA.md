@@ -1271,3 +1271,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 - Se AGREGAN al final del reporte (las láminas que ya existían no cambian): «Dinero que entró a la cuenta bancaria, por año» (años anteriores y el año en curso, con el total y las consignaciones de cada año) y «…mes a mes» (un color por año).
 - Salen de la hoja del banco, con los mismos totales de Verificación bancaria → «Resumen por año y mes» (respetan las exclusiones). `modulos/banco.html` guarda esa copia (`pm_banco_resumen`) y, al pulsar «Descarga de reportes → PowerPoint», `index.html` abre Verificación bancaria en segundo plano (hasta 40 s) para ponerla al día antes de armar el reporte. Si no hay conector o no responde, el reporte sale sin esas láminas.
 - Apps Script NO cambió. Probado con datos de ejemplo; hoja real del banco NO probada.
+
+## 30/12/2026 — Reporte PowerPoint: moneda escrita (pesos colombianos, COP)
+- Las láminas con dinero (dinero que entró al banco y SOAT) ahora dicen «pesos colombianos (COP)» en el subtítulo o en el título de la gráfica. Solo textos de `index.html`; Apps Script NO cambió.
