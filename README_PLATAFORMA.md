@@ -1274,3 +1274,7 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 30/12/2026 — Reporte PowerPoint: moneda escrita (pesos colombianos, COP)
 - Las láminas con dinero (dinero que entró al banco y SOAT) ahora dicen «pesos colombianos (COP)» en el subtítulo o en el título de la gráfica. Solo textos de `index.html`; Apps Script NO cambió.
+
+## 30/12/2026 — Reporte PowerPoint: lámina SOAT mejorada y «Resumen de los años»
+- La lámina «SOAT: ventas y ganancia» (la 15) se reemplaza (aprobado por la dueña): 4 tarjetas (SOAT vendidos, ganancia total, ganancia por SOAT, mejor mes), columnas por mes con el número y línea de ganancia con el valor en pesos de cada mes.
+- Lámina nueva al final «Resumen de los años»: contratos, dinero que entró al banco, SOAT vendidos y ganancia del SOAT, una columna por año (y OMS si hay datos). Usa los mismos datos que las láminas anteriores. Solo `index.html`; Apps Script NO cambió. Probado con datos de ejemplo.
