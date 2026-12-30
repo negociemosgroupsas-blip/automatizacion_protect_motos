@@ -662,13 +662,13 @@
   #inKpis .k-cian{background:linear-gradient(135deg,#1d4f91,#3b82c4)} #inKpis .k-vio{background:linear-gradient(135deg,#17406f,#2d6fa8)}
   #inKpis .k-azu{background:linear-gradient(135deg,#27407f,#4a64b0)} #inKpis .k-nar{background:linear-gradient(135deg,#7a4a12,#c58a1b)}
 </style>
-<script src="assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script><script src="assets/informe_diario.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script><script src="assets/mundial_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="assets/pptxgen.bundle.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<link rel="stylesheet" href="assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
-<link rel="stylesheet" href="assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<script src="assets/dash_oms.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/logo_data.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script><script src="assets/informe_diario.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script><script src="assets/mundial_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/pptxgen.bundle.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/zip_simple.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<link rel="stylesheet" href="assets/tipografia.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="assets/ficha_cliente.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
+<link rel="stylesheet" href="assets/corporativo.css?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz">
 </head>
 <body>
 <nav>
@@ -1537,7 +1537,7 @@
     var v=document.getElementById('v-'+m.id);
     if(m.src && !v.dataset.cargado){            // carga perezosa; luego queda viva al cambiar de módulo
       v.dataset.cargado='1';
-      if(m.disponible){var f=document.createElement('iframe');f.title=m.nombre;f.addEventListener('load',function(){f.dataset.l='1'});f.src=m.src+(m.src.indexOf('?')<0?'?':'&')+'v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz';v.appendChild(f)}
+      if(m.disponible){var f=document.createElement('iframe');f.title=m.nombre;f.addEventListener('load',function(){f.dataset.l='1'});f.src=m.src+(m.src.indexOf('?')<0?'?':'&')+'v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz';v.appendChild(f)}
       else v.innerHTML=pendiente(m);
     }
     var so=document.getElementById('solo');so.style.display=m.src&&m.disponible?'inline':'none';if(m.src)so.href=m.src;
@@ -1575,7 +1575,7 @@
   });
   mostrar(location.hash.slice(1)||'inicio');
   /* Verificación bancaria se abre sola en segundo plano: así las hojas del banco y de Pagos se leen y se marcan cada minuto aunque usted esté en otra pantalla */
-  setTimeout(function(){try{var v=document.getElementById('v-banco');if(v&&!v.dataset.cargado&&localStorage.getItem('pm_crm_url')){v.dataset.cargado='1';var f=document.createElement('iframe');f.title='Verificación bancaria';f.addEventListener('load',function(){f.dataset.l='1'});f.src='modulos/banco.html?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz';v.appendChild(f)}}catch(e){}},3000);
+  setTimeout(function(){try{var v=document.getElementById('v-banco');if(v&&!v.dataset.cargado&&localStorage.getItem('pm_crm_url')){v.dataset.cargado='1';var f=document.createElement('iframe');f.title='Verificación bancaria';f.addEventListener('load',function(){f.dataset.l='1'});f.src='modulos/banco.html?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz';v.appendChild(f)}}catch(e){}},3000);
 
   var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   function numMes(v){v=String(v).trim().toLowerCase();if(!v)return 0;if(/^\d+$/.test(v))return +v;
@@ -2702,6 +2702,60 @@
       var bSer=bYl.map(function(y){var v=[],m;for(m=1;m<=12;m++)v.push((+y===h.getFullYear()&&m>h.getMonth()+1)?null:Math.round(bY[y].m[m]||0));return {name:y,labels:MC,values:v}});
       s.addChart(P.charts.BAR,bSer,Object.assign(okChart(),{x:0.5,y:1.4,w:12.3,h:5.6,barGrouping:'clustered',chartColors:['9FB8E8','FDC33E',CEL,AZ,'E08A00'].slice(0,bSer.length),barGapWidthPct:60,showValue:false,valAxisLabelFormatCode:'#,##0'}));
     }
+    // 14) ¿Hemos crecido? (opción B elegida) y comparación mes a mes del último año contra el anterior
+    (function(){
+      var Rr=window.PM_REP;if(!Rr||!Rr.cf)return;
+      var cy={};Object.keys(Rr.cf).forEach(function(k){var y=Math.floor((+k-1)/12),o=Rr.cf[k];cy[y]=(cy[y]||0)+o.C+o.F+(o.O||0)});
+      var yl=Object.keys(cy).map(Number).filter(function(y){return y>2000&&cy[y]>0}).sort().slice(-5);if(!yl.length)return;
+      var pct=function(a,b){return b>0?Math.round((a/b-1)*100):null},ptxt=function(v){return v===null?'—':v===0?'= 0 %':(v>0?'▲ +':'▼ ')+v+' %'};
+      var yU=yl[yl.length-1],yP=yl.length>1?yl[yl.length-2]:null;
+      // lámina: mes a mes, último año contra el anterior (mismo período si el año está en curso)
+      if(yP){
+        var tope=(yU===yA)?mA:12,v1=[],v2=[],t1=0,t2=0,mm2,tm=function(y,m){var o=Rr.cf[y*12+m];return o?o.C+o.F+(o.O||0):0};
+        for(mm2=1;mm2<=12;mm2++){v1.push(tm(yP,mm2));v2.push(mm2>tope?null:tm(yU,mm2));if(mm2<=tope){t1+=tm(yP,mm2);t2+=tm(yU,mm2)}}
+        s=lamina(yU+' frente a '+yP+', mes a mes','Contratos Protect de cada mes · '+(yU===yA?'mismo período: enero a '+MC[tope-1]+' · ':'')+yU+': '+t2+' contratos, '+yP+': '+t1+' · '+ptxt(pct(t2,t1)));
+        s.addChart(P.charts.BAR,[{name:String(yP),labels:MC,values:v1},{name:String(yU),labels:MC,values:v2}],Object.assign(okChart(),{x:0.5,y:1.4,w:12.3,h:5.6,barGrouping:'clustered',chartColors:['9FB8E8',NAVY],barGapWidthPct:60}))}
+      // lámina: año por año, con el porcentaje que creció
+      var lb=yl.map(function(y,i){return (i?y+'  ('+ptxt(pct(cy[y],cy[yl[i-1]]))+')':String(y))+((y===yA&&mA<12)?' · en curso':'')});
+      s=lamina('¿Hemos crecido? Año por año','Contratos Protect vendidos cada año · el porcentaje es frente al año anterior');
+      s.addChart(P.charts.BAR,[{name:'Contratos',labels:lb,values:yl.map(function(y){return cy[y]})}],Object.assign(okChart(),{x:0.5,y:1.4,w:8.0,h:5.6,showLegend:false,chartColors:[NAVY],barGapWidthPct:45,showTitle:true,title:'Contratos Protect vendidos por año',titleFontSize:13,titleColor:GRIS,dataLabelFontSize:12,catAxisLabelFontSize:13}));
+      var by2={};if(BK&&BK.m)Object.keys(BK.m).forEach(function(k){var y=+k.slice(0,4);by2[y]=(by2[y]||0)+BK.m[k].t});
+      var sy3={},sg3={};if(soatRecs)soatRecs.forEach(function(r){sy3[r.y]=(sy3[r.y]||0)+1;sg3[r.y]=(sg3[r.y]||0)+r.g});
+      var C2=[['CRECIMIENTO DESDE '+yl[0],yl.length>1?ptxt(pct(cy[yU],cy[yl[0]])):'—',yl.length>1?'de '+cy[yl[0]]+' a '+cy[yU]+' contratos':'solo hay un año con datos'],
+        ['DINERO AL BANCO '+yU+' FRENTE A '+(yU-1),by2[yU]!=null&&by2[yU-1]?ptxt(pct(by2[yU],by2[yU-1])):'—',by2[yU]!=null?pesosC(by2[yU])+' contra '+pesosC(by2[yU-1]||0):'sin lectura del banco'],
+        ['SOAT '+yU,(sy3[yU]||0)+' vendidos','ganancia '+pesosC(sg3[yU]||0)+' (pesos COP)']];
+      C2.forEach(function(k,i){var y=1.5+i*1.85;s.addShape('rect',{x:8.9,y:y,w:3.9,h:1.65,fill:{color:'FFFFFF'},line:{color:'E1E7F2',width:0.75}});s.addShape('rect',{x:8.9,y:y,w:3.9,h:0.06,fill:{color:'FDC33E'},line:{color:'FDC33E',width:0}});
+        s.addText(k[0],{x:9.05,y:y+0.14,w:3.6,h:0.4,fontSize:10,color:GRIS,fontFace:'Calibri'});s.addText(k[1],{x:9.05,y:y+0.55,w:3.6,h:0.6,fontSize:26,bold:true,color:(/▲/.test(k[1])?'2F6F57':/▼/.test(k[1])?'9B2C3F':NAVY),fontFace:'Calibri'});s.addText(k[2],{x:9.05,y:y+1.15,w:3.6,h:0.4,fontSize:10,color:GRIS,fontFace:'Calibri'})})
+    })();
+    // 15) Facturación Mundial (lo pagado, lo pendiente y las facturas vencidas)
+    (function(){
+      var X=window.PM_MUN;if(!X||!X.filas||!window.PMMundial)return;
+      var pag=0,npag=0,pen=0,npen=0,ret=0,fy={},filas=X.filas;
+      filas.forEach(function(r){var c=PMMundial.claseEst(r.est);if(c==='ignorar')return;var y=r.des&&r.des.y?r.des.y:0;if(y)fy[y]=(fy[y]||0)+r.val;ret+=r.ret||0;if(c==='pagado'){pag+=r.val;npag++}else{pen+=r.val;npen++}});
+      var L=PMMundial.pendientes(filas),ven=L.filter(function(o){return o.nivel==='vencida'}),vV=0;ven.forEach(function(o){vV+=o.val});
+      if(!npag&&!npen)return;
+      s=lamina('Facturación Mundial','Cifras en pesos colombianos (COP) · lo pagado, lo pendiente y las facturas vencidas');
+      [['LO PAGADO',pesosC(pag),npag+' filas pagadas',NAVY],['PENDIENTE POR PAGAR',pesosC(pen),L.length+' facturas',NAVY],['FACTURAS VENCIDAS',String(ven.length),ven.length?pesosC(vV)+' vencidos':'ninguna vencida',ven.length?'9B2C3F':NAVY],['RETORNO PARA NG',pesosC(ret),'por comisión',NAVY]].forEach(function(k,i){var x=0.5+i*3.12;
+        s.addShape('rect',{x:x,y:1.4,w:2.95,h:1.2,fill:{color:'FFFFFF'},line:{color:'E1E7F2',width:0.75}});s.addShape('rect',{x:x,y:1.4,w:2.95,h:0.06,fill:{color:'FDC33E'},line:{color:'FDC33E',width:0}});
+        s.addText(k[0],{x:x+0.12,y:1.52,w:2.7,h:0.3,fontSize:10,color:GRIS,fontFace:'Calibri'});s.addText(k[1],{x:x+0.12,y:1.8,w:2.7,h:0.5,fontSize:(k[1].length>11?18:22),bold:true,color:k[3],fontFace:'Calibri'});s.addText(k[2],{x:x+0.12,y:2.28,w:2.7,h:0.3,fontSize:10,color:GRIS,fontFace:'Calibri'})});
+      var fyl=Object.keys(fy).sort();
+      if(fyl.length)s.addChart(P.charts.BAR,[{name:'Valor cobrado',labels:fyl,values:fyl.map(function(y){return Math.round(fy[y])})}],Object.assign(okChart(),{x:0.5,y:2.8,w:6.1,h:4.3,showLegend:false,chartColors:[NAVY],barGapWidthPct:50,showTitle:true,title:'Valor facturado por año (pesos COP)',titleFontSize:13,titleColor:GRIS,dataLabelFormatCode:'$#,##0',valAxisLabelFormatCode:'#,##0'}));
+      s.addChart(P.charts.BAR,[{name:'Valor',labels:['Pagado','Pendiente','Vencido'],values:[Math.round(pag),Math.round(pen-vV),Math.round(vV)]}],Object.assign(okChart(),{x:6.8,y:2.8,w:6.1,h:4.3,showLegend:false,chartColors:[NAVY,'9FB8E8','9B2C3F'],barGapWidthPct:50,showTitle:true,title:'Estado de lo facturado (pesos COP)',titleFontSize:13,titleColor:GRIS,dataLabelFormatCode:'$#,##0',valAxisLabelFormatCode:'#,##0'}))
+    })();
+    // 16) Valor cobrado a Dugo Motos (lo consolidado mes a mes y lo que falta)
+    (function(){
+      var C=window.PM_CONS;if(!C||!C.meses||!C.meses.length)return;
+      var L=C.meses.map(function(o){return{y:o.anio,m:o.mes,v:(o.auto!=null?o.auto:(o.c||o.d||0)),n:o.n||0}}).filter(function(o){return o.y>2000&&o.m>=1&&o.m<=12});if(!L.length)return;
+      var ys={},T=0,N2=0,best=null,cm=0;L.forEach(function(o){ys[o.y]=1;T+=o.v;N2+=o.n;if(o.v>0){cm++;if(!best||o.v>best.v)best=o}});
+      var yl=Object.keys(ys).map(Number).sort().slice(-3);
+      s=lamina('Valor cobrado a Dugo Motos','Cifras en pesos colombianos (COP) · dinero consolidado mes a mes');
+      var fc=(window.PMK&&PMK.faltaConc!=null)?PMK.faltaConc:null;
+      [['TOTAL CONSOLIDADO',pesosC(T),N2+' pagos'],['PROMEDIO POR MES',cm?pesosC(T/cm):'—','en '+cm+' meses con pagos'],['MEJOR MES',best?pesosC(best.v):'—',best?MC[best.m-1]+' '+best.y:''],['PENDIENTE POR CONSOLIDAR',fc==null?'—':String(fc),fc==null?'sin dato':'pagos que faltan por consolidar']].forEach(function(k,i){var x=0.5+i*3.12;
+        s.addShape('rect',{x:x,y:1.4,w:2.95,h:1.2,fill:{color:'FFFFFF'},line:{color:'E1E7F2',width:0.75}});s.addShape('rect',{x:x,y:1.4,w:2.95,h:0.06,fill:{color:'FDC33E'},line:{color:'FDC33E',width:0}});
+        s.addText(k[0],{x:x+0.12,y:1.52,w:2.7,h:0.3,fontSize:10,color:GRIS,fontFace:'Calibri'});s.addText(k[1],{x:x+0.12,y:1.8,w:2.7,h:0.5,fontSize:(k[1].length>11?18:22),bold:true,color:(i===3&&fc>0?'9B2C3F':NAVY),fontFace:'Calibri'});s.addText(k[2],{x:x+0.12,y:2.28,w:2.7,h:0.3,fontSize:10,color:GRIS,fontFace:'Calibri'})});
+      var ser=yl.map(function(y){var v=[],m;for(m=1;m<=12;m++){var t=0;L.forEach(function(o){if(o.y===y&&o.m===m)t+=o.v});v.push((y===yA&&m>mA)?null:Math.round(t))}return{name:String(y),labels:MC,values:v}});
+      s.addChart(P.charts.BAR,ser,Object.assign(okChart(),{x:0.5,y:2.8,w:12.3,h:4.3,barGrouping:'clustered',chartColors:['9FB8E8','FDC33E',NAVY].slice(-ser.length),barGapWidthPct:60,showValue:false,valAxisLabelFormatCode:'#,##0',showTitle:true,title:'Dinero consolidado cada mes (pesos COP)',titleFontSize:13,titleColor:GRIS}))
+    })();
     // 13) Resumen histórico: los datos de todos los años (lo que la dueña pidió ver juntos)
     (function(){
       var Rr=window.PM_REP;if(!Rr||!Rr.cf)return;
@@ -2760,7 +2814,7 @@
     // cargar en segundo plano los botones que tengan su conector configurado
     var pedir=[];
     MODS.forEach(function(m){if(!/^https:\/\/script\.google\.com\//.test(url(m[2])))return;repRespuestas[m[0]]=null;pedir.push(m);
-      var v=$('v-'+m[0]);if(v&&!v.dataset.cargado){v.dataset.cargado='1';var f=document.createElement('iframe');f.title=m[1];f.src='modulos/'+m[0]+'.html?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz';v.appendChild(f)}});
+      var v=$('v-'+m[0]);if(v&&!v.dataset.cargado){v.dataset.cargado='1';var f=document.createElement('iframe');f.title=m[1];f.src='modulos/'+m[0]+'.html?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz';v.appendChild(f)}});
     var t0=Date.now(),espera=Math.min(40000,0+40000);
     (function ciclo(){
       var faltan=pedir.filter(function(m){return !repRespuestas[m[0]]});
@@ -2941,12 +2995,12 @@
   /* El módulo Contratos nombra sus PDF con el título de la página: lo recibimos y lo ponemos mientras se imprime */
   (function(){var base=null;window.addEventListener('message',function(ev){var d=ev.data;if(!d||typeof d!=='object'||!('pmTitulo' in d))return;if(typeof d.pmTitulo==='string'&&d.pmTitulo){if(base===null)base=document.title;document.title=d.pmTitulo}else if(base!==null){document.title=base;base=null}})})();
 </script>
-<script src="assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="assets/recup_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="assets/dashboard.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
-<script src="assets/contraste.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/asesores.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/recup_core.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/tablero.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/dashboard.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/editar_cliente.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/corporativo.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
+<script src="assets/contraste.js?v=20261205zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"></script>
 </body>
 </html>

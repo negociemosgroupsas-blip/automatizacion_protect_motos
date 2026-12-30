@@ -1282,3 +1282,7 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 ## 30/12/2026 — Reporte PowerPoint: «Resumen histórico» y «Clientes: activos, cancelados y edad»
 - Dos láminas nuevas al final (las anteriores no cambian): tarjetas con Protect vendidos (histórico), con RC, con AP, contado, financiados, SOAT y su ganancia, pólizas OMS, dinero que ha entrado al banco, ticket promedio (financiado y contado) y edad promedio; y gráficas de clientes activos/finalizados/cancelados y edad por rangos.
 - `PM_REP` ahora también guarda `eds` (edades) y `tk` (tickets). Solo `index.html`; Apps Script NO cambió. Probado con datos de ejemplo (OMS no se probó cargada).
+
+## 30/12/2026 — Reporte PowerPoint: crecimiento, Facturación Mundial y Dugo Motos
+- Láminas nuevas al final (las anteriores no cambian): «2026 frente a 2025, mes a mes» (el último año contra el anterior; mismo período si el año está en curso); «¿Hemos crecido? Año por año» (opción B elegida por la dueña: columna por año con el % frente al año anterior y tarjetas de crecimiento desde el primer año, dinero al banco y SOAT); «Facturación Mundial» (pagado, pendiente, facturas vencidas, retorno para NG); «Valor cobrado a Dugo Motos» (consolidado mes a mes, total, promedio, mejor mes y pendientes por consolidar).
+- Usan los datos que el Inicio ya cargó (`PM_REP`, `PM_MUN`, `PM_CONS`, `PMK.faltaConc`); si un conector no está configurado, esa lámina simplemente no sale. Solo `index.html`; Apps Script NO cambió. Probado con datos de ejemplo.
