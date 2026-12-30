@@ -1294,3 +1294,6 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 ## 30/12/2026 — Reporte PowerPoint: años futuros, banco y SOAT en la lámina de crecimiento
 - Las láminas de crecimiento y «Resumen de los años» ya no cuentan años posteriores al actual (había contratos con fecha de 2027 que hacían comparar «2027 frente a 2026», con SOAT y banco en cero).
 - Lectura del banco más segura: `modulos/banco.html` avisa al Inicio el resumen por mensaje (además de guardarlo), el reporte espera hasta 2 minutos y reutiliza la lectura si es de hace menos de 10 minutos; si no puede leer el banco, lo dice en pantalla. Solo HTML; Apps Script NO cambió.
+
+## 30/12/2026 — Reporte PowerPoint: todas las gráficas en azul claro y azul oscuro
+- Todas las gráficas del reporte usan la gama azul (años anteriores / series en azul claro, último año o serie principal en azul marino; con varias series, de claro a oscuro). Se quitaron el dorado, el naranja, el verde y el cian de las gráficas. Lo único que conserva color de alerta es «Vencido» en Facturación Mundial (vino). Las tarjetas de arriba de la lámina 2 y los textos de colores no cambian. Solo `index.html`; Apps Script NO cambió.
