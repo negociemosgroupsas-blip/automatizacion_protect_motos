@@ -1262,3 +1262,7 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 
 ## 28/12/2026 — Ficha del cliente (Cobros): letras fijas en modo oscuro
 - La ventana del cliente es siempre clara; se fijaron con más fuerza (`assets/ficha_cliente.css`, al final) los colores de etiquetas, valores, título «Documentos del cliente», sello «Al día» y botón «Cancelar cliente», para que el modo oscuro no los aclare. Solo CSS; Apps Script NO cambió. En la prueba con datos de ejemplo las letras ya se leían: si en tu pantalla siguen claras, puede ser una versión guardada del navegador.
+
+## 30/12/2026 — Reporte PowerPoint: lámina «SOAT: ventas y ganancia» corregida
+- Con el histórico y SOAT vendidos en un solo año (2026), la lámina mostraba una sola columna y un solo punto (la línea de ganancia no se veía). Ahora, en ese caso, se muestra mes a mes del año (columnas de SOAT vendidos y línea de ganancia). Si hay SOAT de varios años, sigue por año.
+- Solo `index.html` (generador del reporte). Apps Script NO cambió. Probado con datos de ejemplo; hojas reales NO probadas.
