@@ -1278,3 +1278,7 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 ## 30/12/2026 — Reporte PowerPoint: lámina SOAT mejorada y «Resumen de los años»
 - La lámina «SOAT: ventas y ganancia» (la 15) se reemplaza (aprobado por la dueña): 4 tarjetas (SOAT vendidos, ganancia total, ganancia por SOAT, mejor mes), columnas por mes con el número y línea de ganancia con el valor en pesos de cada mes.
 - Lámina nueva al final «Resumen de los años»: contratos, dinero que entró al banco, SOAT vendidos y ganancia del SOAT, una columna por año (y OMS si hay datos). Usa los mismos datos que las láminas anteriores. Solo `index.html`; Apps Script NO cambió. Probado con datos de ejemplo.
+
+## 30/12/2026 — Reporte PowerPoint: «Resumen histórico» y «Clientes: activos, cancelados y edad»
+- Dos láminas nuevas al final (las anteriores no cambian): tarjetas con Protect vendidos (histórico), con RC, con AP, contado, financiados, SOAT y su ganancia, pólizas OMS, dinero que ha entrado al banco, ticket promedio (financiado y contado) y edad promedio; y gráficas de clientes activos/finalizados/cancelados y edad por rangos.
+- `PM_REP` ahora también guarda `eds` (edades) y `tk` (tickets). Solo `index.html`; Apps Script NO cambió. Probado con datos de ejemplo (OMS no se probó cargada).
