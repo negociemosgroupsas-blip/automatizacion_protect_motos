@@ -1286,3 +1286,7 @@ Ajuste (20261205zzzzzzzzzzzzzzzzzz): en el panel **«Registrar SOAT nuevo»** el
 ## 30/12/2026 — Reporte PowerPoint: crecimiento, Facturación Mundial y Dugo Motos
 - Láminas nuevas al final (las anteriores no cambian): «2026 frente a 2025, mes a mes» (el último año contra el anterior; mismo período si el año está en curso); «¿Hemos crecido? Año por año» (opción B elegida por la dueña: columna por año con el % frente al año anterior y tarjetas de crecimiento desde el primer año, dinero al banco y SOAT); «Facturación Mundial» (pagado, pendiente, facturas vencidas, retorno para NG); «Valor cobrado a Dugo Motos» (consolidado mes a mes, total, promedio, mejor mes y pendientes por consolidar).
 - Usan los datos que el Inicio ya cargó (`PM_REP`, `PM_MUN`, `PM_CONS`, `PMK.faltaConc`); si un conector no está configurado, esa lámina simplemente no sale. Solo `index.html`; Apps Script NO cambió. Probado con datos de ejemplo.
+
+## 30/12/2026 — Reporte PowerPoint: colores y flechas como en las muestras aprobadas
+- Las láminas nuevas con un año por columna (resumen de los años, dinero al banco por año, Facturación Mundial por año, ¿Hemos crecido?) ahora usan azul claro para los años anteriores y azul marino para el último, como en las muestras. Dugo Motos: azul muy claro / azul claro / azul marino.
+- «¿Hemos crecido? Año por año» (opción B) lleva flechas con el porcentaje frente al año anterior (verde sube, vino baja, gris igual). Solo `index.html`; Apps Script NO cambió.
